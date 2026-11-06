@@ -33,8 +33,18 @@ The model server is vLLM (GPU profiles) or llama-server (CPU profile), reached t
 | --- | --- | --- | --- | --- | --- |
 | MAS chat completion (routing, planning, review, final answer) | 1 | none | after `LLM_VLLM_TIMEOUT` seconds or on the first error | the task fails; a routing failure says "The orchestrator could not route this request: ..." | `src/services/mas/core/llm_setup.py`, `_post_chat_completion` (`urllib.request.urlopen(..., timeout=_vllm_timeout())`) |
 | Agent chat completion (normal and streamed) | 1 | none | after `LLM_VLLM_TIMEOUT` seconds or on the first error | the task fails | `src/services/agent/app/ai_agents/decision_making_agent.py`, `_generate_vllm` and `_generate_vllm_streaming` (`requests.post(..., timeout=_vllm_timeout())`) |
+| MAS asking the model server which model it serves (`GET /models`) | 1 | none | after 5 s or on the first error | nothing; MAS logs a warning | `src/services/mas/core/ai_mode.py`, `served_by` (`PROBE_TIMEOUT_SECONDS = 5.0`) |
 
 **Timeout settings.** `LLM_VLLM_TIMEOUT` sets the timeout of one call, in seconds, for MAS and the agent. The code default is 120 (`_vllm_timeout` in both files). The installer writes 900 for the CPU profile, because llama-server answers one request at a time (`_cpu_common` in `installer/profiles.py`), and 120 for the mock profile (`_mock_settings`). The commented example is in `src/infra/.env.example`.
+
+## HTTP calls to an embeddings server (optional)
+
+Only when `MAS_EMBED_URL` (MAS) or `KNOWLEDGE_STORE_EMBED_URL` (knowledge store) is set. Both are empty by default; the services then compute embeddings themselves.
+
+| What is retried | Attempts | Backoff | Gives up | What the user sees | Where |
+| --- | --- | --- | --- | --- | --- |
+| Waiting for the embeddings server when the service starts | as many as fit in 60 s | 2 s | 60 s after the start (`STARTUP_WAIT_SECONDS = 60.0`) | nothing directly; the start-up step raises `EmbeddingsUnavailable`. If the server answers but refuses the test request, MAS logs that skill matching and the router's embedding stage will fail | `wait_until_ready` in `src/services/mas/core/embeddings_client.py` and `src/services/knowledge-store/app/chroma_db/embeddings_client.py` (`RETRY_SECONDS = 2.0`); called from `mas/core/embedding_setup.py` and `knowledge-store/app/chroma_db/setup.py` |
+| Each embeddings request after that | 1 | none | after 60 s (`TIMEOUT_SECONDS = 60.0`) or on the first error | the error goes to the caller | `embed_batch`, same files |
 
 ## HTTP calls to the knowledge store
 
