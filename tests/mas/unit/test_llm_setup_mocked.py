@@ -199,11 +199,11 @@ def test_the_in_process_router_records_the_tokenizer_count_of_its_prompt(monkeyp
     out.sequences = [list(range(60))]
     tokenizer, model = _fake_router_llm(lambda **_kwargs: out)
     tokenizer.return_value = {"input_ids": _PromptIds(57)}
-    labels = {"call": "intent", "source": "tokenizer"}
+    labels = {"call": "task_route", "source": "tokenizer"}
     sum_before = REGISTRY.get_sample_value("mas_llm_prompt_tokens_sum", labels) or 0.0
 
     with patch("core.llm_setup.tokenizer", tokenizer), patch("core.llm_setup.model", model):
-        assert ask_llm([{"role": "user", "content": "route me"}], 16, call="intent") == "routed"
+        assert ask_llm([{"role": "user", "content": "route me"}], 16, call="task_route") == "routed"
 
     assert REGISTRY.get_sample_value("mas_llm_prompt_tokens_sum", labels) == sum_before + 57
     assert tokenizer.decode.call_args.args[0] == [57, 58, 59]

@@ -212,6 +212,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 
 - RedisInsight (SSPL), whose connection was never set up; `docs/operations.md` shows how to open `valkey-cli` in the `redis` container instead (B-08, `17b0cce`)
 - The team-internal documents, which move to the team's private repository: `docs/ip_protection/`, `docs/eip_pool_tek5/`, `greenlight/`, `docs/archive/`, `beta_test_plan.md`, the Technical Track Student Guide and the dependency licence inventory spreadsheet, 39 files in all. The links to them became plain text, and git history keeps them (B-143, `9dfbc9f`)
+- Removed the legacy MAS intent-routing call and its real-model contract. Supported routing profiles use the constrained `task_route` flow; greetings, small talk and arithmetic remain handled by deterministic rules.
 
 ## 0.1.2 (unreleased)
 
