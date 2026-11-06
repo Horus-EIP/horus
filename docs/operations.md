@@ -374,6 +374,8 @@ Services can emit structured JSON logs (example shape):
 
 #### Log levels
 
+What to log at each level, and what never to log: [Logging rules](logging.md).
+
 | Level | Use |
 |-------|-----|
 | DEBUG | Verbose diagnostics |
