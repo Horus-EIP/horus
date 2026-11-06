@@ -5,7 +5,7 @@
 > **Updated on 13/10/2026:** whether the agent marketplace on the roadmap will be open or closed source is not decided yet (see "Why closed", point 1). If we open it, a new ADR will amend this one, as ADR-007 did for the kit.
 
 **Date:** 2026-09-24
-**Status:** Accepted by the team (24/09/2026), amended by ADR-007 (08/10/2026). Not yet validated by the study supervisor: this ADR and ADR-007 go with the scope email (Tek5 Objective 1, due 30/09/2026).
+**Status:** Accepted by the team on 24/09/2026, amended by ADR-007 on 08/10/2026, and validated by the study supervisor.
 **Last updated:** 2026-10-13
 **Deciders:** Loup Marquez-Luttringer, Noah Gibelli, Matheus Lopez
 **Related:**
@@ -259,7 +259,7 @@ This fits the business model exactly:
 ### Risks we accept
 
 - Fewer spontaneous external contributions. This is mitigated by the invited contributor programme.
-- The supervisor may refuse this scope (closed, with the benchmark kit open). The fallback is above.
+- The supervisor could have refused this scope (closed, with the benchmark kit open); the study supervisor has validated it (see **Status**). The fallback is above.
 - A licence only protects us if we can enforce it. The contracts, NDAs, OpenTimestamps proofs and technical measures support enforcement.
 
 ### Technical protection to add
