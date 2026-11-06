@@ -81,7 +81,7 @@ MAS and the knowledge store also write JSON log files inside their container, un
 
 What the code does today that breaks the rules above. Each one is a follow-up, not fixed here.
 
-- **The correlation id stops at each service.** The web client sends no `X-Request-ID`, and MAS does not pass the id on: its calls to the knowledge store send none, and the messages it publishes to RabbitMQ carry only the tracing headers (`inject(headers)` in `src/services/mas/core/rabbitmq_manager.py`), not `X-Request-ID`. So each service makes its own id, and the agent's lines for a queued task have none.
+- **The correlation id stops at each service.** The web client sends no `X-Request-ID`. The messages MAS publishes to RabbitMQ carry only the tracing headers (`inject(headers)` in `src/services/mas/core/rabbitmq_manager.py`), not `X-Request-ID`, and the agent's calls to the knowledge store (`src/services/agent/app/ai_agents/knowledge_store_client.py`) send none either. So each service makes its own id, and the agent's lines for a queued task have none.
 - **The agent's output has no correlation id by default,** because it logs plain text unless `AGENT_JSON_LOGGING=true`.
 - **User questions are logged in full at INFO:** `src/services/knowledge-store/app/api/routes/store.py` line 126 (`Querying knowledge store: '{query}'`) and `src/services/agent/app/ai_agents/rag_pipeline.py` line 340 (`Using ReAct reasoning for query: ...`). Several DEBUG lines in the agent do the same (`knowledge_retrieval_agent.py` line 83, `knowledge_store_client.py` lines 259, 275, 577, 606).
 - **Agent-to-agent messages are logged in full at INFO:** `src/services/mas/core/rabbitmq_manager.py` line 387 logs the whole message body after each `publish`.
