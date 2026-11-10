@@ -2,43 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-import types
 from pathlib import Path
-from unittest.mock import MagicMock
 
 import pytest
 
-SERVICE_ROOT = Path(__file__).resolve().parents[1]
-if str(SERVICE_ROOT) not in sys.path:
-    sys.path.insert(0, str(SERVICE_ROOT))
-
-os.environ.setdefault("TEST_MODE", "1")
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-
-def _stub(name: str, **attrs) -> types.ModuleType:
-    module = types.ModuleType(name)
-    module.__spec__ = types.SimpleNamespace(origin="mock", submodule_search_locations=[])
-    for key, value in attrs.items():
-        setattr(module, key, value)
-    sys.modules[name] = module
-    return module
-
-_stub("spacy", load=MagicMock(return_value=MagicMock()), cli=MagicMock())
-_stub("spacy.lang")
-_stub("spacy.lang.en")
-_stub("spacy.lang.en.stop_words", STOP_WORDS={"a", "the", "is", "in"})
-
-_stub("chromadb", PersistentClient=MagicMock())
-_stub("chromadb.config", Settings=MagicMock())
-_stub("sentence_transformers", SentenceTransformer=MagicMock())
-
-_stub("pdfplumber", open=MagicMock())
-_stub("pytesseract", image_to_string=MagicMock(return_value=""))
-_stub("docx", Document=MagicMock())
-_stub("pdf2image", convert_from_path=MagicMock(return_value=[]))
-
-from app.api.routes import corpus  # noqa: E402
+from app.api.routes import corpus
 
 MAX_BYTES = 1024
 
