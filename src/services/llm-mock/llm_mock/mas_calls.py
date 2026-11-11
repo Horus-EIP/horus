@@ -229,7 +229,7 @@ def choose_agents(question: str, roster: list[Agent]) -> list[str]:
 
     is_multi = multiple_question(question) or is_comparison(question) or related_domains
     chosen: list[str] = []
-    
+
     if " and " in question.lower() or related_domains:
         first_part = re.split(
             r"\band\b|\balongside\b|\bdepends? on\b|\bto\b",
@@ -243,13 +243,13 @@ def choose_agents(question: str, roster: list[Agent]) -> list[str]:
         agent = agent_for(domain, roster, asked, chosen)
         if agent is not None and agent.name not in chosen:
             chosen.append(agent.name)
-            
+
     if (is_multi or " and " in question.lower()) and len(chosen) >= 2:
         return chosen
-        
+
     if chosen:
         return [chosen[0]]
-        
+
     asked_clean = asked - STOP_WORDS - {"document", "file"}
     best = max(roster, key=lambda agent: len(agent.words & asked_clean))
     if len(best.words & asked_clean) > 0:
@@ -263,7 +263,7 @@ def multiple_question(question: str) -> bool:
         return True
 
     complex_phrases = [
-        "and also", "as well as", "in addition to", 
+        "and also", "as well as", "in addition to",
         "and how", "and what", "and when", "and who", "and which", "and why"
     ]
     if any(phrase in q_lower for phrase in complex_phrases):
@@ -350,17 +350,17 @@ def task_route(call: Call, settings: Settings) -> str:
     question = question_of(call)
 
     if is_direct(question):
-            wanted_route = "DIRECT_ANSWER" if "DIRECT_ANSWER" in routes else "SINGLE_AGENT"
-            agent_name = "General-Assistant"
-            if allowed:
-                described = {a.name: a for a in roster_from(call.system)}
-                roster = [described.get(n, Agent(n)) for n in allowed if n.lower() != MANAGER]
-                agent_name = (general_agent(roster) or roster[0]).name if roster else allowed[0]
-                
-            return dumps({
-                "route": wanted_route if wanted_route in routes else (routes[0] if routes else "SINGLE_AGENT"), 
-                "agent": agent_name
-            })
+        wanted_route = "DIRECT_ANSWER" if "DIRECT_ANSWER" in routes else "SINGLE_AGENT"
+        agent_name = "General-Assistant"
+        if allowed:
+            described = {a.name: a for a in roster_from(call.system)}
+            roster = [described.get(n, Agent(n)) for n in allowed if n.lower() != MANAGER]
+            agent_name = (general_agent(roster) or roster[0]).name if roster else allowed[0]
+
+        return dumps({
+            "route": wanted_route if wanted_route in routes else (routes[0] if routes else "SINGLE_AGENT"),
+            "agent": agent_name
+        })
 
     if not allowed or not routes:
         return dumps(example(call.schema, SMALL_TALK_REPLY))

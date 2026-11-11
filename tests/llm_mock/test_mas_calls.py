@@ -323,7 +323,7 @@ def test_router_accuracy_on_testset(server):
 def test_router_accuracy_on_development_set(server):
     holdout_path = Path(__file__).parents[2] / "tests" / "mas" / "data" / "router_holdout.yaml"
     assert holdout_path.exists(), "Router development dataset missing."
-        
+
     with open(holdout_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
