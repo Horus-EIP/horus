@@ -1,31 +1,31 @@
 # Validation and error handling
 
-Validation and error handling must be enforced at every system boundary. The frontend validates user input for usability, the API validates every request for correctness, and service-level checks reject malformed or oversized payloads before they reach business logic. The system must never trust the client, and user-facing errors must be clear, actionable, and consistent.
+Validation and error handling must be enforced at every system boundary. The frontend validates user input for usability, the API validates every request for correctness, and service-level checks reject malformed or oversized payloads before they reach business logic. The system must never trust the client, and user-facing errors must be clear, actionable and consistent.
 
 ## General principles
 
-For this project, we didn't used error messages to reach an esthetic goal but to enforce a real secure aspect to makes sure that the user can trust our solution at each step of the utilisation. 
+We do not use error messages for looks. They are a security measure: the user must be able to trust the product at every step.
 
-Here are several principles that we tried to apply :
-  - Never trusting the client's identity, always checking the token attributed during the login process.
+The principles we apply:
+  - Never trust the client's identity: always check the token issued at login.
   - Validate at every boundary.
-  - Fail with clear messages to let an opportunity to the user to fix the problem.
-  - Keep validation consistent across frontend and backend.
+  - Fail with a clear message, so the user can fix the problem.
+  - Keep validation consistent between frontend and backend.
   - Log operational errors, but never log secrets or content.
 
-## Where do we validate what ?
+## What is validated where
 
 | Layer | What is validated | Method | Typical status |
 | --- | --- | --- | --- |
 | **UI** | required fields, password strength, matching fields | Zod | client-side only |
 | **API** | request body, auth, path params, IDs | Pydantic / FastAPI | 400 / 401 / 404 / 422 |
-| **File upload** | file type, size, format | manual checks + service logic | 413 / 422 |
+| **File upload** | file type on `POST /file/{type}` only; no type or size check in the knowledge store on `POST /file` | route code | 400; 413 from the gateway (see [File upload](#file-upload)) |
 | **Queue / services** | agent payloads, message structure | Pydantic models | internal validation |
 | **Installer** | Python version, Docker, ports, disk | preflight checks | clear install error |
 
 ### UI
 
-For the UI part, a small example would be with this small typescript function:
+A small example from the web client (`src/services/web-client/lib/auth/schemas.ts`, `baseRegisterSchema`):
 
 ```typescript
 export const baseRegisterSchema = z
@@ -45,9 +45,9 @@ export const baseRegisterSchema = z
 
 ```
 
-Using the Zod method, we always ensure that the user will set up a password following established rules concerning the lenghth of it that is 10 characters at least.
+With Zod, the user must choose a password of at least 10 characters that follows the rules above.
 
-Following this Zod process, we also ensure that the password that the user will enter is matching : 
+Zod also checks that the two passwords match:
 
 ```typescript
 export const registerSchema = baseRegisterSchema.refine(
@@ -58,7 +58,7 @@ export const registerSchema = baseRegisterSchema.refine(
 
 ### API
 
-Still on the thematic of the password modification as example, we ensured to have the clearest and detailled communication in our communication's process throught the differents API.
+The API checks the same password rules again, so a client that skips the UI cannot bypass them (`src/services/mas/schemas/schemas.py`, `CreateUserRequest`):
 
 ```python
 class CreateUserRequest(BaseModel):
@@ -73,65 +73,62 @@ class CreateUserRequest(BaseModel):
         return check_password_policy(value)
 ```
 
-With this "field_validator", each information is checked before the final autorisation's sending. Here the information checked will be the password. Following the answer of the program, it will allows us to deliver the clearest error code : 400 / 401 / 404 / 422. The program here will reject the password entered if it doesn't contains an uppercase letter, a lowercase letter, a digit or a special character.
+The `field_validator` checks the password before the request goes any further. It rejects a password that lacks an uppercase letter, a lowercase letter, a digit or a special character. Depending on what fails, the API answers 400, 401, 404 or 422.
 
-### File Upload
+### File upload
 
-In this part, it's clear that to stay efficient, we can't elaborate advanced parameters. But the goal will be to ensure for example that the format and the size respect the rules.
+The knowledge store has two upload routes, both in `src/services/knowledge-store/app/api/routes/file.py`. The web client uses the first one (`uploadDocumentsWithProgress` in `src/services/web-client/lib/knowledge-store/api.ts` posts to `/file`).
+
+**`POST /file` (`upload_file`)** takes several files. For each file, in this order:
+
+1. It takes the extension from the file name (`file.filename.split(".")[-1].lower()`).
+2. It saves the file under `documents/<extension>/` (`save_file` in `app/api/utils.py`).
+3. It extracts the text (`extract_document`): PDF and DOCX get their own reader; any other extension is read as UTF-8 text, with undecodable bytes ignored.
+4. It analyses the text and stores it in the index.
 
 ```python
-async def upload_file_to_text(type: str, doc_id: str, file: UploadFile = File(...)):
-    """
-    Upload a single file, convert it to text, analyze, and store it.
+    for file in files:
+        try:
+            doc_id = uuid.uuid4().hex
+            logger.info(f"Processing file: {file.filename}, generated ID: {doc_id}")
+            file_ext = file.filename.split(".")[-1].lower()
+            doc_path = await save_file(file, file_ext)
 
-    Args:
-        type: File type ('pdf', 'docx', 'image').
-        doc_id: Pre-assigned document ID.
-        file: The file to upload.
+            extracted = await extract_document(doc_path, file_ext)
+            ...
+        except Exception as e:
+            logger.error(f"Error processing file {file.filename}: {str(e)}")
+            responses.append({"filename": file.filename, "error": str(e)})
 
-    Returns:
-        Filename, storage path, extracted text, and auto-analysis.
-    """
+    return responses
+```
+
+This route rejects no file type and checks no size. If one file fails, the answer is still HTTP 200: that file's entry carries an `error` field with the exception text, and the other files are stored.
+
+**`POST /file/{type}` (`upload_file_to_text`)** takes one file and a `type` in the path. It saves the file first, then checks the type: `pdf`, `docx` and `image` are accepted, anything else gets 400 with the message `Invalid file type`.
+
+```python
     path = await save_file(file, type)
 
     if type == "pdf":
-        text = await pdf_to_text(path)
+        extracted = pages_to_text(await pdf_pages(path))
     elif type == "docx":
-        text = await docx_to_text(path)
+        extracted = ExtractedText(await docx_to_text(path))
     elif type == "image":
-        text = await image_pdf_to_text(path)
+        extracted = pages_to_text(await image_pdf_pages(path), trailing_newline=False)
     else:
         raise HTTPException(status_code=400, detail="Invalid file type")
-
-    auto_analysis = await asyncio.to_thread(
-        _content_analyzer.analyze,
-        text,
-        file.filename,
-    )
-
-    await store_file(
-        DocumentModel(
-            id=doc_id,
-            title=file.filename,
-            content=text,
-            size=os.path.getsize(path) if os.path.exists(path) else 0,
-        ),
-        auto_analysis=auto_analysis,
-    )
-
-    return {
-        "filename": file.filename,
-        "stored_at": path,
-        "text": text,
-        "auto_analysis": auto_analysis,
-    }
 ```
 
-Here the goal will be to check if the file uploaded corresponds to one of these format : pdf, docx or if it's an image. Depending the answer, send an error code 400 if the file uploaded doesn't follows the rules established.
+**Size.** The knowledge store itself sets no size limit on uploads: `save_file` copies the whole stream to disk. The limits that exist today:
 
-### Queue / Service
+- **MAS inline files** (files sent inside a task, `_build_files_payload` in `src/services/mas/tasks/routes.py`): 2 MB per file and 8 MB in total, after base64 decoding. Over that, MAS answers 413.
+- **The gateway.** In the Docker stack the browser reaches the knowledge store through nginx (`/api/knowledge/` in `src/infra/nginx.conf.template` and `nginx-https.conf.template`). The templates do not set `client_max_body_size`, so nginx's built-in default applies (1 MB in the nginx documentation), and nginx itself answers 413 above it. This applies to every request through the gateway, not only uploads. Direct calls to the knowledge store on `127.0.0.1:8080` do not go through nginx.
+- **Corpus import** (`src/services/knowledge-store/app/api/routes/corpus.py`) skips files over `CORPUS_MAX_FILE_BYTES` (20 MB by default) and files whose extension is not in `ALLOWED_EXTENSIONS`. It reports them as skipped; it does not answer 413.
 
-An other type of checking very important will concerns the internal validtions. These validations will operate by checking the format of each information that will be sent to our API. To do this we will use Pydantic models.
+### Queue / services
+
+Internal validation checks the shape of every payload sent to the API. We use Pydantic models for this (`src/services/mas/schemas/schemas.py`, `TaskForm`):
 
 ```python
 class TaskForm(BaseModel):
@@ -160,11 +157,11 @@ class TaskForm(BaseModel):
     inline_files: list[InlineFile] = []
 ```
 
-We will check the topology of each information, for example if the request sent follow the correct structure, and being sure that for example if a string is waiting, the user will furnish it. If the user made a mistake by sending the wrong one, a Pydantic error will be sent.
+Pydantic checks that the request has the right structure and that each field has the right type: where a string is expected, the client must send a string. If it does not, the client gets a Pydantic validation error.
 
 ### Installer
 
-The last type of error will be related to the installation process. For this part, we will use preflight checks. In this part, it will be important to check packages's versions. On this way, our programm will examine the environment before compiling it.
+The last kind of error comes from installation. The installer runs preflight checks, such as the Python version, before it changes anything (`installer/preflight.py`, `check_python`):
 
 ```python
 def check_python(log: Log) -> None:
@@ -182,21 +179,30 @@ def check_python(log: Log) -> None:
     log.ok(f"Python {'.'.join(map(str, got))}")
   ```
 
-In this program, the goal will be to check the python version. If everything goes well, the program will just continue to be executed. But if something goes wrong, a clear install error will appears and the program will be closed automatically with the instruction "EXIT_PYTHON_TOO_OLD".
+If the check passes, the installer goes on. If it fails, it prints a clear error with the steps to fix it and exits with the code `EXIT_PYTHON_TOO_OLD`.
 
-## Error Format
+## Error format
 
-Depending where an error will happen and what goes wrong with the program, we will adopt a different error format to adapt to the type of libraries that we are currently using but also adding clearance as much as possible in the error message to let the opportunity to the user to fix the problem easily and having a better understanding of the context.
+The format depends on the service. Both services use FastAPI, but they wrap a plain error differently.
 
-For example, with an API a simple error message will appear :
+MAS keeps FastAPI's default: the message is in `detail`. For example (`src/services/mas/users/user_tool_functions.py`):
 
 ```json
 {
-  "detail": "Invalid file type. Accepted formats: PDF, DOCX, PNG, JPG."
+  "detail": "Username already exists"
 }
 ```
 
-But for a pydantic error, the format of the error message will have to chance a bit :
+The knowledge store has its own handler for `HTTPException` (`handle_http_exception` in `src/services/knowledge-store/app/main.py`) that puts the message in `error`. For example, `POST /file/{type}` with an unknown type:
+
+```json
+{
+  "error": "Invalid file type"
+}
+```
+
+Neither service overrides FastAPI's validation errors, so a 422 has the same format in both:
+
 ```json
 {
   "detail": [
@@ -209,57 +215,68 @@ But for a pydantic error, the format of the error message will have to chance a 
 }
 ```
 
-## Error Code
+## Error codes
 
-To give as much clearance as possible but also to sort a bit errors that can happen, we used specific error code depending the problem encountered : 
+We use these status codes:
 
-| Code | Usage | Exemple |
+| Code | Usage | Example |
 | --- | --- | --- |
-| 400 | Invalid request | Unknown file extension |
-| 401 | Invalid Authentication or missing | JWT Token missing |
-| 403 | User logged but not allowed | A standard user account tryes to do an admin's action |
-| 404 | Ressource not found | Conversation or task unknown |
-| 409 | Conflict | An agent or a file already has this name |
-| 413 | Payload too large | File crossed the size's limit |
-| 422 | Invalid value or structure | Mandatory field missing, wrong type |
-| 500 | Internal error unexpected | Failure not expected during the execution |
+| 400 | Invalid request | Unknown file type on `POST /file/{type}` |
+| 401 | Missing or invalid authentication | JWT missing |
+| 403 | Logged in but not allowed | A standard user tries an admin action |
+| 404 | Resource not found | Unknown conversation or task |
+| 409 | Conflict | The username is already taken |
+| 413 | Payload too large | A MAS inline file over 2 MB, or 8 MB in total; any request over the gateway's body limit |
+| 422 | Invalid value or structure | Required field missing, wrong type |
+| 500 | Unexpected internal error | An unexpected failure during execution |
+
+When something fails, the details go to the log (`src/services/agent/app/agent_server/server.py`):
 
 ```python
-except Exception as e:
-    logger.error(
-        f"Task processing failed via HTTP: task_id={task.task_id}, error={str(e)}",
-        exc_info=True
-    )
-    raise
+    except Exception as e:
+        ...
+        logger.error(
+            f"Task processing failed via HTTP: task_id={task.task_id}, error={str(e)}, "
+            f"correlation_id={get_correlation_id()}",
+            exc_info=True
+        )
+        raise
 ```
 
-In our algorithm, each request will be personalized depending the problem encountered. But the most important thing to remember is that after this error code is that we will try to go to the source of the problem to present a clear error message instead of just the technical detail of an exception. The program will always try to minimize the technical level of the message to be sure that everyone will be able to fix everything. We never put at disposition of the user the message that we received exactly with for example :
+The rule: the user gets a short message that we wrote, which explains the problem without technical detail. The raw exception text belongs in the log, never in the response:
+
 ```text
 str(e)
 ```
 
+**Not fully applied today.** 25 places in MAS and the knowledge store still send the exception text to the client:
+
+- 21 `HTTPException(..., detail=...)` lines built from the exception, in `knowledge-store/app/api/routes/file.py` and `store.py`, and in MAS `conversations/routes.py`, `tasks/routes.py`, `tasks/task_crud.py`, `users/routes.py` and `users/user_tool_functions.py`;
+- 3 task failure messages in MAS `tasks/routes.py` that add the exception text to the sentence the user sees ("The orchestrator could not route this request: ..." and "... could not hand this request to an agent: ...");
+- the `error` field of `POST /file` in the knowledge store (see [File upload](#file-upload)).
+
+Issue [#3](https://github.com/Horus-EIP/horus/issues/3) tracks the fix.
+
 ## User messages
 
-For us, a good message have to be short but clear and give a maximum of useful details to correct the problem. 
+A good message is short and clear, and gives the details needed to fix the problem.
 
-Here is a good error message :
+A good error message, from MAS (`_build_files_payload` in `src/services/mas/tasks/routes.py`):
 
 ```text
-The uploaded file is too large. Maximum allowed size: 10 MB.
+Inline file 'report.pdf' exceeds 2097152 bytes. Upload it to the knowledge store instead.
 ```
-```text
-A document named "report.pdf" already exists. Rename the file and try again.
-```
-If an action of the user is required, it's always important to mention it.
 
-In comparison, this an example of very bad error message: 
+If the user has to do something, say what.
+
+A bad error message, by comparison:
 ```text
 Something went wrong.
 ```
 
 ## Correlation ID and logs
 
-As we put an importance on having a clear error message, it's important to track all of the important informations that will describe the situation to be able to track the error but also reproduce it.
+To trace an error and reproduce it, we need to know what happened around it:
 
 ```text
 Request failed
@@ -269,11 +286,13 @@ status=500
 correlation_id=8c4f...
 ```
 
-Passwords, JWT tokens, API keys and document contents must never be logged. We have a clear respect of all of the personal informations. To understand from which user the error message provide, each request receives a correlation ID. It may be provided by the client through X-Request-ID or X-Correlation-ID, or generated by the server. It helps the team trace the request and investigate the error. It does not identify the user and must never be used as a credential.
+Passwords, JWTs, API keys and document content must never be logged. We respect personal data.
 
-## Checklist PR
+Each request gets a correlation ID. The client may send it in `X-Request-ID` or `X-Correlation-ID`; if it sends neither, the server generates one (a UUID). MAS (`CorrelationIDMiddleware` in `src/services/mas/core/correlation_middleware.py`) and the knowledge store (`app/core/middleware.py`) both read `X-Request-ID` first, then `X-Correlation-ID`, and return the ID in both headers on the response. The ID helps the team trace a request and investigate an error. It does not identify the user and must never be used as a credential.
 
-Here are the different messages that you could encouter during your experience.
+## PR checklist
+
+Check these points in every pull request that adds or changes a route:
 
 - [ ] Request body validated with Pydantic or equivalent
 - [ ] Authentication and authorization checked
