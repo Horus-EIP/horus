@@ -89,58 +89,59 @@ The sign-in details come from `SUPER_USER_USERNAME` and `SUPER_USER_PASSWORD` in
 
 ---
 
-## 5. Run 1: a tester on macOS, seminar of about 31/10/2026
+## 5. Run 1: a tester on macOS, seminar of 29/10/2026
 
-This is the first run. It was not a full timed run of the form above: the tester got stuck at the download and stopped. What is known is written here. Every `[TO FILL (Loup): ...]` is a fact only Loup has; none of them was guessed.
+This is the first run. It was not a full timed run of the form above: the tester got stuck at the download and stopped. What is known is written here; what was not recorded at the time says so.
 
 ### Who, when, where
 
 | | |
 |---|---|
-| Tester (name or pseudonym) | [TO FILL (Loup): tester name or pseudonym] |
-| Background (developer? Docker before?) | [TO FILL (Loup): background] |
-| Date | Around 31/10/2026 (a seminar). [TO FILL (Loup): exact date] |
-| Observer | [TO FILL (Loup): who watched, or "nobody, the tester tried alone"] |
-| Contributor Agreement signed, "Access only" ticked | [TO FILL (Loup): yes or no] |
-| ZIP or repository, and version | [TO FILL (Loup): ZIP or repository, the version or the release candidate they had] |
-| Prebuilt images or `--build-from-source` | [TO FILL (Loup): which] |
+| Tester (name or pseudonym) | An Epitech student in 5th year (not named) |
+| Background (developer? Docker before?) | A developer, outside the Horus team. Whether he had used Docker before: not recorded |
+| Date | 29/10/2026, at a seminar |
+| Observer | not recorded; Loup Marquez-Luttringer gave him the copy of the repository |
+| Contributor Agreement signed, "Access only" ticked | not recorded |
+| ZIP or repository, and version | The repository, handed over as a ZIP of the repository folder (not the release ZIP). Exact commit: not recorded |
+| Prebuilt images or `--build-from-source` | not recorded |
 
 ### Machine
 
 | | |
 |---|---|
-| OS and version | macOS. [TO FILL (Loup): macOS version] |
-| CPU | [TO FILL (Loup): Apple Silicon or Intel, which chip] |
-| RAM | [TO FILL (Loup): RAM] |
+| OS and version | macOS; version not recorded |
+| CPU | Apple Silicon, M2 (MacBook Pro) |
+| RAM | 16 GB |
 | GPU | None usable by Docker (no Mac can run the NVIDIA profiles; every Mac runs on the CPU, see the readme) |
-| Free disk before the install | [TO FILL (Loup): free disk] |
-| Docker and Docker Compose versions | [TO FILL (Loup): versions, or "Docker not yet installed"] |
-| Profile chosen by the installer | [TO FILL (Loup): the `profile:` line, if the tester got that far] |
+| Free disk before the install | not recorded |
+| Docker and Docker Compose versions | not recorded |
+| Profile chosen by the installer | not recorded |
 
 ### What happened
 
 | | |
 |---|---|
-| Time | [TO FILL (Loup): how long the tester tried, start to stop] |
-| Furthest step reached | The download (step 4 of the form: the container images and the language model). The tester did not get to step 5, the first start. [TO FILL (Loup): confirm, and say what the screen showed or how long the download ran] |
+| Time | 30 minutes to 1 hour, then he stopped |
+| Furthest step reached | The download (step 4 of the form: the container images and the language model). The tester did not get to step 5, the first start. At one point during the attempt the Mac crashed (see blocker 3). |
 | Result | Not installed. No sign-in, no document, no answer. |
 
 ### Blockers
 
 | # | Step | What happened | How it was solved | Did we help? | Issue |
 |---|---|---|---|---|---|
-| 1 | 4, the download | The tester installed on a Mac and got stuck downloading. The install they could use was the mock-only one (no AI model, small download), and that option was not ready yet. Without it, a Mac runs a CPU profile, which needs a language model download and 13.5 GiB of memory for Docker, and the installer stops on a machine under that. | The mock-only option is now in the release and the package: `--profile mock` (the `llm-mock` image is built and bundled; 3.0 GiB of memory, 12 GiB of disk, no model download). The readme did not say how to use it. | [TO FILL (Loup): what we said or did at the seminar, if anything] | [#82](https://github.com/Horus-EIP/horus/issues/82) |
-| 2 | Before step 3, the macOS start | The readme and the bundle only say "right-click, Open" for the START-HERE file, so there was no way to hand it the option `--profile mock`. | The readme now gives the macOS Terminal command, `bash START-HERE-macOS.command --profile mock`, with the prerequisites and the macOS notes. | [TO FILL (Loup): was this a blocker for this tester, or only a gap we found afterwards? Delete the row if it was only a gap] | [#82](https://github.com/Horus-EIP/horus/issues/82) |
+| 1 | 4, the download | The tester installed on a Mac and got stuck downloading. The install they could use was the mock-only one (no AI model, small download), and that option was not ready yet. Without it, a Mac runs a CPU profile, which needs a language model download and 13.5 GiB of memory for Docker, and the installer stops on a machine under that. | The mock-only option is now in the release and the package: `--profile mock` (the `llm-mock` image is built and bundled; 3.0 GiB of memory, 12 GiB of disk, no model download). The readme did not say how to use it. | No | [#82](https://github.com/Horus-EIP/horus/issues/82) |
+| 2 | Before step 3, the macOS start | The readme and the bundle only say "right-click, Open" for the START-HERE file, so there was no way to hand it the option `--profile mock`. | The readme now gives the macOS Terminal command, `bash START-HERE-macOS.command --profile mock`, with the prerequisites and the macOS notes. | No | [#82](https://github.com/Horus-EIP/horus/issues/82) |
+| 3 | During the attempt | At one point the Mac crashed. | Not solved on the day. The likely cause is memory: without the mock-only option a Mac runs a CPU profile, which asks Docker for 13.5 GiB, close to all of a 16 GB machine. The mock-only option needs 3.0 GiB. Not proven: no log was kept. | No | [#82](https://github.com/Horus-EIP/horus/issues/82) |
 
 ### Result
 
 - **Did they get a correct answer with its source without our help?** No. They did not get Horus running.
-- **Total time**, and the slowest step: [TO FILL (Loup): total time]. The slowest step was the download, where they got stuck.
+- **Total time**, and the slowest step: 30 minutes to 1 hour. The slowest step was the download, where they got stuck.
 - **What we changed afterwards:** issue [#82](https://github.com/Horus-EIP/horus/issues/82): the "Testers: install in mock AI mode only" section of `README.md` (prerequisites, the command for Windows, Linux and macOS, macOS notes). The mock-only option itself (`--profile mock`, `docs/mock-ai.md`) was already in the release.
-- **What the tester said** (two or three quotes, with their agreement): [TO FILL (Loup): quotes, only if the tester agrees]
+- **What the tester said** (two or three quotes, with their agreement): none recorded
 
 ### What is still open
 
-- The new readme steps have **not been run on a Mac**: the commands were checked against the installer and the START-HERE scripts in the repository, not on macOS. A second run with the mock-only option, on a Mac, with the full timed form above, is still to do: [TO FILL (Loup): who and when].
-- The tester's `install-log.txt` and `horus-profile.json`, if they exist: [TO FILL (Loup): kept or not; see "After the test", step 1].
-- Crediting the tester in [CONTRIBUTORS.md](../../CONTRIBUTORS.md) (step 4 of "After the test"): [TO FILL (Loup): did they agree?].
+- The new readme steps have **not been run on a Mac**: the commands were checked against the installer and the START-HERE scripts in the repository, not on macOS. A second run with the mock-only option, on a Mac, with the full timed form above, is still to do.
+- The tester's `install-log.txt` and `horus-profile.json`, if they exist: not kept.
+- Crediting the tester in [CONTRIBUTORS.md](../../CONTRIBUTORS.md) (step 4 of "After the test"): no; the tester is not named in CONTRIBUTORS.md.
