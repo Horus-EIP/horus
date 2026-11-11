@@ -94,7 +94,7 @@ On a pull request, a new push cancels the run still going for that pull request;
 
 ### What GitHub enforces
 
-> **Update, 11 November 2026, evening:** the repository was switched to private. On GitHub's free plan, rulesets are not enforced on private repositories, so the rules below are set up but not active. Until the organisation moves to a plan that enforces them, the team keeps them by hand, as before: no merge without an approval and a green CI. The choice of plan is on the team's agenda for 13/11.
+> **Update, 11 November 2026, evening:** the repository was switched to private. On GitHub's free plan, rulesets are not enforced on private repositories, so the rules below are set up but not active. Meanwhile the team keeps them by hand, as before: no merge without an approval and a green CI.
 
 Since 11 November 2026 a ruleset on `main` of `Horus-EIP/horus`, "Main: pull request, 1 approval, CI green", makes GitHub refuse a merge into `main` unless:
 
