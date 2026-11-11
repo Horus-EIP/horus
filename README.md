@@ -6,7 +6,7 @@
 
 Horus answers questions about your organisation's documents. It runs on your own machine in Docker: specialised AI agents search the documents you give it and answer from them, citing the documents they used. An installer picks a setup that fits your hardware, from an NVIDIA GPU down to a CPU-only machine.
 
-What Horus is not:
+What Horus is not: 
 
 - **Not a cloud service.** Nothing is hosted for you. Horus runs on your machine and your documents stay there. The install downloads the container images and the language model once.
 - **Not a general chatbot.** It is built to answer from the documents you give it.
