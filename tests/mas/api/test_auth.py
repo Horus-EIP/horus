@@ -58,7 +58,7 @@ class TestLogin:
         client = make_client(auth_router)
         r = client.post("/auth/token", data={"username": "u", "password": "bad"})
         assert r.status_code == 401
-        assert mock_checkpw.call_count == 2
+        mock_checkpw.assert_called_once_with(b"bad", b"hash")
 
 
 class TestRegister:
