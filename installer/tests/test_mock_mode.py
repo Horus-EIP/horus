@@ -296,10 +296,20 @@ class MockDisk(unittest.TestCase):
     def test_a_mock_install_with_enough_free_disk_goes_on(self):
         self.assertTrue(self.check(profiles.MOCK_FREE_GIB, profiles.MOCK_FREE_GIB, mock_install=True)["checked"])
 
-    def test_the_other_profiles_keep_their_message(self):
-        with self.assertRaises(InstallError) as caught:
-            self.check(10.0, 150.0, mock_install=False)
-        self.assertIn("for a CPU install", caught.exception.headline)
+    def test_disk_error_describes_the_selected_cpu_or_gpu_requirement(self):
+        for required in (150.0, 125.0):
+            with self.subTest(required=required):
+                with self.assertRaises(InstallError) as caught:
+                    self.check(10.0, required, mock_install=False)
+                self.assertEqual(caught.exception.code, preflight.EXIT_DISK_SPACE)
+                self.assertEqual(
+                    caught.exception.headline,
+                    f"Horus needs {required:.1f} GB free for this install. "
+                    f"Found 10.0 GB at {self.tmp}.",
+                )
+                self.assertIn(f"{required:.1f} GB is the measured peak", caught.exception.detail)
+                self.assertNotIn("On the GPU profile", caught.exception.fix)
+                self.assertIn("--skip-disk-check", caught.exception.fix)
 
     def test_the_install_checks_pass_the_mock_need_on_to_the_disk_check(self):
         with mock.patch.object(preflight, "check_disk") as disk, \
