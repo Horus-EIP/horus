@@ -5716,18 +5716,19 @@ Downloaded at install or build time, or by the services on first use.
   https://github.com/qdrant/fastembed
   embeddings in MAS and the knowledge store (section 1); its wheel ships LICENSE and NOTICE
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- libcom_err bundled
-  Licence: MIT (source: bundled in psycopg2-binary wheel (libcom_err.so))
+- libcom_err 1.42.9
+  Licence: MIT (source: bundled in psycopg2-binary 2.9.10 wheel (libcom_err.so; e2fsprogs 1.42.9))
   https://e2fsprogs.sourceforge.net/
   Common error description library
   Licence text (MIT): LICENSES/MIT.txt
-- libcupti bundled
-  Licence: LicenseRef-NVIDIA-CUDA-Toolkit-EULA (source: bundled in triton and torch (libcupti.so, libnvperf_host.so, libnvperf_target.so, libpcsamplingutil.so, libcheckpoint.so))
+  Its own licence file: LICENSES/components/native/libcom_err-1.42.9.txt
+- libcupti 2025.1.1 / 2026.2.0
+  Licence: LicenseRef-NVIDIA-CUDA-Toolkit-EULA (source: bundled in Triton 3.8.0 (libcupti.so.2025.1.1 and libcupti.so.2026.2.0))
   https://docs.nvidia.com/cuda/eula/index.html
-  NVIDIA CUPTI and Nsight profiling tools
+  NVIDIA CUPTI; torch does not bundle CUPTI
   Licence text (LicenseRef-NVIDIA-CUDA-Toolkit-EULA): LICENSES/LicenseRef-NVIDIA-CUDA-Toolkit-EULA.txt
-- libgomp 1
-  Licence: GPL-3.0-or-later WITH GCC-exception-3.1 (source: bundled in torch wheel (libgomp.so.1))
+- libgomp 8.5.0
+  Licence: GPL-3.0-or-later WITH GCC-exception-3.1 (source: bundled in torch 2.14.1 wheel (libgomp.so.1; GCC 8.5.0))
   https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html
   GCC OpenMP runtime
   Licence text (GPL-3.0-or-later WITH GCC-exception-3.1): LICENSES/GPL-3.0-or-later.txt, LICENSES/GCC-exception-3.1.txt
@@ -5736,23 +5737,31 @@ Downloaded at install or build time, or by the services on first use.
   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git
   LGPL-licensed shared library; the separate keyutils command-line tools are GPL-licensed
   Licence text (LGPL-2.1-or-later): LICENSES/LGPL-2.1-or-later.txt
-- libpcre bundled
-  Licence: BSD-3-Clause (source: bundled in psycopg2-binary wheel (libpcre.so))
+- libkrb5 1.15.1
+  Licence: MIT (source: bundled in psycopg2-binary 2.9.10 wheel (MIT Kerberos libraries))
+  https://web.mit.edu/kerberos/
+  MIT Kerberos libraries
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/native/libkrb5-1.15.1.txt
+- libpcre 8.32
+  Licence: BSD-3-Clause (source: bundled in psycopg2-binary 2.9.10 wheel (PCRE 8.32; libpcre.so))
   https://www.pcre.org/
   Perl-Compatible Regular Expressions
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
+  Its own licence file: LICENSES/components/native/libpcre-8.32.txt
 - libpq 5.16
   Licence: PostgreSQL (source: bundled in psycopg2-binary wheel (libpq.so.5.16))
   https://www.postgresql.org/about/licence/
   PostgreSQL client library
   Licence text (PostgreSQL): LICENSES/PostgreSQL.txt
-- libsasl2 bundled
-  Licence: BSD-3-Clause (source: bundled in psycopg2-binary wheel (libsasl2.so))
+- libsasl2 2.1.28
+  Licence: BSD-4-Clause (source: bundled in psycopg2-binary 2.9.10 wheel (Cyrus SASL 2.1.28; libsasl2.so))
   https://www.cyrusimap.org/sasl/
   Cyrus SASL library
-  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-- libselinux bundled
-  Licence: LicenseRef-Public-Domain (source: bundled in psycopg2-binary wheel (libselinux.so))
+  Licence text (BSD-4-Clause): LICENSES/BSD-4-Clause.txt
+  Its own licence file: LICENSES/components/native/libsasl2-2.1.28.txt
+- libselinux 2.5
+  Licence: LicenseRef-Public-Domain (source: bundled in psycopg2-binary 2.9.10 wheel (libselinux.so; CentOS 7 libselinux 2.5))
   https://github.com/SELinuxProject/selinux
   SELinux userland library
   Licence text (LicenseRef-Public-Domain): LICENSES/LicenseRef-Public-Domain.txt
@@ -5771,15 +5780,16 @@ Downloaded at install or build time, or by the services on first use.
   https://github.com/microsoft/onnxruntime
   runs the embedding models, through fastembed and chromadb (section 1); its wheel ships ThirdPartyNotices.txt
   Licence text (MIT): LICENSES/MIT.txt
-- openldap-kerberos-bundled bundled
-  Licence: OpenLDAP AND MIT (source: bundled in psycopg2-binary wheel (libldap, liblber, libkrb5, libgssapi_krb5, libk5crypto, libkrb5support))
+- openldap 2.6.3
+  Licence: OLDAP-2.8 (source: bundled in psycopg2-binary 2.9.10 wheel (libldap and liblber))
   https://www.openldap.org/software/release/license.html
-  OpenLDAP, MIT Kerberos, SASL, and PCRE dependencies
-  Licence text (OpenLDAP AND MIT): LICENSES/OpenLDAP.txt, LICENSES/MIT.txt
-- openssl-bundled 1.1
-  Licence: OpenSSL (source: bundled in psycopg2-binary wheel (libssl.so, libcrypto.so))
+  OpenLDAP libraries
+  Licence text (OLDAP-2.8): LICENSES/OLDAP-2.8.txt
+  Its own licence file: LICENSES/components/native/openldap-2.6.3.txt
+- openssl-bundled 1.1.1w
+  Licence: OpenSSL (source: bundled in psycopg2-binary 2.9.10 wheel (OpenSSL 1.1.1w; libssl.so, libcrypto.so))
   https://www.openssl.org/source/license-1.1.1.html
-  OpenSSL 1.1 libraries
+  OpenSSL libraries
   Licence text (OpenSSL): LICENSES/OpenSSL.txt
 - poppler-utils
   Licence: GPL-2.0 OR GPL-3.0 (source: licence inventory)
@@ -5791,6 +5801,11 @@ Downloaded at install or build time, or by the services on first use.
   https://github.com/tesseract-ocr/tesseract
   Debian package in the knowledge-store image; pytesseract runs it as a separate program
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- triton-nvidia-tools 3.8.0
+  Licence: LicenseRef-NVIDIA-CUDA-Toolkit-EULA (source: bundled in the Triton 3.8.0 wheel (ptxas, ptxas-blackwell, cuobjdump, nvdisasm, CUDA headers))
+  https://pypi.org/project/triton/3.8.0/
+  NVIDIA CUDA assembler, inspection tools and headers
+  Licence text (LicenseRef-NVIDIA-CUDA-Toolkit-EULA): LICENSES/LicenseRef-NVIDIA-CUDA-Toolkit-EULA.txt
 
 
 7. Source code of GPL and LGPL components
@@ -5799,9 +5814,9 @@ Our images, horus-mas, horus-agent, horus-knowledge-store, horus-web-client and
 horus-llm-mock, contain operating-system packages from Debian and Alpine Linux
 licensed under the GNU GPL or the GNU LGPL (7.1 and 7.2). They run as separate
 programs, or are system libraries that the Python and Node.js runtimes load;
-Horus's own code does not link them. LGPL-licensed dependencies are listed in
-7.3: psycopg2-binary, the prebuilt libvips that sharp loads, and the
-libkeyutils shared library bundled inside the psycopg2-binary wheel.
+Horus's own code does not link them. GPL- and LGPL-licensed dependencies are
+listed in 7.3: libgomp, psycopg2-binary, the prebuilt libvips that sharp loads,
+and the libkeyutils shared library bundled inside the psycopg2-binary wheel.
 
 Where the source is:
 
@@ -5812,9 +5827,9 @@ Where the source is:
   each package, in https://gitlab.alpinelinux.org/alpine/aports, and the
   upstream archives it names, mirrored at
   https://distfiles.alpinelinux.org/distfiles/.
-- psycopg2-binary: its source distribution on PyPI; sharp's libvips: its
-  package on npm; and libkeyutils: the exact upstream keyutils source archive.
-  7.3 gives the links.
+- libgomp: the GCC source archive; psycopg2-binary: its source distribution on
+  PyPI; sharp's libvips: its package on npm; and libkeyutils: the exact
+  upstream keyutils source archive. 7.3 gives the links.
 
 Written offer:
 
@@ -6149,13 +6164,16 @@ file in /usr/share/doc/<package>/.
   Licence: GPL-2.0-only. Images: web-client.
 
 
-7.3 LGPL libraries among our dependencies
+7.3 GPL and LGPL libraries
 
 - @img/sharp-libvips-linuxmusl-x64 1.2.4 (web client)
   Licence: LGPL-3.0-or-later. Source:
   https://www.npmjs.com/package/@img/sharp-libvips-linuxmusl-x64/v/1.2.4, whose
   versions.json names the libvips release; its source is at
   https://github.com/libvips/libvips/releases
+- libgomp 8.5.0 (bundled native library)
+  Licence: GPL-3.0-or-later WITH GCC-exception-3.1. Source:
+  https://ftp.gnu.org/gnu/gcc/gcc-8.5.0/gcc-8.5.0.tar.xz
 - libkeyutils 1.5.8 (bundled native library)
   Licence: LGPL-2.1-or-later. Source:
   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.5.8.tar.gz

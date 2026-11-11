@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import fnmatch
+import io
 import json
 import re
 import shutil
@@ -466,12 +467,25 @@ def model_entries(components: dict, report: Report) -> list[Entry]:
     ]
 
 
-def component_entries(components: dict) -> list[Entry]:
-    return [
-        Entry(name, info.get("version", ""), info["licence"], info["url"], info["source"],
-              info.get("note", ""), info.get("spdx", ""))
-        for name, info in sorted((components.get("components") or {}).items())
-    ]
+def component_entries(components: dict, records: dict, report: Report) -> list[Entry]:
+    entries = []
+    for name, info in sorted((components.get("components") or {}).items()):
+        version = info.get("version", "")
+        record = records.get("components", {}).get(key_of(name, version), {})
+        if info.get("licence_file_url") and not record:
+            report.add(f"components: {name} {version} has no licence file recorded; run --refresh files")
+        entries.append(Entry(
+            name,
+            version,
+            info["licence"],
+            info["url"],
+            info["source"],
+            info.get("note", ""),
+            info.get("spdx", ""),
+            tuple(record.get("copies", [])),
+            tuple(record.get("notices", [])),
+        ))
+    return entries
 
 
 def key_of(name: str, version: str) -> str:
@@ -605,6 +619,7 @@ def refresh_files(report: Report) -> None:
                 continue
             shipped[f"{ecosystem} {key}"] = licences
             records[ecosystem][key] = record
+    records["components"] = refresh_component_files(components, report)
     write_licence_texts(components, records, shipped, report)
     FILES_DATA.write_text(json.dumps({
         "how": ("Licence and NOTICE files read from each component's own distribution: the wheel on PyPI "
@@ -612,10 +627,80 @@ def refresh_files(report: Report) -> None:
                 "node_modules or the npm tarball named in package-lock.json for the web client, the cargo "
                 "registry for the desktop app. When a component whose licence carries a copyright line "
                 "ships no licence file, the licence file of its repository is used, and the file says so. "
+                "Native component licence files are fetched from the versioned source URLs in components.yaml. "
                 f"Licence texts from the SPDX licence list {licence_files.SPDX_LIST_VERSION}."),
         "spdx_list": licence_files.SPDX_LIST_VERSION,
         **records,
     }, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def refresh_component_files(components: dict, report: Report) -> dict[str, dict]:
+    records = {}
+    for name, info in sorted((components.get("components") or {}).items()):
+        url_template = info.get("licence_file_url") or info.get("licence_file_archive_url")
+        if not url_template:
+            continue
+        version = info.get("version", "")
+        try:
+            url, data = native_component_licence_text(info, version)
+            if not data.strip():
+                raise ValueError(f"{url} returned an empty licence file")
+            copies = write_files(
+                COMPONENT_LICENCES / "native",
+                f"{licence_files.safe_name(name)}-{version}",
+                {url.rsplit("/", 1)[-1]: data},
+            )
+        except (OSError, ValueError, UnicodeError, tarfile.TarError) as error:
+            report.add(f"components: {name} {version}: cannot read its licence file: {error}")
+            continue
+        records[key_of(name, version)] = {
+            "spdx": info.get("spdx", ""),
+            "from": url,
+            "copies": copies,
+            "notices": [],
+        }
+    return records
+
+
+def native_licence_text(url: str, extract: str) -> bytes:
+    return native_licence_text_from_bytes(
+        url,
+        licence_files.fetch(url, timeout=60),
+        extract,
+    )
+
+
+def native_component_licence_text(info: dict, version: str) -> tuple[str, bytes]:
+    archive_url = info.get("licence_file_archive_url")
+    if not archive_url:
+        url = info["licence_file_url"].format(version=version)
+        return url, native_licence_text(url, info.get("licence_file_extract", "text"))
+    url = archive_url.format(version=version)
+    member_name = info["licence_file_member"]
+    with tarfile.open(fileobj=io.BytesIO(licence_files.fetch(url, timeout=120)), mode="r:*") as archive:
+        matches = [member for member in archive.getmembers()
+                   if member.isfile() and member.name.rsplit("/", 1)[-1] == member_name]
+        if len(matches) != 1:
+            raise ValueError(f"{url} has {len(matches)} files named {member_name}")
+        source = archive.extractfile(matches[0])
+        if source is None:
+            raise ValueError(f"{url} could not read {member_name}")
+        data = source.read()
+    return url, native_licence_text_from_bytes(url, data, info.get("licence_file_extract", "text"))
+
+
+def native_licence_text_from_bytes(url: str, data: bytes, extract: str) -> bytes:
+    if extract == "text":
+        return licence_files.text_of(data)
+    if extract == "c-comment":
+        match = re.match(rb"\s*/\*(.*?)\*/", data, re.DOTALL)
+        if not match:
+            raise ValueError(f"{url} does not start with a C licence comment")
+        lines = []
+        for line in match.group(1).decode("utf-8").splitlines():
+            lines.append(re.sub(r"^\s*\* ?", "", line).rstrip())
+        return ("\n".join(lines).strip() + "\n").encode("utf-8")
+    raise ValueError(f"unsupported native licence extraction {extract!r}")
 
 
 def component_record(ecosystem: str, item: dict, override: dict, aliases: dict, ids: tuple[set, set],
@@ -744,6 +829,11 @@ def check_licence_files(components: dict, records: dict, report: Report) -> None
                 referenced.add(path)
                 if not (REPO / path).is_file():
                     report.add(f"{ecosystem}: {key}: {path} is missing; run --refresh files")
+    for key, record in records.get("components", {}).items():
+        for path in record["copies"] + record["notices"]:
+            referenced.add(path)
+            if not (REPO / path).is_file():
+                report.add(f"components: {key}: {path} is missing; run --refresh files")
     for expression in sorted(expressions_in_use(components, records)):
         licences, exceptions = licence_files.split_expression(expression)
         for identifier in licences + exceptions:
@@ -938,9 +1028,9 @@ def offer_section(
         "Our images, horus-mas, horus-agent, horus-knowledge-store, horus-web-client and horus-llm-mock, "
         "contain operating-system packages from Debian and Alpine Linux licensed under the GNU GPL or the GNU LGPL "
         "(7.1 and 7.2). They run as separate programs, or are system libraries that the Python and Node.js "
-        "runtimes load; Horus's own code does not link them. LGPL-licensed dependencies are listed in 7.3: "
-        "psycopg2-binary, the prebuilt libvips that sharp loads, and the libkeyutils shared library bundled "
-        "inside the psycopg2-binary wheel.")
+        "runtimes load; Horus's own code does not link them. GPL- and LGPL-licensed dependencies are listed "
+        "in 7.3: libgomp, psycopg2-binary, the prebuilt libvips that sharp loads, and the libkeyutils shared "
+        "library bundled inside the psycopg2-binary wheel.")
     out += ["Where the source is:", ""]
     for item in (
         "Debian packages: the source package of each version listed below (.dsc, original and Debian "
@@ -948,8 +1038,8 @@ def offer_section(
         "Alpine packages: the build recipe and patches at the aports commit listed for each package, in "
         "https://gitlab.alpinelinux.org/alpine/aports, and the upstream archives it names, mirrored at "
         "https://distfiles.alpinelinux.org/distfiles/.",
-        "psycopg2-binary: its source distribution on PyPI; sharp's libvips: its package on npm; and libkeyutils: "
-        "the exact upstream keyutils source archive. 7.3 gives the links.",
+        "libgomp: the GCC source archive; psycopg2-binary: its source distribution on PyPI; sharp's libvips: "
+        "its package on npm; and libkeyutils: the exact upstream keyutils source archive. 7.3 gives the links.",
     ):
         wrapped = textwrap.wrap(item, 77, break_on_hyphens=False, break_long_words=False)
         out += [f"- {wrapped[0]}"] + [f"  {line}" for line in wrapped[1:]]
@@ -974,7 +1064,7 @@ def offer_section(
     out += system_lines(images, "debian")
     out += ["", "", f"7.2 Alpine packages ({', '.join(systems['alpine'])})", ""]
     out += system_lines(images, "alpine")
-    out += ["", "", "7.3 LGPL libraries among our dependencies", ""]
+    out += ["", "", "7.3 GPL and LGPL libraries", ""]
     out += library_lines(python, web, components)
     return out
 
@@ -991,7 +1081,7 @@ def render(report: Report) -> str:
     rust = attach_files("rust", rust_entries(report), records, report)
     images = entries_with_spdx(image_entries(components, report), "images", report)
     models = entries_with_spdx(model_entries(components, report), "models", report)
-    others = entries_with_spdx(component_entries(components), "components", report)
+    others = entries_with_spdx(component_entries(components, records, report), "components", report)
     system = system_data()
     check_system(system, report)
     check_licence_files(components, records, report)
