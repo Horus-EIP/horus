@@ -271,19 +271,14 @@ curl -X POST http://localhost:8000/users \
 **Python** (Direct database):
 
 ```python
-import hashlib
-import bcrypt
-
+from auth.passwords import hash_credential
 from db.models import Users
 from sqlalchemy.orm import Session
-
-def _bcrypt_input(password: str) -> bytes:
-    return hashlib.sha256(password.encode("utf-8")).hexdigest().encode("ascii")
 
 def create_user(db: Session, username: str, password: str, role: str = "user"):
     user = Users(
         username=username,
-        hashed_password=bcrypt.hashpw(_bcrypt_input(password), bcrypt.gensalt()),
+        hashed_password=hash_credential(password),
         role=role
     )
     db.add(user)
@@ -590,16 +585,15 @@ This document provides a security assessment of the Horus Multi-Agent System, co
 
 #### 1.2 Strengths
 
-1. **Password Hashing:** SHA-256-prehashing passwords before bcrypt, then verifying with bcrypt. Existing raw-password bcrypt hashes are also verified; after a successful login they are replaced with the current pre-hashed format. Agent API keys follow the same migration on their first successful check.
+1. **Password Hashing:** bcrypt hashes the first 72 UTF-8 bytes of a password or agent API key, matching legacy Passlib bcrypt hashes. Bytes after that limit do not affect authentication; choose credentials whose entropy is within the first 72 bytes. Verification does not rewrite existing hashes.
    ```python
-   import bcrypt
-   import hashlib
+   from auth.passwords import verify_credential
 
-   bcrypt.checkpw(
-       hashlib.sha256(password.encode("utf-8")).hexdigest().encode("ascii"),
-       stored_hash,
-   )
+   verify_credential(password, stored_hash)
    ```
+   Agent API keys are checked against the database on every request rather than cached, so a completed rotation is not undone by an in-flight verification. This adds a bcrypt check and database lookup to each agent request.
+
+   If a deployment used the unmerged SHA-256-prehash variant of B-68, credentials created or rewritten by that variant must be reset or regenerated. Its hashes cannot be distinguished safely from ordinary bcrypt hashes.
 
 2. **JWT Tokens:** Industry-standard token format
    ```python
@@ -690,7 +684,7 @@ See the [Role-Permission Matrix](#role-permission-matrix) above for the complete
 |-----------|---------|------------|
 | Passwords | PostgreSQL | bcrypt hashed |
 | JWT Tokens | Client-side | Signed, expiring |
-| API Keys | PostgreSQL | bcrypt hashed; legacy hashes are upgraded after a successful check |
+| API Keys | PostgreSQL | bcrypt hashed |
 | User Data | PostgreSQL | No encryption |
 | Documents | ChromaDB | No encryption |
 

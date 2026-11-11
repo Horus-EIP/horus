@@ -1,6 +1,6 @@
 import sys
 
-from auth.passwords import hash_credential, verify_and_upgrade_credential
+from auth.passwords import hash_credential, verify_credential
 from auth.permissions import Role
 from core.config import settings
 from core.hybrid_logging import log_user_action
@@ -31,11 +31,7 @@ def usable_password(password: str | None) -> bool:
 def has_password(user: Users, password: str | None) -> bool:
     if password is None:
         return False
-    try:
-        valid, _ = verify_and_upgrade_credential(password, user.hashed_password)
-        return valid
-    except (TypeError, ValueError):
-        return False
+    return verify_credential(password, user.hashed_password)
 
 
 def create_admin(db, username: str, password: str) -> str:

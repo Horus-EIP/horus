@@ -52,7 +52,8 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 
 ### Changed
 
-- MAS password and agent API-key hashing use `bcrypt` directly instead of Passlib; inputs are SHA-256-prehashed before bcrypt so long credentials fit bcrypt's 72-byte input limit (B-68, bde3f07). Existing raw-password bcrypt hashes are accepted and transparently re-hashed after a successful login or agent-key check. The MAS and agent locks and generated licence notices are refreshed.
+- MAS password and agent API-key hashing use `bcrypt` directly instead of Passlib, preserving compatibility with existing bcrypt hashes by using the first 72 UTF-8 bytes (B-68, bde3f07). Authentication does not rewrite stored hashes. The MAS and agent locks and generated licence notices are refreshed.
+- Agent API-key authentication no longer caches successful checks, preventing an in-flight check from recaching a key after rotation; each request performs a database lookup and bcrypt verification.
 
 ### Fixed
 
