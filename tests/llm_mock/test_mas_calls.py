@@ -1,12 +1,13 @@
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import jsonschema
 import pytest
 import yaml
 from clients import ROSTER, mas_prompts, route_body, text_body
 
-from llm_mock.mas_calls import SMALL_TALK_REPLY
+from llm_mock.mas_calls import SMALL_TALK_REPLY, domains_in
 
 PROMPTS = mas_prompts()
 NAMES = {name for _, name, _, _ in ROSTER}
@@ -27,9 +28,7 @@ GREETINGS = ("Hello!", "hi there", "Thanks!", "Thank you very much", "good morni
 
 def route(server, question, roster=ROSTER):
     body = route_body(question, roster)
-    
-    schema = body.get("response_format", {}).get("json_schema", {}).get("schema", {})
-            
+    schema = body["response_format"]["json_schema"]["schema"]
     reply = json.loads(server.content(body, "task_route"))
     jsonschema.validate(reply, schema)
     return reply
@@ -58,11 +57,63 @@ def test_one_domain_goes_to_its_agent(server, question, agent):
     assert route(server, question) == {"route": "SINGLE_AGENT", "agent": agent}
 
 
+@pytest.mark.parametrize("question, agent", [
+    ("When are salaries reviewed?", "HR-Assistant"),
+    ("Who approves a purchase?", "Finance-Analyst"),
+    ("Does my account require authentication?", "Compliance-Officer"),
+    ("Find references in the knowledge base.", "Researcher"),
+    ("When is the amount on an invoice payable?", "Finance-Analyst"),
+    ("What is the retention period for records?", "Compliance-Officer"),
+    ("How should sensitive data be handled?", "Compliance-Officer"),
+    ("Who approves an exception to a control?", "Compliance-Officer"),
+    ("What is the performance review process?", "HR-Assistant"),
+    ("Summarize findings across these reports.", "Researcher"),
+    ("Do these documents contain conflicting claims, and where?", "Researcher"),
+])
+def test_routes_general_domain_vocabulary(server, question, agent):
+    assert route(server, question) == {"route": "SINGLE_AGENT", "agent": agent}
+
+
+@pytest.mark.parametrize("question", [
+    "Which dates are in this document?",
+    "Summarize this document.",
+    "Who is this document intended for?",
+    "What questions does this document leave unanswered?",
+])
+def test_single_document_questions_are_not_research_requests(server, question):
+    roster = tuple(
+        (agent_id, name, description + " document research" if name == "Researcher" else description, kind)
+        for agent_id, name, description, kind in ROSTER
+    )
+    assert route(server, question, roster) == {"route": "SINGLE_AGENT", "agent": "General-Assistant"}
+
+
+@pytest.mark.parametrize("question", [
+    "Which documents mention the contract?",
+    "Where in our documents is the contract mentioned?",
+    "List the sources for the contract.",
+])
+def test_research_requests_are_routed_to_researcher(server, question):
+    assert route(server, question) == {"route": "SINGLE_AGENT", "agent": "Researcher"}
+
+
+@pytest.mark.parametrize("word, domain", [
+    ("financials", "finance"),
+    ("processing", "compliance"),
+    ("restricted", "compliance"),
+    ("salaries", "hr"),
+])
+def test_domain_keywords_and_questions_use_the_same_stemming(word, domain):
+    assert domain in domains_in(word)
+
+
 @pytest.mark.parametrize("question, first", [
     ("Compare our Q4 spend against what the expense policy allows and flag anything out of policy.",
      "Finance-Analyst"),
     ("Review the Q4 financials and the GDPR audit findings", "Finance-Analyst"),
     ("How does Q4 revenue stack up versus the 2024 figures?", "Finance-Analyst"),
+    ("Assess the financial forecast alongside security requirements.", "Finance-Analyst"),
+    ("How do compliance obligations relate to the quarterly budget?", "Compliance-Officer"),
 ])
 def test_two_domains_or_a_comparison_are_a_complex_task(server, question, first):
     assert route(server, question) == {"route": "COMPLEX_TASK", "agent": first}
@@ -82,6 +133,12 @@ def test_a_route_schema_of_another_shape_still_gets_valid_json(server):
     jsonschema.validate(json.loads(server.content(body)), schema)
 
 
+def test_route_requires_the_schema_in_the_request(server):
+    with patch(__name__ + ".route_body", return_value={"response_format": {}}):
+        with pytest.raises(KeyError):
+            route(server, "A question")
+
+
 @pytest.mark.parametrize("greeting", GREETINGS)
 def test_greetings_are_answered_directly(server, greeting):
     reply = intent(server, greeting)
@@ -96,6 +153,50 @@ def test_a_factual_question_is_never_answered_directly(server, question):
     assert reply["final_answer"] == ""
     assert reply["agent_name"] in NAMES
     assert reply["rewritten_input"] == question
+
+
+@pytest.mark.parametrize("question", [
+    "What % of revenue came from cloud?",
+    "What was the root cause of the P1 incident?",
+    "Budget for 2024-2025",
+    "What is the power consumption of the office?",
+    "What was revenue minus expenses?",
+    "How does 2 + 2 affect the forecast?",
+    "Calculate 2 + 2 and show the revenue forecast",
+    "What is (3 + 4",
+    "Calculate balance * 2",
+])
+def test_document_questions_with_math_terms_are_not_direct(server, question):
+    reply = intent(server, question)
+    assert reply["classification"] != "DIRECT_ANSWER"
+    assert reply["final_answer"] == ""
+
+
+@pytest.mark.parametrize("question", [
+    "what is 2 plus 2?",
+    "3 times 4",
+    "8 - 3",
+    "calculate 12 / 3",
+    "5 * 2",
+    "10 % 3",
+    "compute 6 * (2 + 5)",
+    "how much is 64 divided by 8?",
+    "what's 15% of 200",
+    "square root of 81",
+    "2 to the power of 5",
+    "2,000 - 800 =",
+])
+def test_complete_arithmetic_expressions_are_direct(server, question):
+    assert intent(server, question)["classification"] == "DIRECT_ANSWER"
+
+
+@pytest.mark.parametrize("greeting", [
+    "Hello, how's it going?",
+    "Okay, goodbye!",
+    "Thanks, that is all for now.",
+])
+def test_complete_conversational_clauses_are_direct(server, greeting):
+    assert intent(server, greeting)["classification"] == "DIRECT_ANSWER"
 
 
 def test_the_intent_call_names_the_agent_and_the_route(server):
@@ -192,7 +293,8 @@ def test_router_accuracy_on_testset(server):
     with open(testset_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
-    items = data.get("items", [])
+    items = data["items"]
+    assert items, "Router test set is empty"
     correct = 0
     total = len(items)
 
@@ -201,18 +303,15 @@ def test_router_accuracy_on_testset(server):
         expected_route = item["route"]
         expected_agents = item.get("agents", [])
 
-        reply = route(server, question)
-        predicted_route = reply["route"]
-        predicted_agent = reply["agent"]
-
         if expected_route == "DIRECT_ANSWER":
-            route_ok = (predicted_route == "SINGLE_AGENT")
-            agent_ok = (predicted_agent == "General-Assistant")
+            route_ok = intent(server, question)["classification"] == "DIRECT_ANSWER"
+            agent_ok = True
         else:
-            route_ok = (predicted_route == expected_route)
+            reply = route(server, question)
+            route_ok = (reply["route"] == expected_route)
             agent_ok = True
             if expected_agents:
-                agent_ok = (predicted_agent in expected_agents)
+                agent_ok = (reply["agent"] in expected_agents)
 
         if route_ok and agent_ok:
             correct += 1
@@ -221,14 +320,15 @@ def test_router_accuracy_on_testset(server):
     assert accuracy >= 0.90, f"Current accuracy : {accuracy * 100:.1f}% (required threshold : 90%)"
 
 
-def test_router_accuracy_on_holdout(server):
+def test_router_accuracy_on_development_set(server):
     holdout_path = Path(__file__).parents[2] / "tests" / "mas" / "data" / "router_holdout.yaml"
-    assert holdout_path.exists(), "Holdout dataset missing! Required to validate accuracy (B-138)."
+    assert holdout_path.exists(), "Router development dataset missing."
         
     with open(holdout_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
-    items = data.get("items", [])
+    items = data["items"]
+    assert items, "Router development set is empty"
     correct = 0
     total = len(items)
 
@@ -236,21 +336,18 @@ def test_router_accuracy_on_holdout(server):
         expected_route = item["route"]
         expected_agents = item.get("agents", [])
 
-        reply = route(server, item["question"])
-        predicted_route = reply["route"]
-        predicted_agent = reply["agent"]
-
         if expected_route == "DIRECT_ANSWER":
-            route_ok = (predicted_route == "SINGLE_AGENT")
-            agent_ok = (predicted_agent == "General-Assistant")
+            route_ok = intent(server, item["question"])["classification"] == "DIRECT_ANSWER"
+            agent_ok = True
         else:
-            route_ok = (predicted_route == expected_route)
+            reply = route(server, item["question"])
+            route_ok = (reply["route"] == expected_route)
             agent_ok = True
             if expected_agents:
-                agent_ok = (predicted_agent in expected_agents)
+                agent_ok = (reply["agent"] in expected_agents)
 
         if route_ok and agent_ok:
             correct += 1
 
     accuracy = correct / total if total > 0 else 0
-    assert accuracy >= 0.90, f"Holdout accuracy : {accuracy * 100:.1f}% (required threshold : 90%)"
+    assert accuracy >= 0.90, f"Development-set accuracy : {accuracy * 100:.1f}% (required threshold : 90%)"

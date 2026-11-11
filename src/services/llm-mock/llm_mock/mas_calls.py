@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from llm_mock.call import Call
 from llm_mock.schemas import dumps, example
 from llm_mock.settings import Settings
-from llm_mock.words import plain_words, word_set, words
+from llm_mock.words import plain_words, stem, word_set, words
 
 SMALL_TALK_REPLY = "Hello! Horus is running in mock AI mode."
 SMALL_TALK = re.compile(
@@ -13,10 +13,39 @@ SMALL_TALK = re.compile(
     r"( (so|very) much)?|many thanks|cheers|bye|goodbye|see you( later| soon)?"
     r"|how are you( doing)?( today)?)( there| horus| everyone| all)?|what can you do\?"
 )
+CONVERSATIONAL_GREETING = re.compile(
+    r"(?:hi|hello|hey|hiya|good (?:morning|afternoon|evening|day|night))"
+    r"(?: (?:there|horus|everyone|all|to you|how(?:'s| is) it going))*"
+    r"(?: what can you do)?[.!?]*",
+    re.IGNORECASE,
+)
 COMPARISON_WORDS = frozenset(
     {"compare", "compared", "comparing", "comparison", "versus", "vs", "against"}
 )
-MATH_WORDS = frozenset({"divided", "divide", "square", "root", "power", "multiply", "multiplied", "minus", "math"})
+ARITHMETIC_LEAD = re.compile(
+    r"^(?:(?:can|could) you )?(?:please )?"
+    r"(?:what is|what's|how much is|calculate|compute|evaluate|solve|work out)\s+",
+)
+ARITHMETIC_WORDS = re.compile(
+    r"\b(multiplied by|divided by|to the power of|plus|minus|times|modulo|mod)\b",
+)
+ARITHMETIC_OPERATORS = {
+    "multiplied by": "*",
+    "divided by": "/",
+    "to the power of": "**",
+    "plus": "+",
+    "minus": "-",
+    "times": "*",
+    "modulo": "%",
+    "mod": "%",
+}
+SQUARE_ROOT = re.compile(
+    r"\b(?:the\s+)?square\s+root\s+of\s+(\d+(?:\.\d+)?)\b"
+)
+NUMBER_GROUPS = re.compile(r"(?<![\d,])\d{1,3}(?:,\d{3})+(?![\d,])")
+ADDITIONAL_SMALL_TALK = re.compile(
+    r"(?:ok(?:ay)?|nice to meet you|(?:that(?:'s| is) all)(?: for (?:now|today))?)",
+)
 STOP_WORDS = frozenset({
     "the", "a", "an", "is", "are", "was", "were", "and", "or", "but", "in", "on",
     "at", "to", "for", "of", "with", "by", "about", "as", "this", "that", "it",
@@ -28,67 +57,68 @@ STOP_WORDS = frozenset({
 DOMAINS = {
     "finance": frozenset(
         {
-            "revenue", "revenues", "profit", "profits", "margin", "margins", "earning", "earnings", "earn",
-            "income", "incomes", "ebitda", "budget", "budgets", "financial", "financials", "finance", "finances",
-            "quarter", "quarterly", "quarters", "q1", "q2", "q3", "q4", "sale", "sales", "spend", "spending",
-            "spent", "cost", "costs", "cash", "forecast", "forecasts", "segment", "segments", "fiscal", "opex",
-            "payroll", "growth", "operating", "net", "contract", "contracts", "ticker", "tickers", "licensing",
-            "value", "values", "report", "reports", "stock", "stocks", "asset", "assets",
-            "management", "technology", "cloud", "rate", "rates", "results", "exceed", "exceeds", "period"
+            "revenue", "profit", "margin", "earning", "income", "ebitda", "budget", "financial",
+            "finance", "quarter", "quarterly", "q1", "q2", "q3", "q4", "sale", "spend", "spent",
+            "cost", "cash", "forecast", "segment", "fiscal", "opex", "payroll",
+            "statement", "infrastructure", "purchase", "airfare",
         }
     ),
     "hr": frozenset(
         {
-            "hr", "leave", "leaves", "vacation", "vacations", "holiday", "holidays", "benefit", "benefits",
-            "handbook", "handbooks", "employee", "employees", "remote", "onboard", "onboarding", "onboarded",
-            "pto", "conduct", "conducts", "parental", "sick", "recruit", "recruiting", "salary", "salaries",
-            "overtime", "probation", "staff", "workplace", "harassment", "working", "work", "hours", "hour", "office",
-            "retirement", "notice", "notices", "grievance", "grievances", "dog", "dogs", "pay", "manager",
-            "managers", "director", "directors", "days", "policy", "policies", "collaboration", "window",
-            "dependents", "insurance", "premium", "premiums", "service", "base", "senior", "year", "years",
-            "daily", "standard"
+            "hr", "leave", "vacation", "holiday", "benefit", "handbook", "employee", "remote",
+            "onboard", "pto", "conduct", "parental", "sick", "recruit", "salary", "overtime",
+            "probation", "staff", "workplace", "harassment", "office", "hour", "pension",
+            "bonus", "bonuse", "pay", "insurance", "grievance", "resign", "home",
         }
     ),
     "compliance": frozenset(
         {
-            "compliance", "sox", "gdpr", "mica", "finra", "audit", "audits", "regulatory", "regulator", "regulators",
-            "regulation", "regulations", "aml", "kyc", "sanction", "sanctions", "protection", "protections", "access",
-            "breach", "breaches", "processing", "ropa", "suspicious", "activity", "activities", "simulations", "simulation",
-            "insider", "classification", "classifications", "password", "passwords", "mfa", "factor", "factors",
-            "incident", "incidents", "encryption", "logs", "phishing", "phish", "security", "dpo", "subject", "request",
-            "requests", "transactions", "diligence", "trading", "trade", "trades", "mitigation", "privacy", "sms",
-            "revoked", "terminated", "p1", "p2", "p3", "restricted", "pre", "approve", "approves",
-            "clear", "executive", "detection", "blocked", "reuse", "flag", "flagged", "tests", "test",
-            "soc", "type", "ii", "controls", "control", "officer", "records", "record", "rules", "rule",
-            "levels", "characters", "privileged", "account", "accounts", "administrator", "reported", "address",
-            "email", "organises", "organizes", "organise", "organize"
+            "compliance", "sox", "gdpr", "mica", "finra", "audit", "regulatory", "regulation",
+            "aml", "kyc", "sanction", "diligence", "transaction", "confidential", "protection",
+            "processing", "restricted",
+        }
+    ),
+    "it_security": frozenset(
+        {
+            "password", "security", "mfa", "encryption", "phish", "incident", "vpn",
+            "classification", "breach", "malware", "access", "laptop", "device",
+            "authentication", "authenticator",
         }
     ),
     "expenses": frozenset(
         {
-            "expense", "expenses", "reimbursement", "reimbursements", "reimburse", "hotel", "hotels", "travel",
-            "travels", "diem", "meal", "meals", "mileage", "receipt", "receipts", "allowance", "allowances",
-            "plane", "planes", "business", "trip", "trips", "claim", "claims", "alcohol", "corporate", "card",
-            "cards", "ticket", "tickets", "limit", "limits", "cap", "caps", "domestic", "class", "nightly", "night",
-            "car", "drive", "bank", "approved"
-        }
-    ),
-    "research": frozenset(
-        {
-            "cite", "citations", "citation", "all", "files", "every", "document", "documents", "knowledge", "across", "sources",
-            "source", "summary", "summaries", "summarise", "summarize", "store", "stores", "passages", "passage", "published",
-            "base", "bases", "list", "lists", "collect", "look", "appears", "everything", "references", "search",
-            "find", "deadline", "deadlines", "related"
+            "expense", "reimbursement", "reimburse", "hotel", "travel", "diem", "meal",
+            "mileage", "receipt", "allowance", "corporate", "flight", "fly",
         }
     ),
 }
+DOMAIN_WORDS = {domain: frozenset(stem(word) for word in keywords) for domain, keywords in DOMAINS.items()}
+DOMAIN_PRIORITY = {"it_security": 0, "compliance": 1, "expenses": 2, "finance": 3, "hr": 4}
+RESEARCH_REQUEST = re.compile(
+    r"\b(?:sources?|citations?|passages?|quotes?|references?|knowledge (?:base|store)|"
+    r"document collection|(?:all|every|across)\b.{0,30}\b(?:files?|documents?|policies)|"
+    r"which\s+(?:files?|documents?|policies)|"
+    r"where\b.{0,30}\b(?:our|the)\s+(?:files?|documents?|policies))\b",
+    re.IGNORECASE,
+)
+RESEARCH_SYNTHESIS = re.compile(
+    r"\b(?:across\b.{0,60}\b(?:reports?|papers?|materials?|documents?)|"
+    r"(?:reports?|papers?|materials?|documents?)\b.{0,60}\bacross|"
+    r"(?:these|those|multiple|several)\s+documents?\b.{0,60}\b(?:claims?|conflicts?))\b",
+    re.IGNORECASE,
+)
+DOMAIN_RELATION = re.compile(
+    r"\b(?:alongside|depend(?:s|ing)? on|relat(?:e|es|ing)\b.{1,100}\bto)\b",
+    re.IGNORECASE,
+)
+UNANSWERED_QUESTIONS = re.compile(r"\bleaves?\s+unanswered\b", re.IGNORECASE)
 
 DOMAIN_HINTS = {
-    "finance": frozenset({"finance"}),
+    "finance": frozenset({"finance", "financial"}),
     "hr": frozenset({"hr", "human", "handbook"}),
-    "compliance": frozenset({"compliance", "security"}),
-    "expenses": frozenset({"finance", "hr"}),
-    "research": frozenset({"research", "researcher"}),
+    "compliance": frozenset({"compliance"}),
+    "it_security": frozenset({"security"}),
+    "expenses": frozenset({"expense"}),
 }
 
 ROSTER_LINE = re.compile(r"^[-\s]*(?P<name>[a-zA-Z0-9_-]+)(?:: (?P<description>.*))?$")
@@ -149,12 +179,24 @@ def roster_from(system: str, line_pattern: re.Pattern = ROSTER_LINE) -> list[Age
 
 def domains_in(question: str) -> list[str]:
     scores = {}
-    clean_q = question.replace('-', ' ').replace("'", ' ')
+    clean_q = UNANSWERED_QUESTIONS.sub("", question).replace('-', ' ').replace("'", ' ')
     for word in words(clean_q):
-        for domain, keywords in DOMAINS.items():
+        for domain, keywords in DOMAIN_WORDS.items():
             if word in keywords:
                 scores[domain] = scores.get(domain, 0) + 1
-    return sorted(scores, key=scores.get, reverse=True)
+    phrase_domains = {
+        r"personal data|sensitive data": "compliance",
+        r"retention (?:periods?|polic(?:y|ies))": "compliance",
+        r"exceptions? to (?:a |the |this )?control": "compliance",
+        r"performance reviews?": "hr",
+        r"time off": "hr",
+        r"business class": "expenses",
+        r"invoices?|payment amounts?": "finance",
+    }
+    for phrase, domain in phrase_domains.items():
+        if re.search(rf"\b(?:{phrase})\b", clean_q, re.IGNORECASE):
+            scores[domain] = scores.get(domain, 0) + 2
+    return sorted(scores, key=lambda domain: (-scores[domain], DOMAIN_PRIORITY[domain]))
 
 
 def agent_for(domain: str, roster: list[Agent], question: frozenset[str],
@@ -173,14 +215,31 @@ def general_agent(roster: list[Agent]) -> Agent | None:
 def choose_agents(question: str, roster: list[Agent]) -> list[str]:
     if not roster:
         return []
-    
+
     clean_q = question.replace('-', ' ').replace("'", ' ')
     asked = word_set(clean_q)
-    
-    is_multi = multiple_question(question) or is_comparison(question)
+
+    domain_order = domains_in(question)
+    related_domains = bool(DOMAIN_RELATION.search(question) and len(domain_order) > 1)
+    researcher = next((agent for agent in roster if agent.words & {"research", "researcher"}), None)
+    if researcher and not related_domains and (
+        RESEARCH_REQUEST.search(question) or RESEARCH_SYNTHESIS.search(question)
+    ):
+        return [researcher.name]
+
+    is_multi = multiple_question(question) or is_comparison(question) or related_domains
     chosen: list[str] = []
     
-    for domain in domains_in(question):
+    if " and " in question.lower() or related_domains:
+        first_part = re.split(
+            r"\band\b|\balongside\b|\bdepends? on\b|\bto\b",
+            question,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0]
+        first_domains = domains_in(first_part)
+        domain_order = first_domains + [domain for domain in domain_order if domain not in first_domains]
+    for domain in domain_order:
         agent = agent_for(domain, roster, asked, chosen)
         if agent is not None and agent.name not in chosen:
             chosen.append(agent.name)
@@ -191,7 +250,7 @@ def choose_agents(question: str, roster: list[Agent]) -> list[str]:
     if chosen:
         return [chosen[0]]
         
-    asked_clean = asked - STOP_WORDS
+    asked_clean = asked - STOP_WORDS - {"document", "file"}
     best = max(roster, key=lambda agent: len(agent.words & asked_clean))
     if len(best.words & asked_clean) > 0:
         return [best.name]
@@ -205,7 +264,7 @@ def multiple_question(question: str) -> bool:
 
     complex_phrases = [
         "and also", "as well as", "in addition to", 
-        "and how", "and what", "and when", "and who", "and which", "and why", "and where"
+        "and how", "and what", "and when", "and who", "and which", "and why"
     ]
     if any(phrase in q_lower for phrase in complex_phrases):
         return True
@@ -222,35 +281,65 @@ def is_complex(question: str, agents: list[str]) -> bool:
     return len(agents) > 1 or is_comparison(question) or multiple_question(question)
 
 
+def is_arithmetic(question: str) -> bool:
+    if len(question) > 200:
+        return False
+    expression = ARITHMETIC_LEAD.sub("", question)
+    expression = re.sub(r"\s*(?:=|\?|please)\s*$", "", expression).strip()
+    expression = NUMBER_GROUPS.sub(lambda match: match.group().replace(",", ""), expression)
+    expression = SQUARE_ROOT.sub(r"sqrt(\1)", expression)
+    expression = re.sub(r"%\s+of\s+", "%", expression)
+    expression = ARITHMETIC_WORDS.sub(lambda match: ARITHMETIC_OPERATORS[match.group()], expression)
+    try:
+        node = ast.parse(expression, mode="eval").body
+    except (SyntaxError, ValueError):
+        return False
+
+    def valid(node: ast.AST) -> bool:
+        if isinstance(node, ast.Constant):
+            return type(node.value) in (int, float)
+        if isinstance(node, ast.UnaryOp):
+            return isinstance(node.op, (ast.UAdd, ast.USub)) and valid(node.operand)
+        if isinstance(node, ast.BinOp):
+            return isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Pow)) and (
+                valid(node.left) and valid(node.right)
+            )
+        return (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "sqrt"
+            and len(node.args) == 1
+            and not node.keywords
+            and valid(node.args[0])
+        )
+
+    return isinstance(node, (ast.BinOp, ast.Call)) and valid(node)
+
+
 def is_direct(question: str) -> bool:
     q_lower = question.lower().strip()
 
-    if any(c in q_lower for c in ["+", "*", "%", "="]) or re.search(r'\d+\s*[\-\/]\s*\d+', q_lower):
+    if is_arithmetic(q_lower):
         return True
 
     clean_q = " ".join(re.sub(r"[^a-z ]+", " ", q_lower).split())
-    if SMALL_TALK.fullmatch(q_lower) or SMALL_TALK.fullmatch(clean_q) or SMALL_TALK.fullmatch(clean_q + "?"):
+    if (
+        SMALL_TALK.fullmatch(q_lower)
+        or SMALL_TALK.fullmatch(clean_q)
+        or SMALL_TALK.fullmatch(clean_q + "?")
+        or CONVERSATIONAL_GREETING.fullmatch(q_lower)
+    ):
         return True
 
-    if bool(plain_words(clean_q) & MATH_WORDS):
-        return True
-
-    extra_greetings = {
-        "ok bye", "nice to meet you", "thanks that s all for today", 
-        "hi there how s it going", "hey horus", "good evening everyone", "thank you so much",
-        "good night", "goodnight", "see ya", "talk to you later",
-        "good day to you horus", "hey horus what can you do", "what can you do"
-    }
-    if clean_q in extra_greetings:
-        return True
-
-    words_in_q = plain_words(clean_q)
-    has_math = bool(words_in_q & MATH_WORDS)
-    has_domain = any(bool(words_in_q & keywords) for keywords in DOMAINS.values())
-    if has_math and not has_domain:
-        return True
-
-    return False
+    clauses = [clause.strip() for clause in re.split(r"[,!?;.]+", q_lower) if clause.strip()]
+    return bool(clauses) and all(
+        SMALL_TALK.fullmatch(clause)
+        or SMALL_TALK.fullmatch(clause + "?")
+        or CONVERSATIONAL_GREETING.fullmatch(clause)
+        or ADDITIONAL_SMALL_TALK.fullmatch(clause)
+        or re.fullmatch(r"how(?:'s| is) it going", clause)
+        for clause in clauses
+    )
 
 
 def task_route(call: Call, settings: Settings) -> str:
