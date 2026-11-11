@@ -42,7 +42,7 @@ def create_admin(db, username: str, password: str) -> str:
             f"or '{SHIPPED_PASSWORD}'. {HOW_TO_SET}",
         )
         return REFUSED
-    
+
     admin = Users(
         username=username,
         hashed_password=hash_credential(password),
@@ -66,7 +66,7 @@ def replace_shipped_password(db, admin: Users, password: str) -> str:
             f"'{SHIPPED_PASSWORD}'. {HOW_TO_SET}",
         )
         return SHIPPED
-    
+
     admin.hashed_password = hash_credential(password)
     db.commit()
     log_success(
