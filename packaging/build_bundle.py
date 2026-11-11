@@ -61,6 +61,7 @@ PRUNE_GLOBS = [
 
 PRUNE_PATHS = (
     "src/infra/certs/",
+    "src/infra/.license-signing/",
     "src/services/mas/logs/",
     "src/services/agent/logs/",
     "src/services/knowledge-store/logs/",

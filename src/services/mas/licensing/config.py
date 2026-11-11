@@ -2,7 +2,11 @@
 
 import binascii
 
-PRODUCTION_LICENSE_KEYS: dict[str, bytes] = {}
+PRODUCTION_LICENSE_KEYS: dict[str, bytes] = {
+    "horus-prod-v1": bytes.fromhex(
+        "7ce28fadf9a199bb50aaf6095402362bbb23577941f15a4b40379d9b08cd4829"
+    ),
+}
 
 
 def trusted_license_keys(

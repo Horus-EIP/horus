@@ -65,7 +65,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 
 ### Fixed
 
-- Licence state is rechecked hourly, and its clock high-water mark is committed. Production trusts only embedded issuer keys; environment-supplied keys require explicit development or test mode. No production issuer key has been provisioned yet (#90).
+- Licence state is rechecked hourly, and its clock high-water mark is committed. Production trusts only embedded issuer keys; environment-supplied keys require explicit development or test mode. The initial issuer key requires secure custody and an issuance process (#90).
 - Prevented local licence files and other contents of `src/infra/license/` from being included in installer bundles (B-13, cc6e4ed).
 - If `src/infra/.env` is missing, the installer shows the latest `.env.bak.*` and asks before restoring it; non-interactive runs stop for confirmation. Without a backup, it checks only this Compose project's data volumes and stops if data remains or Docker cannot verify them (B-140; `a593e265`).
 - [x] Mypy now checks `mas/auth` in CI without blocking the build, and the MAS and knowledge-store embeddings client copies remain identical (B-43; `d03c69d`).

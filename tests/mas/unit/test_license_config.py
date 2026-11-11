@@ -2,6 +2,7 @@ import uuid
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from licensing.config import PRODUCTION_LICENSE_KEYS
 from licensing.models import GlobalConfig
 from licensing.site import get_or_create_site_id
 from licensing.verification import LicenseState, verify_license
@@ -54,11 +55,17 @@ def test_configured_license_public_key_is_returned_as_raw_bytes():
         HORUS_LICENSE_MODE="test",
     )
 
-    assert settings.trusted_license_keys == {"deployment-key": bytes.fromhex("ab" * 32)}
+    assert settings.trusted_license_keys == {
+        **PRODUCTION_LICENSE_KEYS, "deployment-key": bytes.fromhex("ab" * 32)
+    }
 
 
-def test_missing_public_key_configuration_returns_no_trusted_keys():
-    assert make_settings().trusted_license_keys == {}
+def test_production_uses_embedded_public_keys():
+    keys = make_settings().trusted_license_keys
+    assert "horus-prod-v1" in keys
+    assert len(keys["horus-prod-v1"]) == 32
+    assert keys == PRODUCTION_LICENSE_KEYS
+    assert keys is not PRODUCTION_LICENSE_KEYS
 
 
 @pytest.mark.parametrize("public_key", ["not-hex", "ab" * 31, "ab" * 33])
@@ -93,6 +100,16 @@ def test_generated_test_license_is_not_trusted_in_production():
     )
     assert verify_license(token, settings.trusted_license_keys, SITE_ID, now=NOW).state \
         is LicenseState.VALID
+
+
+def test_untrusted_signature_with_production_key_id_is_rejected():
+    private_key = Ed25519PrivateKey.generate()
+    token = sign(
+        private_key,
+        header={"alg": "EdDSA", "kid": "horus-prod-v1", "typ": "HORUS-LICENSE"},
+    )
+    assert verify_license(token, make_settings().trusted_license_keys, SITE_ID, now=NOW).state \
+        is LicenseState.INVALID
 
 
 def test_unknown_mode_is_rejected():

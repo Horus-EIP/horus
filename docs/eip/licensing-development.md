@@ -37,10 +37,11 @@ MAS reads these values from its environment:
 | `HORUS_LICENSE_KID` | Test key identifier; it must exactly match the JWS protected-header `kid`. |
 | `HORUS_LICENSE_PUBKEY_HEX` | Test-only raw Ed25519 public key as exactly 64 hexadecimal characters (32 decoded bytes). Rejected in production. |
 
-The signing private key is not a MAS setting. Never put it in the repository,
+The signing private key is not a MAS setting. Never commit it, put it in
 `.env`, a container, or the customer installation. Production uses the
-code-owned `PRODUCTION_LICENSE_KEYS` set, which is currently empty pending
-provisioning of a real issuer key. Production licences cannot yet be validated.
+code-owned `PRODUCTION_LICENSE_KEYS` set; the initial key ID is `horus-prod-v1`.
+The locally generated issuer key must be moved to access-controlled,
+backed-up issuer storage, outside the repository and customer installations.
 Malformed or incorrectly sized test keys are configuration errors.
 
 The Compose example uses `/run/horus/license/licence.jws` as the container path.
