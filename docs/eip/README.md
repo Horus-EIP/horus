@@ -27,6 +27,7 @@ If you arrived here from the MkDocs sidebar or a jury hand-out, start with [obje
 | [protection-plan.md](protection-plan.md) | Seven-asset protection inventory, legal + technical layers, SAST checklist. | Run bandit before jury |
 | [diffusion-strategy.md](diffusion-strategy.md) | Three-tier visibility model (public / NDA / internal), per-asset decision matrix, open-source posture. | Live |
 | [reproducibility-test.md](reproducibility-test.md) | Protocol and form for someone outside Epitech who installs Horus from the readme and the installer (B-39). | Fill in after the test |
+| [failure-cases.md](failure-cases.md) | Table of failure cases: what the system does, what the user sees, what is logged, and which test covers it (read from the code). | Live |
 | [performance.md](performance.md) | KPIs (K1 chat p95, K2 RAG precision@5, K3 read throughput) with targets, benchmark scripts, optimization log. | Fill in numbers after the A/B run |
 | [code-vs-docs-audit.md](code-vs-docs-audit.md) | Historical audit (May 2026) of documentation drift against the codebase. Findings were addressed. Kept as evidence of process rigor. | Archived — already acted upon |
 | `Technical-Track-Student-Guide-Tech-4.pdf`, in the team's private repository | Official EIP guide we are graded against, Epitech's document; the objectives audit cross-refers to it. | Reference |
