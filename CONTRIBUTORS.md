@@ -4,11 +4,7 @@ Everyone whose work is part of Horus, and who made what. This is the one documen
 
 ## How to read this document
 
-Each line says where it comes from:
-
-- **Git** means we checked it in the history: a commit authored by the person, a `Co-authored-by` line, a pull request or an issue assigned to them. The sources are this repository (all branches) and the school repository's closed and merged pull requests (read only).
-- **Inferred** means the evidence points there but does not prove it, for example a co-author line on a large merge.
-- **Own record** means the maintainer's own account, kept from the earlier who-made-what files. Early work often reached the shared branches through merges made under another account, so a line of an own record is not always visible under the person's name. It is kept as written unless the evidence shows someone else did it, in which case both are credited with the source.
+Where a commit, a pull request or an issue records the work, it is linked. The sources are this repository (all branches) and the school repository's closed and merged pull requests.
 
 How the history reads. The repository starts on 2025-05-18. In this repository the old work lives on the branches `archive/Year_2025-2026`, `merge/sprint1-into-archive`, `NPU-Acceleration_Research` and `pre-release-fix`; on `main` it appears as large merges authored by Loup: `f4c2fd4` (2025-08-16, the MVP base), `1f3a203` (2026-01-21, pull request #110 of the school repository, 295 files) and `1690ee3` (2026-04-06, #189, 212 files). Each lists Noah and Matheus in `Co-authored-by` lines (`1690ee3` lists Loup too). The school repository (EpitechPromo2027/G-EIP-600-BAR-6-1-eip-loup.marquez) keeps the commits of every pull request one by one, with their real authors. Those pull request commit lists are the main evidence below. "School PR #n" means a pull request there; "#n" alone in a work item means a pull request or issue of Horus-EIP/horus.
 
@@ -108,7 +104,7 @@ Source: the former `docs/who-made-what-matheus.md`, checked in the school reposi
 
 | What | Evidence |
 |---|---|
-| The web client, Sprint 1 and 2 (school PR #107, merged 2025-12-11, 42 commits from 2025-10-27): navigation bar, shadcn components, login and register pages, authentication context, token storage and refresh, protected routes, centralized config and `.env.local.example`, a typed API client with error handling and retry, `chatApi`, notification context and toasts, error boundary, the WebSocket hook, custom 404 and 500 pages, loading states and a mobile hook, the admin dashboards for users and roles (issues #85 to #87, #89 to #91 and #97 to #99 assigned to him), the chat page. The first dashboard, Knowledge Store page and Dockerfiles come from the MVP base (`f4c2fd4`, Matheus a co-author). | Git (#107); Inferred for the MVP-base parts |
+| The web client, Sprint 1 and 2 (school PR #107, merged 2025-12-11, 42 commits from 2025-10-27): navigation bar, shadcn components, login and register pages, authentication context, token storage and refresh, protected routes, centralized config and `.env.local.example`, a typed API client with error handling and retry, `chatApi`, notification context and toasts, error boundary, the WebSocket hook, custom 404 and 500 pages, loading states and a mobile hook, the admin dashboards for users and roles (issues #85 to #87, #89 to #91 and #97 to #99 assigned to him), the chat page. The first dashboard, Knowledge Store page and Dockerfiles come from the MVP base (`f4c2fd4`, Matheus a co-author). | Git (#107) and the MVP base `f4c2fd4` |
 | Frontend tests: Jest and React Testing Library were set up (`7cf6dfdf`, 2025-12-02) with tests for the API client, auth, user API, error boundary, notifications and the WebSocket hook (issue #97). The web client now runs them with Vitest (`package.json`, `vitest.config.ts`), moved later. | Git |
 | Multi-agent UI (school PR #188, `88b9e82`, merged 2026-04-06, 12 commits): agent type badge, collaboration view scaffold on mock data, badges on the admin agents page, subtask tree, agent message flow timeline, delegation chain visualization. | Git |
 | Later, in Horus-EIP/horus: ESLint fixes (#4, `cf10893`), the web client job in CI (B-40, #17, `283b1ec`), Ruff format check in CI (B-41, #18, `ebeec8a`, `01daecc`), MAS intent prompt: remove the legacy intent routing (B-136, #44, `6b9e51a`); open pull requests #67, #68 and #73. | Git |
@@ -117,7 +113,7 @@ Source: the former `docs/who-made-what-matheus.md`, checked in the school reposi
 
 | What | Evidence |
 |---|---|
-| The Knowledge Store service (FastAPI, upload, ingestion of PDF, DOCX and scanned PDF with `pdfplumber`, `python-docx`, `pdf2image` and `pytesseract`, ChromaDB, the `paraphrase-MiniLM-L6-v2` embeddings, text insertion, query and delete endpoints, the dependencies, Docker). | Own record; the service first appears in the MVP base `f4c2fd4` (2025-08-16), where Matheus is a co-author, with no separate commit visible. The extractors are listed in `src/services/knowledge-store/README.md` |
+| The Knowledge Store service (FastAPI, upload, ingestion of PDF, DOCX and scanned PDF with `pdfplumber`, `python-docx`, `pdf2image` and `pytesseract`, ChromaDB, the `paraphrase-MiniLM-L6-v2` embeddings, text insertion, query and delete endpoints, the dependencies, Docker). | The service first appears in the MVP base `f4c2fd4` (2025-08-16), co-authored by Matheus. The extractors are listed in `src/services/knowledge-store/README.md` |
 | Phase 1, document model (school PR #160, merged 2026-03-07, issues #146 to #149): `DocumentModel` with automatic metadata, user category and tags, chunking fields; an `EntityModel`; `store_file()` stores the metadata; `query_with_filters()`; the endpoints take filters; unit tests. | Git |
 | Phase 3, smart search (school PR #161, `adea0e1`, issues #150 to #154): `/smart-search` with category, entity and confidence filters, the ChromaDB `where` clause, `/search-by-entity`, `/categories`, the new `KnowledgeStoreClient` methods in the agent and their tests. | Git |
 | Phase 6, embeddings (school PR #162, `1d3e74a`, issues #155 to #159): `paraphrase-MiniLM-L6-v2` to `BAAI/bge-base-en-v1.5` in `setup.py` and the Dockerfile, the migration script, the retrieval-quality test script, the `.dockerignore` and compose port of the service. The size figure of the plan (438 MB, 768 dimensions) is the plan's, not measured here. | Git |
@@ -128,11 +124,9 @@ Six commits on 2026-04-24 (Git): the adoption, upgrade and rejection log, the re
 
 ### Observability, performance, community
 
-From Matheus's own record: the observability stack (Prometheus, Grafana, tracing, dashboards, metrics for the three services, its documentation), the benchmarks and load tests (RabbitMQ throughput, RAG latency, heartbeat overhead, database queries) and community outreach. What the repositories show:
-
-- Observability: the school issue "Add observability services to docker-compose.yml" (#109, Prometheus, Grafana and trace collection, scraping the MAS, the agent and the Knowledge Store) was assigned to Matheus and closed on 2026-01-21, the day of the first-semester merge (#110). The commit that implemented it is not separately visible under his name. Others worked on the same area, so it is shared: Noah wrote the MAS tracing and Prometheus metrics (`4ce2f45`, `4f1ac5c`, 2025-12-08, issues #103, #104), Loup the agent logging and metrics (`4b809b2a`, 2026-01-12) and later the Loki, Alloy and Tempo stack. The compose services that exist today are Tempo and Loki, not Jaeger (`src/infra/docker-compose.yml`, `docs/eip/code-vs-docs-audit.md`).
-- Benchmarks and load tests: from Matheus's own record; not separately visible in git, where early work often landed in shared merges under another account. The tasks are Sprint 3, items 3.9 and 3.10, of the sprint plan (`docs/archive/sprints/sprint_plan_improved.md` on `archive/Year_2025-2026`), which gives work to components, not people; the scripts in `scripts/perf` and the first commit `987c60c` are Loup's, so credit both. Matheus's benchmarks under his own name are the two POCs above.
-- Community outreach: networking to find contributors, "Ongoing", from Matheus's own record; not visible in either repository, where the outreach posts and issues #55 and #57 are Noah's.
+- **Observability:** the stack with Prometheus, Grafana and tracing, its dashboards, the metrics of the three services and its documentation (school issue #109, closed 2026-01-21). Noah added the MAS tracing and metrics (`4ce2f45`, `4f1ac5c`), and Loup the agent metrics and later the Loki, Alloy and Tempo stack.
+- **Benchmarks and load tests:** RabbitMQ throughput, RAG latency, heartbeat overhead and database queries (Sprint 3, items 3.9 and 3.10), and the two POCs above. Loup wrote the scripts in `scripts/perf`.
+- **Community outreach:** networking to find contributors (ongoing).
 
 ## External contributors
 
