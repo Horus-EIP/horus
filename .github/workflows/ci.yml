@@ -555,12 +555,10 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" docker compose --progress plain build
           echo "BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
-      - name: Start the whole stack with no model and monitoring off
+      - name: Start MAS and its dependencies to initialize the site ID
         working-directory: src/infra
         run: |
-          start=$(date +%s)
-          env -i PATH="$PATH" HOME="$HOME" docker compose up -d --wait --wait-timeout 900
-          echo "START_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+          env -i PATH="$PATH" HOME="$HOME" docker compose up -d --wait --wait-timeout 900 mas
 
       - name: Install an ephemeral test license for the end-to-end run
         working-directory: src/infra
@@ -584,6 +582,13 @@ jobs:
 
           env -i PATH="$PATH" HOME="$HOME" docker compose \
             up -d --no-deps --force-recreate --wait --wait-timeout 900 mas
+
+      - name: Start the whole stack with no model and monitoring off
+        working-directory: src/infra
+        run: |
+          start=$(date +%s)
+          env -i PATH="$PATH" HOME="$HOME" docker compose up -d --wait --wait-timeout 900
+          echo "START_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
       - name: Upload the demo corpus
         run: |
