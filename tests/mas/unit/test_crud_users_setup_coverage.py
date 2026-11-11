@@ -384,6 +384,14 @@ class TestDeleteUser:
         assert exc.value.status_code == 403
         db.delete.assert_not_called()
 
+    def test_cannot_delete_configured_superuser(self, monkeypatch):
+        monkeypatch.setattr(user_tool_functions.settings, "super_user_username", "root-user")
+        db = _query_returning(MagicMock(username="root-user"))
+        with pytest.raises(HTTPException) as exc:
+            user_tool_functions.delete_user(5, db)
+        assert exc.value.status_code == 403
+        db.delete.assert_not_called()
+
     def test_error_rolls_back_and_raises_500(self):
         user = MagicMock()
         user.username = "victim"

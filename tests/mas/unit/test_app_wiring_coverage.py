@@ -293,6 +293,26 @@ class TestLifespan:
         # Clean shutdown still disposed the engine after swallowing the cancel.
         patched_lifespan_side_effects["engine"].dispose.assert_called_once()
 
+    def test_license_refresh_is_started_and_cancelled(self, patched_lifespan_side_effects):
+        import asyncio
+        import threading
+
+        started = threading.Event()
+        stopped = threading.Event()
+
+        async def watch_license(app):
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopped.set()
+
+        with patch.object(app_module, "refresh_license_state", new=watch_license):
+            app = app_module.create_app_environment()
+            with TestClient(app):
+                assert started.wait(timeout=2)
+            assert stopped.is_set()
+
     def test_shutdown_skips_close_when_no_rabbitmq_instance(
         self, patched_lifespan_side_effects
     ):

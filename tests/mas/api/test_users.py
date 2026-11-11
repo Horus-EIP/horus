@@ -152,6 +152,19 @@ class TestUserActiveStatus:
         assert response.status_code == 403
         mock_db.commit.assert_not_called()
 
+    def test_configured_superuser_is_protected_when_name_is_not_admin(
+        self, make_client, mock_db, as_admin, monkeypatch
+    ):
+        monkeypatch.setattr("users.routes.settings.super_user_username", "root-user")
+        target = MagicMock(id=42, username="root-user", role="admin", is_active=True)
+        mock_db.query.return_value.filter.return_value.first.return_value = target
+        client = make_client(router, current_user=as_admin)
+
+        response = client.patch("/users/42/active", json={"is_active": False})
+
+        assert response.status_code == 403
+        mock_db.commit.assert_not_called()
+
 
 class TestUserSelfService:
     @patch("users.routes.modify_user_password", return_value=True)

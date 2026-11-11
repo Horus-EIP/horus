@@ -32,7 +32,7 @@ These need their own, stricter tests.
 | **Document deletion** | A deleted document must leave search *and* chat (ATP F15) | API test + a check on a live stack | `tests/knowledge_store/api/test_document_deletion_flow.py` |
 | **Grounding and refusal** | The core promise: never invent an answer | The evaluation set (section 6) before each release | `tests/eval/testset.yaml`, `scripts/eval/run-eval.py` |
 | **Installer preflight** | A wrong check wastes hours of a tester's time | Disk, ports, hardware and profile choice | `installer/tests/` (`test_preflight_requirements.py`, `test_hardware_decision.py`, `test_profile_tuning.py`) |
-| **Licence key** | A bug blocks paying customers or gives Horus away | `tests/mas/unit/test_licensing.py` covers JWS/Ed25519 verification, payload validation, time states, user-cap reporting and clock rollback | Pure offline verifier in `src/services/mas/core/licensing.py`; endpoint enforcement, state persistence and key issuance are not wired yet |
+| **Licence key** | A bug blocks paying customers or gives Horus away | `tests/mas/unit/test_licensing.py` covers JWS/Ed25519 verification, payload validation, time states, user-cap reporting and clock rollback | Offline verifier in `src/services/mas/licensing/verification.py`; endpoint enforcement and state persistence are wired, production key issuance remains to be set up |
 
 ---
 

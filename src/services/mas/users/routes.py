@@ -219,7 +219,7 @@ def set_user_active_status(
 
     if not payload.is_active and (
         str(user.get("id")) == str(user_id)
-        or target_user.username == Role.ADMIN.value
+        or target_user.username == settings.super_user_username
         or target_user.username == settings.super_agent_username
         or target_user.role == Role.AGENT.value
     ):

@@ -12,7 +12,7 @@ import admin.routes
 import licensing.routes
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from licensing.lifecycle import initialize_license_state
+from licensing.lifecycle import initialize_license_state, refresh_license_state
 from prometheus_fastapi_instrumentator import Instrumentator
 
 import agents.routes
@@ -198,14 +198,22 @@ async def lifespan(app: FastAPI):
     task_heartbeats = asyncio.create_task(run_task_heartbeats())
     log_success("lifespan", "Task heartbeats started")
 
+    license_checker = asyncio.create_task(refresh_license_state(app))
+    log_success("lifespan", "Hourly license verification started")
+
     yield
     logger.info("Shutting down application...")
     task.cancel()
+    license_checker.cancel()
     task_timeout_checker.cancel()
     task_heartbeats.cancel()
     await task_jobs.shutdown()
     try:
         await task
+    except asyncio.CancelledError:
+        pass
+    try:
+        await license_checker
     except asyncio.CancelledError:
         pass
     if rabbitmq_instance:

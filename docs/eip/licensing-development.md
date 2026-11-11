@@ -33,13 +33,15 @@ MAS reads these values from its environment:
 | Variable | Purpose |
 |---|---|
 | `HORUS_LICENSE_PATH` | Filesystem path to the compact JWS license. Compose mounts the configured license directory into the MAS container. |
-| `HORUS_LICENSE_KID` | Trusted key identifier; it must exactly match the JWS protected-header `kid`. |
-| `HORUS_LICENSE_PUBKEY_HEX` | Trusted raw Ed25519 public key as exactly 64 hexadecimal characters (32 decoded bytes). |
+| `HORUS_LICENSE_MODE` | Defaults to `production`; `development` or `test` explicitly enables a local test key. Never use those modes for a production deployment. |
+| `HORUS_LICENSE_KID` | Test key identifier; it must exactly match the JWS protected-header `kid`. |
+| `HORUS_LICENSE_PUBKEY_HEX` | Test-only raw Ed25519 public key as exactly 64 hexadecimal characters (32 decoded bytes). Rejected in production. |
 
 The signing private key is not a MAS setting. Never put it in the repository,
-`.env`, a container, or the customer installation. A missing public key results
-in an empty trusted-key set; malformed or incorrectly sized values are
-configuration errors.
+`.env`, a container, or the customer installation. Production uses the
+code-owned `PRODUCTION_LICENSE_KEYS` set, which is currently empty pending
+provisioning of a real issuer key. Production licences cannot yet be validated.
+Malformed or incorrectly sized test keys are configuration errors.
 
 The Compose example uses `/run/horus/license/licence.jws` as the container path.
 When changing the path or mount, make sure the setting and mounted file location
@@ -140,7 +142,7 @@ distinct from the production-looking ID used in deployment examples.
    ```
 
    Replace the example UUID with the ID returned by that local installation.
-3. Set the printed `HORUS_LICENSE_KID` and `HORUS_LICENSE_PUBKEY_HEX` values
+3. Set `HORUS_LICENSE_MODE=test` and the printed `HORUS_LICENSE_KID` and `HORUS_LICENSE_PUBKEY_HEX` values
    only in the local test environment. Ensure `HORUS_LICENSE_PATH` resolves to
    the generated file inside MAS.
 4. Upload the file through the admin license page or

@@ -6,6 +6,7 @@ Reads environment variables (optionally from ``.env``) into a typed
 """
 
 from pathlib import Path
+from typing import Any
 
 from licensing.config import trusted_license_keys
 from pydantic import AliasChoices, Field, computed_field, model_validator
@@ -34,7 +35,7 @@ class Settings(BaseSettings):
     super_user_password: str
 
     license_path: str = Field(
-        default="/run/horus/license/license.jws",
+        default="/run/horus/license/licence.jws",
         validation_alias=AliasChoices("HORUS_LICENSE_PATH", "LICENSE_PATH"),
     )
     license_kid: str = Field(
@@ -48,6 +49,7 @@ class Settings(BaseSettings):
             "LICENSE_PUBKEY_HEX",
         ),
     )
+    license_mode: str = Field(default="production", validation_alias="HORUS_LICENSE_MODE")
     site_id: str | None = None
 
     # Initial Agent Account Configuration
@@ -64,7 +66,7 @@ class Settings(BaseSettings):
     @property
     def trusted_license_keys(self) -> dict[str, bytes]:
         """Return configured Ed25519 public keys, indexed by JWS key ID."""
-        return trusted_license_keys(self.license_kid, self.license_pubkey_hex)
+        return trusted_license_keys(self.license_kid, self.license_pubkey_hex, self.license_mode)
 
     # Redis Cache Configuration
     redis_password: str
@@ -105,13 +107,16 @@ class Settings(BaseSettings):
 
 # Initialize settings
 # This will raise a ValidationError if required environment variables are missing
+
+class DummySettings:
+    def __getattr__(self, name: str) -> Any:
+        return None
+
+settings: Settings | DummySettings
+
 try:
     settings = Settings()
 except Exception as e:
     print(f"Warning: Configuration validation failed: {e}")
-
-    class DummySettings:
-        def __getattr__(self, name):
-            return None
 
     settings = DummySettings()

@@ -43,16 +43,16 @@ def _columns(engine, table):
     return {column["name"] for column in inspect(engine).get_columns(table)}
 
 
-def test_ai_provider_migration_follows_the_sources_migration_and_is_the_single_head():
+def test_ai_provider_migration_follows_sources_and_the_chain_has_one_head():
     script = ScriptDirectory(str(ALEMBIC_DIR))
 
     assert script.get_revision(REVISION).down_revision == PREVIOUS_HEAD
     assert script.get_heads() == [CURRENT_HEAD]
-
     revision = script.get_revision(CURRENT_HEAD)
     while revision.revision != REVISION:
         assert revision.down_revision is not None
         revision = script.get_revision(revision.down_revision)
+    assert script.get_revision("f1c4a8b2d6e0").down_revision == "f8a03b219c7d"
 
 
 def test_upgrade_adds_the_ai_provider_of_results_and_messages(answers_db):

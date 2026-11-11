@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -9,7 +9,10 @@ from licensing.models import ConsumedResetNonce, LicenseClockState
 def get_last_seen_clock(db: Session) -> datetime | None:
     """Return the persisted UTC high-water mark, if one has been recorded."""
     clock_entry = db.query(LicenseClockState).filter_by(id=1).first()
-    return clock_entry.last_seen_clock if clock_entry is not None else None
+    if clock_entry is None:
+        return None
+    timestamp = clock_entry.last_seen_clock
+    return timestamp.replace(tzinfo=UTC) if timestamp.tzinfo is None else timestamp
 
 
 def advance_last_seen_clock(db: Session, current_time: datetime) -> None:
@@ -23,7 +26,10 @@ def advance_last_seen_clock(db: Session, current_time: datetime) -> None:
         db.add(clock_entry)
         return
 
-    if current_time > clock_entry.last_seen_clock:
+    last_seen = clock_entry.last_seen_clock
+    if last_seen.tzinfo is None:
+        last_seen = last_seen.replace(tzinfo=UTC)
+    if current_time > last_seen:
         clock_entry.last_seen_clock = current_time
 
 

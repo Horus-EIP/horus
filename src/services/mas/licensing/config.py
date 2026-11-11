@@ -2,14 +2,23 @@
 
 import binascii
 
+PRODUCTION_LICENSE_KEYS: dict[str, bytes] = {}
+
 
 def trusted_license_keys(
     key_id: str,
     public_key_hex: str | None,
+    mode: str = "production",
 ) -> dict[str, bytes]:
     """Build the Ed25519 key map used to verify compact licence JWS files."""
+    if mode not in {"production", "development", "test"}:
+        raise ValueError("HORUS_LICENSE_MODE must be production, development, or test.")
+    if mode == "production":
+        if public_key_hex and public_key_hex.strip():
+            raise ValueError("HORUS_LICENSE_PUBKEY_HEX is only allowed in development or test mode.")
+        return PRODUCTION_LICENSE_KEYS.copy()
     if public_key_hex is None or not public_key_hex.strip():
-        return {}
+        return PRODUCTION_LICENSE_KEYS.copy()
     if not key_id.strip():
         raise ValueError("HORUS_LICENSE_KID must not be empty.")
 
@@ -24,4 +33,4 @@ def trusted_license_keys(
         raise ValueError(
             "HORUS_LICENSE_PUBKEY_HEX must decode to exactly 32 bytes."
         )
-    return {key_id.strip(): public_key}
+    return {**PRODUCTION_LICENSE_KEYS, key_id.strip(): public_key}

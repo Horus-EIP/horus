@@ -1,5 +1,6 @@
-"""Application-startup initialization for the installation licence."""
+"""Initialization and periodic verification of the installation licence."""
 
+import asyncio
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from licensing.site import get_or_create_site_id
 from licensing.verification import LicenseCheck, LicenseState, verify_license
 
 logger = get_logger("licensing_lifecycle")
+LICENSE_CHECK_INTERVAL_SECONDS = 3600
 
 
 def initialize_license_state() -> LicenseCheck:
@@ -45,9 +47,10 @@ def initialize_license_state() -> LicenseCheck:
         }:
             with SessionLocal() as db:
                 advance_last_seen_clock(db, current_time)
+                db.commit()
 
         logger.info(
-            "License state at startup: %s",
+            "License state: %s",
             license_check.state.value,
         )
         return license_check
@@ -57,3 +60,10 @@ def initialize_license_state() -> LicenseCheck:
             state=LicenseState.INVALID,
             reason=f"Internal startup error: {exc}",
         )
+
+
+async def refresh_license_state(app) -> None:
+    """Recheck the file and publish its current state once per hour."""
+    while True:
+        await asyncio.sleep(LICENSE_CHECK_INTERVAL_SECONDS)
+        app.state.license = initialize_license_state()
