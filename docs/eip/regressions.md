@@ -30,7 +30,7 @@ How much can be proved: the failed and green runs and their commits are real and
 ### Not counted
 
 - Lint failures (`Lint (ruff)` on #73 at `6b9e51a`, 06/11/2026) and the bench-kit and version-number failures on the sync PR #78: they are style and sync checks, not tests catching a behaviour regression.
-- The failed `CI` runs of 26/10/2026 on `main` after merges #49, #58, #59 and #60 (all jobs failed at once, no step failed): an infrastructure failure, not a test result.
+- The failed `CI` runs of 26/10/2026 on `main` after merges #49 and #60 (all jobs failed at once and no step is marked failed; the runs for #58 and #59 could not be read): an infrastructure failure, not a test result.
 - `tests/mas/unit/test_app_wiring_coverage.py::test_included_route_flows_through_instrumentator_without_crash`: its docstring says the FastAPI 0.137 change "shipped unnoticed", so it is a test written after a regression, not one that caught it. It comes from the import commit `61ce28a` (24/09/2026), which gives no date or pull request for the original find.
 
 Result: two CI-caught cases, one stale-test case, and none with a recoverable test name. Future cases should follow the rule at the top of this file (failing test first, docstring, row here) and carry the run link.
