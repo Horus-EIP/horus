@@ -70,7 +70,7 @@ nav:
       - Protection Plan (Point A): eip/protection-plan.md
       - Diffusion Strategy (Point A): eip/diffusion-strategy.md
       - Reproducibility Test: eip/reproducibility-test.md
-      - Who Made What — Noah: who-made-what-noah.md
+      - Who Made What (Contributors): ../CONTRIBUTORS.md
       - Code-vs-Docs Audit (archived): eip/code-vs-docs-audit.md
   - ADRs:
       - ADR-001 RabbitMQ: adr/ADR-001-rabbitmq.md
