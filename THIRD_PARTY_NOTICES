@@ -1962,12 +1962,6 @@ The last line of each entry names the requirements files that install it.
   https://github.com/googleapis/google-cloud-python/tree/main/packages/googleapis-common-protos
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- graphlib 0.9.5
-  Licence: BSD (source: metadata, installed environment)
-  https://github.com/bruth/graphlib/
-  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
-  Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
-  Its own licence file: LICENSES/components/python/graphlib-0.9.5.txt
 - grpcio 1.84.0
   Licence: Apache-2.0 (source: metadata, installed environment)
   https://grpc.io
