@@ -35,6 +35,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 ### Fixed
 
 - [x] Refused access to another user's conversation now returns the same `404` response as a missing conversation, preventing enumeration of sequential IDs (B-117; `ca7b7da`).
+- [x] The MAS log no longer records the login token that the chat WebSocket takes in its URL: Uvicorn's access and handshake lines now show `token=[REDACTED]`, and other query parameters are kept (#91; `5429fd2`).
 
 ### Upgrading an existing install
 
