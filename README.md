@@ -68,6 +68,38 @@ The START-HERE files run `installer/horus_install.py`. It checks Docker, Compose
 
 The full tester notes are in [packaging/README-FIRST.txt](packaging/README-FIRST.txt).
 
+#### Testers: install in mock AI mode only
+
+Use this when the machine cannot run the models (no NVIDIA GPU and under 13.5 GiB of memory for Docker, as on most laptops), or when you only want to try Horus. Nothing is downloaded for a language model, and the answers and the search are simulated (see [Mock AI mode](#mock-ai-mode-horus-without-any-ai-model)).
+
+What you need, from the same ZIP:
+
+- Docker Desktop installed and running, with Docker Compose 2.33.0 or newer (`docker compose version`), able to use **3.0 GiB** of memory or more.
+- Python 3.11 or newer, only to run the installer.
+- **12 GiB** of free disk (23 GiB with `--build-from-source`), instead of 150 GB.
+- The access token, saved as `registry-token.txt` in the extracted folder (one line, `USERNAME:TOKEN`). A mock install still downloads Horus's prebuilt images, `llm-mock` among them, so it needs the token.
+
+Steps:
+
+1. Extract the whole ZIP into a folder and save `registry-token.txt` in it, as above.
+2. Run your START-HERE file with `--profile mock`, from a terminal, because a double-click cannot pass an option:
+   - Windows (Command Prompt, in the folder): `START-HERE-Windows.bat --profile mock`
+   - Linux: `./START-HERE-Linux.sh --profile mock`
+   - macOS (Terminal, in the folder): `bash START-HERE-macOS.command --profile mock`
+3. The installer prints `profile: mock`, a **MOCK AI MODE** warning, and then downloads the images and starts Horus. No model is downloaded.
+4. When it finishes, open http://localhost:3000 and sign in with the user name and password it prints. The web client shows a banner, and each answer a **Simulated** badge.
+
+From a clone of the repository, the same option is `python installer/horus_install.py --profile mock`.
+
+Without `--profile mock`, an interactive install on a machine too small for the CPU profiles stops, or, when Docker can use at least 3.0 GiB, asks "Install Horus in mock AI mode instead?". `--non-interactive` never asks. To see the choice without installing anything, add `--dry-run`. To move to a real model later: `--ai local` (it checks memory and disk and downloads the model); `--ai status` says which mode is on.
+
+On macOS:
+
+- Open Docker Desktop first and wait until it says it is running. If it can use less than 3.0 GiB, raise the memory in Docker Desktop's settings, then run the installer again.
+- A Mac with an Apple Silicon chip runs the prebuilt x86-64 images through emulation, which is slower and not tested yet. If the download or the start fails, add `--build-from-source` (23 GiB of free disk, and the build takes longer).
+- Running the command in Terminal as above avoids the "developer cannot be verified" warning of a double-click. If macOS still blocks the file, right-click it and choose Open, then Open again.
+- If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the extracted folder.
+
 ### Contributors: from the repository
 
 Contributions need a signed Contributor Agreement first (see [Contributing](#contributing)).

@@ -82,13 +82,13 @@ with the request id, and the client gets a fixed message.
 - **One approval** from a maintainer who did not write the change. Changes to authentication, permissions or the installer's security checks need **two**. So will the licence-key check, once it is written ([ADR-004](docs/adr/ADR-004-closed-source-licence.md)).
 - **A merge commit, never squash:** the changelog cites commit ids. The reviewer who approves merges the pull request. GitHub then deletes the branch if it is in `Horus-EIP/horus`; delete a branch in your fork yourself.
 
-GitHub can't enforce these rules on a private repository on the Free plan: required reviews and required checks need a paid plan there. So we hold ourselves to them. `.github/CODEOWNERS` names the `maintainers` team as the owner of every file; GitHub acts on it in a private repository only on a paid plan, so until then it records who reviews.
+Since 11 November 2026 GitHub enforces the first two points on `main` with a ruleset: a merge is refused without a pull request, without 1 approval, or while one of the 17 required CI jobs is red or missing. The list of jobs and what the ruleset does not cover are in [docs/ci-and-branches.md](docs/ci-and-branches.md#what-github-enforces). It does not enforce the second approval for authentication, permissions and the installer's security checks, nor `.github/CODEOWNERS` (the `maintainers` team owns every file, and the file records who reviews): those two we hold ourselves to.
 
 ### The benchmark kit
 
 The benchmark and evaluation kit in `opensource/horus-bench-kit/` is open source, under the Apache License 2.0, and lives in its public repository, [`Horus-EIP/horus-bench-kit`](https://github.com/Horus-EIP/horus-bench-kit). Once that repository is published, change the kit only there, with a pull request that follows its own CONTRIBUTING.md: never in this repository.
 
-Its changes come back here through a pull request in `Horus-EIP/horus` that pulls the public repository into the folder (the `git remote add` is needed once per clone):
+Its changes come back here through a daily pull request opened by the `sync-bench-kit.yml` workflow, reviewed by a maintainer other than the owner of its token ([docs/ci-and-branches.md](docs/ci-and-branches.md#the-benchmark-kit-sync-sync-bench-kityml)). If that workflow is down, pull the public repository into the folder yourself (the `git remote add` is needed once per clone):
 
 ```bash
 git remote add kit https://github.com/Horus-EIP/horus-bench-kit.git
