@@ -84,8 +84,6 @@ installer/smoke.py                   # end-to-end smoke test
 
 **One rule:** Python tests live under `tests/<service>/`, never inside `src/`.
 
-The one exception today is `src/services/knowledge-store/tests/test_corpus_safety.py`. CI does not run it, because the knowledge-store job only runs `tests/knowledge_store`. Move it to `tests/knowledge_store/unit/`.
-
 ---
 
 ## 4. Naming conventions
