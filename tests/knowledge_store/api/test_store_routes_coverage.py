@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api.routes import store as store_mod
+from app.chroma_db.embeddings_client import EMBEDDINGS_UNAVAILABLE_CODE, EmbeddingsUnavailable
 
 
 @pytest.fixture
@@ -68,6 +69,17 @@ class TestQuery:
         monkeypatch.setattr(store_mod, "query_knowledge", AsyncMock(side_effect=RuntimeError("boom")))
         r = client.get("/", params={"query": "x"})
         assert r.status_code == 500
+
+    def test_query_with_the_embeddings_server_down_returns_a_distinct_503(self, client, monkeypatch):
+        monkeypatch.setattr(
+            store_mod,
+            "query_knowledge",
+            AsyncMock(side_effect=EmbeddingsUnavailable("Could not reach http://llm:8080/v1/embeddings")),
+        )
+        r = client.get("/", params={"query": "x"})
+        assert r.status_code == 503
+        assert r.json()["detail"] == EMBEDDINGS_UNAVAILABLE_CODE
+        assert "http://" not in r.text
 
     def test_query_no_results_returns_404(self, client, monkeypatch):
         monkeypatch.setattr(store_mod, "query_knowledge", AsyncMock(return_value={"documents": [[]]}))

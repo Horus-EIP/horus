@@ -28,6 +28,7 @@ from ai_agents.decision_making_agent import DecisionMakingAgent, _max_context_ch
 from ai_agents.file_parser_tool import FileParserTool
 from ai_agents.generation_stop import GenerationTimedOut, current_generation_stop
 from ai_agents.knowledge_retrieval_agent import KnowledgeRetrievalAgent
+from ai_agents.knowledge_store_client import EMBEDDINGS_UNAVAILABLE_CODE
 from ai_agents.step_emitter import emit_step
 from ai_agents.summarizer_tool import SummarizerTool
 from ai_agents.tool_registry import ToolRegistry
@@ -63,6 +64,22 @@ def _react_timeout(device: object) -> float:
             logger.warning("Ignoring non-numeric REACT_TIMEOUT_SECONDS=%r", raw)
     on_cpu = str(device or "").lower().startswith("cpu")
     return _REACT_TIMEOUT_CPU_DEFAULT if on_cpu else _REACT_TIMEOUT_GPU_DEFAULT
+
+
+RETRIEVAL_FAILED_MESSAGE = (
+    "The knowledge store could not be searched right now. Please try again in a moment."
+)
+MODEL_UNAVAILABLE_MESSAGE = (
+    "The language model is not available right now, so the knowledge store could not be "
+    "searched. Please try again in a moment."
+)
+
+
+def _retrieval_failure_message(data: object) -> str:
+    """The text the user sees. The raw error stays in the log."""
+    if isinstance(data, dict) and data.get("error_code") == EMBEDDINGS_UNAVAILABLE_CODE:
+        return MODEL_UNAVAILABLE_MESSAGE
+    return RETRIEVAL_FAILED_MESSAGE
 
 
 def _retrieval_error(data: object) -> str | None:
@@ -189,7 +206,7 @@ class RAGPipeline:
                 logger.warning("Retrieval failed, so the request is not answered: %s", error)
                 return AgentAnswer.failed(
                     REASON_RETRIEVAL_ERROR,
-                    f"The knowledge store could not be searched: {error}",
+                    _retrieval_failure_message(data),
                 )
             passages = _passages_of(data)
             context_text = (
