@@ -19,7 +19,7 @@ The principles we apply:
 | --- | --- | --- | --- |
 | **UI** | required fields, password strength, matching fields | Zod | client-side only |
 | **API** | request body, auth, path params, IDs | Pydantic / FastAPI | 400 / 401 / 404 / 422 |
-| **File upload** | file type on `POST /file/{type}` only; no type or size check in the knowledge store on `POST /file` | route code | 400; 413 from the gateway (see [File upload](#file-upload)) |
+| **File upload** | file type on `POST /file/{type}`; size limit per file on `POST /file` (no type check) | route code | 400; 413 from the gateway (see [File upload](#file-upload)) |
 | **Queue / services** | agent payloads, message structure | Pydantic models | internal validation |
 | **Installer** | Python version, Docker, ports, disk | preflight checks | clear install error |
 
@@ -103,7 +103,7 @@ The knowledge store has two upload routes, both in `src/services/knowledge-store
     return responses
 ```
 
-This route rejects no file type and checks no size. If one file fails, the answer is still HTTP 200: that file's entry carries an `error` field with the exception text, and the other files are stored.
+This route rejects no file type. Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If one file is refused or fails, the answer is still HTTP 200, and the other files are processed and stored. The answer is 200 and not 413 on purpose: the web client treats any non-2xx answer as the failure of the whole batch. For any other failure the `error` field still holds the exception text.
 
 **`POST /file/{type}` (`upload_file_to_text`)** takes one file and a `type` in the path. It saves the file first, then checks the type: `pdf`, `docx` and `image` are accepted, anything else gets 400 with the message `Invalid file type`.
 
@@ -120,7 +120,7 @@ This route rejects no file type and checks no size. If one file fails, the answe
         raise HTTPException(status_code=400, detail="Invalid file type")
 ```
 
-**Size.** The knowledge store itself sets no size limit on uploads: `save_file` copies the whole stream to disk. The limits that exist today:
+**Size.** `POST /file` refuses a file over `UPLOAD_MAX_FILE_BYTES` (20 MB by default) with a per-file `error` and HTTP 200, as described above. `POST /file/{type}` sets no size limit: `save_file` copies the whole stream to disk. The limits that exist:
 
 - **MAS inline files** (files sent inside a task, `_build_files_payload` in `src/services/mas/tasks/routes.py`): 2 MB per file and 8 MB in total, after base64 decoding. Over that, MAS answers 413.
 - **The gateway.** In the Docker stack the browser reaches the knowledge store through nginx (`/api/knowledge/` in `src/infra/nginx.conf.template` and `nginx-https.conf.template`). The templates do not set `client_max_body_size`, so nginx's built-in default applies (1 MB in the nginx documentation), and nginx itself answers 413 above it. This applies to every request through the gateway, not only uploads. Direct calls to the knowledge store on `127.0.0.1:8080` do not go through nginx.
@@ -226,7 +226,7 @@ We use these status codes:
 | 403 | Logged in but not allowed | A standard user tries an admin action |
 | 404 | Resource not found | Unknown conversation or task |
 | 409 | Conflict | The username is already taken |
-| 413 | Payload too large | A MAS inline file over 2 MB, or 8 MB in total; any request over the gateway's body limit |
+| 413 | Payload too large | A MAS inline file over 2 MB, or 8 MB in total; any request over the gateway's body limit. A file over the limit on `POST /file` is the exception: it is a per-file `error` in a 200 answer |
 | 422 | Invalid value or structure | Required field missing, wrong type |
 | 500 | Unexpected internal error | An unexpected failure during execution |
 
