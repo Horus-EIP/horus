@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api.routes import store as store_mod
-from app.chroma_db.embeddings_client import EMBEDDINGS_UNAVAILABLE_CODE, EmbeddingsUnavailable
+from app.chroma_db.embeddings_client import EmbeddingsUnavailable
 
 
 @pytest.fixture
@@ -78,7 +78,7 @@ class TestQuery:
         )
         r = client.get("/", params={"query": "x"})
         assert r.status_code == 503
-        assert r.json()["detail"] == EMBEDDINGS_UNAVAILABLE_CODE
+        assert r.json()["detail"] == "embeddings_unavailable"
         assert "http://" not in r.text
 
     def test_query_no_results_returns_404(self, client, monkeypatch):

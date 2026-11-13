@@ -13,7 +13,7 @@ from app.chroma_db import (
     query_with_filters,
     store_file,
 )
-from app.chroma_db.embeddings_client import EMBEDDINGS_UNAVAILABLE_CODE, EmbeddingsUnavailable
+from app.chroma_db.embeddings_client import EmbeddingsUnavailable
 from app.chroma_db.services.corpus_version import current_corpus_version
 from app.chroma_db.services.file_service import (
     Passage,
@@ -29,6 +29,7 @@ from app.services.document_chunker import DocumentChunker
 
 router = APIRouter(tags=["Store"])
 logger = get_logger("StoreRouter")
+EMBEDDINGS_UNAVAILABLE_CODE = "embeddings_unavailable"
 
 _content_analyzer = ContentAnalyzer()
 _document_chunker = DocumentChunker()

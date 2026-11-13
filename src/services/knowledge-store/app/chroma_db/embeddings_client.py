@@ -11,7 +11,6 @@ TIMEOUT_SECONDS = 60.0
 RETRY_SECONDS = 2.0
 SHORTEST_PROBE_SECONDS = 1.0
 UNAVAILABLE_STATUSES = frozenset({502, 503, 504})
-EMBEDDINGS_UNAVAILABLE_CODE = "embeddings_unavailable"
 
 
 class EmbeddingsError(RuntimeError):
