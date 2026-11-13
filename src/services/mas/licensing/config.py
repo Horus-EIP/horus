@@ -1,10 +1,17 @@
 """Trusted signing-key configuration helpers for licence verification."""
 
 import binascii
+from pathlib import Path
 
+from cryptography.hazmat.primitives import serialization
+
+_KEYS_DIR = Path(__file__).with_name("keys")
 PRODUCTION_LICENSE_KEYS: dict[str, bytes] = {
-    "horus-prod-v1": bytes.fromhex(
-        "7ce28fadf9a199bb50aaf6095402362bbb23577941f15a4b40379d9b08cd4829"
+    "horus-prod-v1": serialization.load_pem_public_key(
+        (_KEYS_DIR / "horus-prod-v1.pem").read_bytes()
+    ).public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
     ),
 }
 

@@ -1,7 +1,10 @@
 import uuid
+from pathlib import Path
 
 import pytest
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from licensing import config as license_config
 from licensing.config import PRODUCTION_LICENSE_KEYS
 from licensing.models import GlobalConfig
 from licensing.site import get_or_create_site_id
@@ -66,6 +69,16 @@ def test_production_uses_embedded_public_keys():
     assert len(keys["horus-prod-v1"]) == 32
     assert keys == PRODUCTION_LICENSE_KEYS
     assert keys is not PRODUCTION_LICENSE_KEYS
+
+
+def test_production_public_key_file_is_the_configured_key():
+    key_path = Path(license_config.__file__).with_name("keys") / "horus-prod-v1.pem"
+    public_key = serialization.load_pem_public_key(key_path.read_bytes())
+
+    assert public_key.public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    ) == PRODUCTION_LICENSE_KEYS["horus-prod-v1"]
 
 
 @pytest.mark.parametrize("public_key", ["not-hex", "ab" * 31, "ab" * 33])

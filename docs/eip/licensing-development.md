@@ -38,8 +38,9 @@ MAS reads these values from its environment:
 | `HORUS_LICENSE_PUBKEY_HEX` | Test-only raw Ed25519 public key as exactly 64 hexadecimal characters (32 decoded bytes). Rejected in production. |
 
 The signing private key is not a MAS setting. Never commit it, put it in
-`.env`, a container, or the customer installation. Production uses the
-code-owned `PRODUCTION_LICENSE_KEYS` set; the initial key ID is `horus-prod-v1`.
+`.env`, a container, or the customer installation. Production trusts the
+public-key PEM files under `src/services/mas/licensing/keys/`, loaded into the
+`PRODUCTION_LICENSE_KEYS` set. The initial key ID is `horus-prod-v1`.
 The locally generated issuer key must be moved to access-controlled,
 backed-up issuer storage, outside the repository and customer installations.
 Malformed or incorrectly sized test keys are configuration errors.
