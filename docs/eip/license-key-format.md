@@ -157,11 +157,11 @@ Invalid signatures, unknown `kid` values, malformed payloads, and unsupported sc
 
 Version 1 is strict: unknown payload fields, header parameters, algorithms, and feature IDs are rejected. Any incompatible format change requires a new `format_version` and migration/compatibility policy as described in `VERSIONING.md`.
 
-The trusted-key set may contain multiple public keys during rotation. New licences use the current `kid`; existing licences remain verifiable while their `kid` remains trusted. Removing an old public key is an explicit operational change and must account for still-valid licences. Production private-key generation, custody, backup, and signing procedures are outside this repository-facing file format and must be documented separately without exposing private key material. The repository's local test generator is not a production issuer.
+The trusted-key set may contain multiple public keys during rotation. New licences use the current `kid`; existing licences remain verifiable while their `kid` remains trusted. Removing an old public key is an explicit operational change and must account for still-valid licences. Production private-key generation, custody, backup, and signing procedures are documented in [Production Licence Issuer Operations](./licensing-issuer-operations.md). The repository's local test generator is not a production issuer.
 
 ## 7. Scope not decided by this format
 
-- The production issuer's private-key custody, signing tool, recovery ceremony, and authorization workflow. The repository includes only a local test generator.
+- Actual maintainer approval, physical custody, and completion of the issuer key ceremony and restore drill described in [Production Licence Issuer Operations](./licensing-issuer-operations.md).
 - How the site's stable UUID is created, displayed, backed up, or moved to replacement hardware.
 - How `evaluation` is prevented from being used in production; the claim records the contract restriction, but offline software cannot independently prove the customer's environment or intent.
 - The persistence and recovery mechanism for `last_seen_clock`. `issued_at` is signed issuance metadata; it does not by itself authorize resetting the clock high-water mark.

@@ -20,11 +20,6 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PublicKey,
 )
 
-from core.config import settings
-from core.logger import get_logger
-
-logger = get_logger("licensing_verification")
-
 MAX_LICENSE_BYTES = 16 * 1024
 GRACE_DAYS = 15
 WARNING_THRESHOLDS = (1, 7, 14, 30)
@@ -104,6 +99,10 @@ class _InvalidLicense(ValueError):
 
 
 def editing_license_file(content: bytes) -> None:
+    from core.config import settings
+    from core.logger import get_logger
+
+    logger = get_logger("licensing_verification")
     license_path = Path(settings.license_path)
     temporary_path: Path | None = None
     try:

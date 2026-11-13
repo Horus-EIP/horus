@@ -18,6 +18,7 @@ transitions and feature access, see [the licensing rules](./licensing-rules.md).
 | User active status and migration | `src/services/mas/db/models/users.py`, `src/services/mas/db/alembic/versions/a13c9e4b6d02_add_user_active_status.py` |
 | Startup license initialization | `src/services/mas/licensing/lifecycle.py`, invoked by `src/services/mas/core/app.py` |
 | Local-only test licence generator | `scripts/generate_test_license.py` |
+| Offline production issuer | `scripts/issue_license.py`; operator procedure: [Production licence issuer operations](./licensing-issuer-operations.md) |
 
 The SQLAlchemy models live with the licensing domain and are re-exported by
 `db.models` so Alembic includes them in the shared metadata. Schema revisions
@@ -38,13 +39,12 @@ MAS reads these values from its environment:
 | `HORUS_LICENSE_PUBKEY_HEX` | Test-only raw Ed25519 public key as exactly 64 hexadecimal characters (32 decoded bytes). Rejected in production. |
 
 The signing private key is not a MAS setting. Never commit it, put it in
-`.env`, a container, or the customer installation. Production trusts the
-public-key PEM files under `src/services/mas/licensing/keys/`, loaded into the
-`PRODUCTION_LICENSE_KEYS` set. The current key ID is `horus-prod-v1`; any
-previous signing key exposed in repository history is revoked and must not be
-used to issue licences.
-The locally generated issuer key must be moved to access-controlled,
-backed-up issuer storage, outside the repository and customer installations.
+`.env`, a container, or the customer installation. Production trusts only
+public-key PEM files explicitly approved and added to `PRODUCTION_LICENSE_KEYS`.
+The production trust set is currently empty: the previously generated
+`horus-prod-v1` key was only a candidate, was not created by the approved
+offline ceremony, and has been revoked. Do not issue production licences until
+a new key passes the [issuer operations procedure](./licensing-issuer-operations.md).
 Malformed or incorrectly sized test keys are configuration errors.
 
 The Compose example uses `/run/horus/license/licence.jws` as the container path.
