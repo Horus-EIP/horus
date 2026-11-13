@@ -336,12 +336,11 @@ def check_disk(log: Log, required: int = REQUIRED_FREE_BYTES, mock: bool = False
     if free < required:
         raise InstallError(
             EXIT_DISK_SPACE,
-            f"Horus needs {human_bytes(required)} free for a CPU install "
-            f"({human_bytes(GPU_FREE_BYTES)} for GPU). "
+            f"Horus needs {human_bytes(required)} free for this install. "
             f"Found {human_bytes(free)} at {measured}.",
             f"{measured} is the {note}.\n\n"
-            f"{human_bytes(required)} is the measured peak while the images\n"
-            "build, not a safety margin. It settles to about 130 GB (CPU)\n"
+            f"{human_bytes(required)} is the measured peak for this profile while\n"
+            "the images build, not a safety margin. It settles to about 130 GB (CPU)\n"
             "or 110 GB (GPU) once the build finishes. See README-FIRST.txt.",
             "Free up space, then run this again. Docker's own build cache\n"
             "is usually the quickest win, and it is safe to delete:\n"
@@ -351,8 +350,7 @@ def check_disk(log: Log, required: int = REQUIRED_FREE_BYTES, mock: bool = False
             "Do NOT use `docker system prune --volumes` if Horus is already\n"
             "installed: that deletes your ingested documents and the models\n"
             "it downloaded, along with the space you were trying to free.\n\n"
-            f"On the GPU profile {human_bytes(GPU_FREE_BYTES)} is enough. To go\n"
-            "ahead anyway, re-run with  --skip-disk-check",
+            "To go ahead anyway, re-run with  --skip-disk-check",
         )
     log.ok(f"{human_bytes(free)} free at {measured}")
     return {"checked": True, "path": str(measured), "free_bytes": free}
@@ -589,7 +587,10 @@ def run_install_checks(log: Log, infra: Path,
         summary["disk"] = {"checked": False, "path": None,
                            "free_bytes": None, "skipped": True}
     elif mock_free_gib is None:
-        summary["disk"] = check_disk(log)
+        if cpu_profile:
+            summary["disk"] = check_disk(log, REQUIRED_FREE_BYTES)
+        else:
+            summary["disk"] = check_disk(log, GPU_FREE_BYTES)
     else:
         summary["disk"] = check_disk(log, int(mock_free_gib * 1024**3), mock=True)
     llama_image = model_server_image(infra) if cpu_profile else None
