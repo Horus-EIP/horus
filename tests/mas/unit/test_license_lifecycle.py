@@ -1,0 +1,77 @@
+import asyncio
+from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from licensing import lifecycle
+from licensing.clock import get_last_seen_clock
+from licensing.models import GlobalConfig, LicenseClockState
+from licensing.verification import LicenseState
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from db.database import Base
+from unit.test_licensing import KEY_ID, NOW, SITE_ID, payload, public_key_bytes, sign
+
+
+@pytest.fixture
+def license_environment(tmp_path, monkeypatch):
+    engine = create_engine(f"sqlite:///{tmp_path / 'license.db'}")
+    Base.metadata.create_all(engine, tables=[GlobalConfig.__table__, LicenseClockState.__table__])
+    sessions = sessionmaker(bind=engine)
+    with sessions.begin() as db:
+        db.add(GlobalConfig(id=1, site_id=SITE_ID))
+    key = Ed25519PrivateKey.generate()
+    path = tmp_path / "licence.jws"
+    path.write_text(sign(key, payload(valid_until="2026-10-24")), encoding="ascii")
+    monkeypatch.setattr(lifecycle, "SessionLocal", sessions)
+    monkeypatch.setattr(
+        lifecycle, "settings",
+        SimpleNamespace(license_path=str(path), trusted_license_keys={KEY_ID: public_key_bytes(key)}),
+    )
+    yield sessions
+    engine.dispose()
+
+
+def test_initialize_commits_and_detects_clock_rollback(license_environment):
+    with patch.object(lifecycle, "datetime") as clock:
+        clock.now.return_value = NOW
+        assert lifecycle.initialize_license_state().state is LicenseState.WARNING
+        with license_environment() as db:
+            assert get_last_seen_clock(db).replace(tzinfo=UTC) == NOW
+        clock.now.return_value = NOW - timedelta(hours=49)
+        assert lifecycle.initialize_license_state().state is LicenseState.CLOCK_ROLLBACK
+        with license_environment() as db:
+            assert get_last_seen_clock(db).replace(tzinfo=UTC) == NOW
+
+
+@pytest.mark.asyncio
+async def test_hourly_refresh_moves_through_expiry_states(license_environment, monkeypatch):
+    app = SimpleNamespace(state=SimpleNamespace())
+    times = iter([
+        datetime(2026, 10, 25, tzinfo=UTC),
+        datetime(2026, 11, 9, tzinfo=UTC),
+    ])
+    seen = []
+    with patch.object(lifecycle, "datetime") as clock:
+        clock.now.return_value = NOW
+        app.state.license = lifecycle.initialize_license_state()
+        assert app.state.license.state is LicenseState.WARNING
+
+        async def advance(seconds):
+            assert seconds == 3600
+            seen.append(app.state.license.state)
+            try:
+                clock.now.return_value = next(times)
+            except StopIteration:
+                raise asyncio.CancelledError from None
+
+        monkeypatch.setattr(lifecycle.asyncio, "sleep", advance)
+        with pytest.raises(asyncio.CancelledError):
+            await lifecycle.refresh_license_state(app)
+        assert seen == [LicenseState.WARNING, LicenseState.GRACE, LicenseState.RESTRICTED]
+        assert app.state.license.state is LicenseState.RESTRICTED
+        with license_environment() as db:
+            assert get_last_seen_clock(db).replace(tzinfo=UTC) == datetime(2026, 11, 9, tzinfo=UTC)

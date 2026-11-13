@@ -133,6 +133,21 @@ class TestCreateAppEnvironment:
         paths = _collect_route_paths(app)
         # Routers from each feature package are included.
         assert "/rabbitmq/heartbeat" in paths
+        assert "/license/status" in paths
+        assert "/license/upload" in paths
+        assert "/license/live-status" in paths
+        openapi = app.openapi()
+        assert openapi["paths"]["/license/status"]["get"]["tags"] == ["License"]
+        assert openapi["paths"]["/license/upload"]["post"]["tags"] == ["License"]
+        assert openapi["paths"]["/license/live-status"]["get"]["tags"] == ["License"]
+        upload_openapi = openapi["paths"]["/license/upload"]["post"]
+        assert {400, 401, 403, 413, 422, 500, 503} <= {
+            int(code) for code in upload_openapi["responses"]
+        }
+        assert "Example Customer" in str(
+            openapi["paths"]["/license/status"]["get"]["responses"]["200"]
+        )
+        assert "License rejected" in str(upload_openapi["responses"]["400"])
         # Instrumentator.expose() adds the Prometheus scrape endpoint.
         assert "/metrics" in paths
 
@@ -277,6 +292,26 @@ class TestLifespan:
 
         # Clean shutdown still disposed the engine after swallowing the cancel.
         patched_lifespan_side_effects["engine"].dispose.assert_called_once()
+
+    def test_license_refresh_is_started_and_cancelled(self, patched_lifespan_side_effects):
+        import asyncio
+        import threading
+
+        started = threading.Event()
+        stopped = threading.Event()
+
+        async def watch_license(app):
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopped.set()
+
+        with patch.object(app_module, "refresh_license_state", new=watch_license):
+            app = app_module.create_app_environment()
+            with TestClient(app):
+                assert started.wait(timeout=2)
+            assert stopped.is_set()
 
     def test_shutdown_skips_close_when_no_rabbitmq_instance(
         self, patched_lifespan_side_effects

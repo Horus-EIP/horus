@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Integer, String, event
+from sqlalchemy import Boolean, Integer, String, event, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from auth.permissions import Role
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 class Users(Base):
-    """Authenticated user (bcrypt password, RBAC role).
+    """Authenticated user (bcrypt password, RBAC role, active status).
 
     Passwords are always stored hashed. Owns 0..N ``Conversations``.
     """
@@ -24,6 +24,7 @@ class Users(Base):
     username: Mapped[str] = mapped_column(String, unique=True, nullable=False, index=True)
     hashed_password: Mapped[str] = mapped_column(String, nullable=False)
     role: Mapped[str] = mapped_column(String, default=Role.USER.value, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
 
     conversations: Mapped[list["Conversations"]] = relationship(
         "Conversations",

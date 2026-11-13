@@ -31,6 +31,14 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 ### Added
 
 - [+] Added outreach posts for five communities and recorded feedback on asynchronous CPU-bound work, memory limits, container isolation and Python packaging (`docs/eip/community-outreach.md`; `64c7632`).
+- [+] Added signed licence parsing and Ed25519 verification, claim and site-ID validation, and lifecycle evaluation for missing, invalid, not-yet-valid, valid, warning, grace, restricted, and clock-rollback states. MAS verifies the configured licence at startup; core chat, agent, and task routes allow only valid, warning, or grace states (B-13, cc6e4ed).
+- [+] Added `GET /license/status` and `POST /license/upload` for license status and upload, restricted to system-configuration permission, with a 16 KiB upload limit, signature/site validation, installation, and clock-recovery handling. Swagger documents status, error codes, and example payloads. The API does not return the raw JWS, signature, or recovery nonce (B-13, cc6e4ed).
+- [+] Added the Admin → License page for viewing the site ID and state with or without a licence, reviewing verified customer, licence, tier/cap, validity, grace-period, authorized-site, and feature information, and uploading a licence (B-13, cc6e4ed).
+- [+] Added persistent installation identity and clock-recovery state in `global_config`, `license_clock_state`, and consumed reset nonces, plus a local-only test licence generator and user/operator/developer setup documentation (B-13, cc6e4ed).
+
+### Changed
+
+- [~] Account registration and user reactivation require a valid, warning, or grace licence and enforce the licensed cap against active users only. Administrators can suspend and reactivate accounts; suspended users cannot log in and their existing tokens are rejected. Existing accounts migrate as active, and the admin license summary reports active-seat usage and capped status (B-13, cc6e4ed).
 
 ### Fixed
 
@@ -39,6 +47,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 
 ### Upgrading an existing install
 
+- Configure the issuer-provided `HORUS_LICENSE_KID` and `HORUS_LICENSE_PUBKEY_HEX` for MAS, and mount the signed `.jws` at the path configured by `HORUS_LICENSE_PATH`. Apply the MAS database migrations that create `license_clock_state`, `global_config`, consumed reset nonces, and `users.is_active` (existing accounts default to active). Each licence must authorize the installation's persisted site ID; preserve the database to keep that identity across upgrades or restores. See `docs/getting-started.md` and `docs/eip/licensing-development.md` (B-13, cc6e4ed).
 - Database migrations add the `queued` task status, `tasks.owner_username`, `tasks.skills_required` and `tasks.completed_at`, and the worker-claim columns. MAS also adds a missing `queued` value to a `taskstatus` enum built by the `create_all` fallback.
 - The knowledge store re-embeds every stored document once on its first start (passages instead of whole files, FastEmbed instead of sentence-transformers). `KNOWLEDGE_STORE_REINDEX_ON_STARTUP=0` turns it off.
 - RabbitMQ work queues get a length limit: an empty queue declared by an older version is deleted and declared again; a queue that still holds tasks is kept and limited by MAS until it drains.
@@ -62,6 +71,8 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 
 ### Fixed
 
+- Licence state is rechecked hourly, and its clock high-water mark is committed. Production trusts only embedded issuer keys; environment-supplied keys require explicit development or test mode. The initial issuer key requires secure custody and an issuance process (#90).
+- Prevented local licence files and other contents of `src/infra/license/` from being included in installer bundles (B-13, cc6e4ed).
 - If `src/infra/.env` is missing, the installer shows the latest `.env.bak.*` and asks before restoring it; non-interactive runs stop for confirmation. Without a backup, it checks only this Compose project's data volumes and stops if data remains or Docker cannot verify them (B-140; `a593e265`).
 - [x] Mypy now checks `mas/auth` in CI without blocking the build, and the MAS and knowledge-store embeddings client copies remain identical (B-43; `d03c69d`).
 - `POST /tasks/abandoned-claims` now fails tasks from an earlier run only when the authenticated agent may run the assigned agent's work; cleanup for unregistered agents remains unchanged. Queue statistics and `GET /analytics/overview` now count only tasks visible to the caller, while managers and admins retain global counts (B-114; cc7bae1).
