@@ -43,6 +43,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 ### Fixed
 
 - [x] Refused access to another user's conversation now returns the same `404` response as a missing conversation, preventing enumeration of sequential IDs (B-117; `ca7b7da`).
+- [x] The MAS log and traces no longer record the login token that the chat WebSocket takes in its URL: Uvicorn's access and handshake lines show `token=[REDACTED]`, the exported span's `http.url` does too, the request log of the correlation middleware masks its `query_params`, and other query parameters are kept (#91; `5429fd2`, `363206a`, `02e7df5`).
 
 ### Upgrading an existing install
 
@@ -63,6 +64,11 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 - A database migration adds `ai_provider` to `messages` and `task_results`; older answers keep `null` (B-75, `3853b6f`).
 - Nothing changes in local mode: `HORUS_AI_MODE` defaults to `local` and the stack starts as before. The new settings are unset or on by default (`MAS_EMBED_URL`, `KNOWLEDGE_STORE_EMBED_URL`, `HORUS_SPACY=on`, and `HORUS_MONITORING`, which is on in local mode), so FastEmbed and spaCy load and monitoring runs as before. `--ai mock` switches an install to mock AI mode; a prebuilt install then needs the `horus-llm-mock` image, which the release workflow builds from 0.2.0 on. A switch either way re-embeds the stored documents, and the installer waits for it.
 
+### Changed
+
+- MAS password and agent API-key hashing use `bcrypt` directly instead of Passlib, preserving compatibility with existing bcrypt hashes by using the first 72 UTF-8 bytes (B-68, bde3f07). Authentication does not rewrite stored hashes. The MAS and agent locks and generated licence notices are refreshed.
+- Agent API-key authentication no longer caches successful checks, preventing an in-flight check from recaching a key after rotation; each request performs a database lookup and bcrypt verification.
+
 ### Fixed
 
 - Licence state is rechecked hourly, and its clock high-water mark is committed. Production trusts only embedded issuer keys; environment-supplied keys require explicit development or test mode. The initial issuer key requires secure custody and an issuance process (#90).
@@ -75,6 +81,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 - The Agent and Knowledge Store tests failed on every pull request once pytest 9.2.0 came out; the test requirements now pin `pytest==9.0.3` (`ab715f9b`)
 - Valkey answered on every network interface with the password every install shipped, `redis_password`; it is bound to 127.0.0.1 and gets a generated password (B-123, `d586e09`)
 - A local build of the agent image sent the git-ignored `app/models` folder (7.6 GB of model snapshots) to Docker and baked it into the image: its build context went from 8.06 GB to 715 kB. The other images' `.dockerignore` files leave out caches, `.env` files, logs and the local Chroma index too (B-126, `5b8a9ae`)
+- The test and migration scripts now resolve the repository root correctly when launched from outside the repository; the installer disk check requires 150 GB for CPU profiles and 125 GB for GPU profiles (B-128, 4167d01)
 - An upgrade left the containers of services the compose files no longer define running next to the new stack; `COMPOSE_IGNORE_ORPHANS` is respected (B-124, `816d592`)
 - `scripts/dev/run-mas.sh` could not find the repository, and bound MAS to every interface; it now binds 127.0.0.1 (B-123, `d586e09`)
 - Every install shipped the admin password `admin`, which the web client's sign-in page and MAS API proxy offered to whoever reached port 3000, and the installer wrote it into `install-log.txt` at the end of each install. It is generated now, shown once on screen and never logged (B-131, `4a006ae`)
@@ -155,6 +162,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 - CI job `licences`: fails on GPL, AGPL or SSPL among the Python packages, the web client's production dependencies and the desktop app's crates, warns on LGPL, and keeps reviewed exceptions in `scripts/licences/allowlist.yaml` (B-09, `ade67e9`)
 - The full licence texts in `LICENSES/` (SPDX licence list v3.29.0, plus each component's own licence file when its licence carries a copyright line) and every NOTICE a component ships in `NOTICES/`, fastembed's and onnxruntime's among them. Each entry of `THIRD_PARTY_NOTICES` names its files, `--check` fails on a missing text or NOTICE, and the release ZIP and every image (`/usr/share/doc/horus/`) carry all three (B-120, `79ac576`)
 - Section 7 of `THIRD_PARTY_NOTICES`, "Source code of GPL and LGPL components": the GPL and LGPL system packages of each image with their exact versions (`--refresh system`; 69 in mas and agent, 114 in knowledge-store, 11 in web-client), psycopg2-binary and sharp's libvips, where their source is, and a three-year written offer at the maintainers' addresses. `scripts/licences/fetch-gpl-sources.py` downloads the exact sources of an image into one archive (B-121, `f3bb793`)
+- Notices and licence-text references for native libraries bundled in the audited `torch`, `triton` and `psycopg2-binary` wheels, including CUPTI/Nsight, GNU OpenMP, PostgreSQL, OpenLDAP/Kerberos, OpenSSL, SASL, PCRE and SELinux components (B-129, 451b220)
 - `opensource/horus-bench-kit/`, horus-bench-kit 0.1.0 under Apache-2.0: `hbk-eval` with an `openai` target for any OpenAI-compatible endpoint, `hbk-llama-bench`, `hbk-compare`, `hbk-model-candidates` and `hbk-contract-probe`, standard library only, Python 3.10 or later, with documented result formats and its own example test set (B-122, `3711a7b`). ADR-007 makes it open source and amends ADR-004 for that folder only (`fb6169d`). The CI job `bench-kit` installs it fresh on Python 3.10 and 3.13, runs its tests and builds its zip, and `tests/ci/test_bench_kit.py` fails when it holds Horus content (`d9fff20`)
 - ADR-008: mock AI mode is a mock model server, not mock code in the services (B-69, `8b9a394`); its update of 09/10 makes mock mode replace every model, the embeddings and spaCy too, and turn monitoring off (B-73, B-74, B-137, `2ddb32b`)
 - `llm-mock`, an OpenAI-compatible mock model server on the Python standard library: `/health`, `/v1/models` (`owned_by: "horus-mock"`) and `/v1/chat/completions`, plain and streamed. It recognises MAS's calls by their schema name or `X-Horus-Purpose` (routing, plan, announce, review, aggregate), answers greetings directly and a factual question never, replies deterministically, and takes `HORUS_MOCK_LATENCY_MS` and `HORUS_MOCK_SCENARIO` (normal, slow, invalid_json, refuse, error). Its own non-root image, `horus-llm-mock`, built by `images.yml`, and a Tests · LLM mock CI job (B-71, `f7aba3b`)

@@ -273,6 +273,17 @@ class MockDisk(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()):
             return preflight.check_disk(self.log, int(required_gib * GIB), mock=mock_install)
 
+    def install_with_free_bytes(self, free_bytes: int, cpu_profile: bool):
+        usage = mock.Mock(free=free_bytes, total=500 * GIB)
+        with mock.patch.object(preflight, "_docker_root", return_value=str(self.tmp)), \
+                mock.patch.object(preflight.shutil, "disk_usage", return_value=usage), \
+                mock.patch.object(preflight, "check_network", return_value={}), \
+                mock.patch.object(preflight, "check_ports", return_value={}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return preflight.run_install_checks(
+                self.log, self.tmp, cpu_profile=cpu_profile
+            )
+
     def test_a_mock_install_with_less_free_disk_than_it_needs_stops_with_its_own_figure(self):
         with self.assertRaises(InstallError) as caught:
             self.check(10.0, profiles.MOCK_FREE_GIB, mock_install=True)
@@ -285,10 +296,20 @@ class MockDisk(unittest.TestCase):
     def test_a_mock_install_with_enough_free_disk_goes_on(self):
         self.assertTrue(self.check(profiles.MOCK_FREE_GIB, profiles.MOCK_FREE_GIB, mock_install=True)["checked"])
 
-    def test_the_other_profiles_keep_their_message(self):
-        with self.assertRaises(InstallError) as caught:
-            self.check(10.0, 150.0, mock_install=False)
-        self.assertIn("for a CPU install", caught.exception.headline)
+    def test_disk_error_describes_the_selected_cpu_or_gpu_requirement(self):
+        for required in (150.0, 125.0):
+            with self.subTest(required=required):
+                with self.assertRaises(InstallError) as caught:
+                    self.check(10.0, required, mock_install=False)
+                self.assertEqual(caught.exception.code, preflight.EXIT_DISK_SPACE)
+                self.assertEqual(
+                    caught.exception.headline,
+                    f"Horus needs {required:.1f} GB free for this install. "
+                    f"Found 10.0 GB at {self.tmp}.",
+                )
+                self.assertIn(f"{required:.1f} GB is the measured peak", caught.exception.detail)
+                self.assertNotIn("On the GPU profile", caught.exception.fix)
+                self.assertIn("--skip-disk-check", caught.exception.fix)
 
     def test_the_install_checks_pass_the_mock_need_on_to_the_disk_check(self):
         with mock.patch.object(preflight, "check_disk") as disk, \
@@ -296,9 +317,29 @@ class MockDisk(unittest.TestCase):
                 mock.patch.object(preflight, "check_ports"), \
                 contextlib.redirect_stdout(io.StringIO()):
             preflight.run_install_checks(self.log, self.tmp, mock_free_gib=profiles.MOCK_FREE_GIB)
-            preflight.run_install_checks(self.log, self.tmp)
+            preflight.run_install_checks(self.log, self.tmp, cpu_profile=False)
+            preflight.run_install_checks(self.log, self.tmp, cpu_profile=True)
         self.assertEqual(disk.call_args_list[0], mock.call(self.log, int(profiles.MOCK_FREE_GIB * GIB), mock=True))
-        self.assertEqual(disk.call_args_list[1], mock.call(self.log))
+        self.assertEqual(disk.call_args_list[1], mock.call(self.log, preflight.GPU_FREE_BYTES))
+        self.assertEqual(disk.call_args_list[2], mock.call(self.log, preflight.REQUIRED_FREE_BYTES))
+
+    def test_a_gpu_install_passes_at_125_gib_and_fails_one_byte_below(self):
+        self.assertEqual(
+            self.install_with_free_bytes(preflight.GPU_FREE_BYTES, cpu_profile=False)["disk"]["free_bytes"],
+            preflight.GPU_FREE_BYTES,
+        )
+        with self.assertRaises(InstallError) as caught:
+            self.install_with_free_bytes(preflight.GPU_FREE_BYTES - 1, cpu_profile=False)
+        self.assertEqual(caught.exception.code, preflight.EXIT_DISK_SPACE)
+
+    def test_a_cpu_install_passes_at_150_gib_and_fails_one_byte_below(self):
+        self.assertEqual(
+            self.install_with_free_bytes(preflight.REQUIRED_FREE_BYTES, cpu_profile=True)["disk"]["free_bytes"],
+            preflight.REQUIRED_FREE_BYTES,
+        )
+        with self.assertRaises(InstallError) as caught:
+            self.install_with_free_bytes(preflight.REQUIRED_FREE_BYTES - 1, cpu_profile=True)
+        self.assertEqual(caught.exception.code, preflight.EXIT_DISK_SPACE)
 
 
 class InstalledStack(unittest.TestCase):

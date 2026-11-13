@@ -39,11 +39,11 @@
      "version": "5.0.1"
     },
     {
-     "licence": "Apache License, Version 2.0",
+     "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "3.2.2"
+     "version": "5.0.0"
     },
     {
      "licence": "MIT",
@@ -72,13 +72,6 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/certifi/python-certifi",
      "version": "2026.7.22"
-    },
-    {
-     "licence": "MIT-0",
-     "name": "cffi",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/python-cffi/cffi",
-     "version": "2.1.1"
     },
     {
      "licence": "MIT",
@@ -634,13 +627,6 @@
      "version": "7.2.2"
     },
     {
-     "licence": "BSD-3-Clause",
-     "name": "pycparser",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/eliben/pycparser",
-     "version": "3.0"
-    },
-    {
      "licence": "MIT",
      "name": "pydantic",
      "source": "metadata, installed environment",
@@ -979,11 +965,11 @@
      "version": "5.0.1"
     },
     {
-     "licence": "Apache License, Version 2.0",
+     "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "3.2.2"
+     "version": "5.0.0"
     },
     {
      "licence": "BSD",
@@ -1005,13 +991,6 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/certifi/python-certifi",
      "version": "2026.7.22"
-    },
-    {
-     "licence": "MIT-0",
-     "name": "cffi",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/python-cffi/cffi",
-     "version": "2.1.1"
     },
     {
      "licence": "MIT",
@@ -1369,13 +1348,6 @@
      "source": "metadata, installed environment",
      "url": "https://developers.google.com/protocol-buffers/",
      "version": "7.36.2"
-    },
-    {
-     "licence": "BSD-3-Clause",
-     "name": "pycparser",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/eliben/pycparser",
-     "version": "3.0"
     },
     {
      "licence": "MIT",
@@ -3915,11 +3887,11 @@
      "version": "5.0.1"
     },
     {
-     "licence": "Apache License, Version 2.0",
+     "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "3.2.2"
+     "version": "5.0.0"
     },
     {
      "licence": "MPL-2.0",
@@ -4011,13 +3983,6 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/googleapis/google-cloud-python/tree/main/packages/googleapis-common-protos",
      "version": "1.75.5"
-    },
-    {
-     "licence": "BSD",
-     "name": "graphlib",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/bruth/graphlib/",
-     "version": "0.9.5"
     },
     {
      "licence": "Apache-2.0",
@@ -4214,13 +4179,6 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/pypa/packaging",
      "version": "26.3"
-    },
-    {
-     "licence": "BSD",
-     "name": "passlib",
-     "source": "metadata, installed environment",
-     "url": "https://passlib.readthedocs.io",
-     "version": "1.7.4"
     },
     {
      "licence": "BSD-3-Clause",
@@ -4512,11 +4470,11 @@
      "version": "5.0.1"
     },
     {
-     "licence": "Apache License, Version 2.0",
+     "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "3.2.2"
+     "version": "5.0.0"
     },
     {
      "licence": "MIT",
@@ -4636,13 +4594,6 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/googleapis/google-cloud-python/tree/main/packages/googleapis-common-protos",
      "version": "1.75.5"
-    },
-    {
-     "licence": "BSD",
-     "name": "graphlib",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/bruth/graphlib/",
-     "version": "0.9.5"
     },
     {
      "licence": "Apache-2.0",
@@ -4972,13 +4923,6 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/pypa/packaging",
      "version": "26.3"
-    },
-    {
-     "licence": "BSD",
-     "name": "passlib",
-     "source": "metadata, installed environment",
-     "url": "https://passlib.readthedocs.io",
-     "version": "1.7.4"
     },
     {
      "licence": "BSD-3-Clause",
@@ -5326,11 +5270,11 @@
      "version": "5.0.1"
     },
     {
-     "licence": "Apache License, Version 2.0",
+     "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "3.2.2"
+     "version": "5.0.0"
     },
     {
      "licence": "MPL-2.0",
@@ -5422,13 +5366,6 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/googleapis/google-cloud-python/tree/main/packages/googleapis-common-protos",
      "version": "1.75.5"
-    },
-    {
-     "licence": "BSD",
-     "name": "graphlib",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/bruth/graphlib/",
-     "version": "0.9.5"
     },
     {
      "licence": "Apache-2.0",
@@ -5625,13 +5562,6 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/pypa/packaging",
      "version": "26.3"
-    },
-    {
-     "licence": "BSD",
-     "name": "passlib",
-     "source": "metadata, installed environment",
-     "url": "https://passlib.readthedocs.io",
-     "version": "1.7.4"
     },
     {
      "licence": "BSD-3-Clause",

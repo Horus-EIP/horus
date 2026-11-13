@@ -67,7 +67,6 @@ PRUNE_PATHS = (
     "src/services/knowledge-store/logs/",
     "src/infra/license/",
     "installer/tests/",
-    "src/services/knowledge-store/tests/",
     "src/services/agent/app/models/",
 )
 

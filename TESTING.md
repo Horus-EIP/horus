@@ -84,8 +84,6 @@ installer/smoke.py                   # end-to-end smoke test
 
 **One rule:** Python tests live under `tests/<service>/`, never inside `src/`.
 
-The one exception today is `src/services/knowledge-store/tests/test_corpus_safety.py`. CI does not run it, because the knowledge-store job only runs `tests/knowledge_store`. Move it to `tests/knowledge_store/unit/`.
-
 ---
 
 ## 4. Naming conventions
@@ -173,7 +171,7 @@ bash src/infra/init-env.sh   # creates src/infra/.env only when missing, with a 
 pytest -c tests/mas/pytest.ini tests/mas -m "not requires_stack"
 pytest -c tests/agent/pytest.ini tests/agent
 pytest -c tests/knowledge_store/pytest.ini tests/knowledge_store
-./scripts/test/run-all.sh                  # all three; installs bcrypt<4.0 first
+./scripts/test/run-all.sh                  # all three; installs bcrypt 5.0.0 first
 
 # Regression tests (MAS)
 pytest -c tests/mas/pytest.ini tests/mas -m regression
@@ -217,15 +215,54 @@ Five agent tests fail on Windows only. CI runs on Linux. All are in `tests/agent
 
 ### Coverage
 
-| Service | CI gate (`--cov-fail-under`, with `--cov-branch`) | Lines | Lines and branches |
-|---|---:|---:|---:|
-| MAS | 85 % | 93.8 % | 92.69 % |
-| Agent | 90 % | 94.8 % | 94.06 % |
-| Knowledge store | 85 % | 92.1 % | 90.72 % |
-| Installer | none | 79.3 % | 77.00 % |
-| LLM mock | 90 % | 98.0 % | 97.40 % |
+Measured on 11/11/2026 at commit `238cdae` (`main`, merge of PR #65). This is the commit of the latest successful CI run on `main`: [run 42213357963](https://github.com/Horus-EIP/horus/actions/runs/42213357963), 06/11/2026, event `push`, all jobs green including `Coverage summary`.
 
-The figures are the latest measured on CI, from run #274 of 13/10/2026 on `Sprint#1_September2026_Tek5` (commit `047fd47`), as its test jobs' summaries give them; the README publishes the same table. Each test job's summary gives two figures. Lines is the line rate of the coverage report. Lines and branches is the total a job's gate compares with its minimum (`test-installer` has no gate): with `--cov-branch` it counts lines and branches together, which usually makes it the lower of the two, and it is the same as the job log's `Total coverage`. `scripts/ci/coverage-line.py` computes it from the coverage report as (lines covered + branches covered) / (lines + branches), and `tests/ci/test_coverage_line.py` checks it against a real pytest-cov gate. The gate rounds it to a whole percent before comparing, since no `precision` is set: 84.6 % passes a gate of 85, although pytest-cov's log line then says the 85 % was not reached. What counts as code is set in `pyproject.toml` (`[tool.coverage.*]`: tests, alembic and migrations are left out). Each CI run writes a coverage table to its summary (job `coverage-summary`). A MAS, agent or knowledge-store job that fails also uploads its reports, the HTML one included, as `coverage-mas`, `coverage-agent` or `coverage-knowledge-store`, kept 3 days; a green run uploads nothing.
+**The figures below are a local run, not read from that CI run.** GitHub's jobs and logs API returned HTTP 502 for that run every time it was tried on 11/11/2026, and a green run uploads no coverage artifact (see below), so its summary could not be read from here. The local run uses the CI commands, the CI gates and `scripts/ci/coverage-line.py`, on Windows with Python 3.11.17 (`src/services/PYTHON_VERSION`). It matches CI closely: the LLM mock gives exactly the figures of the 13/10 CI run (98.0 % and 97.40 %), and MAS, agent and knowledge store differ by 0.1 to 0.3 points. Replace this table with the run's own summary once it can be read (open the run, then the `Coverage summary` job).
+
+| Service | CI gate (`--cov-fail-under`, with `--cov-branch`) | Lines | Lines and branches | Tests (local run) |
+|---|---:|---:|---:|---|
+| MAS | 85 % | 93.8 % | 92.62 % | 1728 passed, 2 skipped |
+| Agent | 90 % | 94.8 % | 94.01 % | 809 passed, 2 skipped |
+| Knowledge store | 85 % | 92.3 % | 90.93 % | 374 passed, 1 skipped (the real FastEmbed test; CI downloads the model and runs it) |
+| Installer | none | 79.5 % | 77.28 % | 785 passed, 21 skipped, 1 failed (`test_valkey_password.py::TheTemplateShipsNoPassword::test_init_env_can_enable_lan_access`, a Windows run) |
+| LLM mock | 90 % | 98.0 % | 97.40 % | 164 passed |
+
+These replace the figures of 13/10/2026 (run #274 on `Sprint#1_September2026_Tek5`, commit `047fd47`), which were stale: MAS 92.69 %, agent 94.06 %, knowledge store 90.72 %, installer 77.00 %, LLM mock 97.40 % (lines and branches). The README still publishes that older table.
+
+Each test job's summary gives two figures. Lines is the line rate of the coverage report. Lines and branches is the total a job's gate compares with its minimum (`test-installer` has no gate): with `--cov-branch` it counts lines and branches together, which usually makes it the lower of the two, and it is the same as the job log's `Total coverage`. `scripts/ci/coverage-line.py` computes it from the coverage report as (lines covered + branches covered) / (lines + branches), and `tests/ci/test_coverage_line.py` checks it against a real pytest-cov gate. The gate rounds it to a whole percent before comparing, since no `precision` is set: 84.6 % passes a gate of 85, although pytest-cov's log line then says the 85 % was not reached. What counts as code is set in `pyproject.toml` (`[tool.coverage.*]`: tests, alembic and migrations are left out). Each CI run writes a coverage table to its summary (job `coverage-summary`). A MAS, agent or knowledge-store job that fails also uploads its reports, the HTML one included, as `coverage-mas`, `coverage-agent` or `coverage-knowledge-store`, kept 3 days; a green run uploads nothing.
+
+#### Why these targets
+
+- The gates are a floor, not a goal. They sit 5 to 8 points under what is measured: MAS 85 against 92.62, agent 90 against 94.01, knowledge store 85 against 90.93, LLM mock 90 against 97.40. A change that drops a service by more than that fails CI; a small drop does not.
+- The agent gets the highest gate (90) because its tests cover the in-process model and routing code, which is mostly logic with no network or database to mock. MAS and the knowledge store get 85 because both drive a database, Redis, RabbitMQ or Chroma, whose start-up and error paths are hard to reach in unit tests. The LLM mock (90) is small and has no external system.
+- The installer has no gate because part of it can only run on a real machine: `preflight.py` (60.5 %), `hardware.py` (48.9 %) and `smoke.py` (54.7 %) read disks, ports, GPUs and a running stack. A number there would measure the CI runner, not the code.
+- No document records why the numbers are exactly 85 and 90; the repository only says they are fixed per service and that gates were a fast way to force testing (ADR-005, A7). The reasons above are read from the measured figures and the code, not from a decision record.
+- The numbers do not tell if the tests check anything. ADR-005 A7 accepts the gates and names the weakness: some tests were written to raise the number, and the acceptance tests still found two unusable features while coverage was high. This is why the next section looks at the critical path on its own.
+- The gate values are kept by `tests/ci/test_cpu_torch_build.py` (`test_the_coverage_gates_are_kept`), so lowering one in `ci.yml` fails a test.
+
+#### Critical-path share
+
+The critical path and the sensitive parts are defined in section 1. The table maps them to the code and gives their coverage, from the same local run (lines and branches together, as the gate counts them).
+
+| Part of the critical path or sensitive area | Code | Lines | Lines and branches |
+|---|---|---:|---:|
+| Auth and access control (login, JWT, roles, data isolation) | MAS `auth/`, `users/`, `conversations/`, `tasks/task_access.py` | 92.9 % | 90.52 % |
+| Task routing and chat | MAS `tasks/` (without `task_access.py`), `chat/` | 97.3 % | 95.95 % |
+| Document upload, search, deletion | Knowledge store `app/api/`, `app/chroma_db/` | 93.1 % | 92.34 % |
+| Agent execution and routing | Agent `app/agent_server/`, `app/ai_agents/` | 94.9 % | 94.08 % |
+| **Critical path without the installer** | the four rows above | | **94.13 %** |
+| Installer preflight, hardware and profile choice | `installer/preflight.py`, `hardware.py`, `profiles.py` | 66.8 % | 63.38 % |
+| **Critical path with the installer** | all five rows | | **90.04 %** |
+| Everything else measured (the four suites above, installer included) | | | 85.51 % |
+| All four suites together | | | 88.06 % |
+
+The critical code is 56 % of the lines and branches measured in the four suites (12,350 of 21,901), and it is covered better than the rest (90.04 % against 85.51 %). Three points to read from it:
+
+- The part of the critical path that gets the least coverage is the installer: its preflight, hardware choice and smoke test are 49 to 61 % covered, and `installer/smoke.py`, which walks the whole path at the end of an install, is 54.7 %. That code needs a real machine; the reproducibility test and the end-to-end CI job (`e2e-mock`) are what check it.
+- In auth, `auth/routes.py` is the weak file: 78.0 % of lines and 25.0 % of branches. `auth/auth_tool_functions.py` has 91.9 % of lines and 70.5 % of branches. The branches of the login and token code are where a missing test matters most. This is not covered by any gate.
+- The licence key is not built yet (section 1), so it has no coverage to report.
+
+Method: coverage XML of the four runs, files grouped by path, (lines covered + branches covered) / (lines + branches) per group. The grouping is ours; it is not a CI check. The LLM mock is left out because it is test tooling. The coverage reports were made with the commands of the CI jobs (`--cov=src/services/mas`, `agent`, `knowledge-store`, `--cov=installer`, with `--cov-branch`).
 
 ### Grounding evaluation
 
@@ -296,7 +333,7 @@ The plan is to turn the critical ones into tests under `tests/<service>/` marked
 |---|---|---|
 | `ruff check` | Yes | |
 | Python tests with coverage gates (MAS 85, agent 90, knowledge store 85) | Yes | |
-| Coverage table on every run; the MAS, agent and knowledge-store reports when that job fails | Yes; the README publishes the figures of 13/10/2026 | |
+| Coverage table on every run; the MAS, agent and knowledge-store reports when that job fails | Yes; the figures in this file are those of 11/11/2026, the README still publishes those of 13/10/2026 | |
 | Evaluation set checks | Yes, when its files change | |
 | Web client: `npm run lint`, `npm run typecheck`, `npm test` | No | Add a CI job |
 | Installer tests on every PR | Yes | |

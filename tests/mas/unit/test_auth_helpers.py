@@ -2,6 +2,7 @@
 Tests for auth tool functions
 """
 
+import hashlib
 import time
 from datetime import UTC, datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
@@ -13,7 +14,6 @@ from starlette import status
 
 from auth.auth_tool_functions import (
     authenticate_user,
-    bcrypt_context,
     create_access_token,
     get_current_user,
     get_current_user_from_token,
@@ -23,6 +23,11 @@ from auth.auth_tool_functions import (
 )
 from core.config import settings
 from db.models import Agents
+from unit.password_test_helpers import (
+    hash_legacy_password,
+    hash_password,
+    verify_password,
+)
 
 
 class TestAuthenticateUser:
@@ -35,7 +40,7 @@ class TestAuthenticateUser:
         self.mock_user.id = 1
         self.mock_user.username = "testuser"
         self.mock_user.is_active = True
-        self.mock_user.hashed_password = bcrypt_context.hash("password123")
+        self.mock_user.hashed_password = hash_password("password123").decode("ascii")
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
@@ -53,6 +58,49 @@ class TestAuthenticateUser:
             details="Successful login: testuser",
             ip_address="127.0.0.1",
         )
+
+    @patch("auth.auth_tool_functions.log_auth_operation")
+    @patch("auth.auth_tool_functions.log_security_event")
+    def test_authenticate_user_supports_passwords_longer_than_bcrypt_limit(
+        self, mock_log_security, mock_log_auth
+    ):
+        password = "p" * 200
+        self.mock_user.hashed_password = hash_password(password).decode("ascii")
+        self.mock_db.query().filter().first.return_value = self.mock_user
+
+        result = authenticate_user("testuser", password, self.mock_db)
+
+        assert result == self.mock_user
+        mock_log_auth.assert_called_with("LOGIN", "testuser", success=True)
+
+    @patch("auth.auth_tool_functions.log_auth_operation")
+    @patch("auth.auth_tool_functions.log_security_event")
+    def test_authenticate_user_does_not_rewrite_legacy_password_hash(
+        self, mock_log_security, mock_log_auth
+    ):
+        self.mock_user.hashed_password = hash_legacy_password("password123")
+        original_hash = self.mock_user.hashed_password
+        self.mock_db.query().filter().first.return_value = self.mock_user
+
+        result = authenticate_user("testuser", "password123", self.mock_db)
+
+        assert result == self.mock_user
+        assert verify_password("password123", self.mock_user.hashed_password)
+        assert self.mock_user.hashed_password == original_hash
+        self.mock_db.commit.assert_not_called()
+        mock_log_auth.assert_called_with("LOGIN", "testuser", success=True)
+
+    @patch("auth.auth_tool_functions.log_auth_operation")
+    @patch("auth.auth_tool_functions.log_security_event")
+    def test_authenticate_user_rejects_password_digest(
+        self, mock_log_security, mock_log_auth
+    ):
+        self.mock_db.query().filter().first.return_value = self.mock_user
+        digest = hashlib.sha256(b"password123").hexdigest()
+
+        assert authenticate_user("testuser", digest, self.mock_db) is False
+        assert authenticate_user("testuser", "password123", self.mock_db) == self.mock_user
+        self.mock_db.commit.assert_not_called()
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
@@ -395,30 +443,47 @@ class TestGetCurrentUserFromToken:
 class TestPasswordHashing:
     """Test password hashing functionality."""
 
-    def test_bcrypt_context_hash_and_verify(self):
+    def test_bcrypt_hash_and_verify(self):
         """Test password hashing and verification."""
         password = "test_password_123"
 
         # Hash the password
-        hashed = bcrypt_context.hash(password)
+        hashed = hash_password(password)
 
         # Verify the password
-        assert bcrypt_context.verify(password, hashed) is True
-        assert bcrypt_context.verify("wrong_password", hashed) is False
+        assert verify_password(password, hashed) is True
+        assert verify_password("wrong_password", hashed) is False
 
-    def test_bcrypt_context_different_hashes(self):
+    def test_bcrypt_hashes_are_salted(self):
         """Test that same password produces different hashes."""
         password = "test_password_123"
 
-        hash1 = bcrypt_context.hash(password)
-        hash2 = bcrypt_context.hash(password)
+        hash1 = hash_password(password)
+        hash2 = hash_password(password)
 
         # Hashes should be different (due to salt)
         assert hash1 != hash2
 
         # But both should verify correctly
-        assert bcrypt_context.verify(password, hash1) is True
-        assert bcrypt_context.verify(password, hash2) is True
+        assert verify_password(password, hash1) is True
+        assert verify_password(password, hash2) is True
+
+    def test_passlib_174_hash_verifies_without_migration(self):
+        from auth.passwords import verify_credential
+
+        # Generated by passlib 1.7.4 bcrypt with password "legacy-password".
+        stored = "$2b$04$abcdefghijklmnopqrstuuHQRMHradWrjjbPcbpK37RVvfSYCXoLy"
+        assert verify_credential("legacy-password", stored)
+        assert not verify_credential("wrong-password", stored)
+
+    def test_bcrypt_truncates_utf8_bytes_at_72(self):
+        from auth.passwords import hash_credential, verify_credential
+
+        password = "é" * 36 + "original"
+        stored = hash_credential(password)
+        assert verify_credential(password, stored)
+        assert verify_credential("é" * 36 + "different", stored)
+        assert not verify_credential("é" * 35 + "different", stored)
 
 
 class TestModifyUserPassword:
@@ -430,7 +495,7 @@ class TestModifyUserPassword:
         self.mock_user = MagicMock()
         self.mock_user.id = 1
         self.mock_user.username = "testuser"
-        self.mock_user.hashed_password = bcrypt_context.hash("old_password")
+        self.mock_user.hashed_password = hash_password("old_password").decode("ascii")
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
@@ -443,7 +508,23 @@ class TestModifyUserPassword:
         )
 
         assert result is True
-        assert bcrypt_context.verify("new_password", self.mock_user.hashed_password)
+        assert verify_password("new_password", self.mock_user.hashed_password)
+        self.mock_db.commit.assert_called_once()
+
+    @patch("auth.auth_tool_functions.log_auth_operation")
+    @patch("auth.auth_tool_functions.log_security_event")
+    def test_modify_user_password_accepts_legacy_hash(
+        self, mock_log_security, mock_log_auth
+    ):
+        self.mock_user.hashed_password = hash_legacy_password("old_password")
+        self.mock_db.query().filter().first.return_value = self.mock_user
+
+        result = modify_user_password(
+            "testuser", "old_password", "new_password", self.mock_db
+        )
+
+        assert result is True
+        assert verify_password("new_password", self.mock_user.hashed_password)
         self.mock_db.commit.assert_called_once()
 
     @patch("auth.auth_tool_functions.log_auth_operation")
@@ -487,7 +568,7 @@ class TestModifyUserPassword:
         )
         self.mock_db.commit.assert_not_called()
         # Password should remain unchanged
-        assert bcrypt_context.verify("old_password", self.mock_user.hashed_password)
+        assert verify_password("old_password", self.mock_user.hashed_password)
 
     def test_modify_user_password_db_error(self):
         """Test password modification with database error."""
@@ -537,7 +618,7 @@ class TestAgentAuthentication:
         self.mock_db = MagicMock()
         self.mock_agent = MagicMock(spec=Agents)
         self.mock_agent.id = "test-agent-id"
-        self.mock_agent.api_key = bcrypt_context.hash("valid-api-key")
+        self.mock_agent.api_key = hash_password("valid-api-key").decode("ascii")
 
     @patch("auth.auth_tool_functions.log_security_event")
     def test_verify_agent_api_key_success(self, mock_log_security):
@@ -551,6 +632,63 @@ class TestAgentAuthentication:
         result = verify_agent_api_key(header_value, self.mock_db)
 
         assert result == (agent_id, api_key)
+
+    @patch("auth.auth_tool_functions.log_security_event")
+    def test_verify_agent_api_key_does_not_rewrite_legacy_hash(self, mock_log_security):
+        agent_id = "legacy-agent"
+        api_key = "legacy-api-key"
+        self.mock_agent.id = agent_id
+        self.mock_agent.api_key = hash_legacy_password(api_key)
+        original_hash = self.mock_agent.api_key
+        self.mock_db.query().filter().first.return_value = self.mock_agent
+
+        result = verify_agent_api_key(f"{agent_id}:{api_key}", self.mock_db)
+
+        assert result == (agent_id, api_key)
+        assert verify_password(api_key, self.mock_agent.api_key)
+        assert self.mock_agent.api_key == original_hash
+        self.mock_db.commit.assert_not_called()
+
+    @patch("auth.auth_tool_functions.log_security_event")
+    def test_verify_agent_api_key_rejects_key_digest(self, mock_log_security):
+        self.mock_db.query().filter().first.return_value = self.mock_agent
+        digest = hashlib.sha256(b"valid-api-key").hexdigest()
+        with pytest.raises(HTTPException) as exc_info:
+            verify_agent_api_key(f"test-agent-id:{digest}", self.mock_db)
+        assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
+        assert verify_agent_api_key("test-agent-id:valid-api-key", self.mock_db) == (
+            "test-agent-id", "valid-api-key"
+        )
+        self.mock_db.commit.assert_not_called()
+
+    @patch("auth.auth_tool_functions.log_security_event")
+    def test_in_flight_verification_cannot_restore_a_rotated_key(self, mock_log_security):
+        from auth.passwords import verify_credential
+
+        self.mock_db.query().filter().first.return_value = self.mock_agent
+        new_hash = hash_password("new-api-key").decode("ascii")
+
+        def verify_during_rotation(value, stored_hash):
+            valid = verify_credential(value, stored_hash)
+            self.mock_agent.api_key = new_hash
+            return valid
+
+        with patch(
+            "auth.auth_tool_functions.verify_credential",
+            side_effect=verify_during_rotation,
+        ):
+            assert verify_agent_api_key("test-agent-id:valid-api-key", self.mock_db) == (
+                "test-agent-id", "valid-api-key"
+            )
+
+        assert self.mock_agent.api_key == new_hash
+        with pytest.raises(HTTPException) as exc_info:
+            verify_agent_api_key("test-agent-id:valid-api-key", self.mock_db)
+        assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
+        assert verify_agent_api_key("test-agent-id:new-api-key", self.mock_db) == (
+            "test-agent-id", "new-api-key"
+        )
+        self.mock_db.commit.assert_not_called()
 
     @patch("auth.auth_tool_functions.log_security_event")
     def test_verify_agent_api_key_invalid_format(self, mock_log_security):
@@ -606,4 +744,4 @@ class TestAgentAuthentication:
         hashed = hash_api_key(api_key)
 
         assert hashed != api_key
-        assert bcrypt_context.verify(api_key, hashed) is True
+        assert verify_password(api_key, hashed) is True

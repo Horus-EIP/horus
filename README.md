@@ -39,7 +39,7 @@ Taken on 14/10/2026 with Horus 0.1.2, local mode, `cpu-standard` profile (Qwen3-
 |---|---|
 | Docker | Docker Desktop or Docker Engine, running, with **Docker Compose 2.33.0 or newer** (`docker compose version`). The installer stops on an older Compose. |
 | Python | 3.11 or newer, only to run the installer. |
-| Free disk | **150 GB**. The installer checks this and stops below it. With an NVIDIA GPU 125 GB is enough: re-run with `--skip-disk-check`. It settles to about 130 GB (CPU) or 110 GB (GPU) after the install. These figures were measured when the images were built on a tester's machine; the download of the prebuilt images has not been measured yet. |
+| Free disk | **150 GB** for CPU or **125 GB** with an NVIDIA GPU. The installer checks the requirement for the selected profile and stops below it. It settles to about 130 GB (CPU) or 110 GB (GPU) after the install. These figures were measured when the images were built on a tester's machine; the download of the prebuilt images has not been measured yet. |
 | With an NVIDIA GPU | Docker must be able to use the card (NVIDIA Container Toolkit; on Windows, WSL 2 and the NVIDIA driver). At least 6.0 GiB of VRAM. The installer picks `gpu-8g` from 6.0 to under 10.0 GiB, `gpu-16g` from 10.0 to under 17.0, `gpu-24g` from 17.0 to under 25.0, and `gpu-large` from 25.0. Only `gpu-8g` has been measured. AMD and Intel GPUs, and every Mac, run on the CPU. |
 | Without a usable NVIDIA GPU | Memory Docker can use: **15.0 GiB** or more for `cpu-standard`, **13.5 to under 15.0 GiB** for `cpu-lean`. Under 13.5 GiB the installer stops before any large download and says what to change. On Windows Docker gets half of the RAM unless WSL is given more, so in practice that takes a 24 GB machine. These are the planning figures of [ADR-006](docs/adr/ADR-006-low-ram-machines.md), kept until the run on the 16 GB reference machine. A first run on a development laptop gives 10.5 GiB for `cpu-standard` by the ADR's rule. |
 | Mock AI mode | No GPU and no model download: **3.0 GiB** of memory for Docker and **12 GiB** of free disk (23 GiB with `--build-from-source`). The answers and the search are simulated, so it is for demos and tests ([Mock AI mode](#mock-ai-mode-horus-without-any-ai-model)). |
@@ -67,6 +67,38 @@ The START-HERE files run `installer/horus_install.py`. It checks Docker, Compose
 - If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the same folder.
 
 The full tester notes are in [packaging/README-FIRST.txt](packaging/README-FIRST.txt).
+
+#### Testers: install in mock AI mode only
+
+Use this when the machine cannot run the models (no NVIDIA GPU and under 13.5 GiB of memory for Docker, as on most laptops), or when you only want to try Horus. Nothing is downloaded for a language model, and the answers and the search are simulated (see [Mock AI mode](#mock-ai-mode-horus-without-any-ai-model)).
+
+What you need, from the same ZIP:
+
+- Docker Desktop installed and running, with Docker Compose 2.33.0 or newer (`docker compose version`), able to use **3.0 GiB** of memory or more.
+- Python 3.11 or newer, only to run the installer.
+- **12 GiB** of free disk (23 GiB with `--build-from-source`), instead of 150 GB.
+- The access token, saved as `registry-token.txt` in the extracted folder (one line, `USERNAME:TOKEN`). A mock install still downloads Horus's prebuilt images, `llm-mock` among them, so it needs the token.
+
+Steps:
+
+1. Extract the whole ZIP into a folder and save `registry-token.txt` in it, as above.
+2. Run your START-HERE file with `--profile mock`, from a terminal, because a double-click cannot pass an option:
+   - Windows (Command Prompt, in the folder): `START-HERE-Windows.bat --profile mock`
+   - Linux: `./START-HERE-Linux.sh --profile mock`
+   - macOS (Terminal, in the folder): `bash START-HERE-macOS.command --profile mock`
+3. The installer prints `profile: mock`, a **MOCK AI MODE** warning, and then downloads the images and starts Horus. No model is downloaded.
+4. When it finishes, open http://localhost:3000 and sign in with the user name and password it prints. The web client shows a banner, and each answer a **Simulated** badge.
+
+From a clone of the repository, the same option is `python installer/horus_install.py --profile mock`.
+
+Without `--profile mock`, an interactive install on a machine too small for the CPU profiles stops, or, when Docker can use at least 3.0 GiB, asks "Install Horus in mock AI mode instead?". `--non-interactive` never asks. To see the choice without installing anything, add `--dry-run`. To move to a real model later: `--ai local` (it checks memory and disk and downloads the model); `--ai status` says which mode is on.
+
+On macOS:
+
+- Open Docker Desktop first and wait until it says it is running. If it can use less than 3.0 GiB, raise the memory in Docker Desktop's settings, then run the installer again.
+- A Mac with an Apple Silicon chip runs the prebuilt x86-64 images through emulation, which is slower and not tested yet. If the download or the start fails, add `--build-from-source` (23 GiB of free disk, and the build takes longer).
+- Running the command in Terminal as above avoids the "developer cannot be verified" warning of a double-click. If macOS still blocks the file, right-click it and choose Open, then Open again.
+- If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the extracted folder.
 
 ### Contributors: from the repository
 

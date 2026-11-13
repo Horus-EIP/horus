@@ -1052,3 +1052,26 @@ class TestResolveByDocId:
 
         assert result["data"].endswith("body")
         assert len(patched_httpx.calls) == 2
+
+
+class TestEmbeddingsUnavailable:
+    async def test_a_503_with_the_embeddings_code_marks_the_failure(self, patched_httpx):
+        patched_httpx.handler = lambda m, u, k: FakeResponse(
+            503, json_data={"error": ksc.EMBEDDINGS_UNAVAILABLE_CODE}
+        )
+        result = await make_client().query("anything")
+        assert result["error_code"] == ksc.EMBEDDINGS_UNAVAILABLE_CODE
+        assert "Failed to query knowledge store after 3 attempts" in result["error"]
+
+    async def test_a_plain_500_has_no_embeddings_code(self, patched_httpx):
+        patched_httpx.handler = lambda m, u, k: FakeResponse(
+            500, json_data={"error": "Error querying knowledge store: boom"}
+        )
+        result = await make_client().query("anything")
+        assert "error_code" not in result
+        assert "error" in result
+
+    async def test_a_503_that_is_not_json_has_no_embeddings_code(self, patched_httpx):
+        patched_httpx.handler = lambda m, u, k: FakeResponse(503, raise_json=True)
+        result = await make_client().query("anything")
+        assert "error_code" not in result

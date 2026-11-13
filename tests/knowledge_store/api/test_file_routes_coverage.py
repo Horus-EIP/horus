@@ -118,6 +118,79 @@ class TestUpload:
         assert store.await_args.kwargs["extra_metadata"] == {"stored_path": "documents/pdf/x.pdf"}
 
 
+class TestUploadSizeLimit:
+    """An oversized file gets a per-file `error` (HTTP 200); the others are still processed."""
+
+    LIMIT = 10
+
+    @pytest.fixture
+    def stubs(self, monkeypatch):
+        monkeypatch.setattr(file_mod, "UPLOAD_MAX_FILE_BYTES", self.LIMIT)
+        save = AsyncMock(side_effect=lambda f, ext: f"documents/{ext}/{f.filename}")
+        store = AsyncMock()
+        monkeypatch.setattr(file_mod, "save_file", save)
+        monkeypatch.setattr(file_mod, "store_file", store)
+        monkeypatch.setattr(file_mod, "extract_document", AsyncMock(return_value=file_mod.ExtractedText("t")))
+        monkeypatch.setattr(file_mod._content_analyzer, "analyze", MagicMock(return_value={}))
+        monkeypatch.setattr(file_mod.os.path, "getsize", lambda p: 5)
+        return save, store
+
+    @staticmethod
+    def _part(name, size):
+        return ("files", (name, b"x" * size, "text/plain"))
+
+    def test_one_oversized_file_among_good_ones(self, client, stubs):
+        save, store = stubs
+        r = client.post(
+            "/file",
+            files=[self._part("a.txt", 5), self._part("big.txt", 11), self._part("b.txt", 10)],
+        )
+        assert r.status_code == 200
+        a, big, b = r.json()
+        assert a["filename"] == "a.txt" and a["doc_id"] and "error" not in a
+        assert b["filename"] == "b.txt" and b["doc_id"] and "error" not in b
+        assert big["filename"] == "big.txt"
+        assert set(big) == {"filename", "error"}
+        assert "too large" in big["error"] and "documents/" not in big["error"]
+        assert [c.args[0].filename for c in save.await_args_list] == ["a.txt", "b.txt"]
+        assert store.await_count == 2
+
+    def test_all_files_oversized(self, client, stubs):
+        save, store = stubs
+        r = client.post("/file", files=[self._part("a.txt", 11), self._part("b.txt", 50)])
+        assert r.status_code == 200
+        assert [row["filename"] for row in r.json()] == ["a.txt", "b.txt"]
+        assert all(set(row) == {"filename", "error"} for row in r.json())
+        save.assert_not_awaited()
+        store.assert_not_awaited()
+
+    def test_single_oversized_upload(self, client, stubs):
+        save, store = stubs
+        r = client.post("/file", files=[self._part("big.txt", 11)])
+        assert r.status_code == 200
+        assert r.json() == [{"filename": "big.txt", "error": file_mod._too_large_message(11)}]
+        save.assert_not_awaited()
+        store.assert_not_awaited()
+
+    def test_file_at_the_limit_is_processed(self, client, stubs):
+        _, store = stubs
+        r = client.post("/file", files=[self._part("ok.txt", self.LIMIT)])
+        assert r.status_code == 200
+        assert r.json()[0]["doc_id"]
+        assert store.await_count == 1
+
+    def test_normal_file_with_the_default_limit(self, client, monkeypatch):
+        monkeypatch.setattr(file_mod, "save_file", AsyncMock(return_value="documents/txt/n.txt"))
+        monkeypatch.setattr(file_mod, "extract_document", AsyncMock(return_value=file_mod.ExtractedText("t")))
+        monkeypatch.setattr(file_mod._content_analyzer, "analyze", MagicMock(return_value={}))
+        monkeypatch.setattr(file_mod, "store_file", AsyncMock())
+        monkeypatch.setattr(file_mod.os.path, "getsize", lambda p: 3)
+        assert file_mod.UPLOAD_MAX_FILE_BYTES == 20 * 1024 * 1024
+        r = client.post("/file", files=[("files", ("n.txt", b"hello", "text/plain"))])
+        assert r.status_code == 200
+        assert r.json()[0]["doc_id"]
+
+
 class TestDelete:
     def test_success(self, client, monkeypatch):
         monkeypatch.setattr(file_mod.os, "walk", lambda d: iter([("documents", [], ["foo.txt"])]))

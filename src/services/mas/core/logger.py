@@ -15,6 +15,8 @@ import colorama
 import structlog
 from colorama import Fore, Style
 
+from core.log_redaction import install_access_log_redaction
+
 colorama.init(autoreset=True)
 
 
@@ -362,6 +364,9 @@ class MASLogger:
 
 
 mas_logger = MASLogger()
+
+# Uvicorn starts before the app is imported, so its access logger already exists.
+install_access_log_redaction()
 
 
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:
