@@ -2,7 +2,7 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from auth.permissions import Role
+from core.config import settings
 from core.logger import get_logger
 from db.models import Users
 
@@ -58,6 +58,7 @@ def get_user_details(user_id: int, db: Session):
             user_id,
             user.username,
             user.role,
+            user.is_active,
         )
     except Exception as e:
         logger.error(
@@ -73,7 +74,7 @@ def delete_user(user_id: int, db: Session):
         logger.warning(f"Attempt to delete non-existent user ID: {user_id}")
         raise HTTPException(status_code=404, detail="User not found")
 
-    if target_user.username == Role.ADMIN.value or target_user.username == Role.AGENT.value:
+    if target_user.username in {settings.super_user_username, settings.super_agent_username}:
         logger.warning("Attempt to delete main admin account")
         raise HTTPException(
             status_code=403, detail="Cannot delete the main admin account"

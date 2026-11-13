@@ -77,9 +77,20 @@ class EndToEndJob(unittest.TestCase):
 
     def test_it_builds_and_starts_the_whole_stack_and_needs_no_artifact(self):
         build = " ".join(self.step("Build every image of the stack")["run"].split())
-        start = " ".join(self.step("Start the whole stack with no model and monitoring off")["run"].split())
+        bootstrap_step = "Start MAS and its dependencies to initialize the site ID"
+        whole_stack_step = "Start the whole stack with no model and monitoring off"
+        bootstrap = " ".join(self.step(bootstrap_step)["run"].split())
+        start = " ".join(self.step(whole_stack_step)["run"].split())
+        license_step = self.step("Install an ephemeral test license for the end-to-end run")
         self.assertIn('docker compose --progress plain build echo', build)
+        self.assertIn("docker compose up -d --wait --wait-timeout 900 mas", bootstrap)
         self.assertIn("up -d --wait --wait-timeout 900 echo", start)
+        names = [s.get("name") for s in self.job["steps"]]
+        self.assertLess(
+            names.index(bootstrap_step),
+            names.index(license_step["name"]),
+        )
+        self.assertLess(names.index(license_step["name"]), names.index(whole_stack_step))
         uses = [step.get("uses", "") for step in self.job["steps"]]
         self.assertFalse([use for use in uses if "artifact" in use])
         self.assertNotIn("needs", self.job)

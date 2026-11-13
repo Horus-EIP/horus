@@ -335,13 +335,14 @@ class TestGetAllUsers:
 
 
 class TestGetUserDetails:
-    def test_found_returns_triplet(self):
+    def test_found_returns_user_active_status(self):
         user = MagicMock()
         user.username = "carol"
         user.role = "admin"
+        user.is_active = True
         db = _query_returning(user)
         result = user_tool_functions.get_user_details(42, db)
-        assert result == (42, "carol", "admin")
+        assert result == (42, "carol", "admin", True)
 
     def test_not_found_returns_triple_none(self):
         db = _query_returning(None)
@@ -380,6 +381,14 @@ class TestDeleteUser:
         db = _query_returning(admin)
         with pytest.raises(HTTPException) as exc:
             user_tool_functions.delete_user(1, db)
+        assert exc.value.status_code == 403
+        db.delete.assert_not_called()
+
+    def test_cannot_delete_configured_superuser(self, monkeypatch):
+        monkeypatch.setattr(user_tool_functions.settings, "super_user_username", "root-user")
+        db = _query_returning(MagicMock(username="root-user"))
+        with pytest.raises(HTTPException) as exc:
+            user_tool_functions.delete_user(5, db)
         assert exc.value.status_code == 403
         db.delete.assert_not_called()
 

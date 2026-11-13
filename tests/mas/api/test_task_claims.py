@@ -5,6 +5,7 @@ from unittest.mock import patch
 import httpx
 import pytest
 from fastapi import FastAPI
+from licensing.verification import LicenseCheck, LicenseState
 
 from auth.auth_tool_functions import verify_agent_api_key
 from core.task_events import read_task_events
@@ -66,6 +67,7 @@ def _add_task(
 @pytest.fixture
 def agent_client(routing_db):
     app = FastAPI()
+    app.state.license = LicenseCheck(state=LicenseState.VALID)
     app.include_router(routes.router)
     app.dependency_overrides[get_db] = lambda: routing_db
     app.dependency_overrides[verify_agent_api_key] = lambda: ("agent-1", "key")
@@ -76,6 +78,7 @@ def agent_client(routing_db):
 def agent_client_for(routing_db):
     def _factory(agent_id):
         app = FastAPI()
+        app.state.license = LicenseCheck(state=LicenseState.VALID)
         app.include_router(routes.router)
         app.dependency_overrides[get_db] = lambda: routing_db
         app.dependency_overrides[verify_agent_api_key] = lambda: (agent_id, "key")
