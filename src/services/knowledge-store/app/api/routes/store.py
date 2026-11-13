@@ -13,6 +13,7 @@ from app.chroma_db import (
     query_with_filters,
     store_file,
 )
+from app.chroma_db.embeddings_client import EmbeddingsUnavailable
 from app.chroma_db.services.corpus_version import current_corpus_version
 from app.chroma_db.services.file_service import (
     Passage,
@@ -28,6 +29,7 @@ from app.services.document_chunker import DocumentChunker
 
 router = APIRouter(tags=["Store"])
 logger = get_logger("StoreRouter")
+EMBEDDINGS_UNAVAILABLE_CODE = "embeddings_unavailable"
 
 _content_analyzer = ContentAnalyzer()
 _document_chunker = DocumentChunker()
@@ -140,6 +142,9 @@ async def query_knowledge_store(
             results = await query_with_filters(query, filters_dict, n_results)
         else:
             results = await query_knowledge(query, n_results)
+    except EmbeddingsUnavailable as e:
+        logger.error(f"Query failed, the embeddings server is unavailable: {e}")
+        raise HTTPException(status_code=503, detail=EMBEDDINGS_UNAVAILABLE_CODE)
     except Exception as e:
         logger.error(f"Query failed: {str(e)}")
         raise HTTPException(status_code=500, detail="Error querying knowledge store: " + str(e))
