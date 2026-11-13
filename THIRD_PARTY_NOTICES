@@ -56,8 +56,8 @@ The last line of each entry names the requirements files that install it.
   https://github.com/aio-libs/async-timeout
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- bcrypt 3.2.2
-  Licence: Apache License, Version 2.0 (source: metadata, installed environment)
+- bcrypt 5.0.0
+  Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/pyca/bcrypt/
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -84,12 +84,6 @@ The last line of each entry names the requirements files that install it.
   https://github.com/certifi/python-certifi
   requirements-gpu.txt, requirements.txt
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- cffi 2.1.1
-  Licence: MIT-0 (source: metadata, installed environment)
-  https://github.com/python-cffi/cffi
-  requirements-gpu.txt, requirements.txt
-  Licence text (MIT-0): LICENSES/MIT-0.txt
-  Its own licence file: LICENSES/components/python/cffi-2.1.1.txt
 - charset-normalizer 3.5.2
   Licence: MIT (source: metadata, installed environment)
   https://charset-normalizer.readthedocs.io/
@@ -543,12 +537,6 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/psutil-7.2.2.txt
-- pycparser 3.0
-  Licence: BSD-3-Clause (source: metadata, installed environment)
-  https://github.com/eliben/pycparser
-  requirements-gpu.txt, requirements.txt
-  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/pycparser-3.0.txt
 - pydantic 2.13.5
   Licence: MIT (source: metadata, installed environment)
   https://github.com/pydantic/pydantic
@@ -1861,8 +1849,8 @@ The last line of each entry names the requirements files that install it.
   https://github.com/aio-libs/async-timeout
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- bcrypt 3.2.2
-  Licence: Apache License, Version 2.0 (source: metadata, installed environment)
+- bcrypt 5.0.0
+  Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/pyca/bcrypt/
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -2226,12 +2214,6 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0 OR BSD-2-Clause): LICENSES/Apache-2.0.txt, LICENSES/BSD-2-Clause.txt
   Its own licence file: LICENSES/components/python/packaging-26.3.LICENSE.txt, LICENSES/components/python/packaging-26.3.LICENSE.BSD.txt
-- passlib 1.7.4
-  Licence: BSD (source: metadata, installed environment)
-  https://passlib.readthedocs.io
-  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
-  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/passlib-1.7.4.txt
 - pika 1.4.4
   Licence: BSD-3-Clause (source: metadata, installed environment)
   https://pika.readthedocs.io

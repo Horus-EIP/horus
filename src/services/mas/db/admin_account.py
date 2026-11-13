@@ -1,6 +1,6 @@
 import sys
 
-from auth.auth_tool_functions import bcrypt_context
+from auth.passwords import hash_credential, verify_credential
 from auth.permissions import Role
 from core.config import settings
 from core.hybrid_logging import log_user_action
@@ -29,10 +29,9 @@ def usable_password(password: str | None) -> bool:
 
 
 def has_password(user: Users, password: str | None) -> bool:
-    try:
-        return bool(bcrypt_context.verify(password or "", user.hashed_password))
-    except (TypeError, ValueError):
+    if password is None:
         return False
+    return verify_credential(password, user.hashed_password)
 
 
 def create_admin(db, username: str, password: str) -> str:
@@ -43,9 +42,10 @@ def create_admin(db, username: str, password: str) -> str:
             f"or '{SHIPPED_PASSWORD}'. {HOW_TO_SET}",
         )
         return REFUSED
+
     admin = Users(
         username=username,
-        hashed_password=bcrypt_context.hash(password),
+        hashed_password=hash_credential(password),
         role=Role.ADMIN.value,
     )
     db.add(admin)
@@ -66,7 +66,8 @@ def replace_shipped_password(db, admin: Users, password: str) -> str:
             f"'{SHIPPED_PASSWORD}'. {HOW_TO_SET}",
         )
         return SHIPPED
-    admin.hashed_password = bcrypt_context.hash(password)
+
+    admin.hashed_password = hash_credential(password)
     db.commit()
     log_success(
         "init_db",

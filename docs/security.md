@@ -271,14 +271,14 @@ curl -X POST http://localhost:8000/users \
 **Python** (Direct database):
 
 ```python
+from auth.passwords import hash_credential
 from db.models import Users
-from auth.auth_tool_functions import bcrypt_context
 from sqlalchemy.orm import Session
 
 def create_user(db: Session, username: str, password: str, role: str = "user"):
     user = Users(
         username=username,
-        hashed_password=bcrypt_context.hash(password),
+        hashed_password=hash_credential(password),
         role=role
     )
     db.add(user)
@@ -585,10 +585,15 @@ This document provides a security assessment of the Horus Multi-Agent System, co
 
 #### 1.2 Strengths
 
-1. **Password Hashing:** Using bcrypt with appropriate cost factor
+1. **Password Hashing:** bcrypt hashes the first 72 UTF-8 bytes of a password or agent API key, matching legacy Passlib bcrypt hashes. Bytes after that limit do not affect authentication; choose credentials whose entropy is within the first 72 bytes. Verification does not rewrite existing hashes.
    ```python
-   pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+   from auth.passwords import verify_credential
+
+   verify_credential(password, stored_hash)
    ```
+   Agent API keys are checked against the database on every request rather than cached, so a completed rotation is not undone by an in-flight verification. This adds a bcrypt check and database lookup to each agent request.
+
+   If a deployment used the unmerged SHA-256-prehash variant of B-68, credentials created or rewritten by that variant must be reset or regenerated. Its hashes cannot be distinguished safely from ordinary bcrypt hashes.
 
 2. **JWT Tokens:** Industry-standard token format
    ```python
@@ -679,7 +684,7 @@ See the [Role-Permission Matrix](#role-permission-matrix) above for the complete
 |-----------|---------|------------|
 | Passwords | PostgreSQL | bcrypt hashed |
 | JWT Tokens | Client-side | Signed, expiring |
-| API Keys | PostgreSQL | Plain text (recommend hashing) |
+| API Keys | PostgreSQL | bcrypt hashed |
 | User Data | PostgreSQL | No encryption |
 | Documents | ChromaDB | No encryption |
 
@@ -688,7 +693,7 @@ See the [Role-Permission Matrix](#role-permission-matrix) above for the complete
 | Priority | Recommendation | Status |
 |----------|----------------|--------|
 | Critical | Enable HTTPS/TLS | Pending |
-| High | Hash agent API keys | Pending |
+| High | Hash agent API keys | Done |
 | Medium | Encrypt sensitive fields | Future |
 | Medium | Implement data retention policy | Future |
 

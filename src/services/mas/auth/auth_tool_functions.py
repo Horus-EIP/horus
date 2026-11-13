@@ -1,5 +1,3 @@
-import hashlib
-import time
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
@@ -7,10 +5,10 @@ from typing import Annotated, Any
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import APIKeyHeader, OAuth2PasswordBearer
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
 
+from auth.passwords import hash_credential, verify_credential
 from auth.permissions import Permission, check_permission
 from core.config import settings
 from core.hybrid_logging import log_security_event
@@ -21,7 +19,6 @@ from db.redis_client import redis_db
 
 logger = get_logger("auth")
 
-bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_bearer = OAuth2PasswordBearer(tokenUrl="auth/token")
 
 api_key = APIKeyHeader(name="x-api-key")
@@ -67,7 +64,7 @@ def authenticate_user(username: str, password: str, db, ip_address: str | None =
         logger.warning(f"Authentication failed - User not found: {username}")
         return False
 
-    if not bcrypt_context.verify(password, user.hashed_password):
+    if not verify_credential(password, user.hashed_password):
         log_auth_operation("LOGIN", username, success=False)
         log_security_event(
             "LOGIN_INVALID_PASSWORD",
@@ -258,7 +255,7 @@ def modify_user_password(
         logger.warning(f"Authentication failed - User not found: {username}")
         return False
 
-    if not bcrypt_context.verify(old_password, user.hashed_password):
+    if not verify_credential(old_password, user.hashed_password):
         log_auth_operation("LOGIN", username, success=False)
         log_security_event(
             "LOGIN_INVALID_PASSWORD",
@@ -268,7 +265,8 @@ def modify_user_password(
         logger.warning(f"Authentication failed - Invalid password for user: {username}")
         return False
 
-    user.hashed_password = bcrypt_context.hash(new_password)
+    user.hashed_password = hash_credential(new_password)
+
     try:
         db.commit()
         return True
@@ -280,82 +278,6 @@ def modify_user_password(
         ) from None
 
 
-# ---------------------------------------------------------------------------
-# Agent API-key verification cache
-# ---------------------------------------------------------------------------
-# Agent credentials are high-entropy machine tokens presented on every
-# authenticated agent request (heartbeats, and hundreds of /tasks/task-step/
-# POSTs per streamed answer). Each verify runs bcrypt at passlib's default
-# cost factor (~150 ms) — pure CPU on a CPU-bound MAS. Cache successful
-# (agent_id, api_key) verifications so bcrypt runs once per credential, not
-# once per request: a process-local L1 dict in front of Redis (shared across
-# workers). The cache is POSITIVE-ONLY (failures always re-verify) and is
-# invalidated on key rotation via ``invalidate_agent_api_key_cache``.
-_AGENT_AUTH_L1: dict[str, tuple[str, float]] = {}
-_AGENT_AUTH_L1_TTL = 30.0  # seconds (process-local; short to bound rotation lag)
-_AGENT_AUTH_REDIS_TTL = 300  # seconds (shared across workers)
-_AGENT_AUTH_REDIS_PREFIX = "agent_auth:"
-
-
-def _agent_auth_cache_key(agent_id: str, presented_key: str) -> str:
-    return hashlib.sha256(f"{agent_id}:{presented_key}".encode()).hexdigest()
-
-
-def _agent_auth_cache_get(agent_id: str, presented_key: str) -> bool:
-    """Return True iff this exact (agent_id, key) pair was recently verified.
-
-    Any Redis error is swallowed and treated as a miss so a cache outage
-    degrades to "always run bcrypt" rather than failing auth.
-    """
-    keyhash = _agent_auth_cache_key(agent_id, presented_key)
-    now = time.monotonic()
-    hit = _AGENT_AUTH_L1.get(keyhash)
-    if hit is not None:
-        cached_agent_id, expiry = hit
-        if expiry > now and cached_agent_id == agent_id:
-            return True
-        _AGENT_AUTH_L1.pop(keyhash, None)
-    try:
-        if redis_db.exists(f"{_AGENT_AUTH_REDIS_PREFIX}{agent_id}:{keyhash}"):
-            _AGENT_AUTH_L1[keyhash] = (agent_id, now + _AGENT_AUTH_L1_TTL)
-            return True
-    except Exception as exc:  # noqa: BLE001 - cache must never break auth
-        logger.debug(f"Agent auth cache lookup failed, will re-verify: {exc}")
-    return False
-
-
-def _agent_auth_cache_store(agent_id: str, presented_key: str) -> None:
-    keyhash = _agent_auth_cache_key(agent_id, presented_key)
-    _AGENT_AUTH_L1[keyhash] = (agent_id, time.monotonic() + _AGENT_AUTH_L1_TTL)
-    try:
-        redis_db.setex(
-            f"{_AGENT_AUTH_REDIS_PREFIX}{agent_id}:{keyhash}",
-            _AGENT_AUTH_REDIS_TTL,
-            "1",
-        )
-    except Exception as exc:  # noqa: BLE001 - cache must never break auth
-        logger.debug(f"Agent auth cache store failed: {exc}")
-
-
-def invalidate_agent_api_key_cache(agent_id: str) -> None:
-    """Drop all cached verifications for ``agent_id`` (call on key rotation).
-
-    Without this a rotated/revoked key would keep authenticating until the TTL
-    expires — a security regression. L1 entries in other worker processes
-    self-expire within ``_AGENT_AUTH_L1_TTL``.
-    """
-    stale = [k for k, v in _AGENT_AUTH_L1.items() if v[0] == agent_id]
-    for k in stale:
-        _AGENT_AUTH_L1.pop(k, None)
-    try:
-        for rk in redis_db.scan_iter(
-            match=f"{_AGENT_AUTH_REDIS_PREFIX}{agent_id}:*"
-        ):
-            redis_db.delete(rk)
-    except Exception as exc:  # noqa: BLE001 - invalidation is best-effort
-        logger.debug(f"Agent auth cache invalidation failed for {agent_id}: {exc}")
-
-
 def verify_agent_api_key(
     key: str = Security(api_key), db: Session = Depends(get_db)
 ) -> tuple[str, str]:
@@ -363,48 +285,36 @@ def verify_agent_api_key(
     Verifies the provided API key against stored agent API keys.
     Returns (agent_id, api_key) if the API key is valid, otherwise raises an HTTPException.
     """
-    try:
-        if ":" not in key:
-            raise ValueError("Invalid API key format")
-
-        agent_id, api_key = key.split(":", 1)
-
-        # Fast path: a recently verified (agent_id, key) pair skips the
-        # expensive bcrypt verify (and the DB lookup). Positive-only.
-        if _agent_auth_cache_get(agent_id, api_key):
-            return agent_id, api_key
-
-        agent = db.query(Agents).filter(Agents.id == agent_id).first()
-
-        if not agent:
-            log_security_event(
-                "AGENT_API_KEY_INVALID",
-                details="Invalid API key provided",
-            )
-            logger.warning("API key verification failed - Invalid API key")
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid API key",
-            )
-
-        if not bcrypt_context.verify(api_key, agent.api_key):
-            log_security_event(
-                "AGENT_API_KEY_INVALID",
-                agent_id=agent.id,
-                details="Invalid API key provided",
-            )
-            logger.warning(f"API key verification failed for agent: {agent.id}")
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid API key",
-            )
-
-        _agent_auth_cache_store(agent_id, api_key)
-    except Exception as e:
-        log_error("auth", f"API key verification error: {str(e)}")
+    if ":" not in key:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid API key format",
+        )
+
+    agent_id, api_key = key.split(":", 1)
+
+    agent = db.query(Agents).filter(Agents.id == agent_id).first()
+    if not agent:
+        log_security_event(
+            "AGENT_API_KEY_INVALID",
+            details="Invalid API key provided",
+        )
+        logger.warning("API key verification failed - Invalid API key")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key",
+        )
+
+    if not verify_credential(api_key, agent.api_key):
+        log_security_event(
+            "AGENT_API_KEY_INVALID",
+            agent_id=agent.id,
+            details="Invalid API key provided",
+        )
+        logger.warning(f"API key verification failed for agent: {agent.id}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key",
         )
 
     logger.debug(f"API key verified successfully for agent: {agent.id}")
@@ -413,4 +323,4 @@ def verify_agent_api_key(
 
 def hash_api_key(api_key: str) -> str:
     """Hash API key for secure storage"""
-    return bcrypt_context.hash(api_key)
+    return hash_credential(api_key)

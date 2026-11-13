@@ -54,6 +54,11 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 - A database migration adds `ai_provider` to `messages` and `task_results`; older answers keep `null` (B-75, `3853b6f`).
 - Nothing changes in local mode: `HORUS_AI_MODE` defaults to `local` and the stack starts as before. The new settings are unset or on by default (`MAS_EMBED_URL`, `KNOWLEDGE_STORE_EMBED_URL`, `HORUS_SPACY=on`, and `HORUS_MONITORING`, which is on in local mode), so FastEmbed and spaCy load and monitoring runs as before. `--ai mock` switches an install to mock AI mode; a prebuilt install then needs the `horus-llm-mock` image, which the release workflow builds from 0.2.0 on. A switch either way re-embeds the stored documents, and the installer waits for it.
 
+### Changed
+
+- MAS password and agent API-key hashing use `bcrypt` directly instead of Passlib, preserving compatibility with existing bcrypt hashes by using the first 72 UTF-8 bytes (B-68, bde3f07). Authentication does not rewrite stored hashes. The MAS and agent locks and generated licence notices are refreshed.
+- Agent API-key authentication no longer caches successful checks, preventing an in-flight check from recaching a key after rotation; each request performs a database lookup and bcrypt verification.
+
 ### Fixed
 
 - If `src/infra/.env` is missing, the installer shows the latest `.env.bak.*` and asks before restoring it; non-interactive runs stop for confirmation. Without a backup, it checks only this Compose project's data volumes and stops if data remains or Docker cannot verify them (B-140; `a593e265`).

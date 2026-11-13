@@ -149,12 +149,6 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "bcrypt 3.2.2": {
-   "copies": [],
-   "from": "bcrypt-3.2.2-cp36-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_24_x86_64.whl",
-   "notices": [],
-   "spdx": "Apache-2.0"
-  },
   "bcrypt 5.0.0": {
    "copies": [],
    "from": "bcrypt-5.0.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
@@ -1052,14 +1046,6 @@
    "from": "packaging-26.3-py3-none-any.whl",
    "notices": [],
    "spdx": "Apache-2.0 OR BSD-2-Clause"
-  },
-  "passlib 1.7.4": {
-   "copies": [
-    "LICENSES/components/python/passlib-1.7.4.txt"
-   ],
-   "from": "passlib-1.7.4-py2.py3-none-any.whl",
-   "notices": [],
-   "spdx": "BSD-3-Clause"
   },
   "pdf2image 1.17.0": {
    "copies": [
