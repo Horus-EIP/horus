@@ -797,17 +797,13 @@ class TestConsumeMessagesCallback:
         assert step_kwargs.args[1] == "c"  # conversation_id
         assert step_kwargs.args[2] == "t"  # task_id
 
-    def test_the_failure_step_the_chat_shows_does_not_carry_the_exception_text(
-        self, fake_pika
-    ):
+    def test_the_failure_step_the_chat_shows_does_not_carry_the_exception_text(self, fake_pika):
         srv, cb = _start_consumer_and_get_callback(fake_pika)
         pipeline = MagicMock()
         raw = "('Connection aborted.', RemoteDisconnected) http://knowledge_store:8080/"
         pipeline.process_task = AsyncMock(side_effect=RuntimeError(raw))
         srv.get_pipeline_for_type.return_value = pipeline
-        body = json.dumps({"demand": "x", "task_id": "t", "conversation_id": "c"}).encode(
-            "utf-8"
-        )
+        body = json.dumps({"demand": "x", "task_id": "t", "conversation_id": "c"}).encode("utf-8")
 
         class _InlineThread:
             def __init__(self, target=None, daemon=None):
@@ -816,9 +812,7 @@ class TestConsumeMessagesCallback:
             def start(self):
                 self._target()
 
-        with self._patch_profiles(), patch.object(
-            consumers.threading, "Thread", _InlineThread
-        ):
+        with self._patch_profiles(), patch.object(consumers.threading, "Thread", _InlineThread):
             cb(MagicMock(), _make_method(16), _make_props(), body)
 
         steps = [call.args[0] for call in srv.send_step.call_args_list]

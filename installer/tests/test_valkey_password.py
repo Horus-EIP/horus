@@ -235,8 +235,10 @@ class TheTemplateShipsNoPassword(InfraCase):
         self.assertFalse((self.infra / "certs/horus.crt").exists())
         self.assertFalse((self.infra / "certs/horus.key").exists())
 
-    @unittest.skipUnless(shutil.which("bash") and os.name == "posix" and pty is not None,
-                         "needs bash and a POSIX pseudo-terminal")
+    @unittest.skipUnless(
+        shutil.which("bash") and os.name == "posix" and pty is not None,
+        "needs bash and a POSIX pseudo-terminal",
+    )
     def test_init_env_keeps_lan_access_disabled_by_default(self):
         for name in (".env.example", "init-env.sh"):
             shutil.copy(INFRA / name, self.infra / name)
@@ -250,20 +252,32 @@ class TheTemplateShipsNoPassword(InfraCase):
         shutil.copy(INFRA / ".env.example", self.infra / ".env.example")
         (self.infra / ".env").write_text("HORUS_WEB_BIND=127.0.0.1\n", encoding="utf-8")
         shutil.copy(INFRA / "init-env.sh", self.infra / "init-env.sh")
-        result = subprocess.run([shutil.which("bash"), "init-env.sh", "--quiet"],
-                                cwd=self.infra, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            [shutil.which("bash"), "init-env.sh", "--quiet"],
+            cwd=self.infra,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.infra / "certs/horus.crt").exists())
         self.assertFalse((self.infra / "certs/horus.key").exists())
 
-    @unittest.skipUnless(shutil.which("bash") and os.name == "posix" and pty is not None,
-                         "needs bash and a POSIX pseudo-terminal")
+    @unittest.skipUnless(
+        shutil.which("bash") and os.name == "posix" and pty is not None,
+        "needs bash and a POSIX pseudo-terminal",
+    )
     def test_existing_install_can_enable_lan_without_a_self_signed_certificate(self):
         for name in (".env.example", "init-env.sh"):
             shutil.copy(INFRA / name, self.infra / name)
         (self.infra / ".env").write_text("HORUS_WEB_BIND=127.0.0.1\n", encoding="utf-8")
-        local = subprocess.run([shutil.which("bash"), "init-env.sh", "--quiet"],
-                               cwd=self.infra, capture_output=True, text=True, timeout=60)
+        local = subprocess.run(
+            [shutil.which("bash"), "init-env.sh", "--quiet"],
+            cwd=self.infra,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
         self.assertEqual(local.returncode, 0, local.stderr)
 
         result = self.run_init_env_interactively("y\n192.168.1.55\n")

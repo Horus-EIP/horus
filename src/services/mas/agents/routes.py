@@ -36,7 +36,9 @@ from db.database import get_db
 from db.models import AgentTypes
 from schemas.schemas import RegistrationForm
 
-router = APIRouter(prefix="/agents", tags=["Agents"], dependencies=[Depends(require_active_license)])
+router = APIRouter(
+    prefix="/agents", tags=["Agents"], dependencies=[Depends(require_active_license)]
+)
 
 
 @router.post(

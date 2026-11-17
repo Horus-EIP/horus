@@ -235,9 +235,7 @@ def set_user_active_status(
         }
 
     if payload.is_active:
-        enforce_user_reactivation_license(
-            getattr(request.app.state, "license", None), db
-        )
+        enforce_user_reactivation_license(getattr(request.app.state, "license", None), db)
 
     target_user.is_active = payload.is_active
     try:

@@ -154,7 +154,9 @@ class TestUploadSizeLimit:
         store = AsyncMock()
         monkeypatch.setattr(file_mod, "save_file", save)
         monkeypatch.setattr(file_mod, "store_file", store)
-        monkeypatch.setattr(file_mod, "extract_document", AsyncMock(return_value=file_mod.ExtractedText("t")))
+        monkeypatch.setattr(
+            file_mod, "extract_document", AsyncMock(return_value=file_mod.ExtractedText("t"))
+        )
         monkeypatch.setattr(file_mod._content_analyzer, "analyze", MagicMock(return_value={}))
         monkeypatch.setattr(file_mod.os.path, "getsize", lambda p: 5)
         return save, store
@@ -205,7 +207,9 @@ class TestUploadSizeLimit:
 
     def test_normal_file_with_the_default_limit(self, client, monkeypatch):
         monkeypatch.setattr(file_mod, "save_file", AsyncMock(return_value="documents/txt/n.txt"))
-        monkeypatch.setattr(file_mod, "extract_document", AsyncMock(return_value=file_mod.ExtractedText("t")))
+        monkeypatch.setattr(
+            file_mod, "extract_document", AsyncMock(return_value=file_mod.ExtractedText("t"))
+        )
         monkeypatch.setattr(file_mod._content_analyzer, "analyze", MagicMock(return_value={}))
         monkeypatch.setattr(file_mod, "store_file", AsyncMock())
         monkeypatch.setattr(file_mod.os.path, "getsize", lambda p: 3)

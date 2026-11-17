@@ -3,11 +3,12 @@
 Extracted from ``auth/routes.py`` to keep that file focused on handler
 logic. Dict structure follows FastAPI's route decorator parameters.
 """
+
 from typing import Any
 
 # --- POST /auth/register -------------------------------------------------
 
-REGISTER_RESPONSES: dict[int | str, dict[str, Any]]= {
+REGISTER_RESPONSES: dict[int | str, dict[str, Any]] = {
     201: {
         "description": "User successfully created",
         "content": {

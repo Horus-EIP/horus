@@ -28,8 +28,11 @@ def license_environment(tmp_path, monkeypatch):
     path.write_text(sign(key, payload(valid_until="2026-10-24")), encoding="ascii")
     monkeypatch.setattr(lifecycle, "SessionLocal", sessions)
     monkeypatch.setattr(
-        lifecycle, "settings",
-        SimpleNamespace(license_path=str(path), trusted_license_keys={KEY_ID: public_key_bytes(key)}),
+        lifecycle,
+        "settings",
+        SimpleNamespace(
+            license_path=str(path), trusted_license_keys={KEY_ID: public_key_bytes(key)}
+        ),
     )
     yield sessions
     engine.dispose()
@@ -50,10 +53,12 @@ def test_initialize_commits_and_detects_clock_rollback(license_environment):
 @pytest.mark.asyncio
 async def test_hourly_refresh_moves_through_expiry_states(license_environment, monkeypatch):
     app = SimpleNamespace(state=SimpleNamespace())
-    times = iter([
-        datetime(2026, 10, 25, tzinfo=UTC),
-        datetime(2026, 11, 9, tzinfo=UTC),
-    ])
+    times = iter(
+        [
+            datetime(2026, 10, 25, tzinfo=UTC),
+            datetime(2026, 11, 9, tzinfo=UTC),
+        ]
+    )
     seen = []
     with patch.object(lifecycle, "datetime") as clock:
         clock.now.return_value = NOW

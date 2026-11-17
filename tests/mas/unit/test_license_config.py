@@ -56,7 +56,8 @@ def test_configured_license_public_key_is_returned_as_raw_bytes():
     )
 
     assert settings.trusted_license_keys == {
-        **PRODUCTION_LICENSE_KEYS, "deployment-key": bytes.fromhex("ab" * 32)
+        **PRODUCTION_LICENSE_KEYS,
+        "deployment-key": bytes.fromhex("ab" * 32),
     }
 
 
@@ -91,14 +92,19 @@ def test_generated_test_license_is_not_trusted_in_production():
     private_key = Ed25519PrivateKey.generate()
     token = sign(private_key)
     test_key = public_key_bytes(private_key)
-    assert verify_license(token, make_settings().trusted_license_keys, SITE_ID, now=NOW).state \
+    assert (
+        verify_license(token, make_settings().trusted_license_keys, SITE_ID, now=NOW).state
         is LicenseState.INVALID
+    )
     settings = make_settings(
-        HORUS_LICENSE_MODE="test", HORUS_LICENSE_KID=KEY_ID,
+        HORUS_LICENSE_MODE="test",
+        HORUS_LICENSE_KID=KEY_ID,
         HORUS_LICENSE_PUBKEY_HEX=test_key.hex(),
     )
-    assert verify_license(token, settings.trusted_license_keys, SITE_ID, now=NOW).state \
+    assert (
+        verify_license(token, settings.trusted_license_keys, SITE_ID, now=NOW).state
         is LicenseState.VALID
+    )
 
 
 def test_untrusted_signature_with_production_key_id_is_rejected():
@@ -107,8 +113,10 @@ def test_untrusted_signature_with_production_key_id_is_rejected():
         private_key,
         header={"alg": "EdDSA", "kid": "horus-prod-v1", "typ": "HORUS-LICENSE"},
     )
-    assert verify_license(token, make_settings().trusted_license_keys, SITE_ID, now=NOW).state \
+    assert (
+        verify_license(token, make_settings().trusted_license_keys, SITE_ID, now=NOW).state
         is LicenseState.INVALID
+    )
 
 
 def test_unknown_mode_is_rejected():

@@ -80,9 +80,7 @@ def agent_client_for(routing_db):
         app.include_router(routes.router)
         app.dependency_overrides[get_db] = lambda: routing_db
         app.dependency_overrides[verify_agent_api_key] = lambda: (agent_id, "key")
-        return httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://mas"
-        )
+        return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://mas")
 
     return _factory
 

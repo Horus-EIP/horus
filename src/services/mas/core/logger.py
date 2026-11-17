@@ -48,9 +48,7 @@ class ColoredFormatter(logging.Formatter):
         colored_timestamp = f"{Fore.WHITE}{Style.DIM}[{timestamp}]{Style.RESET_ALL}"
 
         level_color = self.COLORS.get(record.levelname, Fore.WHITE)
-        colored_level = (
-            f"{level_color}{Style.BRIGHT}[{record.levelname:8}]{Style.RESET_ALL}"
-        )
+        colored_level = f"{level_color}{Style.BRIGHT}[{record.levelname:8}]{Style.RESET_ALL}"
 
         module_name = record.name.split(".")[-1].upper()
         component_color = self.COMPONENT_COLORS.get(module_name, Fore.WHITE)
@@ -58,9 +56,7 @@ class ColoredFormatter(logging.Formatter):
 
         message = record.getMessage()
 
-        formatted_message = (
-            f"{colored_timestamp} {colored_level} {colored_component} {message}"
-        )
+        formatted_message = f"{colored_timestamp} {colored_level} {colored_component} {message}"
 
         if record.exc_info:
             formatted_message += (
@@ -138,9 +134,7 @@ class MASLogger:
             )
             root_logger.addHandler(file_handler)
 
-            error_file = (
-                self.log_dir / f"mas_errors_{datetime.now().strftime('%Y%m%d')}.log"
-            )
+            error_file = self.log_dir / f"mas_errors_{datetime.now().strftime('%Y%m%d')}.log"
             error_handler = logging.FileHandler(error_file, encoding="utf-8")
             error_handler.setLevel(logging.ERROR)
             error_handler.setFormatter(
@@ -158,9 +152,7 @@ class MASLogger:
         for noisy in ("pika", "httpx", "httpcore"):
             logging.getLogger(noisy).setLevel(logging.WARNING)
 
-    def get_logger(
-        self, name: str, level: int | None = None
-    ) -> structlog.stdlib.BoundLogger:
+    def get_logger(self, name: str, level: int | None = None) -> structlog.stdlib.BoundLogger:
         """
         Get or create a structlog logger instance with the specified name.
         """
@@ -198,9 +190,7 @@ class MASLogger:
             message (str): Success message
         """
         logger = self.get_logger(component)
-        logger.info(
-            "success_event", component=component, message=message, icon="✅"
-        )
+        logger.info("success_event", component=component, message=message, icon="✅")
 
     def log_warning(self, component: str, message: str):
         """
@@ -211,9 +201,7 @@ class MASLogger:
             message (str): Warning message
         """
         logger = self.get_logger(component)
-        logger.warning(
-            "warning_event", component=component, message=message, icon="⚠️"
-        )
+        logger.warning("warning_event", component=component, message=message, icon="⚠️")
 
     def log_error(self, component: str, message: str, exc_info=False):
         """
@@ -397,9 +385,7 @@ def log_auth_operation(operation: str, username: str, success: bool = True):
     mas_logger.log_auth_operation(operation, username, success)
 
 
-def log_api_request(
-    method: str, endpoint: str, status_code: int, duration: float | None = None
-):
+def log_api_request(method: str, endpoint: str, status_code: int, duration: float | None = None):
     mas_logger.log_api_request(method, endpoint, status_code, duration)
 
 

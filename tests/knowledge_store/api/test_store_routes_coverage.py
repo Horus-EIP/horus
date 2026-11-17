@@ -77,11 +77,15 @@ class TestQuery:
         r = client.get("/", params={"query": "x"})
         assert r.status_code == 500
 
-    def test_query_with_the_embeddings_server_down_returns_a_distinct_503(self, client, monkeypatch):
+    def test_query_with_the_embeddings_server_down_returns_a_distinct_503(
+        self, client, monkeypatch
+    ):
         monkeypatch.setattr(
             store_mod,
             "query_knowledge",
-            AsyncMock(side_effect=EmbeddingsUnavailable("Could not reach http://llm:8080/v1/embeddings")),
+            AsyncMock(
+                side_effect=EmbeddingsUnavailable("Could not reach http://llm:8080/v1/embeddings")
+            ),
         )
         r = client.get("/", params={"query": "x"})
         assert r.status_code == 503

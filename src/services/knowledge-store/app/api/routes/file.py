@@ -64,10 +64,7 @@ def _upload_size(file: UploadFile) -> int | None:
 
 def _too_large_message(size: int) -> str:
     limit_mb = UPLOAD_MAX_FILE_BYTES / (1024 * 1024)
-    return (
-        f"File too large ({size / (1024 * 1024):.1f} MB). "
-        f"The limit is {limit_mb:g} MB per file."
-    )
+    return f"File too large ({size / (1024 * 1024):.1f} MB). The limit is {limit_mb:g} MB per file."
 
 
 class ExtractedText(NamedTuple):
@@ -271,7 +268,10 @@ async def upload_file(files: list[UploadFile] = File(...)):
             size = _upload_size(file)
             if size is not None and size > UPLOAD_MAX_FILE_BYTES:
                 logger.warning(
-                    "Refused file %s: %d bytes, limit %d", file.filename, size, UPLOAD_MAX_FILE_BYTES
+                    "Refused file %s: %d bytes, limit %d",
+                    file.filename,
+                    size,
+                    UPLOAD_MAX_FILE_BYTES,
                 )
                 responses.append({"filename": file.filename, "error": _too_large_message(size)})
                 continue

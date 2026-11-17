@@ -249,8 +249,7 @@ async def upload_license(
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=(
-                        "The recovery license is not active "
-                        f"(state: {license_check.state.value})."
+                        f"The recovery license is not active (state: {license_check.state.value})."
                     ),
                 )
         else:
@@ -262,15 +261,11 @@ async def upload_license(
 
     except HTTPException:
         db.rollback()
-        _restore_license_file(
-            license_path, previous_license, license_write_attempted
-        )
+        _restore_license_file(license_path, previous_license, license_write_attempted)
         raise
     except (SQLAlchemyError, OSError) as exc:
         db.rollback()
-        _restore_license_file(
-            license_path, previous_license, license_write_attempted
-        )
+        _restore_license_file(license_path, previous_license, license_write_attempted)
         logger.error(f"License installation failed: {exc}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

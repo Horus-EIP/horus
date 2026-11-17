@@ -118,9 +118,7 @@ class TestAnUpgradeWhereTheAgentChangedThePassword:
         assert verify_password(CHOSEN, stored_hash(session))
         assert "SUPER_AGENT_PASSWORD" in logs["logger"].warning.call_args.args[0]
 
-    def test_a_legacy_password_matches_the_environment_during_startup(
-        self, session, logs
-    ):
+    def test_a_legacy_password_matches_the_environment_during_startup(self, session, logs):
         agent = add_agent(session, GENERATED)
         agent.hashed_password = hash_legacy_password(GENERATED)
         session.commit()

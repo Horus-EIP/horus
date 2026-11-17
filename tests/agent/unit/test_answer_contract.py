@@ -578,9 +578,15 @@ class TestWhatTheUserSeesWhenRetrievalFails:
         decision.complete.assert_not_called()
         return answer
 
-    async def test_a_model_server_outage_names_the_language_model_and_leaks_nothing(self, llama_server):
+    async def test_a_model_server_outage_names_the_language_model_and_leaks_nothing(
+        self, llama_server
+    ):
         answer = await self._answer_for(
-            {"data": f"Error: {self.RAW}", "error": self.RAW, "error_code": "embeddings_unavailable"},
+            {
+                "data": f"Error: {self.RAW}",
+                "error": self.RAW,
+                "error_code": "embeddings_unavailable",
+            },
             llama_server,
         )
 
@@ -589,8 +595,12 @@ class TestWhatTheUserSeesWhenRetrievalFails:
         for leak in self.LEAKS:
             assert leak not in answer.answer
 
-    async def test_a_search_fault_keeps_the_knowledge_store_wording_and_leaks_nothing(self, llama_server):
-        answer = await self._answer_for({"data": f"Error: {self.RAW}", "error": self.RAW}, llama_server)
+    async def test_a_search_fault_keeps_the_knowledge_store_wording_and_leaks_nothing(
+        self, llama_server
+    ):
+        answer = await self._answer_for(
+            {"data": f"Error: {self.RAW}", "error": self.RAW}, llama_server
+        )
 
         assert "knowledge store could not be searched" in answer.answer
         assert "language model" not in answer.answer

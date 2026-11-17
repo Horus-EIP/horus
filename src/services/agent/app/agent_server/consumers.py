@@ -527,8 +527,7 @@ async def _answer(payload: dict, queue_type: str, task_id: str, demand: str) -> 
 
 GENERIC_FAILURE_DETAIL = "The task could not be completed. The cause is in the agent log."
 GENERIC_FAILURE_MESSAGE = (
-    "The task could not be completed because of an internal problem. "
-    "Please try again in a moment."
+    "The task could not be completed because of an internal problem. Please try again in a moment."
 )
 
 

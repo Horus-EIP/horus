@@ -94,9 +94,9 @@ def check(root: Path, tag: str | None = None) -> list[str]:
 
     problems = []
     if tag is not None:
-            core_tag_version = tag.removeprefix("v").split("-")[0]
-            if core_tag_version != expected:
-                problems.append(f"git tag {tag!r} does not name VERSION {expected!r}")
+        core_tag_version = tag.removeprefix("v").split("-")[0]
+        if core_tag_version != expected:
+            problems.append(f"git tag {tag!r} does not name VERSION {expected!r}")
     for rel, field, read in CHECKS:
         try:
             found = read((root / rel).read_text(encoding="utf-8"))

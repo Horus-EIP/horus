@@ -132,9 +132,7 @@ class TestAnUpgradeWhereTheAdminChangedThePassword:
         assert verify_password(CHOSEN, stored_hash(session))
         assert "SUPER_USER_PASSWORD" in logs["logger"].warning.call_args.args[0]
 
-    def test_a_legacy_password_matches_the_environment_during_startup(
-        self, session, logs
-    ):
+    def test_a_legacy_password_matches_the_environment_during_startup(self, session, logs):
         admin = add_admin(session, GENERATED)
         admin.hashed_password = hash_legacy_password(GENERATED)
         session.commit()

@@ -108,9 +108,11 @@ class Settings(BaseSettings):
 # Initialize settings
 # This will raise a ValidationError if required environment variables are missing
 
+
 class DummySettings:
     def __getattr__(self, name: str) -> Any:
         return None
+
 
 settings: Settings | DummySettings
 
