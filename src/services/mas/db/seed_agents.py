@@ -17,7 +17,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from auth.auth_tool_functions import bcrypt_context
+from auth.passwords import hash_credential
 from core.logger import get_logger, log_db_operation, log_success
 from db.models import Agents
 from db.models.agent_types import AgentTypes
@@ -115,7 +115,7 @@ def seed_default_agents(db: Session) -> int:
                 # Unguessable hash so the seeded row can't authenticate; a
                 # registering worker will replace this entry via the existing
                 # stale-cleanup path in the agent's register_agent() loop.
-                api_key=bcrypt_context.hash(secrets.token_urlsafe(32)),
+                api_key=hash_credential(secrets.token_urlsafe(32)),
             )
             db.add(agent)
             inserted += 1
@@ -168,7 +168,7 @@ def seed_manager_agent(db: Session) -> int:
                 description=manager_entry["description"],
                 last_heartbeat=datetime.now(UTC),
                 type=manager_entry["type"],
-                api_key=bcrypt_context.hash(secrets.token_urlsafe(32)),
+                api_key=hash_credential(secrets.token_urlsafe(32)),
             )
         )
         db.commit()

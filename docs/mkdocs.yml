@@ -54,6 +54,8 @@ nav:
   - Mock AI mode: mock-ai.md
   - Security & Compliance: security.md
   - Validation & Error Handling: validation-and-error-handling.md
+  - Logging Rules: logging.md
+  - Retry Rules: retries.md
   - Code Style: contributing.md
   - CI & Branches: ci-and-branches.md
   - Demo: demo.md
@@ -61,6 +63,7 @@ nav:
   - EIP Deliverables:
       - Index: eip/README.md
       - Objectives Audit: eip/objectives-audit.md
+      - Licence Issuer Operations: eip/licensing-issuer-operations.md
       - Performance (Point D): eip/performance.md
       - Regression Log: eip/regressions.md
       - Tech Watch (Point 1): eip/tech-watch.md
@@ -70,7 +73,7 @@ nav:
       - Protection Plan (Point A): eip/protection-plan.md
       - Diffusion Strategy (Point A): eip/diffusion-strategy.md
       - Reproducibility Test: eip/reproducibility-test.md
-      - Who Made What — Noah: who-made-what-noah.md
+      - Who Made What (Contributors): ../CONTRIBUTORS.md
       - Code-vs-Docs Audit (archived): eip/code-vs-docs-audit.md
   - ADRs:
       - ADR-001 RabbitMQ: adr/ADR-001-rabbitmq.md

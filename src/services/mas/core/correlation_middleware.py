@@ -11,6 +11,7 @@ from collections.abc import Callable
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from core.log_redaction import redact_query_secrets
 from core.structured_logging import (
     clear_correlation_id,
     get_structured_logger,
@@ -34,14 +35,17 @@ class CorrelationIDMiddleware(BaseHTTPMiddleware):
     """
 
     CORRELATION_ID_HEADERS = ["X-Request-ID", "X-Correlation-ID"]
-    EXCLUDED_PATHS = ["/docs", "/redoc", "/openapi.json", "/favicon.ico", "/metrics"]
+
+    @staticmethod
+    def _redacted_query(request: Request) -> str | None:
+        """The query string for the request log, with credentials such as ``token`` masked (#91)."""
+        if not request.query_params:
+            return None
+        # The helper masks "?name=value" pairs, so give the first one its "?" and drop it again.
+        return redact_query_secrets("?" + str(request.query_params))[1:]
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         """Process request with correlation ID tracking."""
-        # Skip excluded paths
-        if request.url.path in self.EXCLUDED_PATHS:
-            return await call_next(request)
-
         # Extract or generate correlation ID
         correlation_id = None
         for header in self.CORRELATION_ID_HEADERS:
@@ -77,7 +81,7 @@ class CorrelationIDMiddleware(BaseHTTPMiddleware):
                 status_code=response.status_code,
                 duration_ms=duration_ms,
                 client_ip=client_ip,
-                query_params=str(request.query_params) if request.query_params else None,
+                query_params=self._redacted_query(request),
             )
 
             return response

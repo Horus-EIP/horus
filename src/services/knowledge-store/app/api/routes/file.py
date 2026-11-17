@@ -32,6 +32,44 @@ _content_analyzer = ContentAnalyzer()
 LIST_EXCERPT_MAX_CHARS = 400
 
 
+def _env_positive_int(name: str, default: int) -> int:
+    try:
+        value = int(os.getenv(name, "").strip())
+    except (TypeError, ValueError):
+        return default
+    return value if value > 0 else default
+
+
+# Largest file POST /file indexes. Same default as the corpus import limit
+# (CORPUS_MAX_FILE_BYTES, 20 MB) so a file is accepted or refused the same way
+# on both paths. A larger file is not read, stored or indexed: its entry in the
+# response carries an `error` and the other files of the request are processed.
+UPLOAD_MAX_FILE_BYTES = _env_positive_int("UPLOAD_MAX_FILE_BYTES", 20 * 1024 * 1024)
+
+
+def _upload_size(file: UploadFile) -> int | None:
+    """Size of an uploaded file in bytes, without reading its content."""
+    if file.size is not None:
+        return file.size
+    try:
+        stream = file.file
+        position = stream.tell()
+        stream.seek(0, os.SEEK_END)
+        size = stream.tell()
+        stream.seek(position)
+        return size
+    except (AttributeError, OSError, ValueError):
+        return None
+
+
+def _too_large_message(size: int) -> str:
+    limit_mb = UPLOAD_MAX_FILE_BYTES / (1024 * 1024)
+    return (
+        f"File too large ({size / (1024 * 1024):.1f} MB). "
+        f"The limit is {limit_mb:g} MB per file."
+    )
+
+
 class ExtractedText(NamedTuple):
     text: str
     page_starts: tuple[int, ...] = ()
@@ -196,10 +234,15 @@ async def get_document_text(doc_id: str):
 @router.post(
     "",
     summary="Upload files",
-    description="Upload multiple files to the knowledge store. Supports PDF, DOCX, and TXT.",
+    description=(
+        "Upload multiple files to the knowledge store. Supports PDF, DOCX, and TXT. "
+        "A file over the size limit (`UPLOAD_MAX_FILE_BYTES`, 20 MB by default) is not "
+        "indexed: the answer is still 200 and that file's entry carries an `error`; "
+        "the other files are processed."
+    ),
     responses={
         200: {
-            "description": "Files processed successfully",
+            "description": "Files processed; a refused or failed file has an `error` entry",
             "content": {
                 "application/json": {
                     "example": [
@@ -225,6 +268,13 @@ async def upload_file(files: list[UploadFile] = File(...)):
 
     for file in files:
         try:
+            size = _upload_size(file)
+            if size is not None and size > UPLOAD_MAX_FILE_BYTES:
+                logger.warning(
+                    "Refused file %s: %d bytes, limit %d", file.filename, size, UPLOAD_MAX_FILE_BYTES
+                )
+                responses.append({"filename": file.filename, "error": _too_large_message(size)})
+                continue
             doc_id = uuid.uuid4().hex
             logger.info(f"Processing file: {file.filename}, generated ID: {doc_id}")
             file_ext = file.filename.split(".")[-1].lower()

@@ -64,7 +64,7 @@ The workflows are in `.github/workflows/`; each sync pull request brings the sam
 |---|---|---|
 | `ci.yml` | Every push to `main` or `master`, every pull request, and by hand | The jobs below |
 | `eval-testset.yml` | The same, but only when the evaluation files change: `demo_assets/`, `tests/eval/`, `scripts/eval/`, `scripts/benchmarks/`, the two benchmark scripts in `scripts/perf/`, the bench kit or the workflow itself | **Tests · Eval test set:** the test set, its runner and the bench kit's tests |
-| `images.yml`, `desktop-release.yml` | A `v*` tag, and by hand | The release: the service images and the desktop app ([VERSIONING.md](../VERSIONING.md)) |
+| `images.yml`, `desktop-release.yml` | A `v*` tag, and by hand | The release: service images, source bundles and the desktop app ([VERSIONING.md](../VERSIONING.md)); RC tags also run the full GPU evaluation on a `horus-gpu-8gb` self-hosted runner when one is registered |
 
 On a pull request, a new push cancels the run still going for that pull request; runs on `main` and `master` are never cancelled. A pull request from a fork waits until a maintainer clicks **Approve workflows to run**, at every push.
 
@@ -94,4 +94,47 @@ On a pull request, a new push cancels the run still going for that pull request;
 
 ### What GitHub enforces
 
-On `Horus-EIP/horus`, nothing: GitHub Free can't require checks or reviews on a private repository. We hold ourselves to it: merge only when every job is green and a maintainer has approved ([How we merge](../CONTRIBUTING.md#how-we-merge)). On the public bench kit, its ruleset does enforce both.
+> **Update, 11 November 2026, evening:** the repository was switched to private. On GitHub's free plan, rulesets are not enforced on private repositories, so the rules below are set up but not active. Meanwhile the team keeps them by hand, as before: no merge without an approval and a green CI.
+
+Since 11 November 2026 a ruleset on `main` of `Horus-EIP/horus`, "Main: pull request, 1 approval, CI green", makes GitHub refuse a merge into `main` unless:
+
+- the change comes through a pull request with **1 approval**, and
+- these 17 jobs of `ci.yml` have passed: Lint (ruff), Security (bandit), Version numbers match VERSION, Licences, Bench kit (standalone, Python 3.10), Bench kit (standalone, Python 3.13), CPU build wiring, CPU image · mas, CPU image · agent, CPU image · knowledge_store, Tests · MAS, Tests · Agent, Tests · Knowledge Store, Tests · Installer, Tests · LLM mock, End to end · mock AI, Coverage summary.
+
+Only jobs that run on every pull request are required. `Eval test set` runs only when the evaluation files change, so it is not required: a pull request that doesn't touch them would wait for it forever. A job added to `ci.yml` is not required until someone adds it to the ruleset (Settings, Rules, Rulesets), so a pull request that adds a job also adds it there and says so on this page. Nobody can bypass the ruleset. A second ruleset, "Block Force Push Everywhere", refuses force pushes on every branch.
+
+What the ruleset does not enforce: the second approval for changes to authentication, permissions or the installer's security checks, and review by the owners named in `.github/CODEOWNERS`. Those two stay our own rule ([How we merge](../CONTRIBUTING.md#how-we-merge)). On the public bench kit, its own ruleset enforces one approval and green CI.
+
+Before the ruleset, nothing was enforced and we held ourselves to the rule; [a case where it failed is below](#when-a-merge-went-through-red).
+
+---
+
+## CI stopped a broken change
+
+**Pull request [#47](https://github.com/Horus-EIP/horus/pull/47), "bandit security scan in CI" (issue #19), 14 October 2026.**
+
+- **What happened.** The pull request added the bandit job and fixed what it reported. Its first full run on the pull request, [run 38527572357](https://github.com/Horus-EIP/horus/actions/runs/38527572357) (commit `b004260`, 07:19 UTC), failed on one job: [Tests · MAS](https://github.com/Horus-EIP/horus/actions/runs/38527572357/job/115731455348). The sixteen other jobs passed. The job log is no longer readable (GitHub's API answers HTTP 502), and it reports only "Process completed with exit code 1".
+- **Cause (from the fix, not from the log).** The change to the bandit findings altered how `alembic_helper` runs its commands, from a shell string to an argument list with no shell. The MAS unit tests of that helper still expected the old call.
+- **Fix.** Commit `2364f18`, before the merge, updated `tests/mas/unit/test_crud_users_setup_coverage.py` (the `run_command` and `main` tests now expect `["alembic", "current"]` and `shell=False`) and the other bandit fixes (`installer/smoke.py`, `pyproject.toml`, `scripts/licences/fetch-gpl-sources.py`, `ci.yml`).
+- **Result.** [Run 38544419308](https://github.com/Horus-EIP/horus/actions/runs/38544419308) on `2364f18` (09:43 UTC) was green. The pull request was merged at 10:08 UTC (merge commit `dc10d9f`).
+
+The red run is what kept the broken tests out of `main`: the change was fixed on its branch and merged green.
+
+### When a merge went through red
+
+**Pull request [#54](https://github.com/Horus-EIP/horus/pull/54), 21 October 2026.** It was merged while 14 of its CI jobs were red, during the GitHub billing outage of that day (the CPU image jobs were skipped). Nothing stopped it, because GitHub did not enforce checks. This is why the ruleset above exists: today GitHub would have refused that merge.
+
+---
+
+
+## The benchmark kit sync (`sync-bench-kit.yml`)
+
+Every day at 06:23 UTC, and by hand, this workflow copies `Horus-EIP/horus-bench-kit` (`main`) into `opensource/horus-bench-kit/` with `rsync --delete`, so a file removed from the kit is removed here. It never pushes to `main`: it force-pushes the branch `automation/sync-horus-bench-kit` and opens or updates one pull request. Nothing changes in `main` until a maintainer merges that pull request.
+
+| Question | Decision |
+|---|---|
+| Who owns `HORUS_SYNC_TOKEN`, and what can it write? | One maintainer of `Horus-EIP`, who creates it as a fine-grained personal access token and stores it as a repository secret. It is limited to the repository `Horus-EIP/horus`, with **Contents: read and write** and **Pull requests: read and write**, and nothing else. It expires within 90 days and its owner renews it. A leaked token could push branches, never merge: `main` changes only through a reviewed pull request. |
+| Does it replace the subtree process? | Yes. This workflow is now the normal way the kit comes back into `Horus-EIP/horus`. The `git subtree pull` in [CONTRIBUTING.md](../CONTRIBUTING.md#the-benchmark-kit) stays as a manual fallback when the workflow is down. The kit is still changed in its own repository first, never in `opensource/`. |
+| Who reviews the sync pull requests? | The pull request is opened with the token, so it is authored by the token's owner, who cannot approve it. Another maintainer reviews and merges it ([How we merge](../CONTRIBUTING.md#how-we-merge)): they read the diff of `opensource/horus-bench-kit/`, check that it only brings changes already merged in the kit repository, and wait for green CI. |
+
+The commit is made as `github-actions[bot]` and names the upstream kit commit in its message; it has no co-author.

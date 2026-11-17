@@ -3,10 +3,11 @@
 Extracted from ``auth/routes.py`` to keep that file focused on handler
 logic. Dict structure follows FastAPI's route decorator parameters.
 """
+from typing import Any
 
 # --- POST /auth/register -------------------------------------------------
 
-REGISTER_RESPONSES = {
+REGISTER_RESPONSES: dict[int | str, dict[str, Any]]= {
     201: {
         "description": "User successfully created",
         "content": {
@@ -18,6 +19,7 @@ REGISTER_RESPONSES = {
                             "id": 1,
                             "username": "newuser123",
                             "role": "user",
+                            "is_active": True,
                         },
                     },
                 }
@@ -33,6 +35,28 @@ REGISTER_RESPONSES = {
                         "summary": "Username already taken",
                         "value": {
                             "detail": "User Registration Error : UNIQUE constraint failed: users.username"
+                        },
+                    },
+                    402: {
+                        "description": "The licensed active-user cap has been reached",
+                        "content": {
+                            "application/json": {
+                                "example": {"detail": "License user limit reached (25)."}
+                            }
+                        },
+                    },
+                    403: {
+                        "description": "The license is not active",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "detail": (
+                                        "Account creation is unavailable because the license is "
+                                        "missing, invalid, not yet valid, restricted, or in clock "
+                                        "rollback."
+                                    )
+                                }
+                            }
                         },
                     },
                 }
@@ -108,7 +132,7 @@ REGISTER_OPENAPI_EXTRA = {
 
 # --- POST /auth/token ----------------------------------------------------
 
-TOKEN_RESPONSES = {
+TOKEN_RESPONSES: dict[int | str, dict[str, Any]] = {
     200: {
         "description": "Authentication successful - JWT token issued",
         "content": {
@@ -279,7 +303,7 @@ TOKEN_OPENAPI_EXTRA = {
 
 # --- POST /auth/logout ---------------------------------------------------
 
-LOGOUT_RESPONSES = {
+LOGOUT_RESPONSES: dict[int | str, dict[str, Any]] = {
     200: {
         "description": "Successfully logged out",
         "content": {

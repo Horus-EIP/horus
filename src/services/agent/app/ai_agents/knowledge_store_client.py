@@ -128,6 +128,20 @@ def passages_from_resolved_documents(payload: dict[str, Any]) -> list[dict[str, 
     ]
 
 
+EMBEDDINGS_UNAVAILABLE_CODE = "embeddings_unavailable"
+
+
+def _embeddings_unavailable(error: BaseException | None) -> bool:
+    """True when the knowledge store said its embeddings (model) server is down."""
+    if not isinstance(error, httpx.HTTPStatusError) or error.response.status_code != 503:
+        return False
+    try:
+        body = error.response.json()
+    except ValueError:
+        return False
+    return isinstance(body, dict) and body.get("error") == EMBEDDINGS_UNAVAILABLE_CODE
+
+
 def format_passages(passages: list[dict[str, Any]]) -> str:
     return "\n\n".join(format_passage(passage) for passage in passages)
 
@@ -354,11 +368,14 @@ class KnowledgeStoreClient:
             exc_info=last_exception,
         )
 
-        return {
+        failed = {
             "query": query,
             "data": f"Error: {error_msg}",
             "error": error_msg,
         }
+        if _embeddings_unavailable(last_exception):
+            failed["error_code"] = EMBEDDINGS_UNAVAILABLE_CODE
+        return failed
 
     async def fetch_document_inventory(self, content_preview_chars: int = 400) -> dict[str, Any]:
         """

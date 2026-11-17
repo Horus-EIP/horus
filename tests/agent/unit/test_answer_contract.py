@@ -562,3 +562,37 @@ class TestPipelineInProcess:
         answer = await pipeline.generate_response("What was Q4 2025 revenue?")
 
         assert (answer.status, answer.reason) == (AnswerStatus.FAILED, REASON_INVALID_OUTPUT)
+
+
+class TestWhatTheUserSeesWhenRetrievalFails:
+    RAW = (
+        "Failed to query knowledge store after 3 attempts: Server error '500 Internal Server "
+        "Error' for url 'http://knowledge_store:8080/' ('Connection aborted.', RemoteDisconnected)"
+    )
+    LEAKS = ("Connection aborted", "RemoteDisconnected", "http://", "500 Internal Server Error")
+
+    async def _answer_for(self, result: dict, llama_server):
+        decision = MagicMock()
+        pipeline = RAGPipeline(_retrieval(result), decision, tool_registry=MagicMock())
+        answer = await pipeline.generate_response("What was Q4 2025 revenue?")
+        decision.complete.assert_not_called()
+        return answer
+
+    async def test_a_model_server_outage_names_the_language_model_and_leaks_nothing(self, llama_server):
+        answer = await self._answer_for(
+            {"data": f"Error: {self.RAW}", "error": self.RAW, "error_code": "embeddings_unavailable"},
+            llama_server,
+        )
+
+        assert (answer.status, answer.reason) == (AnswerStatus.FAILED, REASON_RETRIEVAL_ERROR)
+        assert "language model" in answer.answer
+        for leak in self.LEAKS:
+            assert leak not in answer.answer
+
+    async def test_a_search_fault_keeps_the_knowledge_store_wording_and_leaks_nothing(self, llama_server):
+        answer = await self._answer_for({"data": f"Error: {self.RAW}", "error": self.RAW}, llama_server)
+
+        assert "knowledge store could not be searched" in answer.answer
+        assert "language model" not in answer.answer
+        for leak in self.LEAKS:
+            assert leak not in answer.answer

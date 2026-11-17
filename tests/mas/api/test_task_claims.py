@@ -5,6 +5,7 @@ from unittest.mock import patch
 import httpx
 import pytest
 from fastapi import FastAPI
+from licensing.verification import LicenseCheck, LicenseState
 
 from auth.auth_tool_functions import verify_agent_api_key
 from core.task_events import read_task_events
@@ -64,10 +65,26 @@ def _add_task(
 @pytest.fixture
 def agent_client(routing_db):
     app = FastAPI()
+    app.state.license = LicenseCheck(state=LicenseState.VALID)
     app.include_router(routes.router)
     app.dependency_overrides[get_db] = lambda: routing_db
     app.dependency_overrides[verify_agent_api_key] = lambda: ("agent-1", "key")
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://mas")
+
+
+@pytest.fixture
+def agent_client_for(routing_db):
+    def _factory(agent_id):
+        app = FastAPI()
+        app.state.license = LicenseCheck(state=LicenseState.VALID)
+        app.include_router(routes.router)
+        app.dependency_overrides[get_db] = lambda: routing_db
+        app.dependency_overrides[verify_agent_api_key] = lambda: (agent_id, "key")
+        return httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://mas"
+        )
+
+    return _factory
 
 
 @pytest.fixture
@@ -182,6 +199,31 @@ class TestClaim:
 
 
 class TestAbandonedClaims:
+    async def test_worker_id_for_an_agent_of_another_type_fails_none_of_its_tasks(
+        self, agent_client_for, routing_db, chat_messages
+    ):
+        _add_agent(routing_db, "agent-1", AgentTypes.GENERAL)
+        _add_agent(routing_db, "agent-writer", AgentTypes.WRITER)
+        _add_task(
+            routing_db,
+            "general-task",
+            claimed_by=WORKER,
+            claim_run="run-old",
+            agent_id="agent-1",
+        )
+
+        client = agent_client_for("agent-writer")
+        async with client:
+            response = await client.post(
+                "/tasks/abandoned-claims",
+                json={"worker_id": WORKER, "run_id": "run-new"},
+            )
+
+        assert response.status_code == 200
+        assert response.json() == {"failed": []}
+        assert _stored(routing_db, "general-task").status == "running"
+        chat_messages.assert_not_called()
+
     async def test_tasks_left_by_an_earlier_run_of_the_worker_fail(
         self, agent_client, routing_db, chat_messages
     ):

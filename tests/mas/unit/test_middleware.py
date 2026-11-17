@@ -1,112 +1,116 @@
-import unittest
-import uuid
-from unittest.mock import AsyncMock, MagicMock, patch
+"""Tests for MAS correlation-ID middleware."""
 
-import pytest
-from fastapi import Request, Response
+import json
+import logging
+from io import StringIO
+from uuid import UUID
 
-from core.middleware import LoggingMiddleware
+from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse
+from fastapi.testclient import TestClient
+
+from core.correlation_middleware import CorrelationIDMiddleware
+from core.log_redaction import REDACTED
+from core.structured_logging import JSONFormatter, get_correlation_id, get_structured_logger
 
 
-class TestLoggingMiddleware:
-    @pytest.mark.asyncio
-    async def test_dispatch_success(self):
-        app = MagicMock()
+def _build_app() -> FastAPI:
+    app = FastAPI()
+    app.add_middleware(CorrelationIDMiddleware)
 
-        request = MagicMock(spec=Request)
-        request.url.path = "/api/test"
-        request.method = "GET"
-        request.client.host = "127.0.0.1"
-        request.headers = {"user-agent": "test-agent"}
+    @app.get("/ping")
+    async def ping():
+        return PlainTextResponse(get_correlation_id() or "")
 
-        async def call_next(req):
-            return Response(status_code=200)
+    return app
 
-        with (
-            patch("core.middleware.get_logger") as mock_get_logger,
-            patch("core.middleware.structlog.contextvars") as mock_contextvars,
-            patch("core.middleware.log_api_request") as mock_log_api,
-            patch("core.middleware.log_system_performance") as mock_log_perf,
-        ):
-            mock_logger = MagicMock()
-            mock_get_logger.return_value = mock_logger
 
-            middleware = LoggingMiddleware(app)
-
-            response = await middleware.dispatch(request, call_next)
-
-            # Verify context binding
-            mock_contextvars.bind_contextvars.assert_called_once()
-            call_args = mock_contextvars.bind_contextvars.call_args[1]
-            assert "correlation_id" in call_args
-
-            # Verify logging
-            mock_logger.info.assert_called_with(
-                "Request started",
-                method="GET",
-                path="/api/test",
-                ip="127.0.0.1",
-                user_agent="test-agent",
+class TestCorrelationIDMiddleware:
+    def test_uses_correlation_id_header_in_response_and_request_log(self):
+        stream = StringIO()
+        handler = logging.StreamHandler(stream)
+        handler.setFormatter(JSONFormatter())
+        logger = get_structured_logger("http")
+        logger.addHandler(handler)
+        try:
+            response = TestClient(_build_app()).get(
+                "/ping", headers={"X-Correlation-ID": "corr-112"}
             )
+        finally:
+            logger.removeHandler(handler)
 
-            mock_log_api.assert_called_once()
-            mock_log_perf.assert_called_once()
+        assert response.status_code == 200
+        assert response.headers["X-Request-ID"] == "corr-112"
+        assert response.headers["X-Correlation-ID"] == "corr-112"
+        assert response.text == "corr-112"
+        assert json.loads(stream.getvalue())["correlation_id"] == "corr-112"
 
-            # Verify context clearing
-            mock_contextvars.clear_contextvars.assert_called_once()
+    def test_generates_an_id_when_no_request_header_is_provided(self):
+        response = TestClient(_build_app()).get("/ping")
 
-            # Verify response header
-            assert "X-Request-ID" in response.headers
+        assert response.status_code == 200
+        request_id = response.headers["X-Request-ID"]
+        assert UUID(request_id)
+        assert response.headers["X-Correlation-ID"] == request_id
+        assert response.text == request_id
 
-    @pytest.mark.asyncio
-    async def test_dispatch_excluded_path(self):
-        app = MagicMock()
+    def test_prefers_request_id_when_both_request_headers_are_provided(self):
+        response = TestClient(_build_app()).get(
+            "/ping",
+            headers={
+                "X-Request-ID": "request-112",
+                "X-Correlation-ID": "correlation-112",
+            },
+        )
 
-        request = MagicMock(spec=Request)
-        request.url.path = "/docs"
+        assert response.headers["X-Request-ID"] == "request-112"
+        assert response.headers["X-Correlation-ID"] == "request-112"
 
-        async def call_next(req):
-            return Response(status_code=200)
 
-        with patch("core.middleware.get_logger") as mock_get_logger:
-            middleware = LoggingMiddleware(app)
-            await middleware.dispatch(request, call_next)
-            mock_get_logger.assert_called_once()  # __init__ calls get_logger
-            # dispatch shouldn't call logger for excluded path
-            mock_get_logger.return_value.info.assert_not_called()
+FAKE_TOKEN = "test-token-not-real"
 
-    @pytest.mark.asyncio
-    async def test_dispatch_exception(self):
-        app = MagicMock()
 
-        request = MagicMock(spec=Request)
-        request.url.path = "/api/error"
-        request.method = "GET"
-        request.client.host = "127.0.0.1"
-        request.headers = {}
+def _request_log_for(url: str) -> dict:
+    """Send one request through the middleware and return the JSON request log it wrote."""
+    stream = StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(JSONFormatter())
+    logger = get_structured_logger("http")
+    logger.addHandler(handler)
+    try:
+        response = TestClient(_build_app()).get(url)
+    finally:
+        logger.removeHandler(handler)
+    assert response.status_code == 200
+    return json.loads(stream.getvalue())
 
-        async def call_next(req):
-            raise ValueError("Test error")
 
-        with (
-            patch("core.middleware.get_logger") as mock_get_logger,
-            patch("core.middleware.structlog.contextvars") as mock_contextvars,
-        ):
-            mock_logger = MagicMock()
-            mock_get_logger.return_value = mock_logger
+class TestRequestLogQueryRedaction:
+    """The request log must not record the login token from the query string (#91)."""
 
-            middleware = LoggingMiddleware(app)
+    def test_token_is_masked_and_other_params_are_kept(self):
+        entry = _request_log_for(f"/ping?token={FAKE_TOKEN}&x=1")
 
-            with pytest.raises(ValueError):
-                await middleware.dispatch(request, call_next)
+        assert entry["extra"]["query_params"] == f"token={REDACTED}&x=1"
+        assert FAKE_TOKEN not in json.dumps(entry)
 
-            mock_logger.error.assert_called_with(
-                "Request failed",
-                method="GET",
-                path="/api/error",
-                error="Test error",
-                duration=unittest.mock.ANY,
-                exc_info=True,
-            )
+    def test_token_in_the_middle_keeps_the_neighbours(self):
+        entry = _request_log_for(f"/ping?a=1&token={FAKE_TOKEN}&b=2")
 
-            mock_contextvars.clear_contextvars.assert_called_once()
+        assert entry["extra"]["query_params"] == f"a=1&token={REDACTED}&b=2"
+
+    def test_encoded_token_name_and_value_are_masked_whatever_the_form(self):
+        entry = _request_log_for("/ping?%74oken=abc%2Bdef%3D&x=1")
+
+        assert entry["extra"]["query_params"] == f"token={REDACTED}&x=1"
+        assert "abc" not in json.dumps(entry)
+
+    def test_query_without_secrets_is_unchanged(self):
+        entry = _request_log_for("/ping?lang=fr&page=2")
+
+        assert entry["extra"]["query_params"] == "lang=fr&page=2"
+
+    def test_request_without_a_query_logs_no_query(self):
+        entry = _request_log_for("/ping")
+
+        assert entry["extra"].get("query_params") is None

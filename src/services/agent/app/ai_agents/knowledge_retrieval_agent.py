@@ -125,7 +125,7 @@ class KnowledgeRetrievalAgent:
             emit_step(
                 "error",
                 "Knowledge store query failed",
-                str(e),
+                "The search failed. The cause is in the agent log.",
                 phase="retrieval",
             )
             raise e

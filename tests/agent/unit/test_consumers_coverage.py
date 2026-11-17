@@ -743,8 +743,8 @@ class TestConsumeMessagesCallback:
         # An error result is POSTed back to MAS with the failure message...
         srv.send_result.assert_called_once()
         sent = srv.send_result.call_args.args[0]
-        assert "Agent processing failed" in sent
-        assert "pipeline boom" in sent
+        assert sent == consumers.GENERIC_FAILURE_MESSAGE
+        assert "pipeline boom" not in sent
         assert srv.send_result.call_args.kwargs["status"] == "failed"
         assert srv.send_result.call_args.kwargs["reason"] == "error"
         # A step POST is fired (the fire-and-forget emitter calls send_step).
@@ -796,6 +796,39 @@ class TestConsumeMessagesCallback:
         step_kwargs = srv.send_step.call_args
         assert step_kwargs.args[1] == "c"  # conversation_id
         assert step_kwargs.args[2] == "t"  # task_id
+
+    def test_the_failure_step_the_chat_shows_does_not_carry_the_exception_text(
+        self, fake_pika
+    ):
+        srv, cb = _start_consumer_and_get_callback(fake_pika)
+        pipeline = MagicMock()
+        raw = "('Connection aborted.', RemoteDisconnected) http://knowledge_store:8080/"
+        pipeline.process_task = AsyncMock(side_effect=RuntimeError(raw))
+        srv.get_pipeline_for_type.return_value = pipeline
+        body = json.dumps({"demand": "x", "task_id": "t", "conversation_id": "c"}).encode(
+            "utf-8"
+        )
+
+        class _InlineThread:
+            def __init__(self, target=None, daemon=None):
+                self._target = target
+
+            def start(self):
+                self._target()
+
+        with self._patch_profiles(), patch.object(
+            consumers.threading, "Thread", _InlineThread
+        ):
+            cb(MagicMock(), _make_method(16), _make_props(), body)
+
+        steps = [call.args[0] for call in srv.send_step.call_args_list]
+        failure = [step for step in steps if step.get("step_type") == "error"]
+        assert failure
+        for step in failure:
+            assert step["detail"] == consumers.GENERIC_FAILURE_DETAIL
+            assert "Connection aborted" not in str(step)
+            assert "http://" not in str(step)
+        assert srv.send_result.call_args.args[0] == consumers.GENERIC_FAILURE_MESSAGE
 
     def test_step_emitter_swallows_send_step_errors(self, fake_pika):
         srv, cb = _start_consumer_and_get_callback(fake_pika)
@@ -942,7 +975,7 @@ class TestConsumeMessagesCallback:
         # Unsupported type -> ValueError -> error result POSTed, message acked.
         srv.send_result.assert_called_once()
         sent = srv.send_result.call_args.args[0]
-        assert "Unsupported queue type" in sent
+        assert sent == consumers.GENERIC_FAILURE_MESSAGE
         ch.basic_ack.assert_called_once_with(delivery_tag=30)
 
     def test_emit_step_failure_on_error_path_is_swallowed(self, fake_pika):
@@ -964,7 +997,7 @@ class TestConsumeMessagesCallback:
             cb(ch, _make_method(31), _make_props(), body)  # must not raise
 
         srv.send_result.assert_called_once()
-        assert "Agent processing failed" in srv.send_result.call_args.args[0]
+        assert srv.send_result.call_args.args[0] == consumers.GENERIC_FAILURE_MESSAGE
         ch.basic_ack.assert_called_once_with(delivery_tag=31)
 
     def test_contextvar_reset_failure_is_swallowed(self, fake_pika):
