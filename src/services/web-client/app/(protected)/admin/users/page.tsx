@@ -48,38 +48,35 @@ const AdminUsersPage = () => {
     return ROLES_OPTIONS.filter((r) => r.value !== "all");
   }, []);
 
+  // Sets state only after the request settles, so the initial-load effect can
+  // call it without a synchronous setState; `isActive` lets that effect drop
+  // the result once the page has unmounted.
+  const fetchUsers = useCallback(
+    async (isActive: () => boolean = () => true) => {
+      try {
+        const list = await userApi.listUsers();
+        if (isActive()) setUsers(list);
+      } catch {
+        if (isActive()) notifyError("Failed to load users.");
+      } finally {
+        if (isActive()) setIsLoading(false);
+      }
+    },
+    [notifyError],
+  );
+
   const loadUsers = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const list = await userApi.listUsers();
-      setUsers(list);
-    } catch {
-      notifyError("Failed to load users.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [notifyError]);
+    setIsLoading(true);
+    await fetchUsers();
+  }, [fetchUsers]);
 
   useEffect(() => {
     let ignore = false;
-    void userApi
-      .listUsers()
-      .then((list) => {
-        if (!ignore) {
-          setUsers(list);
-          setIsLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!ignore) {
-          notifyError("Failed to load users.");
-          setIsLoading(false);
-        }
-      });
+    void fetchUsers(() => !ignore);
     return () => {
       ignore = true;
     };
-  }, [notifyError]);
+  }, [fetchUsers]);
 
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
