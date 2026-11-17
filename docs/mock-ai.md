@@ -132,13 +132,12 @@ The embeddings client waits up to 60 s at start for a server that is not up yet,
 It knows which call it is answering from the request:
 
 - a structured call carries `response_format.json_schema`, whose `name` says which call it is: `task_route` (MAS's router) or `agent_answer` (the agent). The reply is valid against the schema in the request;
-- a text call carries the `X-Horus-Purpose` header that MAS and the agent send with every model request: `intent`, `plan`, `announce`, `review`, `aggregate`, `answer`, `react_step`, `grounded`, `instruction`;
+- a text call carries the `X-Horus-Purpose` header that MAS and the agent send with every model request: `plan`, `announce`, `review`, `aggregate`, `answer`, `react_step`, `grounded`, `instruction`;
 - anything else gets a short neutral text, or an object valid against its schema, and a WARNING line in `llm-mock`'s log, so a new or renamed call shows up.
 
 | Call | Reply |
 |---|---|
 | `task_route` | `SINGLE_AGENT` or `COMPLEX_TASK` and an agent from the schema's own list. The agent is chosen by a keyword map (finance, hr, compliance, it_security, expenses) matched against the agents' names and descriptions, then by word overlap, then the general agent. Two domains, or a comparison (compare, versus, vs, against), make a complex task. |
-| `intent` | `DIRECT_ANSWER` only for greetings and small talk ("Hello! Horus is running in mock AI mode."). A factual question is never answered directly (F20). |
 | `plan` | One step per agent, "From the {agent} documents: {question}", chained. |
 | `announce` | "I'm asking {agent 1} then {agent 2} to work on this." |
 | `review` | `DONE` when no planned step remains, otherwise `CONTINUE`. |
@@ -195,7 +194,7 @@ HORUS_CONTRACT_LLM_URL=http://127.0.0.1:18000/v1 pytest -c tests/contract/pytest
 
 The CPU stack's `llm` publishes no port: run the tests from a container on the stack's network and point them at `http://llm:8080/v1`.
 
-First run on a real model, 09/10/2026: Qwen3-4B-Instruct-2507 Q4_K_M on llama-server (`cpu-standard`, development laptop), 19 of 20 in 2.5 minutes. The only failure was the legacy `intent` contract: the model answered "What is the capital of Peru?" directly instead of following the routing instructions. The legacy intent routing implementation and its real-model contract have since been removed. All current installer profiles use LLM_BACKEND=vllm, where MAS routes through the constrained task_route JSON Schema call. The old intent path is no longer part of the routing flow. If constrained inference fails, the router records an UNROUTED decision, allowing the task endpoint to continue with skill matching and catch-all agent dispatch. The in-process Transformers backend remains available for other LLM operations, including planning and synthesis, but it no longer provides a separate intent-routing implementation. A follow-up real-model contract run after the removal passed all 13 remaining tests.
+First run on a real model, 09/10/2026: Qwen3-4B-Instruct-2507 Q4_K_M on llama-server (`cpu-standard`, development laptop), 19 of 20 in 2.5 minutes. The only failure was the `intent` contract, historical and no longer supported: the model answered "What is the capital of Peru?" directly instead of following the routing instructions. B-136 removed that intent router and its contract. Every installer profile uses `LLM_BACKEND=vllm`, where MAS routes with the constrained `task_route` JSON Schema call; with `LLM_BACKEND=transformers`, or when `task_route` fails or decides nothing, a task the rules and the embeddings leave undecided is `UNROUTED`, and the task endpoint goes on to skill matching and the catch-all agent. The Transformers backend still serves planning, synthesis and the other LLM calls. A follow-up real-model contract run after the removal passed all 13 remaining tests.
 
 `HORUS_CONTRACT_LLM_MODEL` overrides the model name in the requests. When MAS or the agent changes a prompt or schema, their contract-request tests fail until the requests are recorded again:
 

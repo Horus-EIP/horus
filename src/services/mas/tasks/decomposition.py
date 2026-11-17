@@ -21,7 +21,7 @@ from core.llm_setup import ask_llm
 from core.logger import get_logger
 from core.rabbitmq_tool import rabbitmq_instance
 from db.database import SessionLocal
-from db.models import Agents, AgentTypes
+from db.models import Agents
 from tasks.collaborative_task import CollaborativeTask
 from tasks.demo_log import pretty_log
 from tasks.prompts import (
