@@ -179,8 +179,9 @@ export function collectRuns(ctx: DemoContext): Run[] {
         ex.retrieval = a.durationMs;
         break;
       case "tokens.used":
-        run.prompt += a.prompt;
-        run.generated += a.generated;
+        // The engine can report the same call twice; the last report wins.
+        run.prompt = a.prompt;
+        run.generated = a.generated;
         break;
       case "task.finished":
         run.status = a.status;
