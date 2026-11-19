@@ -6,6 +6,7 @@ import { useNotification } from "@/contexts/notification-context";
 import { useAuth } from "@/components/auth/auth-provider";
 import { isTaskInProgress } from "@/lib/tasks/agent-activity";
 import Link from 'next/link';
+import { IS_DEMO } from '@/lib/demo/flag';
 import {
   IconClock,
   IconPlayerPlay,
@@ -158,6 +159,7 @@ export default function TasksPage() {
         </div>
         <div className="flex items-center gap-2">
           <Link
+            prefetch={IS_DEMO ? false : undefined}
             href="/tasks/new"
             className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm text-white shadow hover:bg-blue-700"
           >
@@ -325,7 +327,7 @@ export default function TasksPage() {
         {tasks.length === 0 ? (
           <p className="text-sm text-[var(--textSoft)]">
             No tasks yet. Dispatch one from{' '}
-            <Link href="/tasks/new" className="underline">
+            <Link href="/tasks/new" prefetch={IS_DEMO ? false : undefined} className="underline">
               /tasks/new
             </Link>
             .
@@ -341,6 +343,7 @@ export default function TasksPage() {
               return (
                 <li key={t.id}>
                   <Link
+                    prefetch={IS_DEMO ? false : undefined}
                     href={`/tasks/${t.id}`}
                     className="group flex items-center gap-3 py-2.5 hover:bg-white/5 rounded-lg px-2 -mx-2 transition"
                   >
