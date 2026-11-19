@@ -181,11 +181,27 @@ export interface DemoScenario {
   tokens: { prompt: number; generated: number };
   /** Final answer (markdown allowed). Facts must come from the demo corpus. */
   answer: string;
+  /**
+   * Answer to play while SOME of `sources` are not in the knowledge store yet
+   * (e.g. a file testers upload in F12): built only from the sources present.
+   * The engine appends an "Upload <file> to get this source" hint for each
+   * missing one. Without it, or when NO source is present, the engine plays
+   * only the upload hint. Once the files are uploaded, `answer` plays.
+   */
+  partialAnswer?: string;
   /** Optional sub-tasks shown in the task view (multi-agent questions). */
   subtasks?: { agentName: string; title: string; skill: string }[];
   /** Roles that see the chip; default all. */
   roles?: DemoRole[];
 }
+
+/**
+ * Analysis of a known file a tester uploads (keyed by lowercase file name in
+ * `DemoDataset.knownUploads`). `id` is the document id it gets once uploaded,
+ * so scenario sources that point at it (`doc_id`) light up; the engine uses it
+ * when free. Size and date come from the uploaded file.
+ */
+export type DemoKnownUpload = Omit<DemoDocument, "id" | "size" | "date" | "uploadedInBrowser"> & { id?: string };
 
 /** Answer used when free text matches no scenario. */
 export interface DemoFallback {
@@ -210,9 +226,10 @@ export interface DemoDataset {
   documents: DemoDocument[];
   /**
    * Analysis results for files a tester may upload, keyed by lowercase file
-   * name (e.g. the 5 ATP corpus files). Unknown names use the upload analyzer.
+   * name (the ATP corpus files that are not pre-loaded). Unknown names use the
+   * upload analyzer.
    */
-  knownUploads: Record<string, Omit<DemoDocument, "id" | "size" | "date" | "uploadedInBrowser">>;
+  knownUploads: Record<string, DemoKnownUpload>;
   agents: DemoAgent[];
   /** Includes the 3 demo personas horus.user / horus.manager / horus.admin. */
   users: DemoUser[];
@@ -298,6 +315,12 @@ export type DemoActionKind = DemoAction["kind"];
 export interface DemoContext {
   /** Oldest first. */
   actions: readonly DemoAction[];
+  /**
+   * The knowledge store as it is NOW: the pre-loaded documents plus the files
+   * uploaded in this browser (with their text in `content`), minus deleted
+   * ones. Search must read this, never the dataset, so uploads are found and
+   * deleted files disappear (ATP F12, F13, F15).
+   */
   documents: readonly DemoDocument[];
   agents: readonly DemoAgent[];
   tasks: readonly DemoTask[];

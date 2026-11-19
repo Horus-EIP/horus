@@ -10,7 +10,7 @@ import {
 import { defaultQuestionMatcher } from "@/lib/demo/engine/matcher";
 import { defaultUploadAnalyzer } from "@/lib/demo/engine/analyzer";
 import { datasetFingerprint, getState, resetState } from "@/lib/demo/engine/state";
-import { handleMas, handleRouteHandler } from "@/lib/demo/engine/backend";
+import { handleKnowledgeStore, handleMas, handleRouteHandler, storeUploadedFiles } from "@/lib/demo/engine/backend";
 import { switchPersona } from "@/lib/demo/engine/session";
 
 function register() {
@@ -110,5 +110,72 @@ describe("demo dataset fingerprint", () => {
     const first = datasetFingerprint();
     vi.setSystemTime(new Date("2026-11-24T17:30:00Z"));
     expect(datasetFingerprint()).toBe(first);
+  });
+});
+
+describe("demo pre-loaded documents and F12 uploads", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    register();
+    resetState();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const ks = (method: string, path: string, body?: unknown) =>
+    handleKnowledgeStore({ method, path, query: new URLSearchParams(), body });
+  const titles = () => getState().documents.map((d) => d.title).sort();
+  const play = (demand: string) => {
+    const id = (mas("POST", "/tasks/new_task", { demand, conversation_id: "1", skills_required: [] }).body as { task_id: string }).task_id;
+    vi.advanceTimersByTime(60_000);
+    return mas("GET", `/tasks/${id}`).body as { result: string; sources: { title: string }[] };
+  };
+
+  it("opens with 3 of the 5 ATP documents", () => {
+    expect(titles()).toEqual(["1_Q4_2025_Financial_Report.md", "3_Compliance_Guidelines.md", "4_Expense_Policy.md"]);
+  });
+
+  it("hints at the upload before the source exists, plays the full answer after", async () => {
+    const before = play("How fast must a security incident be reported?");
+    expect(before.result).toContain("Upload **5_IT_Security_Policy.md**");
+    expect(before.sources).toHaveLength(0);
+
+    const partial = play("How quickly must we report a personal data breach?");
+    expect(partial.result).toContain("72 hours");
+    expect(partial.result).toContain("Upload **5_IT_Security_Policy.md**");
+    expect(partial.sources.map((s) => s.title)).toEqual(["3_Compliance_Guidelines.md"]);
+
+    vi.useRealTimers();
+    const uploaded = await storeUploadedFiles([
+      new File(["# IT Security Policy\nIncident reporting within 1 hour."], "5_IT_Security_Policy.md"),
+      new File(["# Employee Handbook\nHybrid work, 3 days in office."], "2_Employee_Handbook.md"),
+    ]);
+    vi.useFakeTimers();
+    expect(uploaded.map((u) => u.doc_id)).toEqual(["doc-5", "doc-2"]);
+    const it5 = getState().documents.find((d) => d.id === "doc-5");
+    expect(it5?.category).toBe("IT");
+
+    const after = play("How fast must a security incident be reported?");
+    expect(after.result).not.toContain("Upload **");
+    expect(after.sources.map((s) => s.title)).toEqual(["5_IT_Security_Policy.md"]);
+  });
+
+  it("finds an uploaded file in search and forgets it once deleted (F15)", async () => {
+    vi.useRealTimers();
+    await storeUploadedFiles([new File(["# IT Security Policy\nYubiKey hardware tokens for admins."], "5_IT_Security_Policy.md")]);
+    const search = () =>
+      (ks("POST", "/smart-search", { query: "YubiKey", n_results: 10 }).body as { results: { ids: string[] } }).results.ids;
+    expect(search()).toEqual(["doc-5"]);
+    expect(ks("DELETE", "/doc-5").status).toBe(200);
+    expect(search()).toEqual([]);
+    expect(titles()).toHaveLength(3);
+  });
+
+  it("returns to the 3 pre-loaded documents on reset", async () => {
+    vi.useRealTimers();
+    await storeUploadedFiles([new File(["x"], "2_Employee_Handbook.md")]);
+    expect(titles()).toHaveLength(4);
+    resetState();
+    expect(titles()).toHaveLength(3);
   });
 });

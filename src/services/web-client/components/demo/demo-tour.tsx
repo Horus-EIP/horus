@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { switchPersona } from "@/lib/demo/engine/session";
+import { getDemoDataset } from "@/lib/demo/registry";
 import { TOURS, tourById, type TourStep } from "@/lib/demo/tours";
 
 const TOUR_KEY = "horus-demo-tour";
@@ -70,6 +71,23 @@ export async function beginTour(
   switchPersona(chosen.id);
   await refresh();
   setState({ tourId: chosen.id, index: 0 });
+}
+
+/** Save the dataset's "to upload" files (knownUploads) to the tester's disk, built in the browser. */
+export function downloadTestFiles(): void {
+  const files = Object.values(getDemoDataset().knownUploads).filter((f) => f.content);
+  files.forEach((file, i) => {
+    window.setTimeout(() => {
+      const url = URL.createObjectURL(new Blob([file.content], { type: "text/markdown" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file.title;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, i * 400);
+  });
 }
 
 export function useDemoTour() {
@@ -206,6 +224,16 @@ export default function DemoTour({
         </p>
         <h3 className="mb-1 font-semibold">{step.title}</h3>
         <p className="mb-3 text-[var(--textSoft)]">{step.body}</p>
+        {step.action === "download-test-files" && (
+          <button
+            type="button"
+            data-demo-download-files
+            onClick={downloadTestFiles}
+            className="mb-3 w-full rounded-md border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 text-xs hover:bg-blue-500/20"
+          >
+            Download the 2 test files to upload
+          </button>
+        )}
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={close} className="rounded-md px-2 py-1 text-xs text-[var(--textSoft)] hover:bg-white/5">
             {last ? "Close" : "Exit tour"}

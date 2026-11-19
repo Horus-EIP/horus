@@ -32,11 +32,53 @@ export interface StartTaskInput {
   agentId?: string;
 }
 
+function sourceTitle(source: DemoScenario["sources"][number]): string {
+  return source.title ?? source.doc_id ?? "a document";
+}
+
+/**
+ * Fit a scenario to what is in the knowledge store NOW. Sources whose
+ * document is not uploaded yet (or was deleted) are dropped; the answer
+ * becomes `partialAnswer` (when some sources remain) or only a hint, plus an
+ * "Upload <file> to get this source" line per missing file. With every source
+ * present, the scenario plays unchanged.
+ */
+export function withKnowledgeStore(scenario: DemoScenario): DemoScenario {
+  const docs = getState().documents;
+  const present = (src: DemoScenario["sources"][number]) =>
+    docs.some((d) => (src.doc_id && d.id === src.doc_id) || (src.title && d.title === src.title));
+  const kept = scenario.sources.filter(present);
+  if (kept.length === scenario.sources.length) return scenario;
+  const missing = [...new Set(scenario.sources.filter((src) => !present(src)).map(sourceTitle))];
+  const hints = missing.map((t) => `- Upload **${t}** (Knowledge Store, Add files) to get this source.`).join("\n");
+  const answer =
+    kept.length > 0 && scenario.partialAnswer
+      ? `${scenario.partialAnswer}\n\n**Demo:** part of this answer needs a document that is not in the knowledge store yet:\n\n${hints}`
+      : `**Demo: the source of this answer is not in the knowledge store yet.**\n\n${hints}\n\nThen ask the question again to get the full answer with its source.`;
+  const steps = scenario.steps.map((step) =>
+    step.stepType === "retrieval.results"
+      ? {
+          ...step,
+          title: kept.length ? `Found passages in ${new Set(kept.map(sourceTitle)).size} of ${new Set(scenario.sources.map(sourceTitle)).size} documents` : "No passage found in the stored documents",
+          detail: `Not uploaded yet: ${missing.join(", ")}`,
+          metadata: { ...(step.metadata ?? {}), hits: kept.length, missing },
+        }
+      : step
+  );
+  return {
+    ...scenario,
+    steps,
+    sources: kept,
+    answer,
+    tokens: kept.length ? scenario.tokens : { prompt: Math.round(scenario.tokens.prompt / 4), generated: 40 },
+  };
+}
+
 /** Scenario for a demand, or the "demo only" fallback dressed as a scenario. */
 export function scenarioFor(demand: string): DemoScenario {
   const data = getDemoDataset();
   const matched = getDemoProviders().questionMatcher.match(demand, data.scenarios);
-  if (matched) return matched;
+  if (matched) return withKnowledgeStore(matched);
   const f = data.fallback;
   return {
     id: FALLBACK_ID,
@@ -157,7 +199,10 @@ export function finishInterruptedTasks(): void {
   for (const task of s.tasks) {
     if (!["queued", "pending", "running"].includes(task.status)) continue;
     const scenario = task.scenarioId
-      ? getDemoDataset().scenarios.find((sc) => sc.id === task.scenarioId) ?? scenarioFor(task.query)
+      ? (() => {
+          const found = getDemoDataset().scenarios.find((sc) => sc.id === task.scenarioId);
+          return found ? withKnowledgeStore(found) : scenarioFor(task.query);
+        })()
       : scenarioFor(task.query);
     const done = s.events[task.id]?.length ?? 0;
     buildFrames(task, scenario).slice(done).forEach((frame) => applyFrame(task.id, scenario, frame));

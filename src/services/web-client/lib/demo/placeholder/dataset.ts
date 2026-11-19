@@ -7,12 +7,14 @@ import type {
   DemoAgent,
   DemoDataset,
   DemoDocument,
+  DemoKnownUpload,
   DemoScenario,
   DemoSource,
   DemoTask,
   DemoUser,
 } from "@/lib/demo/types";
 import { demoTaskId } from "@/lib/demo/task-ids";
+import { CORPUS_TEXT } from "@/lib/demo/placeholder/corpus";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -106,48 +108,74 @@ const USERS: DemoUser[] = [
   { id: 5, username: "horus.user2", role: "user", is_active: true },
 ];
 
-function doc(
-  id: string,
-  title: string,
-  category: string,
-  document_type: string,
-  size: number,
-  summary: string,
-  now: number
-): DemoDocument {
-  return {
-    id,
-    title,
-    category,
-    document_type,
-    date: ago(3 * DAY, now).slice(0, 10),
-    size,
-    summary,
-    excerpt: summary,
-    content: "",
-    confidence_score: 0.9,
-  };
+interface CorpusEntry {
+  id: string;
+  title: string;
+  category: string;
+  document_type: string;
+  summary: string;
+}
+
+const CORPUS: CorpusEntry[] = [
+  { id: "doc-1", title: "1_Q4_2025_Financial_Report.md", category: "Finance", document_type: "financial_report",
+    summary: "FinCorp Q4 2025: revenue $4.2M (+12% YoY), operating expenses $3.1M, net operating income $1.1M. Signed by John Smith, CFO, January 18, 2026." },
+  { id: "doc-2", title: "2_Employee_Handbook.md", category: "HR", document_type: "handbook",
+    summary: "FinCorp Employee Handbook v3.2 (effective January 1, 2026): hybrid work 3 days in office, paid time off by tenure, benefits, code of conduct." },
+  { id: "doc-3", title: "3_Compliance_Guidelines.md", category: "Compliance", document_type: "policy",
+    summary: "Compliance Guidelines v2.1: SEC/FINRA/SOX, GDPR (breach report within 72 hours), MiCA enforcement June 30, 2026. Compliance Officer and DPO: Michael Brown." },
+  { id: "doc-4", title: "4_Expense_Policy.md", category: "Finance", document_type: "policy",
+    summary: "Expense Reimbursement Policy v4.0: receipts from $25, limits per category, approvals from direct manager up to COO (above $5,000) and COO + CFO above $25,000." },
+  { id: "doc-5", title: "5_IT_Security_Policy.md", category: "IT", document_type: "policy",
+    summary: "IT Security Policy v5.0 (CISO Priya Patel): 14-character passwords, mandatory MFA (no SMS), incident reporting within 1 hour, Horus platform rules." },
+];
+
+/**
+ * Pre-loaded when the demo opens: what F18, F19 and F25 need (financial
+ * report, expense policy) plus the compliance guidelines (a third category for
+ * F13/F14). Testers upload the other two in F12; 5_IT_Security_Policy.md has
+ * to be uploaded before F15 can delete it.
+ */
+export const PRELOADED_TITLES = ["1_Q4_2025_Financial_Report.md", "3_Compliance_Guidelines.md", "4_Expense_Policy.md"];
+
+function contentOf(title: string): string {
+  return CORPUS_TEXT[title] ?? "";
+}
+
+function excerptOf(text: string): string {
+  return text.replace(/[#*|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
 }
 
 function documents(now: number): DemoDocument[] {
-  return [
-    doc("doc-1", "1_Q4_2025_Financial_Report.md", "Finance", "financial_report", 3082,
-      "FinCorp Q4 2025: revenue $4.2M (+12% YoY), operating expenses $3.1M, net operating income $1.1M. Signed by John Smith, CFO, January 18, 2026.", now),
-    doc("doc-2", "2_Employee_Handbook.md", "HR", "handbook", 3267,
-      "FinCorp Employee Handbook v3.2 (effective January 1, 2026): hybrid work 3 days in office, paid time off by tenure, benefits, code of conduct.", now),
-    doc("doc-3", "3_Compliance_Guidelines.md", "Compliance", "policy", 3474,
-      "Compliance Guidelines v2.1: SEC/FINRA/SOX, GDPR (breach report within 72 hours), MiCA enforcement June 30, 2026. Compliance Officer and DPO: Michael Brown.", now),
-    doc("doc-4", "4_Expense_Policy.md", "Finance", "policy", 3436,
-      "Expense Reimbursement Policy v4.0: receipts from $25, limits per category, approvals from direct manager up to COO (above $5,000) and COO + CFO above $25,000.", now),
-    doc("doc-5", "5_IT_Security_Policy.md", "IT", "policy", 4140,
-      "IT Security Policy v5.0 (CISO Priya Patel): 14-character passwords, mandatory MFA (no SMS), incident reporting within 1 hour, Horus platform rules.", now),
-  ];
+  return CORPUS.filter((d) => PRELOADED_TITLES.includes(d.title)).map((d) => {
+    const content = contentOf(d.title);
+    return {
+      ...d,
+      date: ago(3 * DAY, now).slice(0, 10),
+      size: new TextEncoder().encode(content).length,
+      excerpt: excerptOf(content),
+      content,
+      confidence_score: 0.9,
+    };
+  });
+}
+
+/** The two files testers upload in F12, with the analysis the real pipeline would give. */
+function knownUploads(): Record<string, DemoKnownUpload> {
+  const out: Record<string, DemoKnownUpload> = {};
+  for (const d of CORPUS) {
+    if (PRELOADED_TITLES.includes(d.title)) continue;
+    const content = contentOf(d.title);
+    out[d.title.toLowerCase()] = { ...d, excerpt: excerptOf(content), content, confidence_score: 0.9 };
+  }
+  return out;
 }
 
 const SRC = {
   report: { doc_id: "doc-1", chunk_id: "doc-1#2", title: "1_Q4_2025_Financial_Report.md", page: null } as DemoSource,
   reportOpex: { doc_id: "doc-1", chunk_id: "doc-1#3", title: "1_Q4_2025_Financial_Report.md", page: null } as DemoSource,
   expense: { doc_id: "doc-4", chunk_id: "doc-4#4", title: "4_Expense_Policy.md", page: null } as DemoSource,
+  gdpr: { doc_id: "doc-3", chunk_id: "doc-3#2", title: "3_Compliance_Guidelines.md", page: null } as DemoSource,
+  incident: { doc_id: "doc-5", chunk_id: "doc-5#6", title: "5_IT_Security_Policy.md", page: null } as DemoSource,
 };
 
 const F18_ANSWER =
@@ -174,9 +202,31 @@ const F19_ANSWER =
   "Sources: 1_Q4_2025_Financial_Report.md (section 3) and 4_Expense_Policy.md (sections 3 and 4).";
 
 const F20_ANSWER =
-  "I could not find anything about this in the knowledge base. None of the stored documents " +
-  "(financial report, employee handbook, compliance guidelines, expense policy, IT security policy) " +
-  "mentions it, so I will not answer from outside your documents.";
+  "I could not find anything about this in the knowledge base: none of the stored documents mentions it, " +
+  "so I will not answer from outside your documents.";
+
+const INCIDENT_ANSWER =
+  "**Reporting a security incident**\n\n" +
+  "- Report any suspected incident to the IT Security team **within 1 hour** of discovery: security@fincorp.com, " +
+  "or the 24/7 on-call line; the CISO is Priya Patel.\n" +
+  "- Response SLAs: P1 Critical (active breach, client data exposure) **15 minutes**; P2 High **1 hour**; " +
+  "P3 Medium **4 hours**; P4 Low **24 hours**.\n" +
+  "- A personal data breach also goes to the DPO (Michael Brown) immediately, and to the supervisory authority " +
+  "within **72 hours** per GDPR.\n\n" +
+  "Source: 5_IT_Security_Policy.md (section 6).";
+
+const BREACH_ANSWER =
+  "**Personal data breach: deadlines**\n\n" +
+  "- Compliance Guidelines: report the breach to the supervisory authority **within 72 hours** of discovery (GDPR).\n" +
+  "- IT Security Policy: report the incident to IT Security **within 1 hour**, and tell the DPO (Michael Brown) " +
+  "**immediately**; a P1 incident (client data exposure) has a **15-minute** response SLA.\n\n" +
+  "Sources: 3_Compliance_Guidelines.md (section 2) and 5_IT_Security_Policy.md (section 6).";
+
+const BREACH_PARTIAL =
+  "**Personal data breach: deadlines**\n\n" +
+  "- Compliance Guidelines: report the breach to the supervisory authority **within 72 hours** of discovery (GDPR). " +
+  "Owner: Michael Brown, Compliance Officer and DPO.\n\n" +
+  "Source: 3_Compliance_Guidelines.md (section 2).";
 
 const F25_ANSWER =
   "**Q4 2025 financial report, summary**\n\n" +
@@ -267,6 +317,43 @@ function scenarios(): DemoScenario[] {
       tokens: { prompt: 2950, generated: 301 },
       answer: F25_ANSWER,
     },
+    {
+      id: "it-incident-reporting",
+      label: "Report a security incident",
+      question: "How fast must a security incident be reported?",
+      keywords: ["incident", "security", "report", "sla", "fast", "hour"],
+      agentName: "Compliance-Officer",
+      skill: "incident_response",
+      route: "agent",
+      steps: [
+        { stepType: "routing", title: "Router picked Compliance-Officer", detail: "Matched skill incident_response.", delayMs: 700, agentName: "Manager" },
+        { stepType: "retrieval.start", title: "Searching the knowledge store", detail: "Query: security incident reporting deadline", delayMs: 600 },
+        { stepType: "retrieval.results", title: "Found 2 passages in 1 document", detail: "5_IT_Security_Policy.md: Incident Response", delayMs: 900, metadata: { hits: 2 } },
+        { stepType: "reasoning.start", title: "Writing the answer", delayMs: 500 },
+      ],
+      sources: [SRC.incident],
+      tokens: { prompt: 1320, generated: 156 },
+      answer: INCIDENT_ANSWER,
+    },
+    {
+      id: "gdpr-breach-deadlines",
+      label: "Data breach deadlines",
+      question: "How quickly must we report a personal data breach?",
+      keywords: ["gdpr", "data", "breach", "personal", "report", "deadline", "72", "dpo"],
+      agentName: "Compliance-Officer",
+      skill: "gdpr",
+      route: "agent",
+      steps: [
+        { stepType: "routing", title: "Router picked Compliance-Officer", detail: "Matched skill gdpr.", delayMs: 700, agentName: "Manager" },
+        { stepType: "retrieval.start", title: "Searching the knowledge store", detail: "Query: personal data breach reporting deadline", delayMs: 600 },
+        { stepType: "retrieval.results", title: "Found 4 passages in 2 documents", detail: "3_Compliance_Guidelines.md (GDPR), 5_IT_Security_Policy.md (breach notification)", delayMs: 900, metadata: { hits: 4 } },
+        { stepType: "reasoning.start", title: "Writing the answer", delayMs: 500 },
+      ],
+      sources: [SRC.gdpr, SRC.incident],
+      tokens: { prompt: 1890, generated: 174 },
+      answer: BREACH_ANSWER,
+      partialAnswer: BREACH_PARTIAL,
+    },
   ];
 }
 
@@ -322,7 +409,7 @@ function tasks(now: number): DemoTask[] {
 export function placeholderDataset(now: number = Date.now()): DemoDataset {
   return {
     documents: documents(now),
-    knownUploads: {},
+    knownUploads: knownUploads(),
     agents: agents(now),
     users: USERS,
     conversations: [

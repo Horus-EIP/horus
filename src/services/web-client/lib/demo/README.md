@@ -45,9 +45,17 @@ python -m http.server 8765 --bind 127.0.0.1 --directory out   # http://127.0.0.1
 ## The contract (`types.ts`, `registry.ts`)
 
 - `DemoDataset`: documents, knownUploads, agents, users, conversations (+messages), tasks, scenarios, fallback.
+  - `documents` = what is pre-loaded when the demo opens. Loup's decision: 3 of the 5 ATP files
+    (1_Q4_2025_Financial_Report, 3_Compliance_Guidelines, 4_Expense_Policy).
+  - `knownUploads` (`DemoKnownUpload`, keyed by lowercase file name) = the 2 files testers upload in F12
+    (2_Employee_Handbook, 5_IT_Security_Policy): category, summary, entities, `content`, and `id` = the document id
+    the file gets once uploaded (so scenario sources with that `doc_id` light up). No duplicate-name warning for them.
 - `DemoScenario`: one prepared question: `question`, `label`, `keywords`, `agentName`, `skill`, `route`,
   `steps` (`DemoStep`: stepType routing | retrieval.start | retrieval.results | reasoning.start | reasoning.done | tool.invoke | error,
   `title`, `detail`, `delayMs`, `metadata`), `sources`, `tokens`, `answer`, optional `subtasks`, `atpRef`.
+  Optional `partialAnswer`: played while some of `sources` are not uploaded yet (the engine adds an
+  "Upload <file> to get this source" hint per missing file); with no source present, only the hint plays;
+  once the files are uploaded, `answer` plays with all its sources.
   The engine turns it into the real WebSocket frames (task_status, task_step, reasoning.delta streaming, task_complete)
   and the task record, so the chat page's thought-process card, token chip, sources and "Simulated" chip all render.
 - `DemoAction`: the action log (question.asked, task.routed, task.step, retrieval.done, tokens.used, task.finished,
@@ -57,7 +65,9 @@ python -m http.server 8765 --bind 127.0.0.1 --directory out   # http://127.0.0.1
   - `logs` → `/api/logs` (`services`, `query`) returning the real `LogEntry` shape,
   - `metrics` → `/api/metrics` (`query` gets the PromQL string from `lib/metrics/panels.ts`, `targets`),
   - `traces` → `/api/traces` (`search`, `detail`),
-  - `search` → knowledge-store `POST /smart-search` (`SmartSearchHit[]`, set `id` to the document id),
+  - `search` → knowledge-store `POST /smart-search` (`SmartSearchHit[]`, set `id` to the document id). Read
+    `ctx.documents`, the LIVE store (pre-loaded + uploaded in this browser with their text in `content`, minus deleted),
+    never the dataset: uploads must be found after F12 and a deleted file must vanish (F15),
   - `uploadAnalyzer` → category / summary / entities for an uploaded file not in `knownUploads`,
   - `questionMatcher` → typed text to the closest scenario, or `null` for the "demo only" fallback.
 

@@ -13,6 +13,8 @@ export interface TourStep {
   target?: string;
   title: string;
   body: string;
+  /** Extra button in the bubble: download the test files to upload (no network, built in the browser). */
+  action?: "download-test-files";
 }
 
 export interface Tour {
@@ -54,8 +56,10 @@ export const TOURS: Tour[] = [
         target: "text=Add files",
         title: "Upload a document",
         body:
-          "Add a file: it stays in your browser, the demo reads it and assigns a category, a summary and entities " +
-          "(ATP F12). It then appears in the list below with its category.",
+          "Three test documents are already stored; two are left for you to upload (ATP F12). Get them with the " +
+          "button below, then Add files: they stay in your browser, get a category and a summary, and appear in " +
+          "the list. Questions that cite them work fully once they are uploaded.",
+        action: "download-test-files",
       },
       {
         route: "/knowledge-store",

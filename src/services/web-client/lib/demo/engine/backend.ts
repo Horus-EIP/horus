@@ -449,15 +449,37 @@ export function handleKnowledgeStore(req: DemoRequest): DemoResponse {
   return err(404, `Demo: ${method} ${path} is not simulated.`);
 }
 
+function readText(file: File): Promise<string> {
+  if (typeof file.text === "function") return file.text().catch(() => "");
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+    reader.onerror = () => resolve("");
+    reader.readAsText(file);
+  });
+}
+
 /** Store files the tester "uploaded". They never leave the browser. */
 export async function storeUploadedFiles(files: File[]): Promise<{ filename: string; doc_id?: string; error?: string }[]> {
   const results: { filename: string; doc_id?: string; error?: string }[] = [];
   for (const file of files) {
-    const text = await file.text().catch(() => "");
+    const text = await readText(file);
     const known = getDemoDataset().knownUploads[file.name.toLowerCase()];
-    const analysis = known ?? getDemoProviders().uploadAnalyzer.analyze({ name: file.name, size: file.size, text }, demoContext());
+    let knownId: string | undefined;
+    let analysis: Omit<DemoDocument, "id" | "title" | "size" | "date" | "uploadedInBrowser">;
+    if (known) {
+      const { id: preferredId, title: knownTitle, ...rest } = known;
+      void knownTitle;
+      knownId = preferredId;
+      // The tester's own file text is what search reads; fall back to the corpus copy.
+      analysis = { ...rest, content: text.trim() ? text : rest.content };
+    } else {
+      analysis = getDemoProviders().uploadAnalyzer.analyze({ name: file.name, size: file.size, text }, demoContext());
+    }
     const id = mutate((s) => {
-      const docId = `doc-upload-${s.next.document++}`;
+      // A known corpus file takes its own id (scenario sources point at it), when free.
+      const docId =
+        knownId && !s.documents.some((d) => d.id === knownId) ? knownId : `doc-upload-${s.next.document++}`;
       const doc: DemoDocument = {
         ...analysis,
         summary: `Demo upload, kept in this browser only. ${analysis.summary}`,
