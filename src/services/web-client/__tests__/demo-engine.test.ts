@@ -9,7 +9,7 @@ import {
 } from "@/lib/demo/placeholder/providers";
 import { defaultQuestionMatcher } from "@/lib/demo/engine/matcher";
 import { defaultUploadAnalyzer } from "@/lib/demo/engine/analyzer";
-import { getState, resetState } from "@/lib/demo/engine/state";
+import { datasetFingerprint, getState, resetState } from "@/lib/demo/engine/state";
 import { handleMas, handleRouteHandler } from "@/lib/demo/engine/backend";
 import { switchPersona } from "@/lib/demo/engine/session";
 
@@ -97,5 +97,18 @@ describe("demo fake backend", () => {
 
     const kinds = getState().actions.filter((a) => "taskId" in a && a.taskId === taskId).map((a) => a.kind);
     expect(kinds).toEqual(expect.arrayContaining(["question.asked", "task.routed", "retrieval.done", "tokens.used", "task.finished"]));
+  });
+});
+
+describe("demo dataset fingerprint", () => {
+  beforeEach(register);
+  afterEach(() => vi.useRealTimers());
+
+  it("does not change with the clock, so a reload keeps the tester's state", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-23T09:00:00Z"));
+    const first = datasetFingerprint();
+    vi.setSystemTime(new Date("2026-11-24T17:30:00Z"));
+    expect(datasetFingerprint()).toBe(first);
   });
 });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconChartArea, IconBinaryTree2, IconLogs } from "@tabler/icons-react";
+import { DemoBadge } from "@/components/demo/demo-badge";
 
 const TABS = [
   { href: "/admin/logs", label: "Logs", icon: IconLogs },
@@ -32,6 +33,7 @@ export function ObservabilityTabs() {
           </Link>
         );
       })}
+      <DemoBadge text="Demo / Simulated data" />
     </div>
   );
 }

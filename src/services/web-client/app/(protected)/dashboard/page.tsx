@@ -10,6 +10,7 @@ import { useNotification } from "@/contexts/notification-context";
 import { IconTrash } from "@tabler/icons-react";
 import { Modal, Button, Group, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { IS_DEMO } from '@/lib/demo/flag';
 
 interface Agent {
   id: string;
@@ -217,7 +218,7 @@ export default function DashboardPage() {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('System Activity (Real-time)', padding, 20);
+    ctx.fillText(IS_DEMO ? 'System Activity (Demo / Simulated)' : 'System Activity (Real-time)', padding, 20);
   }, [metrics]);
 
   useEffect(() => {

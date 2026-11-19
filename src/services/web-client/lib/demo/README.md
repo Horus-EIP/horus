@@ -80,6 +80,9 @@ export function registerDemoPlugins(): void {
 Seed times must be relative to `now`: register a factory, `registerDemoDataset((now) => ({ tasks: makeTasks(now) }))`
 (see `ago()` in `placeholder/dataset.ts`). Testers open the demo days after the build; fixed dates would push the seeded
 tasks, logs and traces out of the 15m / 1h / 24h windows.
+Factories must be pure functions of `now`: no `Date.now()`, `new Date()` or `Math.random()` inside. The engine
+fingerprints the dataset (built at `now = 0`) to detect a new build; a clock-dependent factory would wipe the
+tester's state on every reload (`__tests__/demo-engine.test.ts` checks this).
 
 Answers render with the chat's `react-markdown` WITHOUT GFM: bold, lists and paragraphs work, **tables do not**
 (they show as raw `|` text). Use numbered or bulleted lists.
