@@ -15,6 +15,7 @@ import {
 import { usePathname, useRouter } from 'next/navigation';
 import { Center, Image, Stack, Tooltip, UnstyledButton } from '@mantine/core';
 import { useAuth } from '@/components/auth/auth-provider';
+import { withBasePath } from '@/utils/base-path';
 
 interface NavbarLinkProps {
   icon: typeof IconDeviceDesktopAnalytics;
@@ -87,7 +88,7 @@ export function NavbarMinimal() {
   return (
     <nav className="w-[60px] md:w-[80px] h-screen p-4 flex flex-col border-r border-gray-200 dark:border-white/10">
       <Center className="w-[30px] md:w-[50px]">
-        <Image src="/logo.png" alt="Logo" className="w-5" />
+        <Image src={withBasePath("/logo.png")} alt="Logo" className="w-5" />
       </Center>
 
       <div className="flex-1 flex flex-col justify-center">

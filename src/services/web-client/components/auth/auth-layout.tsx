@@ -3,6 +3,7 @@
 import { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { withBasePath } from '@/utils/base-path';
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -25,7 +26,7 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
           >
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                <Image className="w-10 h-10" src='/logo.png' alt='' width={500} height={500} />
+                <Image className="w-10 h-10" src={withBasePath('/logo.png')} alt='' width={500} height={500} />
               </div>
               <h1 className="text-3xl font-bold">Horus Project</h1>
             </div>

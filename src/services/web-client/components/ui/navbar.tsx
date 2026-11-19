@@ -8,6 +8,7 @@ import {
   IconSearch,
   IconSun,
 } from "@tabler/icons-react";
+import { withBasePath } from "@/utils/base-path";
 
 type NavbarProps = {
   onToggleSidebar: () => void;
@@ -85,7 +86,7 @@ export default function Navbar({ onToggleSidebar, sidebarOpen }: NavbarProps) {
                   <li key={it.href}>
                     <a
                       className="block rounded-lg px-3 py-2 hover:bg-white/5"
-                      href={it.href}
+                      href={withBasePath(it.href)}
                       onClick={() => setOpen(false)}
                     >
                       {it.label}

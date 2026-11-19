@@ -4,6 +4,7 @@ import { ReactNode, useEffect } from 'react';
 import { useAuth } from './auth-provider';
 import { Spinner } from '@/components/ui/spinner';
 import type { UserRole } from '@/lib/types';
+import { withBasePath } from '@/utils/base-path';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -20,7 +21,7 @@ export const ProtectedRoute = ({
 
   useEffect(() => {
     if (status === 'unauthenticated') {
-      window.location.replace(redirectTo);
+      window.location.replace(withBasePath(redirectTo));
       return;
     }
 
@@ -29,7 +30,7 @@ export const ProtectedRoute = ({
       allowedRoles &&
       (!user || !allowedRoles.includes(user.role as UserRole))
     ) {
-      window.location.href = '/dashboard';
+      window.location.href = withBasePath('/dashboard');
     }
   }, [status, redirectTo, allowedRoles, user]);
 
@@ -40,7 +41,7 @@ export const ProtectedRoute = ({
 
     const redirectRestoredLoggedOutPage = (event: PageTransitionEvent) => {
       if (event.persisted) {
-        window.location.replace(redirectTo);
+        window.location.replace(withBasePath(redirectTo));
       }
     };
 

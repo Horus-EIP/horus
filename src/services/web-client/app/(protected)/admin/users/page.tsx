@@ -11,6 +11,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { modals } from '@mantine/modals';
 import { useNotification } from "@/contexts/notification-context";
 import { IconChevronDown } from "@tabler/icons-react";
+import { withBasePath } from '@/utils/base-path';
 
 type RoleFilter = "all" | UserRole;
 
@@ -446,19 +447,19 @@ const AdminUsersPage = () => {
               Create User
             </button>
             <button
-              onClick={() => window.location.href = '/admin/agents'}
+              onClick={() => window.location.href = withBasePath('/admin/agents')}
               className="rounded-xl bg-blue-600 px-3 py-2 text-sm text-white shadow hover:bg-blue-700 cursor-pointer"
             >
               Manage Agents
             </button>
             <button
-              onClick={() => window.location.href = '/admin/roles'}
+              onClick={() => window.location.href = withBasePath('/admin/roles')}
               className="rounded-xl bg-white/5 px-3 py-2 text-sm text-white shadow hover:bg-white/10 cursor-pointer"
             >
               Manage Roles
             </button>
             <button
-              onClick={() => window.location.href = '/admin/logs'}
+              onClick={() => window.location.href = withBasePath('/admin/logs')}
               className="rounded-xl bg-white/5 px-3 py-2 text-sm text-white shadow hover:bg-white/10 cursor-pointer"
             >
               View Logs

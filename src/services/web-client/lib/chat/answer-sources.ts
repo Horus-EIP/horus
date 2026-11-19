@@ -1,4 +1,5 @@
 import type { AnswerSource } from "@/lib/types";
+import { withBasePath } from "@/utils/base-path";
 
 export const KNOWLEDGE_STORE_DOCUMENT_PARAM = "doc";
 
@@ -33,7 +34,7 @@ export function sourceLabel(source: AnswerSource): string {
 
 export function knowledgeStoreDocumentHref(source: AnswerSource): string | null {
   if (!source.doc_id) return null;
-  return `/knowledge-store?${KNOWLEDGE_STORE_DOCUMENT_PARAM}=${encodeURIComponent(source.doc_id)}`;
+  return withBasePath(`/knowledge-store?${KNOWLEDGE_STORE_DOCUMENT_PARAM}=${encodeURIComponent(source.doc_id)}`);
 }
 
 export function distinctSources(sources: AnswerSource[]): AnswerSource[] {
