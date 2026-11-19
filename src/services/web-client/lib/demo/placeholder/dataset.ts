@@ -416,7 +416,7 @@ export function placeholderDataset(now: number = Date.now()): DemoDataset {
       {
         conversation: {
           id: 1,
-          name: "ATP-Test-01",
+          name: "Q4 numbers (sample)",
           owner_username: "horus.user",
           created_at: ago(26 * 60 * 60 * 1000 + 60000, now),
           modified_at: ago(26 * 60 * 60 * 1000 - 2400, now),
