@@ -26,6 +26,14 @@ const providers: Partial<DemoProviders> = {};
  */
 export function registerDemoDataset(parts: DemoDatasetParts): void {
   datasetParts.push(parts);
+  datasetVersion += 1;
+}
+
+let datasetVersion = 0;
+
+/** Changes whenever dataset parts are registered (engine cache key). */
+export function demoDatasetVersion(): number {
+  return datasetVersion;
 }
 
 /** Register (or replace) one provider, e.g. `registerDemoProvider("logs", myLogs)`. */
@@ -77,5 +85,6 @@ function emptyDataset(): DemoDataset {
 /** Tests only. */
 export function resetDemoRegistryForTests(): void {
   datasetParts.length = 0;
+  datasetVersion += 1;
   for (const kind of PROVIDER_KINDS) delete providers[kind];
 }

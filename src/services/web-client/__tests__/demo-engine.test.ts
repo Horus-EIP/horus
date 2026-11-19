@@ -9,7 +9,7 @@ import {
 } from "@/lib/demo/placeholder/providers";
 import { defaultQuestionMatcher } from "@/lib/demo/engine/matcher";
 import { defaultUploadAnalyzer } from "@/lib/demo/engine/analyzer";
-import { datasetFingerprint, getState, resetState } from "@/lib/demo/engine/state";
+import { DEMO_STATE_KEY, DEMO_STATE_REV_KEY, datasetFingerprint, forgetInMemoryStateForTests, getState, resetState } from "@/lib/demo/engine/state";
 import { handleKnowledgeStore, handleMas, handleRouteHandler, storeUploadedFiles } from "@/lib/demo/engine/backend";
 import { switchPersona } from "@/lib/demo/engine/session";
 
@@ -228,5 +228,47 @@ describe("demo playback fixes", () => {
     expect(task.result).toContain("Upload **3_Compliance_Guidelines.md**");
     expect(task.result).not.toContain("72 hours");
     expect(task.sources).toEqual([]);
+  });
+});
+
+describe("demo state shared by two tabs (M1)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    register();
+    forgetInMemoryStateForTests();
+    resetState();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  /** What tab B does: read the stored state, change it, save it with its own revision. */
+  function otherTabWrites(change: (s: ReturnType<typeof getState>) => void) {
+    const stored = JSON.parse(localStorage.getItem(DEMO_STATE_KEY) ?? "null");
+    change(stored);
+    localStorage.setItem(DEMO_STATE_KEY, JSON.stringify(stored));
+    localStorage.setItem(DEMO_STATE_REV_KEY, `tab-b-${Math.random()}`);
+  }
+
+  it("keeps a task created in another tab when this tab saves afterwards", () => {
+    getState(); // tab A has its in-memory copy
+    otherTabWrites((s) => {
+      s.tasks.unshift({ ...s.tasks[0], id: "demo-task-150", query: "made in tab B" });
+    });
+    // Tab A then changes something (a new conversation) and saves.
+    mas("POST", "/conversations/create-conversation", { name: "made in tab A" });
+    const saved = JSON.parse(localStorage.getItem(DEMO_STATE_KEY) ?? "null") as ReturnType<typeof getState>;
+    expect(saved.tasks.map((t) => t.id)).toContain("demo-task-150");
+    expect(saved.conversations.map((c) => c.name)).toContain("made in tab A");
+  });
+
+  it("shows another tab's upload on the next read, without a save", () => {
+    getState();
+    otherTabWrites((s) => {
+      s.documents.push({ ...s.documents[0], id: "doc-5", title: "5_IT_Security_Policy.md", category: "IT" });
+    });
+    const listed = handleKnowledgeStore({ method: "GET", path: "/file", query: new URLSearchParams(), body: undefined }).body as {
+      documents: { title: string }[];
+    };
+    expect(listed.documents.map((d) => d.title)).toContain("5_IT_Security_Policy.md");
   });
 });

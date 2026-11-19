@@ -13,7 +13,7 @@ import {
 import { defaultQuestionMatcher } from "@/lib/demo/engine/matcher";
 import { defaultUploadAnalyzer } from "@/lib/demo/engine/analyzer";
 import { registerDemoPlugins } from "@/lib/demo/plugins";
-import { DEMO_SESSION_TOKEN, flushState, getState } from "@/lib/demo/engine/state";
+import { DEMO_SESSION_TOKEN, flushState, getState, onOtherTabSaved } from "@/lib/demo/engine/state";
 import { finishInterruptedTasks } from "@/lib/demo/engine/playback";
 import { installBrowserFakes } from "@/lib/demo/engine/install";
 
@@ -39,5 +39,6 @@ export function setupDemo(): void {
   }
   finishInterruptedTasks();
   window.addEventListener("pagehide", flushState);
+  window.addEventListener("storage", (event) => onOtherTabSaved(event.key));
   installBrowserFakes();
 }

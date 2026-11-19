@@ -3,7 +3,7 @@
  * localStorage so a reload keeps what the tester did. "Reset demo" rebuilds it
  * from the registered dataset.
  */
-import { getDemoDataset } from "@/lib/demo/registry";
+import { demoDatasetVersion, getDemoDataset } from "@/lib/demo/registry";
 import { DEMO_TASK_POOL_SIZE, demoTaskId } from "@/lib/demo/task-ids";
 import type {
   DemoAction,
@@ -49,21 +49,63 @@ export interface DemoState {
 
 const MAX_ACTIONS = 2000;
 
+/**
+ * Revision of the stored state, written next to it on every save. Several tabs
+ * share one localStorage: before reading or changing its in-memory copy, a tab
+ * adopts the stored state when another tab saved since (the revision differs),
+ * and every change is saved at once. So a tab never writes a stale copy over
+ * another tab's work.
+ */
+export const DEMO_STATE_REV_KEY = "horus-demo-state-v1-rev";
+
 let state: DemoState | null = null;
 const listeners = new Set<() => void>();
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let knownRev: string | null = null;
+let saves = 0;
+const TAB_ID = Math.random().toString(36).slice(2, 8);
+
+function storedRev(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(DEMO_STATE_REV_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Adopt the state another tab saved, if any. True when the state changed. */
+export function syncFromOtherTabs(): boolean {
+  const rev = storedRev();
+  if (rev === null || rev === knownRev) return false;
+  knownRev = rev;
+  const loaded = loadState();
+  if (!loaded) return false;
+  state = loaded;
+  return true;
+}
 
 export function getState(): DemoState {
-  if (!state) state = loadState() ?? buildInitialState(Date.now());
+  if (!state) {
+    state = loadState() ?? buildInitialState(Date.now());
+    knownRev = storedRev();
+  } else {
+    syncFromOtherTabs();
+  }
   return state;
 }
 
-/** Apply a change, persist it, and notify listeners (demo bar, tours). */
+/** Apply a change on the latest state (this tab's or another tab's), save it, notify listeners. */
 export function mutate<T>(change: (s: DemoState) => T): T {
   const result = change(getState());
-  scheduleSave();
+  saveNow();
   listeners.forEach((listener) => listener());
   return result;
+}
+
+/** Called on the window `storage` event: refresh listeners when another tab saved. */
+export function onOtherTabSaved(key: string | null): void {
+  if (key !== DEMO_STATE_REV_KEY && key !== null) return;
+  if (syncFromOtherTabs()) listeners.forEach((listener) => listener());
 }
 
 export function subscribe(listener: () => void): () => void {
@@ -212,29 +254,30 @@ function loadState(): DemoState | null {
 
 /** Cheap stable hash of the dataset (seed times computed at a fixed epoch). */
 export function datasetFingerprint(): string {
+  if (fingerprintCache !== null && fingerprintVersion === demoDatasetVersion()) return fingerprintCache;
   const text = JSON.stringify(getDemoDataset(0));
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return (h >>> 0).toString(16);
+  fingerprintCache = (h >>> 0).toString(16);
+  fingerprintVersion = demoDatasetVersion();
+  return fingerprintCache;
 }
 
-function scheduleSave(): void {
-  if (saveTimer !== null) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    saveNow();
-  }, 150);
+let fingerprintCache: string | null = null;
+let fingerprintVersion = -1;
+
+/** Tests only: forget the in-memory copy (as a fresh tab would) and the cached fingerprint. */
+export function forgetInMemoryStateForTests(): void {
+  state = null;
+  knownRev = null;
+  fingerprintCache = null;
 }
 
-/** Write pending changes now (page hide, role switch, before a navigation). */
+/** Kept for callers (role switch, page hide): every change is already saved at once. */
 export function flushState(): void {
-  if (saveTimer !== null) {
-    clearTimeout(saveTimer);
-    saveTimer = null;
-  }
   saveNow();
 }
 
@@ -242,6 +285,10 @@ function saveNow(): void {
   if (typeof window === "undefined" || !state) return;
   try {
     window.localStorage.setItem(DEMO_STATE_KEY, JSON.stringify(state));
+    saves += 1;
+    const rev = `${Date.now().toString(36)}-${TAB_ID}-${saves}`;
+    window.localStorage.setItem(DEMO_STATE_REV_KEY, rev);
+    knownRev = rev;
   } catch {
     // Storage full or blocked (private window): the demo still works in memory.
   }
