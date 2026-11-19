@@ -293,6 +293,14 @@ class BundleShipsTheVersion(unittest.TestCase):
             self.assertIn("installer/common.py", names)
             self.assertEqual(zf.read("VERSION").decode("utf-8").strip(), self.version)
 
+    def test_the_tester_guide_ships_at_the_readme_path(self):
+        with zipfile.ZipFile(self.zip_path) as zf:
+            self.assertIn(b"docs/beta-testers.md", zf.read("README-FIRST.txt"))
+            self.assertEqual(
+                zf.read("docs/beta-testers.md"),
+                (REPO / "docs" / "beta-testers.md").read_bytes(),
+            )
+
     def test_the_model_manifest_ships_where_the_installer_reads_it(self):
         with zipfile.ZipFile(self.zip_path) as zf:
             names = set(zf.namelist())

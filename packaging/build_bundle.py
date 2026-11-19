@@ -268,6 +268,11 @@ def _fill(partial: Path, target: Path, args) -> int:
                 print(f"  ERROR: missing {src}")
                 return 1
             section += add(zf, src, name)
+        guide = REPO / "docs" / "beta-testers.md"
+        if not guide.is_file():
+            print(f"  ERROR: missing {guide}")
+            return 1
+        section += add(zf, guide, "docs/beta-testers.md")
         if not VERSION_FILE.is_file():
             print(f"  ERROR: missing {VERSION_FILE}")
             return 1
