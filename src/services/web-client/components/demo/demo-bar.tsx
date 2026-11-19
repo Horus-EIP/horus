@@ -1,11 +1,12 @@
 'use client';
 
-import { Suspense, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { DEMO_LABEL } from "@/lib/demo/flag";
 import { getState, subscribe } from "@/lib/demo/engine/state";
 import { PERSONA_FOR_ROLE, resetDemo, switchPersona } from "@/lib/demo/engine/session";
+import { withBasePath } from "@/utils/base-path";
 import type { DemoRole } from "@/lib/demo/types";
 import { TOURS } from "@/lib/demo/tours";
 import DemoTour, { beginTour, useDemoTour } from "@/components/demo/demo-tour";
@@ -27,6 +28,10 @@ function useDemoSession() {
   );
 }
 
+const DEMO_LAYOUT_CSS = [".h-screen{height", ".min-h-screen{min-height", ".max-h-screen{max-height"]
+  .map((rule) => `html[data-horus-demo] ${rule}:calc(100vh - var(--demo-bar-h, 0px))}`)
+  .join("");
+
 /** Top banner on every page of the demo: label, role switch, reset. */
 export default function DemoBar() {
   const { refresh } = useAuth();
@@ -34,6 +39,22 @@ export default function DemoBar() {
   const pathname = usePathname() ?? "";
   const [loggedIn, username, role] = useDemoSession().split("|");
   const [tour, setTour] = useDemoTour();
+  const barRef = useRef<HTMLDivElement | null>(null);
+
+  // The app's full-height layouts (h-screen, min-h-screen, max-h-screen) assume
+  // the whole viewport; the sticky bar would push them under it. Publish the
+  // bar's height so the demo-only CSS below makes them fit beneath it.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.horusDemo = "1";
+    const bar = barRef.current;
+    if (!bar || typeof ResizeObserver === "undefined") return;
+    const update = () => root.style.setProperty("--demo-bar-h", `${bar.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
 
   const onRole = async (next: DemoRole) => {
     if (loggedIn === "1" && next === role) return;
@@ -47,15 +68,18 @@ export default function DemoBar() {
     if (!window.confirm("Reset the demo? Your uploads, chats and tasks in this browser are cleared.")) return;
     setTour(null);
     resetDemo();
-    window.location.reload();
+    // The dashboard always exists after a reset (a stale ?conversation= may not).
+    window.location.replace(withBasePath("/dashboard/"));
   };
 
   return (
     <div
+      ref={barRef}
       role="status"
       data-testid="demo-bar"
-      className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-800 dark:text-amber-200"
+      className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 border-b border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[11px] text-amber-800 sm:gap-x-3 sm:gap-y-1 sm:px-3 sm:py-1 sm:text-xs dark:text-amber-200"
     >
+      <style>{DEMO_LAYOUT_CSS}</style>
       <span className="rounded-full border border-amber-500/50 bg-amber-500/20 px-2 py-0.5 font-semibold uppercase tracking-wide">
         {DEMO_LABEL}
       </span>
@@ -63,7 +87,8 @@ export default function DemoBar() {
         No backend, no AI model: data and answers are scripted and everything stays in your browser.
       </span>
       <span className="flex items-center gap-1" aria-label="Demo role">
-        <span className="opacity-80">{loggedIn === "1" ? `Signed in as ${username} · role:` : "Sign in as:"}</span>
+        <span className="hidden opacity-80 sm:inline">{loggedIn === "1" ? `Signed in as ${username} · role:` : "Sign in as:"}</span>
+        {loggedIn !== "1" && <span className="sm:hidden">Sign in:</span>}
         {ROLES.map(({ role: r, label }) => (
           <button
             key={r}
@@ -83,7 +108,8 @@ export default function DemoBar() {
         ))}
       </span>
       <span className="flex items-center gap-1" aria-label="Guided scenarios">
-        <span className="opacity-80">Guided scenario:</span>
+        <span className="hidden opacity-80 sm:inline">Guided scenario:</span>
+        <span className="sm:hidden">Tour</span>
         {TOURS.map((t) => (
           <button
             key={t.id}
@@ -108,7 +134,8 @@ export default function DemoBar() {
         onClick={onReset}
         className="rounded-md border border-amber-500/40 px-2 py-0.5 hover:bg-amber-500/20"
       >
-        Reset demo
+        <span className="sm:hidden">Reset</span>
+        <span className="hidden sm:inline">Reset demo</span>
       </button>
       <Suspense fallback={null}>
         <DemoTour state={tour} setState={setTour} />
