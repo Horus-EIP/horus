@@ -284,7 +284,12 @@ export function handleMas(req: DemoRequest): DemoResponse {
     if (method === "GET" && seg.length === 2) {
       const task = s.tasks.find((t) => t.id === seg[1]);
       if (!task) return err(404, "Task not found");
-      const history = task.conversation_id !== null ? s.messages[String(task.conversation_id)] ?? [] : [];
+      // The turns of this task only: from its question to its answer.
+      const from = Date.parse(task.created_at) - 1000;
+      const to = task.completed_at ? Date.parse(task.completed_at) + 1000 : Infinity;
+      const history = (task.conversation_id !== null ? s.messages[String(task.conversation_id)] ?? [] : []).filter(
+        (m) => Date.parse(m.created_at) >= from && Date.parse(m.created_at) <= to
+      );
       return ok({
         task_id: task.id,
         status: task.status,
