@@ -9,6 +9,7 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { DemoChrome, DemoGate } from "@/components/demo/demo-gate";
 import { NotificationProvider } from "@/contexts/notification-context";
 import { IS_DEMO } from "@/lib/demo/flag";
+import { withBasePath } from "@/utils/base-path";
 
 import "@/styles/globals.css";
 import "@mantine/core/styles.css";
@@ -28,6 +29,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   );
   return (
     <html lang="en" className="dark">
+      {IS_DEMO && (
+        <head>
+          {/* Under a base path the browser's default /favicon.ico is outside the site. */}
+          <link rel="icon" href={withBasePath("/favicon.ico")} />
+        </head>
+      )}
       <body className="antialiased bg-[var(--bg)]">
         <MantineProvider defaultColorScheme="dark">
           {IS_DEMO ? <DemoGate>{app}</DemoGate> : app}
