@@ -1,0 +1,71 @@
+# Horus demo mode (`lib/demo/`)
+
+A static, backend-free build of the real web client for public testers.
+Build flag: `NEXT_PUBLIC_HORUS_DEMO=1` (optional `NEXT_PUBLIC_HORUS_BASE_PATH=/<sub-path>`).
+With the flag off nothing here runs and the app is unchanged.
+
+## How it works
+
+1. `next.config.ts` switches to `output: "export"` (static site in `out/`),
+   `trailingSlash: true`, and `pageExtensions: ["demo.tsx", "tsx"]`: the
+   `app/api/**/route.ts` handlers are not part of a demo build, and demo-only
+   `*.demo.tsx` route files are (e.g. `app/(protected)/tasks/[id]/layout.demo.tsx`
+   lists the static task ids from `task-ids.ts`).
+2. The root layout wraps the app in `components/demo/demo-gate.tsx` (demo builds only).
+   It loads `lib/demo/setup.ts` with a dynamic import, which:
+   - registers the placeholders (`lib/demo/placeholder/*`) and pc1's engine defaults,
+   - then calls `registerDemoPlugins()` from `lib/demo/plugins/index.ts` (pc2's data and providers win),
+   - loads the demo state (localStorage key `horus-demo-state-v1`, built from the dataset on first run or "Reset demo"),
+   - installs the browser fakes: `fetch` (MAS via `/api/orchestrator/*`, the knowledge store,
+     `/api/logs|metrics|traces|monitoring|health`), `XMLHttpRequest` (knowledge-store upload) and
+     `WebSocket` (`/ws/chat/...` only; other sockets pass through).
+   Only then does the app render, so the real pages and lib clients talk to the fakes unchanged.
+3. Nothing leaves the browser. No request reaches a real backend.
+
+## The contract (`types.ts`, `registry.ts`)
+
+- `DemoDataset`: documents, knownUploads, agents, users, conversations (+messages), tasks, scenarios, fallback.
+- `DemoScenario`: one prepared question: `question`, `label`, `keywords`, `agentName`, `skill`, `route`,
+  `steps` (`DemoStep`: stepType routing | retrieval.start | retrieval.results | reasoning.start | reasoning.done | tool.invoke | error,
+  `title`, `detail`, `delayMs`, `metadata`), `sources`, `tokens`, `answer`, optional `subtasks`, `atpRef`.
+  The engine turns it into the real WebSocket frames (task_status, task_step, reasoning.delta streaming, task_complete)
+  and the task record, so the chat page's thought-process card, token chip, sources and "Simulated" chip all render.
+- `DemoAction`: the action log (question.asked, task.routed, task.step, retrieval.done, tokens.used, task.finished,
+  document.uploaded / deleted, search.run, conversation.*, agent.*, session.*). Appended by the engine as things happen;
+  persisted with the state.
+- `DemoProviders`: pure functions of a `DemoContext` (`actions`, `documents`, `agents`, `tasks`, `now`):
+  - `logs` → `/api/logs` (`services`, `query`) returning the real `LogEntry` shape,
+  - `metrics` → `/api/metrics` (`query` gets the PromQL string from `lib/metrics/panels.ts`, `targets`),
+  - `traces` → `/api/traces` (`search`, `detail`),
+  - `search` → knowledge-store `POST /smart-search` (`SmartSearchHit[]`, set `id` to the document id),
+  - `uploadAnalyzer` → category / summary / entities for an uploaded file not in `knownUploads`,
+  - `questionMatcher` → typed text to the closest scenario, or `null` for the "demo only" fallback.
+
+## Plugging in (pc2)
+
+Add NEW files under `lib/demo/**` (e.g. `lib/demo/data/*.ts`, `lib/demo/observability/*.ts`, `lib/demo/search/*.ts`),
+then register them in `lib/demo/plugins/index.ts` (the one existing file pc2 edits; pc1 never touches it after the contract commit):
+
+```ts
+import { registerDemoDataset, registerDemoProvider } from "@/lib/demo/registry";
+export function registerDemoPlugins(): void {
+  registerDemoDataset({ documents, knownUploads, agents, scenarios, fallback }); // each key replaces the placeholder's
+  registerDemoProvider("logs", logsProvider);
+  registerDemoProvider("metrics", metricsProvider);
+  registerDemoProvider("traces", tracesProvider);
+  registerDemoProvider("search", searchProvider);
+}
+```
+
+Rules for data: facts come from the ATP v7 corpus (`demo_assets/`, 5 documents) and the ATP reference queries;
+task ids from `task-ids.ts`; agent names in scenarios must exist in `agents`; everything is labelled as simulated by the UI.
+
+## Files
+
+| File | Owner | Role |
+|------|-------|------|
+| `types.ts`, `registry.ts`, `task-ids.ts`, `README.md` | pc1 | contract |
+| `placeholder/*` | pc1 | minimal data/providers so the demo runs before pc2's land |
+| `engine/*`, `setup.ts`, `flag.ts` | pc1 | state, fake backend, playback, browser fakes |
+| `plugins/index.ts` | pc2 (after the contract commit) | registers pc2's data and providers |
+| `data/**`, `observability/**`, `search/**` (new) | pc2 | dataset, parts 4 and 5 |
