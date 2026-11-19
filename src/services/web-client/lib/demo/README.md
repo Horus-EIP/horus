@@ -4,6 +4,26 @@ A static, backend-free build of the real web client for public testers.
 Build flag: `NEXT_PUBLIC_HORUS_DEMO=1` (optional `NEXT_PUBLIC_HORUS_BASE_PATH=/<sub-path>`).
 With the flag off nothing here runs and the app is unchanged.
 
+## Run, build, host (PowerShell, from `src/services/web-client`)
+
+```powershell
+npm ci
+# dev mode (hot reload): http://localhost:3000/
+$env:NEXT_PUBLIC_HORUS_DEMO="1"; npm run dev
+# static build -> out/
+$env:NEXT_PUBLIC_HORUS_DEMO="1"; npx next build
+python -m http.server 8765 --bind 127.0.0.1 --directory out   # http://127.0.0.1:8765/
+```
+
+- Site root (Cloudflare Pages, a NAS, a custom domain): no base path. Upload the content of `out/`.
+- GitHub Pages project page (`https://<owner>.github.io/<repo>/`): build with
+  `$env:NEXT_PUBLIC_HORUS_BASE_PATH="/<repo>"` as well; every asset and link then starts with `/<repo>/`.
+  Also add an empty `.nojekyll` file next to `index.html`, or Pages hides the `_next/` folder.
+- `trailingSlash` is on: pages are `<route>/index.html`, which any static host serves.
+- Clear `NEXT_PUBLIC_HORUS_DEMO` (and the base path) before a normal build: `Remove-Item Env:NEXT_PUBLIC_HORUS_DEMO`.
+- In Git Bash, do not pass `/<repo>` as an env value: MSYS rewrites it into a Windows path. Use PowerShell.
+- The demo keeps its state in the browser's localStorage (`horus-demo-state-v1`); "Reset demo" clears it.
+
 ## How it works
 
 1. `next.config.ts` switches to `output: "export"` (static site in `out/`),
