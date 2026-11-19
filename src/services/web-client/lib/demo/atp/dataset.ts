@@ -227,10 +227,11 @@ export const ATP_FALLBACK: DemoFallback = {
     "Click one of the suggested questions, or type one of these:",
     "- What was our Q4 2025 revenue?",
     "- Compare our Q4 spend against what the expense policy allows and flag anything out of policy.",
-    "- How many vacation days do I get after 4 years at the company?",
     "- Can I expense a $275 per night hotel in New York?",
+    "- How many vacation days do I get after 4 years at the company? (after uploading the employee handbook)",
     "",
-    "Upload more documents in the Knowledge Store to unlock the questions about the compliance and IT security policies.",
+    "Two test documents are not loaded yet: upload 2_Employee_Handbook.md and 5_IT_Security_Policy.md in the " +
+      "Knowledge Store (Add files) to unlock the questions about office days, vacation, passwords and security incidents.",
   ].join("\n"),
 };
 
