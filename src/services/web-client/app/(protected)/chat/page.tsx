@@ -10,6 +10,7 @@ import React, {
   useMemo,
 } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { IconRobot, IconSend, IconPlayerStopFilled } from '@tabler/icons-react';
 import { Modal, Button, Group, Text, Textarea, TextInput } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
@@ -55,6 +56,10 @@ import {
   FileAttachments,
   type FileAttachmentsValue,
 } from '@/components/tasks/file-attachments';
+import { IS_DEMO } from '@/lib/demo/flag';
+
+/** Demo builds only: prepared questions above the chat box (lib/demo). */
+const DemoQuestions = dynamic(() => import('@/components/demo/demo-questions'), { ssr: false });
 
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_ROWS = 6;
@@ -126,6 +131,7 @@ function ChatPageContent() {
   }, []);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
 
@@ -917,6 +923,21 @@ function ChatPageContent() {
           )}
 
           <div className="safe-area-bottom mx-auto w-full flex-none rounded-3xl border border-[var(--textSoft)] bg-[var(--bgInputArea)] px-4 py-2 text-base text-[var(--text)] md:p-3">
+            {IS_DEMO && (
+              <div className="mx-auto max-w-[75vw] md:max-w-[60vw]">
+                <DemoQuestions
+                  conversationId={conversationId}
+                  busy={isLoading}
+                  onType={setInput}
+                  onSubmit={() => formRef.current?.requestSubmit()}
+                  onOpenConversation={() =>
+                    conversations.length > 0
+                      ? handleSelectConversation(conversations[0].id)
+                      : requestNewConversation()
+                  }
+                />
+              </div>
+            )}
             {conversationId && (
               <div className="mx-auto mb-2 max-w-[75vw] md:max-w-[60vw]">
                 <FileAttachments
@@ -928,6 +949,7 @@ function ChatPageContent() {
               </div>
             )}
             <form
+              ref={formRef}
               onSubmit={submit}
               className="mx-auto flex max-w-[75vw] items-end gap-2 md:max-w-[60vw]"
             >

@@ -29,6 +29,8 @@ export interface StoredMessage extends DemoHistoryMessage {
 
 export interface DemoState {
   version: 1;
+  /** Fingerprint of the registered dataset; a new build with other data resets the state. */
+  datasetHash: string;
   /** Epoch ms of the last reset. */
   resetAt: number;
   loggedIn: boolean;
@@ -126,6 +128,7 @@ function buildInitialState(now: number): DemoState {
   }, 0);
   const s: DemoState = {
     version: 1,
+    datasetHash: datasetFingerprint(),
     resetAt: now,
     loggedIn: true,
     username: data.users.some((u) => u.username === DEFAULT_PERSONA)
@@ -201,10 +204,21 @@ function loadState(): DemoState | null {
     const raw = window.localStorage.getItem(DEMO_STATE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as DemoState;
-    return parsed && parsed.version === 1 ? parsed : null;
+    return parsed && parsed.version === 1 && parsed.datasetHash === datasetFingerprint() ? parsed : null;
   } catch {
     return null;
   }
+}
+
+/** Cheap stable hash of the dataset (seed times computed at a fixed epoch). */
+export function datasetFingerprint(): string {
+  const text = JSON.stringify(getDemoDataset(0));
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
 }
 
 function scheduleSave(): void {

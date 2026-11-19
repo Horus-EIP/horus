@@ -61,6 +61,9 @@ Seed times must be relative to `now`: register a factory, `registerDemoDataset((
 (see `ago()` in `placeholder/dataset.ts`). Testers open the demo days after the build; fixed dates would push the seeded
 tasks, logs and traces out of the 15m / 1h / 24h windows.
 
+Answers render with the chat's `react-markdown` WITHOUT GFM: bold, lists and paragraphs work, **tables do not**
+(they show as raw `|` text). Use numbered or bulleted lists.
+
 Rules for data: facts come from the ATP v7 corpus (`demo_assets/`, 5 documents) and the ATP reference queries;
 task ids from `task-ids.ts`; agent names in scenarios must exist in `agents`; everything is labelled as simulated by the UI.
 

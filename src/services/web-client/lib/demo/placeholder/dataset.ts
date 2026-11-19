@@ -152,17 +152,25 @@ const SRC = {
 
 const F18_ANSWER =
   "FinCorp's **Q4 2025 revenue was $4.2M**, up 12% year-over-year.\n\n" +
-  "| Segment | Q4 2025 revenue | Share |\n|---|---:|---:|\n" +
-  "| Advisory Services | $1,850,000 | 44.0% |\n| Asset Management | $1,420,000 | 33.8% |\n" +
-  "| Compliance Consulting | $620,000 | 14.8% |\n| Technology Licensing | $310,000 | 7.4% |\n\n" +
+  "By segment:\n\n" +
+  "- Advisory Services: $1,850,000 (44.0%)\n" +
+  "- Asset Management: $1,420,000 (33.8%)\n" +
+  "- Compliance Consulting: $620,000 (14.8%)\n" +
+  "- Technology Licensing: $310,000 (7.4%)\n\n" +
   "Source: 1_Q4_2025_Financial_Report.md (sections 1 and 2).";
 
 const F19_ANSWER =
   "**Q4 spend compared with the expense policy**\n\n" +
-  "| Q4 item (financial report) | Policy rule (expense policy) | Conclusion |\n|---|---|---|\n" +
-  "| Travel & Entertainment: $265K against a Q4 budget of $210K, a **$55K overage (+26%)** | Any overage above a policy limit needs **written pre-approval from the COO (Sarah Johnson) before the expense is incurred**; post-hoc approval is not permitted except for documented emergencies | **Out of policy budget, flagged.** The approver is right (Sarah Johnson signed on December 12, 2025), but check that the approval came before the spend |\n" +
-  "| Technology & Cloud: $410K, including the Horus deployment ($85K) | Above $25,000 an expense needs the **COO and CFO jointly** | **To verify:** the report does not say who approved the $85K Horus deployment |\n" +
-  "| Payroll, Professional Services, Facilities, Marketing, Other | Per-item limits (meals, hotels, $3,000 per conference…) | No variance reported; the report gives quarterly totals, so per-item limits cannot be checked from it |\n\n" +
+  "1. **Travel & Entertainment: out of budget, flagged.** Q4 spend $265K against a Q4 budget of $210K, " +
+  "a **$55K overage (+26%)**. Policy: an overage above a policy limit needs **written pre-approval from the COO " +
+  "(Sarah Johnson) before the expense is incurred**; post-hoc approval is not permitted except for documented " +
+  "emergencies. The report says Sarah Johnson signed the overage approval on December 12, 2025: the approver is " +
+  "right, but check that the approval came before the spend.\n" +
+  "2. **Technology & Cloud: to verify.** $410K, including the Horus deployment ($85K). Policy: above $25,000 an " +
+  "expense needs the **COO and CFO jointly**. The report does not say who approved the $85K deployment.\n" +
+  "3. **Other categories: no variance reported.** Payroll & Benefits $1.82M, Professional Services $220K, " +
+  "Facilities $185K, Marketing $140K, Other $60K. The report gives quarterly totals, so the per-item limits " +
+  "(meals, hotels, $3,000 per conference…) cannot be checked from it.\n\n" +
   "Sources: 1_Q4_2025_Financial_Report.md (section 3) and 4_Expense_Policy.md (sections 3 and 4).";
 
 const F20_ANSWER =
