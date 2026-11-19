@@ -179,3 +179,54 @@ describe("demo pre-loaded documents and F12 uploads", () => {
     expect(titles()).toHaveLength(3);
   });
 });
+
+describe("demo playback fixes", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    register();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const playTask = (demand: string) => {
+    const id = (mas("POST", "/tasks/new_task", { demand, conversation_id: "1", skills_required: [] }).body as { task_id: string }).task_id;
+    vi.advanceTimersByTime(60_000);
+    return { id, task: mas("GET", `/tasks/${id}`).body as { result: string; sources: { doc_id: string }[] } };
+  };
+
+  it("reports the tokens once per question, even when the scenario scripts its own reasoning.done", () => {
+    registerDemoDataset((now) => ({
+      scenarios: placeholderDataset(now).scenarios.map((s) => ({
+        ...s,
+        steps: [...s.steps, { stepType: "reasoning.done" as const, title: "Answer ready", delayMs: 900, metadata: { prompt_tokens: 1, generated_tokens: 1 } }],
+      })),
+    }));
+    resetState();
+    const { id } = playTask("What was our Q4 2025 revenue?");
+    const reports = getState().actions.filter((a) => a.kind === "tokens.used" && a.taskId === id);
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({ prompt: 1184, generated: 142 });
+    const done = (getState().events[id] ?? []).filter((e) => e.data.step_type === "reasoning.done");
+    expect(done).toHaveLength(1);
+    expect(done[0].data.title).toBe("Answer ready");
+  });
+
+  it("plays the partial answer only for the subset it was written from", async () => {
+    resetState();
+    const breach = "How quickly must we report a personal data breach?";
+    // Pre-loaded compliance guidelines only: the compliance part plays, with its source.
+    let { task } = playTask(breach);
+    expect(task.result).toContain("72 hours");
+    expect(task.sources.map((s) => s.doc_id)).toEqual(["doc-3"]);
+
+    // Compliance guidelines deleted, IT policy uploaded: no compliance text, no wrong source, only the hint.
+    vi.useRealTimers();
+    await storeUploadedFiles([new File(["# IT Security Policy"], "5_IT_Security_Policy.md")]);
+    vi.useFakeTimers();
+    handleKnowledgeStore({ method: "DELETE", path: "/doc-3", query: new URLSearchParams(), body: undefined });
+    ({ task } = playTask(breach));
+    expect(task.result).toContain("Upload **3_Compliance_Guidelines.md**");
+    expect(task.result).not.toContain("72 hours");
+    expect(task.sources).toEqual([]);
+  });
+});

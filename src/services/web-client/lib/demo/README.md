@@ -56,6 +56,8 @@ python -m http.server 8765 --bind 127.0.0.1 --directory out   # http://127.0.0.1
   Optional `partialAnswer`: played while some of `sources` are not uploaded yet (the engine adds an
   "Upload <file> to get this source" hint per missing file); with no source present, only the hint plays;
   once the files are uploaded, `answer` plays with all its sources.
+  `partialAnswer` plays only when EXACTLY the sources it was written from are stored (`partialSources`, default:
+  the scenario sources the dataset pre-loads); any other subset gets only the hint, with no source chip.
   The engine turns it into the real WebSocket frames (task_status, task_step, reasoning.delta streaming, task_complete)
   and the task record, so the chat page's thought-process card, token chip, sources and "Simulated" chip all render.
 - `DemoAction`: the action log (question.asked, task.routed, task.step, retrieval.done, tokens.used, task.finished,

@@ -189,6 +189,13 @@ export interface DemoScenario {
    * only the upload hint. Once the files are uploaded, `answer` plays.
    */
   partialAnswer?: string;
+  /**
+   * The sources (`doc_id`, else `title`) `partialAnswer` is written from.
+   * Default: the scenario's sources that the dataset pre-loads. The partial
+   * answer plays only when EXACTLY these are stored; any other subset (e.g.
+   * the pre-loaded file deleted while the upload is stored) gets only the hint.
+   */
+  partialSources?: string[];
   /** Optional sub-tasks shown in the task view (multi-agent questions). */
   subtasks?: { agentName: string; title: string; skill: string }[];
   /** Roles that see the chip; default all. */

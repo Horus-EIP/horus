@@ -50,28 +50,50 @@ export function withKnowledgeStore(scenario: DemoScenario): DemoScenario {
   const kept = scenario.sources.filter(present);
   if (kept.length === scenario.sources.length) return scenario;
   const missing = [...new Set(scenario.sources.filter((src) => !present(src)).map(sourceTitle))];
-  const hints = missing.map((t) => `- Upload **${t}** (Knowledge Store, Add files) to get this source.`).join("\n");
-  const answer =
-    kept.length > 0 && scenario.partialAnswer
-      ? `${scenario.partialAnswer}\n\n**Demo:** part of this answer needs a document that is not in the knowledge store yet:\n\n${hints}`
-      : `**Demo: the source of this answer is not in the knowledge store yet.**\n\n${hints}\n\nThen ask the question again to get the full answer with its source.`;
+  const hints = missing
+    .map((t) => `- Upload **${t}** (Knowledge Store, Add files; again if it was deleted) to get this source.`)
+    .join("\n");
+  // partialAnswer is written from ONE subset of sources (partialSources, by
+  // default the ones pre-loaded in the dataset). Any other subset (e.g. the
+  // pre-loaded one deleted while an upload is stored) gets only the hint.
+  const partialFrom = new Set(partialSourceKeys(scenario));
+  const keptKeys = new Set(kept.map(sourceKey));
+  const partialFits =
+    Boolean(scenario.partialAnswer) &&
+    partialFrom.size > 0 &&
+    keptKeys.size === partialFrom.size &&
+    [...keptKeys].every((k) => partialFrom.has(k));
+  const answer = partialFits
+    ? `${scenario.partialAnswer}\n\n**Demo:** part of this answer needs a document that is not in the knowledge store:\n\n${hints}`
+    : `**Demo: the source of this answer is not in the knowledge store.**\n\n${hints}\n\nThen ask the question again to get the full answer with its source.`;
+  const shown = partialFits ? kept : [];
+  const tokens = partialFits
+    ? scenario.tokens
+    : { prompt: Math.round(scenario.tokens.prompt / 4), generated: 40 };
   const steps = scenario.steps.map((step) =>
     step.stepType === "retrieval.results"
       ? {
           ...step,
           title: kept.length ? `Found passages in ${new Set(kept.map(sourceTitle)).size} of ${new Set(scenario.sources.map(sourceTitle)).size} documents` : "No passage found in the stored documents",
-          detail: `Not uploaded yet: ${missing.join(", ")}`,
-          metadata: { ...(step.metadata ?? {}), hits: kept.length, missing },
+          detail: `Not in the knowledge store: ${missing.join(", ")}`,
+          metadata: { ...(step.metadata ?? {}), hits: shown.length, missing },
         }
       : step
   );
-  return {
-    ...scenario,
-    steps,
-    sources: kept,
-    answer,
-    tokens: kept.length ? scenario.tokens : { prompt: Math.round(scenario.tokens.prompt / 4), generated: 40 },
-  };
+  return { ...scenario, steps, sources: shown, answer, tokens };
+}
+
+function sourceKey(source: DemoScenario["sources"][number]): string {
+  return source.doc_id ?? source.title ?? "";
+}
+
+/** Sources the scenario's partialAnswer is written from. */
+function partialSourceKeys(scenario: DemoScenario): string[] {
+  if (scenario.partialSources?.length) return scenario.partialSources;
+  const preloaded = getDemoDataset().documents;
+  return scenario.sources
+    .filter((src) => preloaded.some((d) => (src.doc_id && d.id === src.doc_id) || (src.title && d.title === src.title)))
+    .map(sourceKey);
 }
 
 /** Scenario for a demand, or the "demo only" fallback dressed as a scenario. */
