@@ -75,10 +75,16 @@ export default function DemoQuestions({
         <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
           {DEMO_LABEL}
         </span>
-        <span>Prepared questions from the test plan. Free text is matched to the closest one, or answered with a demo-only note.</span>
+        <span className="hidden sm:inline">
+          Prepared questions from the test plan. Free text is matched to the closest one, or answered with a demo-only note.
+        </span>
+        <span className="sm:hidden">Prepared questions: swipe the row, or type your own.</span>
       </div>
       {conversationId ? (
-        <div className="flex flex-wrap gap-1.5">
+        <div
+          data-testid="demo-question-chips"
+          className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 md:max-h-[4.75rem] md:flex-wrap md:overflow-x-visible md:overflow-y-auto"
+        >
           {scenarios.map((scenario) => (
             <button
               key={scenario.id}
@@ -87,7 +93,7 @@ export default function DemoQuestions({
               disabled={busy || playing !== null}
               onClick={() => play(scenario)}
               title={scenario.question}
-              className="inline-flex max-w-full items-center gap-1 rounded-full border border-blue-500/40 bg-blue-500/10 px-2.5 py-1 text-xs text-[var(--text)] transition hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex max-w-[16rem] shrink-0 items-center gap-1 rounded-full border border-blue-500/40 bg-blue-500/10 px-2.5 py-1 text-xs text-[var(--text)] transition hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <IconPlayerPlay className="h-3 w-3 flex-none" stroke={1.5} aria-hidden />
               {scenario.atpRef && (
