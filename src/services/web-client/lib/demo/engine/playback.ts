@@ -244,9 +244,13 @@ export function buildFrames(task: DemoTask, scenario: DemoScenario): TimedFrame[
 
   status("queued", "queued", "Queued, waiting for the orchestrator");
   let stage: TaskStage | null = "queued";
-  const steps = scenario.steps.some((st) => st.stepType === "routing")
+  const withRouting = scenario.steps.some((st) => st.stepType === "routing")
     ? scenario.steps
     : [{ stepType: "routing", title: `Router picked ${agentName}`, delayMs: 600, agentName: "Manager" } as DemoStep, ...scenario.steps];
+  // Exactly one reasoning.done per question (it carries the token report): a
+  // scenario's own one is played after the streamed answer, in place of the default.
+  const scriptedDone = withRouting.find((st) => st.stepType === "reasoning.done");
+  const steps = withRouting.filter((st) => st.stepType !== "reasoning.done");
 
   for (const step of steps) {
     t += step.delayMs;
@@ -300,11 +304,13 @@ export function buildFrames(task: DemoTask, scenario: DemoScenario): TimedFrame[
     data: {
       type: "task_step",
       step_type: "reasoning.done",
-      title: "Answer written",
-      detail: "Simulated: scripted answer, no model ran.",
+      title: scriptedDone?.title ?? "Answer written",
+      detail: scriptedDone?.detail ?? "Simulated: scripted answer, no model ran.",
       agent_id: task.agent_id,
-      agent_name: agentName,
+      agent_name: scriptedDone?.agentName ?? agentName,
       metadata: {
+        ...(scriptedDone?.metadata ?? {}),
+        // The scenario's token report wins (also after withKnowledgeStore adjusts it).
         prompt_tokens: scenario.tokens.prompt,
         generated_tokens: scenario.tokens.generated,
         model: "demo (scripted, no model)",
