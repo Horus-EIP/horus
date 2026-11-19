@@ -1,12 +1,14 @@
 'use client';
 
-import { useSyncExternalStore } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { DEMO_LABEL } from "@/lib/demo/flag";
 import { getState, subscribe } from "@/lib/demo/engine/state";
 import { PERSONA_FOR_ROLE, resetDemo, switchPersona } from "@/lib/demo/engine/session";
 import type { DemoRole } from "@/lib/demo/types";
+import { TOURS } from "@/lib/demo/tours";
+import DemoTour, { beginTour, useDemoTour } from "@/components/demo/demo-tour";
 
 const ROLES: { role: DemoRole; label: string }[] = [
   { role: "user", label: "User" },
@@ -31,6 +33,7 @@ export default function DemoBar() {
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const [loggedIn, username, role] = useDemoSession().split("|");
+  const [tour, setTour] = useDemoTour();
 
   const onRole = async (next: DemoRole) => {
     if (loggedIn === "1" && next === role) return;
@@ -42,6 +45,7 @@ export default function DemoBar() {
 
   const onReset = () => {
     if (!window.confirm("Reset the demo? Your uploads, chats and tasks in this browser are cleared.")) return;
+    setTour(null);
     resetDemo();
     window.location.reload();
   };
@@ -78,6 +82,27 @@ export default function DemoBar() {
           </button>
         ))}
       </span>
+      <span className="flex items-center gap-1" aria-label="Guided scenarios">
+        <span className="opacity-80">Guided scenario:</span>
+        {TOURS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            data-demo-tour={t.id}
+            title={`Scenario ${t.number}: ${t.label}`}
+            onClick={() => {
+              if (t.id !== "admin" && pathname.startsWith("/admin")) router.push("/dashboard");
+              void beginTour(t.id, refresh, setTour);
+            }}
+            aria-pressed={tour?.tourId === t.id}
+            className={`rounded-md border px-1.5 py-0.5 font-medium transition ${
+              tour?.tourId === t.id ? "border-amber-500 bg-amber-500 text-black" : "border-amber-500/40 hover:bg-amber-500/20"
+            }`}
+          >
+            {t.number}
+          </button>
+        ))}
+      </span>
       <button
         type="button"
         onClick={onReset}
@@ -85,6 +110,9 @@ export default function DemoBar() {
       >
         Reset demo
       </button>
+      <Suspense fallback={null}>
+        <DemoTour state={tour} setState={setTour} />
+      </Suspense>
     </div>
   );
 }
