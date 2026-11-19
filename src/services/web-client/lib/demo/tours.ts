@@ -76,10 +76,11 @@ export const TOURS: Tour[] = [
           "the documents searched, the token count, then the answer with its sources. Free text works too.",
       },
       {
-        route: "/chat?conversation=1",
-        target: 'nav button[aria-label="Tasks"]',
-        title: "Your tasks",
-        body: "Each question became a task. Open Tasks to see its status, agent and result (ATP F28, F29).",
+        route: "/tasks/demo-task-001",
+        title: "Your question as a task",
+        body:
+          "Every question becomes a task: this page shows its agent, timings, sources and result (ATP F29). " +
+          "The task queue (Tasks menu) is for managers and admins, so a user sees a permission message there.",
       },
       FREE_EXPLORATION,
     ],
