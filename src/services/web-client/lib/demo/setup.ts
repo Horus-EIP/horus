@@ -13,7 +13,7 @@ import {
 import { defaultQuestionMatcher } from "@/lib/demo/engine/matcher";
 import { defaultUploadAnalyzer } from "@/lib/demo/engine/analyzer";
 import { registerDemoPlugins } from "@/lib/demo/plugins";
-import { DEMO_SESSION_TOKEN, getState } from "@/lib/demo/engine/state";
+import { DEMO_SESSION_TOKEN, flushState, getState } from "@/lib/demo/engine/state";
 import { finishInterruptedTasks } from "@/lib/demo/engine/playback";
 import { installBrowserFakes } from "@/lib/demo/engine/install";
 
@@ -38,5 +38,6 @@ export function setupDemo(): void {
     window.localStorage.setItem("auth_token", DEMO_SESSION_TOKEN);
   }
   finishInterruptedTasks();
+  window.addEventListener("pagehide", flushState);
   installBrowserFakes();
 }

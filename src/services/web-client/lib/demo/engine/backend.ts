@@ -455,6 +455,7 @@ export async function storeUploadedFiles(files: File[]): Promise<{ filename: str
       const docId = `doc-upload-${s.next.document++}`;
       const doc: DemoDocument = {
         ...analysis,
+        summary: `Demo upload, kept in this browser only. ${analysis.summary}`,
         title: file.name,
         id: docId,
         size: file.size,

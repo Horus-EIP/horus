@@ -1,6 +1,6 @@
 /** Demo persona switching (the demo bar's role switch) and reset. */
 import type { DemoRole } from "@/lib/demo/types";
-import { DEMO_SESSION_TOKEN, currentRole, getState, mutate, pushAction, resetState } from "@/lib/demo/engine/state";
+import { DEMO_SESSION_TOKEN, currentRole, flushState, getState, mutate, pushAction, resetState } from "@/lib/demo/engine/state";
 
 export const PERSONA_FOR_ROLE: Record<DemoRole, string> = {
   user: "horus.user",
@@ -37,6 +37,7 @@ export function switchPersona(role: DemoRole): void {
     }
     s.loggedIn = true;
   });
+  flushState();
   ensureToken();
 }
 

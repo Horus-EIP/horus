@@ -229,6 +229,15 @@ function scheduleSave(): void {
   }, 150);
 }
 
+/** Write pending changes now (page hide, role switch, before a navigation). */
+export function flushState(): void {
+  if (saveTimer !== null) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  saveNow();
+}
+
 function saveNow(): void {
   if (typeof window === "undefined" || !state) return;
   try {
