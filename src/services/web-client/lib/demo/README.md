@@ -49,13 +49,17 @@ then register them in `lib/demo/plugins/index.ts` (the one existing file pc2 edi
 ```ts
 import { registerDemoDataset, registerDemoProvider } from "@/lib/demo/registry";
 export function registerDemoPlugins(): void {
-  registerDemoDataset({ documents, knownUploads, agents, scenarios, fallback }); // each key replaces the placeholder's
+  registerDemoDataset((now) => atpDataset(now)); // each key returned replaces the placeholder's
   registerDemoProvider("logs", logsProvider);
   registerDemoProvider("metrics", metricsProvider);
   registerDemoProvider("traces", tracesProvider);
   registerDemoProvider("search", searchProvider);
 }
 ```
+
+Seed times must be relative to `now`: register a factory, `registerDemoDataset((now) => ({ tasks: makeTasks(now) }))`
+(see `ago()` in `placeholder/dataset.ts`). Testers open the demo days after the build; fixed dates would push the seeded
+tasks, logs and traces out of the 15m / 1h / 24h windows.
 
 Rules for data: facts come from the ATP v7 corpus (`demo_assets/`, 5 documents) and the ATP reference queries;
 task ids from `task-ids.ts`; agent names in scenarios must exist in `agents`; everything is labelled as simulated by the UI.

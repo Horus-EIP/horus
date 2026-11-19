@@ -9,16 +9,23 @@
  */
 import type { DemoDataset, DemoProviders } from "@/lib/demo/types";
 
-let dataset: DemoDataset | null = null;
+/** Dataset parts, or a factory that builds them with timestamps relative to `now`. */
+export type DemoDatasetParts = Partial<DemoDataset> | ((now: number) => Partial<DemoDataset>);
+
+const datasetParts: DemoDatasetParts[] = [];
 const providers: Partial<DemoProviders> = {};
 
 /**
  * Register (or replace) dataset parts. Each key you pass replaces that whole
  * key (no deep merge): e.g. `registerDemoDataset({ scenarios })` swaps every
  * scenario and keeps the documents, agents and the rest.
+ *
+ * Seed times must be relative to `now`: pass a factory `(now) => ({ tasks: … })`
+ * so a demo opened days later still shows recent tasks, logs and traces. The
+ * engine calls it when it builds the state (first run and "Reset demo").
  */
-export function registerDemoDataset(parts: Partial<DemoDataset>): void {
-  dataset = { ...(dataset ?? emptyDataset()), ...parts };
+export function registerDemoDataset(parts: DemoDatasetParts): void {
+  datasetParts.push(parts);
 }
 
 /** Register (or replace) one provider, e.g. `registerDemoProvider("logs", myLogs)`. */
@@ -29,8 +36,12 @@ export function registerDemoProvider<K extends keyof DemoProviders>(
   providers[kind] = provider;
 }
 
-export function getDemoDataset(): DemoDataset {
-  return dataset ?? emptyDataset();
+/** The merged dataset, seed times computed against `now`. */
+export function getDemoDataset(now: number = Date.now()): DemoDataset {
+  return datasetParts.reduce<DemoDataset>(
+    (acc, parts) => ({ ...acc, ...(typeof parts === "function" ? parts(now) : parts) }),
+    emptyDataset()
+  );
 }
 
 export function getDemoProviders(): DemoProviders {
@@ -65,6 +76,6 @@ function emptyDataset(): DemoDataset {
 
 /** Tests only. */
 export function resetDemoRegistryForTests(): void {
-  dataset = null;
+  datasetParts.length = 0;
   for (const kind of PROVIDER_KINDS) delete providers[kind];
 }
