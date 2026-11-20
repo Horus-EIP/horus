@@ -824,6 +824,16 @@ function ChatPageContent() {
               <h1 className="flex items-center justify-center gap-2 text-lg font-bold text-[var(--text)]">
                 <IconRobot className="h-6 w-6 text-blue-500" stroke={1.25} />
                 Horus Agent Chat
+                {IS_DEMO && !conversationId ? (
+                  // Demo: no conversation means no socket on purpose, not a lost connection.
+                  <span
+                    data-testid="chat-status-neutral"
+                    className="ml-2 inline-flex items-center gap-1 rounded-full border border-gray-200 bg-[var(--bg)] px-2 py-0.5 text-xs text-[var(--textSoft)] dark:border-gray-700"
+                  >
+                    <span className="h-2 w-2 rounded-full bg-gray-400" />
+                    <span className="hidden sm:inline">Select or start a conversation</span>
+                  </span>
+                ) : (
                 <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-gray-200 bg-[var(--bg)] px-2 py-0.5 text-xs text-[var(--textSoft)] dark:border-gray-700">
                   <span
                     className={`h-2 w-2 rounded-full ${
@@ -845,6 +855,7 @@ function ChatPageContent() {
                     {wsStatus === 'idle' && 'Idle'}
                   </span>
                 </span>
+                )}
               </h1>
             </div>
           </div>
