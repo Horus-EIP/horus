@@ -57,6 +57,13 @@ class DataExtractorTool(BaseTool):
 
         spacy = _import_spacy()
 
+        if not spacy:
+            logger.warning(
+                "spaCy is not installed; payments are extracted with regular expressions only"
+            )
+            self.nlp = None
+            return
+
         # Check if we are in a testing environment
         import sys
         is_test = "pytest" in sys.modules or "unittest" in sys.modules or os.environ.get("TEST_MODE") == "true"
@@ -65,10 +72,7 @@ class DataExtractorTool(BaseTool):
              # Use a mock/dummy or explicitly 'sm' during tests to avoid heavy load
              logger.info("Test environment detected. Skipping 'trf' model load.")
              try:
-                if spacy:
-                    _nlp_model = spacy.load("en_core_web_sm")
-                else:
-                    raise ImportError("Spacy missing")
+                _nlp_model = spacy.load("en_core_web_sm")
              except (OSError, ImportError, AttributeError):
                 from unittest.mock import MagicMock
                 mock = MagicMock()
@@ -77,8 +81,6 @@ class DataExtractorTool(BaseTool):
 
         if _nlp_model is None:
             try:
-                if not spacy:
-                    raise ImportError("Spacy missing")
                 prefer_sm = os.getenv("AGENT_SPACY_PREFER_SM", "").strip().lower() in (
                     "1",
                     "true",

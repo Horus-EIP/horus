@@ -400,6 +400,18 @@ class TestSpacyOff:
             "people": [], "companies": [], "amounts": [], "dates": [],
         }
 
+    def test_spacy_missing_entirely_falls_back_to_regex(self, monkeypatch):
+        import ai_agents.data_extractor_tool as det
+
+        monkeypatch.delenv("HORUS_SPACY", raising=False)
+        monkeypatch.setattr(det, "_nlp_model", None)
+        
+        with patch.object(det, "_import_spacy", return_value=None):
+            tool = DataExtractorTool()
+            assert tool.nlp is None
+            payments = json.loads(tool._run(INVOICE, "payments"))
+            assert {(row["amount"], row["currency"]) for row in payments} >= {(1250.0, "USD"), (300.0, "EUR")}
+
     def test_with_spacy_on_the_model_loads_as_before(self, monkeypatch):
         import ai_agents.data_extractor_tool as det
 
