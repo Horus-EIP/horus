@@ -249,14 +249,19 @@ class RequirementSets(unittest.TestCase):
         for path in GPU_REQUIREMENT_FILES:
             with self.subTest(str(path.relative_to(REPO))):
                 pins = torch_requirements(path)
-                self.assertEqual(len(pins), 1, pins)
-                self.assertIsNotNone(EXACT_PUBLIC_TORCH_PIN.fullmatch(pins[0]),
-                                     f"{pins[0]} is not torch==X, which both indexes serve")
+                # vLLM-only services (e.g., MAS) may have no torch; others must have exactly one
+                if pins:
+                    self.assertEqual(len(pins), 1, pins)
+                    self.assertIsNotNone(EXACT_PUBLIC_TORCH_PIN.fullmatch(pins[0]),
+                                         f"{pins[0]} is not torch==X, which both indexes serve")
 
     def test_all_services_pin_the_same_torch_version(self):
         pins = {str(path.relative_to(REPO)): torch_requirements(path)
                 for path in GPU_REQUIREMENT_FILES}
-        self.assertEqual(len({tuple(found) for found in pins.values()}), 1, pins)
+        # Filter out services without torch (vLLM-only path, e.g., MAS GPU image)
+        with_torch = {k: v for k, v in pins.items() if v}
+        self.assertGreater(len(with_torch), 0, "at least one GPU service must pin torch")
+        self.assertEqual(len({tuple(found) for found in with_torch.values()}), 1, with_torch)
 
     def test_a_gpu_image_installs_everything_a_cpu_image_does(self):
         for path in GPU_REQUIREMENT_FILES:
@@ -598,7 +603,13 @@ class ComposeCpuOverlay(unittest.TestCase):
                 with self.subTest(f"{profile} {name}"):
                     chosen = chosen_requirements(context, self.resolved_index(profile, name, context))
                     self.assertEqual(chosen, CPU_LOCK if cpu else GPU_LOCK)
-                    self.assertEqual(bool(torch_requirements(context / chosen)), not cpu)
+                    # CPU images must have no torch; GPU images should have torch
+                    # except for vLLM-only services like MAS (B-108)
+                    has_torch = bool(torch_requirements(context / chosen))
+                    if cpu:
+                        self.assertFalse(has_torch, f"{name} CPU should not have torch")
+                    elif name != "mas":
+                        self.assertTrue(has_torch, f"{name} GPU should have torch")
 
 
 @needs_yaml
