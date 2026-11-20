@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Button, Group, Modal, Text } from "@mantine/core";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { DEMO_LABEL } from "@/lib/demo/flag";
@@ -64,8 +65,12 @@ export default function DemoBar() {
     if (pathname.startsWith("/auth")) router.push("/dashboard");
   };
 
+  // In-page confirmation (Mantine modal): browsers and test tools that block
+  // native dialogs made a window.confirm() Reset look like it did nothing.
+  const [confirmReset, setConfirmReset] = useState(false);
+
   const onReset = () => {
-    if (!window.confirm("Reset the demo? Your uploads, chats and tasks in this browser are cleared.")) return;
+    setConfirmReset(false);
     setTour(null);
     // Back to the first visit: the welcome with the 3 scenarios shows after the reload.
     clearTourStorage();
@@ -133,12 +138,32 @@ export default function DemoBar() {
       </span>
       <button
         type="button"
-        onClick={onReset}
+        data-demo-reset
+        onClick={() => setConfirmReset(true)}
         className="rounded-md border border-amber-500/40 px-2 py-0.5 hover:bg-amber-500/20"
       >
         <span className="sm:hidden">Reset</span>
         <span className="hidden sm:inline">Reset demo</span>
       </button>
+      <Modal
+        opened={confirmReset}
+        onClose={() => setConfirmReset(false)}
+        title="Reset the demo?"
+        centered
+        zIndex={300}
+      >
+        <Text size="sm" mb="md">
+          Your uploads, chats and tasks in this browser are cleared, and the demo starts again with the welcome screen.
+        </Text>
+        <Group justify="flex-end" gap="sm">
+          <Button variant="default" data-testid="demo-reset-cancel" onClick={() => setConfirmReset(false)}>
+            Cancel
+          </Button>
+          <Button color="red" data-testid="demo-reset-confirm" onClick={onReset}>
+            Reset demo
+          </Button>
+        </Group>
+      </Modal>
       <Suspense fallback={null}>
         <DemoTour state={tour} setState={setTour} />
       </Suspense>
