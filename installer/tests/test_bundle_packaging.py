@@ -349,6 +349,42 @@ class BundleShipsTheVersion(unittest.TestCase):
         )
         self.assertEqual(proc.stdout.strip(), self.version, proc.stderr)
 
+    def test_the_archive_holds_no_registry_token(self):
+        with zipfile.ZipFile(self.zip_path) as zf:
+            names = zf.namelist()
+        self.assertEqual([n for n in names if n.endswith("registry-token.txt")], [])
+
+    def test_the_archive_builds_from_source_by_default(self):
+        with zipfile.ZipFile(self.zip_path) as zf:
+            defaults = zf.read(build_bundle.BUNDLE_DEFAULTS_ARCNAME).decode("utf-8")
+        self.assertIn("HORUS_BUILD_FROM_SOURCE=1", defaults.splitlines())
+
+    def test_the_unpacked_installer_reads_the_build_from_source_default(self):
+        dest = self.tmp / "unpacked-defaults"
+        with zipfile.ZipFile(self.zip_path) as zf:
+            for name in ("VERSION", "installer/common.py", "installer/images.py",
+                         build_bundle.BUNDLE_DEFAULTS_ARCNAME):
+                target = dest / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(zf.read(name))
+        code = ("import images; from pathlib import Path; "
+                "d = images.read_bundle_defaults(Path('.')); "
+                "print(images.build_from_source_requested(False, {}, d), "
+                "images.build_from_source_requested(False, "
+                "{'HORUS_BUILD_FROM_SOURCE': '0'}, d))")
+        proc = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True, text=True, cwd=str(dest / "installer"), timeout=60,
+        )
+        self.assertEqual(proc.stdout.strip(), "True False", proc.stderr)
+
+class RegistryTokenStaysOutOfTheBundle(unittest.TestCase):
+    def test_a_registry_token_anywhere_is_pruned(self):
+        for name in ("registry-token.txt", "installer/registry-token.txt",
+                     "src/infra/registry-token.txt"):
+            with self.subTest(name):
+                self.assertTrue(build_bundle.pruned(Path(name)))
+
 class ModelFilesStayOutOfTheBundle(unittest.TestCase):
     def test_downloaded_and_partial_models_are_pruned(self):
         for name in ("models/qwen3.gguf", "models/qwen3.gguf.part",
