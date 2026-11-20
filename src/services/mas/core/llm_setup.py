@@ -75,16 +75,12 @@ IN_PROCESS_STACK_MISSING = (
     "llama-server or vLLM, or run the GPU image."
 )
 
-os.environ.setdefault(
-    "PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True,max_split_size_mb:64"
-)
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 if torch is not None:
+    os.environ.setdefault(
+        "PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True,max_split_size_mb:64"
+    )
     torch.backends.cuda.matmul.allow_tf32 = True
-
-
-def _configure_llm_cpu_threads() -> None:
-    """Use more CPU cores when the orchestrator runs on CPU (default was 1 thread = very slow)."""
     raw = os.getenv("LLM_TORCH_INTRAOP_THREADS", "").strip()
     if raw:
         try:
@@ -96,10 +92,6 @@ def _configure_llm_cpu_threads() -> None:
     os.environ.setdefault("OMP_NUM_THREADS", str(n))
     torch.set_num_threads(n)
     logger.info("LLM CPU thread budget: OMP/torch intra-op=%s", n)
-
-
-if torch is not None:
-    _configure_llm_cpu_threads()
 
 
 def _require_in_process_stack() -> None:
@@ -146,194 +138,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # matters more than orchestrator latency).
 MODEL_ID = os.environ.get("LLM_MODEL_ID", "Qwen/Qwen2.5-1.5B-Instruct").strip()
 
-
-def _resolve_model_dir() -> Path:
-    explicit = os.environ.get("LLM_MODEL_DIR", "").strip()
-    if explicit:
-        return Path(explicit)
-    leaf = MODEL_ID.split("/")[-1] or "model"
-    return BASE_DIR / "models" / leaf
-
-
-MODEL_DIR = _resolve_model_dir()
-OFFLOAD_DIR = BASE_DIR / "offload"
-OFFLOAD_DIR.mkdir(parents=True, exist_ok=True)
-
-# Minimum files we expect after a successful snapshot_download. ``tokenizer.json``
-# is universal across HF causal-LM repos; ``config.json`` is required to load
-# the model. The old list expected sharded weights which only exist on >2 GB
-# checkpoints — 1.5B models ship a single ``model.safetensors`` instead.
-REQUIRED_FILES = [
-    "config.json",
-    "tokenizer.json",
-]
-
-
-def is_model_dir_exists():
-    if not os.path.exists(MODEL_DIR):
-        return False
-    missing = [f for f in REQUIRED_FILES if not (MODEL_DIR / f).exists()]
-    if missing:
-        logger.warning(f"Model files missing in folder {MODEL_DIR}: {missing}")
-        return False
-    return True
-
-
-def _accelerate_max_memory() -> dict | None:
-    """
-    If LLM_GPU_MEMORY_CAP is unset, return None so Accelerate uses all visible VRAM
-    (avoids the old 3.2GiB cap that forced heavy CPU offload).
-    Set e.g. LLM_GPU_MEMORY_CAP=6GiB and LLM_CPU_OFFLOAD_CAP=16GiB to limit/split.
-    """
-    cap = os.getenv("LLM_GPU_MEMORY_CAP", "").strip()
-    if not cap:
-        return None
-    cpu = os.getenv("LLM_CPU_OFFLOAD_CAP", "8GiB").strip() or "8GiB"
-    return {0: cap, "cpu": cpu}
-
-
-def _llm_use_gpu() -> bool:
-    if getattr(settings, "llm_force_cpu", None) == 1:
-        return False
-    if os.environ.get("LLM_FORCE_CPU", "").strip().lower() in ("1", "true", "yes"):
-        return False
-    return torch.cuda.is_available()
-
-
-def _bnb4bit():
-    return BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_use_double_quant=True,
-        bnb_4bit_compute_dtype=(
-            torch.bfloat16
-            if (torch.cuda.is_available() and torch.cuda.is_bf16_supported())
-            else torch.float16
-        ),
-    )
-
-
-def _model_device(model: torch.nn.Module) -> torch.device:
-    try:
-        return next(model.parameters()).device
-    except (StopIteration, AttributeError):
-        pass
-    dev = getattr(model, "device", None)
-    if dev is not None:
-        return dev if isinstance(dev, torch.device) else torch.device(str(dev))
-    return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-
-
-def get_llm():
-    _require_in_process_stack()
-    use_gpu = _llm_use_gpu()
-
-    if is_model_dir_exists():
-        model_path = MODEL_DIR
-    else:
-        model_path = MODEL_ID
-
-    tokenizer = AutoTokenizer.from_pretrained(
-        model_path, use_fast=True, trust_remote_code=True
-    )
-
-    if use_gpu:
-        max_memory = _accelerate_max_memory()
-        gpu_kw: dict = {
-            "quantization_config": _bnb4bit(),
-            "device_map": "auto",
-            "low_cpu_mem_usage": True,
-            "attn_implementation": "sdpa",
-            "trust_remote_code": True,
-        }
-        if max_memory is not None:
-            gpu_kw["max_memory"] = max_memory
-            gpu_kw["offload_folder"] = str(OFFLOAD_DIR)
-            logger.info("LLM load with max_memory=%s", max_memory)
-        else:
-            logger.info("LLM load without VRAM cap (uses full GPU when possible).")
-        model = AutoModelForCausalLM.from_pretrained(model_path, **gpu_kw)
-    else:
-        cpu_dtype = _cpu_dtype()
-        logger.info(
-            "Loading LLM on CPU (no GPU or LLM_FORCE_CPU=1), dtype=%s.", cpu_dtype
-        )
-        model = AutoModelForCausalLM.from_pretrained(
-            model_path,
-            torch_dtype=cpu_dtype,
-            device_map={"": "cpu"},
-            low_cpu_mem_usage=True,
-            attn_implementation="sdpa",
-            trust_remote_code=True,
-        )
-
-    model.eval()
-    dev = _model_device(model)
-    logger.info(
-        "Orchestrator LLM ready: parameter_device=%s torch.cuda.is_available()=%s "
-        "torch.version.cuda=%s (if CUDA is False, stack runs on CPU — high RAM, no GPU utilization)",
-        dev,
-        torch.cuda.is_available(),
-        getattr(torch.version, "cuda", None),
-    )
-    return tokenizer, model
-
-
-tokenizer = None
-model = None
-_llm_load_lock = threading.Lock()
-_generation_lock = threading.Lock()
-
-
-def _ensure_llm_loaded() -> None:
-    """Load the model on first use so Uvicorn can bind and pass Docker healthchecks quickly."""
-    global tokenizer, model
-    if os.environ.get("TEST_MODE") == "1":
-        return
-    if _llm_backend() == "vllm":
-        # No in-process router under vLLM — ask_llm routes to the server.
-        return
-    if getattr(settings, "llm_autoinit", 0) != 1:
-        return
-    if tokenizer is not None and model is not None:
-        return
-    with _llm_load_lock:
-        if tokenizer is not None and model is not None:
-            return
-        logger.info("Loading LLM (lazy, first request or background use)...")
-        tokenizer, model = get_llm()
-
-
-def start_llm_preload_background_thread() -> None:
-    """
-    When LLM_AUTOINIT=1, load the model in a daemon thread after HTTP is up.
-    Avoids blocking the first /tasks/new_task on a multi‑minute HF download + CPU load
-    (which also starves the single Uvicorn worker and breaks the RabbitMQ healthcheck).
-    """
-    if os.environ.get("TEST_MODE") == "1":
-        return
-    if getattr(settings, "llm_autoinit", 0) != 1:
-        return
-
-    def _worker() -> None:
-        try:
-            logger.info("Background thread: preloading orchestrator LLM...")
-            _ensure_llm_loaded()
-            logger.info("Background thread: orchestrator LLM preload finished.")
-        except Exception:
-            logger.exception(
-                "Background LLM preload failed; first ask_llm will retry loading."
-            )
-
-    threading.Thread(target=_worker, name="mas-llm-preload", daemon=True).start()
-
-
 def _llm_backend() -> str:
     """Orchestrator LLM backend (Phase 4 Lever #3): 'transformers' (in-process
-    1.5B router, default) or 'vllm' (call the external vLLM server). Under 'vllm'
-    MAS does NOT load a local model and every ask_llm goes to vLLM — fixing the
-    multi-agent aggregation latency (the CPU router was the e2e killer)."""
-    return os.getenv("LLM_BACKEND", "transformers").strip().lower()
+    1.5B router, CPU-only) or 'vllm' (call the external vLLM server, default for GPU).
+    Under 'vllm' MAS does NOT load a local model and every ask_llm goes to vLLM."""
+    return os.getenv("LLM_BACKEND", "vllm").strip().lower()
 
 
 def _vllm_base_url() -> str:
