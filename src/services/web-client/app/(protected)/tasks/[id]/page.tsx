@@ -8,6 +8,7 @@ import { DelegationChain } from '@/components/tasks/delegation-chain';
 import { CollaborationView } from '@/components/agents/collaboration-view';
 import { TaskFacts } from '@/components/tasks/task-facts';
 import { AnswerSources } from '@/components/chat/answer-sources';
+import { AnswerMarkdown } from '@/components/answer-markdown';
 import type { AnswerSource } from '@/lib/types';
 import type { TaskDetail, TaskStatus, Subtask, AgentMessage, DelegationStep } from '@/lib/tasks/types';
 import { isTaskInProgress, taskStatusByAgentId } from '@/lib/tasks/agent-activity';
@@ -256,9 +257,7 @@ export default function TaskDetailPage() {
           </p>
           {finalAnswer ? (
             <>
-              <pre className="whitespace-pre-wrap font-sans text-sm text-[var(--text)]">
-                {finalAnswer}
-              </pre>
+              <AnswerMarkdown text={finalAnswer} className="text-sm text-[var(--text)]" />
               <AnswerSources sources={taskWithExtras.sources} />
             </>
           ) : (
