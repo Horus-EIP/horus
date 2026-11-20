@@ -80,9 +80,7 @@ def test_development_licence_allows_the_agents_router(dev_client, mock_db, as_ad
     assert response.status_code == 200
 
 
-def test_production_missing_licence_still_blocks_the_agents_router(
-    make_client, mock_db, as_admin
-):
+def test_production_missing_licence_still_blocks_the_agents_router(make_client, mock_db, as_admin):
     mock_db.query.return_value.all.return_value = []
     client = make_client(agents_router, current_user=as_admin)
     client.app.state.license = LicenseCheck(state=LicenseState.MISSING)
@@ -140,9 +138,7 @@ def test_development_licence_allows_reactivation_with_many_active_users():
     engine.dispose()
 
 
-def test_license_status_reports_the_development_licence(
-    dev_client, mock_db, as_admin
-):
+def test_license_status_reports_the_development_licence(dev_client, mock_db, as_admin):
     mock_db.query.return_value.filter.return_value.count.return_value = 3
     client = dev_client(license_router, current_user=as_admin)
     with patch("licensing.routes.get_or_create_site_id", return_value="site-id"):
@@ -175,9 +171,7 @@ def test_live_status_reports_the_development_licence(dev_client):
     }
 
 
-def test_upload_is_refused_in_development_mode(
-    make_client, as_admin, monkeypatch, tmp_path
-):
+def test_upload_is_refused_in_development_mode(make_client, as_admin, monkeypatch, tmp_path):
     monkeypatch.setattr(
         "licensing.routes.settings",
         SimpleNamespace(
@@ -221,9 +215,7 @@ def test_upload_with_an_unknown_mode_is_a_configuration_error(
 def test_status_mode_is_none_when_the_setting_is_invalid(
     make_client, mock_db, as_admin, monkeypatch
 ):
-    monkeypatch.setattr(
-        "licensing.routes.settings", SimpleNamespace(license_mode="prodution")
-    )
+    monkeypatch.setattr("licensing.routes.settings", SimpleNamespace(license_mode="prodution"))
     mock_db.query.return_value.filter.return_value.count.return_value = 0
     client = make_client(license_router, current_user=as_admin)
     client.app.state.license = LicenseCheck(state=LicenseState.INVALID, reason="bad mode")
