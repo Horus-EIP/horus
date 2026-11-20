@@ -52,6 +52,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 - [x] When the embeddings server is unavailable, the knowledge store returns `503` and the agent shows a user-facing message rather than an internal exception or URL (`eefb0b0d`).
 - [x] Refused access to another user's conversation now returns the same `404` response as a missing conversation, preventing enumeration of sequential IDs (B-117; `ca7b7da`).
 - [x] The MAS log and traces no longer record the login token that the chat WebSocket takes in its URL: Uvicorn's access and handshake lines show `token=[REDACTED]`, the exported span's `http.url` does too, the request log of the correlation middleware masks its `query_params`, and other query parameters are kept (#91; `5429fd2`, `363206a`, `02e7df5`).
+- [x] The agent now starts and falls back to regex-only payment extraction when spaCy is not installed, instead of crashing during tool initialization (B-139; `ce573467`). Previously, if `_import_spacy()` returned `None` and `HORUS_SPACY` was not set to `off`, the tool would reach a point where it tried to use spacy without checking if it had been successfully imported. Now, missing spacy is detected immediately and logged as a warning; entity extraction via spaCy NER is skipped in favor of regex patterns. This matches the behaviour of the knowledge store's `ContentAnalyzer` and allows agent images and environments without spaCy to start successfully.
 
 ### Upgrading an existing install
 
