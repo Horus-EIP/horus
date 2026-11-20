@@ -48,7 +48,9 @@
     "spdx": "Apache-2.0"
   },
   "cuda-bindings 13.5.0": {
-    "copies": [],
+    "copies": [
+      "LICENSES/components/python/cuda-bindings-13.5.0.txt"
+    ],
     "from": "cuda_bindings-13.5.0-py3-none-manylinux_2_28_x86_64.whl",
     "notices": [],
     "spdx": "Apache-2.0"
@@ -60,7 +62,9 @@
     "spdx": "Apache-2.0"
   },
   "cuda-pathfinder 1.9.1": {
-    "copies": [],
+    "copies": [
+      "LICENSES/components/python/cuda-pathfinder-1.9.1.txt"
+    ],
     "from": "cuda_pathfinder-1.9.1-py3-none-manylinux_2_28_x86_64.whl",
     "notices": [],
     "spdx": "Apache-2.0"
@@ -388,9 +392,25 @@
       "notices": [],
       "spdx": "Apache-2.0"
     },
+    "cuda-bindings 13.5.0": {
+      "copies": [
+        "LICENSES/components/python/cuda-bindings-13.5.0.txt"
+      ],
+      "from": "cuda_bindings-13.5.0-py3-none-manylinux_2_28_x86_64.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
     "cuda-pathfinder 1.8.3": {
       "copies": [],
       "from": "cuda_pathfinder-1.8.3-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "cuda-pathfinder 1.9.1": {
+      "copies": [
+        "LICENSES/components/python/cuda-pathfinder-1.9.1.txt"
+      ],
+      "from": "cuda_pathfinder-1.9.1-py3-none-manylinux_2_28_x86_64.whl",
       "notices": [],
       "spdx": "Apache-2.0"
     },
@@ -1474,6 +1494,14 @@
       "notices": [],
       "spdx": "Apache-2.0 AND CNRI-Python"
     },
+    "regex 2026.11.19": {
+      "copies": [
+        "LICENSES/components/python/regex-2026.11.19.txt"
+      ],
+      "from": "regex-2026.11.19-cp311-cp311-manylinux2014_x86_64.whl",
+      "notices": [],
+      "spdx": "Apache-2.0 OR ISC"
+    },
     "requests 2.34.2": {
       "copies": [],
       "from": "requests-2.34.2-py3-none-any.whl",
@@ -1961,7 +1989,9 @@
     }
   },
   "regex 2026.11.19": {
-    "copies": [],
+    "copies": [
+      "LICENSES/components/python/regex-2026.11.19.txt"
+    ],
     "from": "regex-2026.11.19-cp311-cp311-manylinux2014_x86_64.whl",
     "notices": [],
     "spdx": "Apache-2.0 OR ISC"
