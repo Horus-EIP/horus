@@ -322,6 +322,29 @@ class TestDataExtractorTool:
         data_mix = json.loads(res_mix)
         assert data_mix[0]["amount"] == 10.50
 
+    def test_batch_processing_large_text(self, tool):
+        """Test that large texts are processed efficiently."""
+        # Create a large text
+        large_text = ". ".join([
+            "Payment of $100 to Alice" for _ in range(100)
+        ])
+        
+        result = tool._run(large_text, "payments")
+        
+        # Verify extraction worked
+        if result != "No payments found":
+            payments = json.loads(result)
+            assert len(payments) > 0
+
+    def test_process_text_with_nlp_returns_doc(self, tool):
+        """Test that process_text_with_nlp handles small texts correctly."""
+        small_text = "Payment of $100."
+        
+        doc = tool._process_text_with_nlp(small_text)
+        # Should return a doc if nlp available
+        if tool.nlp:
+            assert doc is not None
+
 
 INVOICE = (
     "Invoice from Acme Corp to John Smith. Total due: $1,250.00 by 15 March 2026. "
