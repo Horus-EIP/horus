@@ -279,6 +279,11 @@ There is **no** Metabase or PostgreSQL Exporter service in the default `docker-c
 
 #### Local license setup for development
 
+By default (`HORUS_LICENSE_MODE` unset or `development`) MAS runs with the
+built-in Development licence and nothing is gated; see
+[Licensing](eip/licensing-development.md#runtime-configuration). The steps
+below exercise the real verification with a local test key, in `test` mode.
+
 Local MAS/API tests that mount protected routers should initialize
 `app.state.license` to `LicenseState.VALID` by default. Tests specifically
 covering enforcement must explicitly use a missing or non-active state; do not
