@@ -2,7 +2,12 @@ import uuid
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from licensing.config import PRODUCTION_LICENSE_KEYS
+from licensing.config import (
+    DEFAULT_LICENSE_MODE,
+    PRODUCTION_LICENSE_KEYS,
+    resolve_license_mode,
+    trusted_license_keys,
+)
 from licensing.models import GlobalConfig
 from licensing.site import get_or_create_site_id
 from licensing.verification import LicenseState, verify_license
@@ -61,7 +66,7 @@ def test_configured_license_public_key_is_returned_as_raw_bytes():
 
 
 def test_production_has_no_unapproved_issuer_keys():
-    keys = make_settings().trusted_license_keys
+    keys = make_settings(HORUS_LICENSE_MODE="production").trusted_license_keys
     assert keys == {}
     assert keys == PRODUCTION_LICENSE_KEYS
     assert keys is not PRODUCTION_LICENSE_KEYS
@@ -82,7 +87,9 @@ def test_license_path_reads_horus_environment_alias():
 
 
 def test_production_rejects_environment_key():
-    settings = make_settings(HORUS_LICENSE_PUBKEY_HEX="ab" * 32)
+    settings = make_settings(
+        HORUS_LICENSE_PUBKEY_HEX="ab" * 32, HORUS_LICENSE_MODE="production"
+    )
     with pytest.raises(ValueError, match="only allowed"):
         _ = settings.trusted_license_keys
 
@@ -119,3 +126,45 @@ def test_unknown_mode_is_rejected():
 
 def test_default_license_path_matches_compose():
     assert make_settings().license_path == "/run/horus/license/licence.jws"
+
+
+def test_default_license_mode_is_development(monkeypatch):
+    monkeypatch.delenv("HORUS_LICENSE_MODE", raising=False)
+    assert DEFAULT_LICENSE_MODE == "development"
+    assert make_settings().license_mode == "development"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (None, "development"),
+        ("", "development"),
+        ("   ", "development"),
+        ("development", "development"),
+        ("production", "production"),
+        (" Production ", "production"),
+        ("TEST", "test"),
+    ],
+)
+def test_license_mode_parsing(value, expected):
+    assert resolve_license_mode(value) == expected
+
+
+@pytest.mark.parametrize("value", ["prodution", "dev", "open", "off", "prod"])
+def test_unknown_license_mode_never_falls_back_to_development(value):
+    with pytest.raises(ValueError, match="HORUS_LICENSE_MODE"):
+        resolve_license_mode(value)
+
+
+def test_explicit_production_mode_is_kept():
+    settings = make_settings(HORUS_LICENSE_MODE="production")
+    assert resolve_license_mode(settings.license_mode) == "production"
+
+
+def test_development_mode_trusts_no_issuer_key_by_default():
+    assert trusted_license_keys("horus-prod-v1", None, "development") == {}
+
+
+def test_trusted_keys_without_a_mode_argument_stay_production():
+    with pytest.raises(ValueError, match="only allowed"):
+        trusted_license_keys("kid", "ab" * 32)

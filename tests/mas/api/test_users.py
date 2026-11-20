@@ -206,6 +206,15 @@ class TestUserDelete:
 
 
 class TestLicenseUpload:
+    @pytest.fixture(autouse=True)
+    def production_mode(self, monkeypatch):
+        # These cases cover the real signed-licence path, which needs an
+        # explicit HORUS_LICENSE_MODE=production since development became the
+        # default. Tests that need more settings replace this namespace.
+        monkeypatch.setattr(
+            "licensing.routes.settings", SimpleNamespace(license_mode="production")
+        )
+
     def test_admin_can_read_license_status_and_site_id(
         self, make_client, as_admin, mock_db
     ):
@@ -228,6 +237,7 @@ class TestLicenseUpload:
             "license": None,
             "active_user_count": 0,
             "is_capped": False,
+            "mode": "production",
         }
 
     def test_admin_can_read_verified_license_summary(
@@ -281,6 +291,7 @@ class TestLicenseUpload:
                 "grace_days": 15,
                 "features": ["core"],
             },
+            "mode": "production",
         }
 
     def test_admin_can_install_a_valid_license(
@@ -293,6 +304,7 @@ class TestLicenseUpload:
             SimpleNamespace(
                 license_path=str(license_path),
                 trusted_license_keys=trusted_keys,
+                license_mode="production",
             ),
         )
         license_check = LicenseCheck(state=LicenseState.VALID)
@@ -333,6 +345,7 @@ class TestLicenseUpload:
         class InvalidLicenseSettings:
             def __init__(self):
                 self.license_path = str(license_path)
+                self.license_mode = "production"
 
             @property
             def trusted_license_keys(self):
@@ -366,6 +379,7 @@ class TestLicenseUpload:
             SimpleNamespace(
                 license_path=str(license_path),
                 trusted_license_keys={"test-key": b"\x00" * 32},
+                license_mode="production",
             ),
         )
 
@@ -402,6 +416,7 @@ class TestLicenseUpload:
             SimpleNamespace(
                 license_path=str(license_path),
                 trusted_license_keys={"test-key": b"\x00" * 32},
+                license_mode="production",
             ),
         )
         rollback_check = LicenseCheck(
@@ -443,6 +458,7 @@ class TestLicenseUpload:
             SimpleNamespace(
                 license_path=str(license_path),
                 trusted_license_keys={"test-key": b"\x00" * 32},
+                license_mode="production",
             ),
         )
         rollback_check = LicenseCheck(

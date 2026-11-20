@@ -8,7 +8,7 @@ Reads environment variables (optionally from ``.env``) into a typed
 from pathlib import Path
 from typing import Any
 
-from licensing.config import trusted_license_keys
+from licensing.config import DEFAULT_LICENSE_MODE, trusted_license_keys
 from pydantic import AliasChoices, Field, computed_field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -49,7 +49,10 @@ class Settings(BaseSettings):
             "LICENSE_PUBKEY_HEX",
         ),
     )
-    license_mode: str = Field(default="production", validation_alias="HORUS_LICENSE_MODE")
+    # development (default): built-in Development licence, nothing is gated.
+    # production: real signed-licence enforcement. test: signed licence checked
+    # against HORUS_LICENSE_PUBKEY_HEX. See docs/eip/licensing-development.md.
+    license_mode: str = Field(default=DEFAULT_LICENSE_MODE, validation_alias="HORUS_LICENSE_MODE")
     site_id: str | None = None
 
     # Initial Agent Account Configuration

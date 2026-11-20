@@ -8,6 +8,8 @@ from core.config import settings
 from core.logger import get_logger
 from db.database import SessionLocal
 from licensing.clock import advance_last_seen_clock, get_last_seen_clock
+from licensing.config import DEVELOPMENT_MODE, resolve_license_mode
+from licensing.development import development_license_check
 from licensing.site import get_or_create_site_id
 from licensing.verification import LicenseCheck, LicenseState, verify_license
 
@@ -15,9 +17,27 @@ logger = get_logger("licensing_lifecycle")
 LICENSE_CHECK_INTERVAL_SECONDS = 3600
 
 
+def current_license_mode() -> str:
+    """Resolve HORUS_LICENSE_MODE; raises ValueError for an unknown value."""
+    return resolve_license_mode(getattr(settings, "license_mode", None))
+
+
 def initialize_license_state() -> LicenseCheck:
-    """Load and verify the configured licence and persist its clock state."""
+    """Load and verify the configured licence and persist its clock state.
+
+    In development mode (the default) it returns the built-in development
+    licence without reading a file or the database, so nothing is gated.
+    """
     try:
+        if current_license_mode() == DEVELOPMENT_MODE:
+            logger.warning(
+                "License mode: development. The built-in Development licence is "
+                "active: licensing is NOT enforced (development / demo mode, not "
+                "for production). Set HORUS_LICENSE_MODE=production to enforce "
+                "a signed licence."
+            )
+            return development_license_check()
+
         with SessionLocal() as db:
             last_seen_clock = get_last_seen_clock(db)
             site_id = get_or_create_site_id(db)
