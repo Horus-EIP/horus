@@ -1,5 +1,9 @@
 # Mock AI mode
 
+**Get started:** [install directly in mock mode](beta-testers.md#choose-mock-mode)
+or [switch an existing installation to mock](beta-testers.md#switch-an-existing-installation-to-mock).
+Both guides have complete commands for ZIP and Git clone on each system.
+
 Mock AI mode runs Horus with no AI model at all: no language model, no embedding model, no spaCy. A small server, `llm-mock`, takes the place of the model server (llama.cpp on a CPU install, vLLM on a GPU install). It answers every model call MAS and the agent make, from the documents the knowledge store retrieved, and it computes the embeddings MAS and the knowledge store search with, from the words of each text. Monitoring is off too, unless `HORUS_MONITORING=on`. It needs no GPU, little memory and no model download.
 
 The decision and the options we did not take are in [ADR-008](adr/ADR-008-mock-ai-mode.md) (update of 09/10/2026: no model at all).

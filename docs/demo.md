@@ -2,6 +2,13 @@
 
 Everything for a 20-minute live demo: the script, copy-paste commands for the live terminal, and the post-demo action plan.
 
+> **Historical material:** this script and the 2026-04-24 action plan below
+> describe an earlier product state. They are not a current feature checklist
+> or a tested beta onboarding procedure. For the current installation and UI
+> walkthrough, use the [beta tester guide](beta-testers.md). In particular,
+> task creation and named chats now have UI flows; the historical matrix below
+> should not be read as their present status.
+
 ---
 
 ## HORUS LIVE DEMO — 20 MIN SCRIPT
