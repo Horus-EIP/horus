@@ -60,6 +60,12 @@ function onRoute(step: TourStep, pathname: string, search: string): boolean {
   return [...want].every(([k, v]) => have.get(k) === v);
 }
 
+/** Forget the running scenario and the "welcome seen" flag: the next page load shows the welcome again (Reset demo). */
+export function clearTourStorage(): void {
+  writeJson(TOUR_KEY, null);
+  writeJson(WELCOME_KEY, null);
+}
+
 /** Start a guided scenario: switch to its role, then show step 1. */
 export async function beginTour(
   tourId: string,

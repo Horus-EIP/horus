@@ -9,7 +9,7 @@ import { PERSONA_FOR_ROLE, resetDemo, switchPersona } from "@/lib/demo/engine/se
 import { withBasePath } from "@/utils/base-path";
 import type { DemoRole } from "@/lib/demo/types";
 import { TOURS } from "@/lib/demo/tours";
-import DemoTour, { beginTour, useDemoTour } from "@/components/demo/demo-tour";
+import DemoTour, { beginTour, clearTourStorage, useDemoTour } from "@/components/demo/demo-tour";
 
 const ROLES: { role: DemoRole; label: string }[] = [
   { role: "user", label: "User" },
@@ -67,6 +67,8 @@ export default function DemoBar() {
   const onReset = () => {
     if (!window.confirm("Reset the demo? Your uploads, chats and tasks in this browser are cleared.")) return;
     setTour(null);
+    // Back to the first visit: the welcome with the 3 scenarios shows after the reload.
+    clearTourStorage();
     resetDemo();
     // The dashboard always exists after a reset (a stale ?conversation= may not).
     window.location.replace(withBasePath("/dashboard/"));
