@@ -6,6 +6,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { switchPersona } from "@/lib/demo/engine/session";
 import { getDemoDataset } from "@/lib/demo/registry";
 import { TOURS, tourById, type TourStep } from "@/lib/demo/tours";
+import type { DemoDataset, DemoKnownUpload } from "@/lib/demo/types";
 
 const TOUR_KEY = "horus-demo-tour";
 const WELCOME_KEY = "horus-demo-welcome-seen";
@@ -73,9 +74,22 @@ export async function beginTour(
   setState({ tourId: chosen.id, index: 0 });
 }
 
-/** Save the dataset's "to upload" files (knownUploads) to the tester's disk, built in the browser. */
+/**
+ * The files a tester still has to upload in F12: the dataset's `knownUploads`
+ * minus the documents the demo pre-loads. `knownUploads` also lists the
+ * pre-loaded files (so a re-upload after a delete is analysed), and those
+ * must not be offered as "test files to upload".
+ */
+export function filesStillToUpload(dataset: DemoDataset): DemoKnownUpload[] {
+  const preloaded = new Set(dataset.documents.map((d) => d.title.toLowerCase()));
+  return Object.entries(dataset.knownUploads)
+    .filter(([name, file]) => file.content && !preloaded.has(name) && !preloaded.has(file.title.toLowerCase()))
+    .map(([, file]) => file);
+}
+
+/** Save the files still to upload (see `filesStillToUpload`) to the tester's disk, built in the browser. */
 export function downloadTestFiles(): void {
-  const files = Object.values(getDemoDataset().knownUploads).filter((f) => f.content);
+  const files = filesStillToUpload(getDemoDataset());
   files.forEach((file, i) => {
     window.setTimeout(() => {
       const url = URL.createObjectURL(new Blob([file.content], { type: "text/markdown" }));
