@@ -70,6 +70,17 @@ PRUNE_PATHS = (
     "src/services/agent/app/models/",
 )
 
+# Defaults the installer reads from installer/bundle-defaults.env (see
+# installer/images.py). The tester ZIP builds Horus's images from the source it
+# ships, so a tester needs no registry token; HORUS_BUILD_FROM_SOURCE=0 in the
+# environment still selects the prebuilt images.
+BUNDLE_DEFAULTS_ARCNAME = "installer/bundle-defaults.env"
+BUNDLE_DEFAULTS = (
+    "# Written by packaging/build_bundle.py. An environment variable of the\n"
+    "# same name overrides each line.\n"
+    "HORUS_BUILD_FROM_SOURCE=1\n"
+)
+
 EXECUTABLE = {".sh", ".command"}
 LF_ONLY = {".sh", ".command", ".bash", ".dockerfile"}
 LF_ONLY_NAMES = {"Dockerfile"}
@@ -185,6 +196,15 @@ def escapes(link: Path, root: Path) -> bool:
     except (OSError, ValueError):
         return True
 
+def add_text(zf: zipfile.ZipFile, arcname: str, text: str) -> int:
+    data = text.encode("utf-8")
+    info = zipfile.ZipInfo(arcname)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = (stat.S_IFREG | 0o644) << 16
+    info.date_time = (2026, 1, 1, 0, 0, 0)
+    zf.writestr(info, data)
+    return len(data)
+
 def add(zf: zipfile.ZipFile, src: Path, arcname: str, keep_mode: bool = False) -> int:
     data = line_endings(arcname, src.read_bytes())
     info = zipfile.ZipInfo(arcname)
@@ -281,7 +301,11 @@ def _fill(partial: Path, target: Path, args) -> int:
 
         section = 0
         for item in collect(REPO, "installer"):
-            section += add(zf, item, str(item.relative_to(REPO)).replace("\\", "/"))
+            arcname = str(item.relative_to(REPO)).replace("\\", "/")
+            if arcname == BUNDLE_DEFAULTS_ARCNAME:
+                continue
+            section += add(zf, item, arcname)
+        section += add_text(zf, BUNDLE_DEFAULTS_ARCNAME, BUNDLE_DEFAULTS)
         totals["installer"] = section
 
         section = 0

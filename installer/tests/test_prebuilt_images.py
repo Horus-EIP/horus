@@ -92,6 +92,39 @@ class BuildFromSourceSwitch(unittest.TestCase):
                 self.assertFalse(images.build_from_source_requested(
                     False, {images.BUILD_FROM_SOURCE_KEY: value}))
 
+    def test_a_bundle_default_turns_it_on(self):
+        defaults = {images.BUILD_FROM_SOURCE_KEY: "1"}
+        self.assertTrue(images.build_from_source_requested(False, {}, defaults))
+        self.assertTrue(images.build_from_source_requested(
+            False, {images.BUILD_FROM_SOURCE_KEY: "  "}, defaults))
+
+    def test_the_variable_overrides_the_bundle_default(self):
+        defaults = {images.BUILD_FROM_SOURCE_KEY: "1"}
+        for value in ("0", "false", "no"):
+            with self.subTest(value):
+                self.assertFalse(images.build_from_source_requested(
+                    False, {images.BUILD_FROM_SOURCE_KEY: value}, defaults))
+
+    def test_the_flag_wins_over_a_bundle_default_of_off(self):
+        self.assertTrue(images.build_from_source_requested(
+            True, {}, {images.BUILD_FROM_SOURCE_KEY: "0"}))
+
+class BundleDefaults(unittest.TestCase):
+    def test_a_clone_has_no_bundle_defaults(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(images.read_bundle_defaults(Path(tmp)), {})
+
+    def test_the_file_is_read_as_key_value_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / images.BUNDLE_DEFAULTS_FILE).write_text(
+                "# comment\n\nHORUS_BUILD_FROM_SOURCE = 1\nnot a pair\n", encoding="utf-8")
+            self.assertEqual(images.read_bundle_defaults(Path(tmp)),
+                             {"HORUS_BUILD_FROM_SOURCE": "1"})
+
+    def test_the_repository_ships_no_bundle_defaults(self):
+        installer_dir = Path(images.__file__).resolve().parent
+        self.assertFalse((installer_dir / images.BUNDLE_DEFAULTS_FILE).exists())
+
 class ImageNames(unittest.TestCase):
     def test_each_app_service_has_a_repository_under_the_registry(self):
         expected = {

@@ -21,6 +21,9 @@ BUILD_FROM_SOURCE_KEY = "HORUS_BUILD_FROM_SOURCE"
 TOKEN_KEY = "HORUS_REGISTRY_TOKEN"
 USERNAME_KEY = "HORUS_REGISTRY_USERNAME"
 TOKEN_FILE_NAME = "registry-token.txt"
+# Written into the tester ZIP by packaging/build_bundle.py, next to this file.
+# Its KEY=VALUE lines are defaults that an environment variable overrides.
+BUNDLE_DEFAULTS_FILE = "bundle-defaults.env"
 
 APP_SERVICES: tuple[str, ...] = ("mas", "agent", "knowledge_store", "web-client")
 MOCK_SERVICE = "llm-mock"
@@ -45,9 +48,31 @@ class Credentials:
     token: str
     source: str
 
-def build_from_source_requested(flag: bool, environ: Mapping[str, str] | None = None) -> bool:
+def read_bundle_defaults(installer_dir: Path) -> dict[str, str]:
+    """Defaults the release ZIP ships in installer/bundle-defaults.env; {} in a clone."""
+    try:
+        text = (installer_dir / BUNDLE_DEFAULTS_FILE).read_text(encoding="utf-8-sig")
+    except OSError:
+        return {}
+    defaults: dict[str, str] = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        defaults[key.strip()] = value.strip()
+    return defaults
+
+def build_from_source_requested(flag: bool, environ: Mapping[str, str] | None = None,
+                                 defaults: Mapping[str, str] | None = None) -> bool:
+    """The flag wins, then a non-empty HORUS_BUILD_FROM_SOURCE, then the bundle default."""
     environ = os.environ if environ is None else environ
-    return bool(flag) or environ.get(BUILD_FROM_SOURCE_KEY, "").strip().lower() in TRUE_WORDS
+    if flag:
+        return True
+    value = environ.get(BUILD_FROM_SOURCE_KEY, "").strip()
+    if not value:
+        value = (defaults or {}).get(BUILD_FROM_SOURCE_KEY, "").strip()
+    return value.lower() in TRUE_WORDS
 
 def registry_to_use(requested: str | None, environ: Mapping[str, str],
                     configured: str | None) -> str:

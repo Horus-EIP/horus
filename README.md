@@ -28,9 +28,11 @@ What Horus is not:
 [Choose settings](docs/beta-testers.md#5-choose-your-settings) ·
 [Get help](docs/beta-testers.md#troubleshooting)
 
-An active license is needed for chat and tasks. Confirm with the Horus team
-that your build is ready for licensing before installing; see
-[license help](docs/beta-testers.md#license-and-configuration).
+No licence file is needed: 0.1.2 runs with the built-in **Development
+licence** by default (Admin → License shows "Development / demo mode, not for
+production") and nothing is locked. Real enforcement is the explicit
+`HORUS_LICENSE_MODE=production` setting; see
+[Licensing](docs/eip/licensing-development.md#runtime-configuration).
 
 ## Requirements
 
@@ -77,7 +79,7 @@ and `src/`). In a terminal, open that folder before running its commands.
 |---|---|---|
 | Start the installer | `START-HERE-Windows.bat`, `START-HERE-macOS.command` or `START-HERE-Linux.sh` in the extracted folder | [`installer/horus_install.py`](installer/horus_install.py), run from the repository root using the commands below |
 | Beta guide | `docs/beta-testers.md` | [`docs/beta-testers.md`](docs/beta-testers.md) |
-| Registry credentials | Create `registry-token.txt` in the extracted folder, next to the START-HERE files | Create `registry-token.txt` in the repository root **only if using prebuilt images**; a source build does not need it |
+| Registry credentials | None: the ZIP builds Horus's containers from source by default | Create `registry-token.txt` in the repository root **only if using prebuilt images**; a source build does not need it |
 | Configuration example | `horus/src/infra/.env.example` | [`src/infra/.env.example`](src/infra/.env.example) |
 | Active configuration | `horus/src/infra/.env` | `src/infra/.env` |
 | Example documents | `horus/demo_assets/` | [`demo_assets/`](demo_assets/) |
@@ -93,18 +95,17 @@ credentials. For configuration changes, see
 
 ### Testers: the beta bundle
 
-You need the Horus-Beta ZIP and the access token we sent you. For the complete
-step-by-step path, including your first question, see the
+You need the Horus-Beta ZIP; no access token and no licence file. For the
+complete step-by-step path, including your first question, see the
 [beta tester guide](docs/beta-testers.md), also included in the ZIP.
 
 1. Extract the whole ZIP into a folder.
-2. Save the token in that folder as `registry-token.txt`, on one line: `USERNAME:TOKEN`.
-3. Run the START-HERE file for your system:
+2. Run the START-HERE file for your system:
    - Windows: double-click `START-HERE-Windows.bat`
    - macOS: right-click `START-HERE-macOS.command` and choose Open
    - Linux: `bash START-HERE-Linux.sh`
 
-The START-HERE files run `installer/horus_install.py`. It checks Docker, Compose, the disk, the network and the ports, picks a profile for your hardware, asks which folder Horus may read (read-only), downloads the prebuilt images and the model, and starts everything. Mounting a folder does not automatically add its documents; upload them in Knowledge-Store to get started. It does not build anything. Local access needs no certificate; configure a trusted TLS certificate first only if you want LAN access (see [Getting started](docs/getting-started.md#local-and-lan-access)). When it finishes, open http://localhost:3000 and sign in with the user name and password it prints.
+The START-HERE files run `installer/horus_install.py`. It checks Docker, Compose, the disk, the network and the ports, picks a profile for your hardware, asks which folder Horus may read (read-only), builds Horus's images from the source in the ZIP (the ZIP's default, `HORUS_BUILD_FROM_SOURCE=1`; set it to `0` to download the prebuilt images instead, which needs a registry token), downloads the model, and starts everything. Mounting a folder does not automatically add its documents; upload them in Knowledge-Store to get started. Local access needs no certificate; configure a trusted TLS certificate first only if you want LAN access (see [Getting started](docs/getting-started.md#local-and-lan-access)). When it finishes, open http://localhost:3000 and sign in with the user name and password it prints.
 
 - To stop, restart, or remove Horus, use the [complete commands for your system](docs/beta-testers.md#start-stop-switch-mode-or-uninstall). Uninstalling deletes the documents added to Horus.
 - If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the same folder.
@@ -120,17 +121,17 @@ What you need, from the same ZIP:
 
 - Docker Desktop installed and running, with Docker Compose 2.33.0 or newer (`docker compose version`), able to use **3.0 GiB** of memory or more.
 - Python 3.11 or newer, only to run the installer.
-- **12 GiB** of free disk (23 GiB with `--build-from-source`), instead of 150 GB.
-- The access token, saved as `registry-token.txt` in the extracted folder (one line, `USERNAME:TOKEN`). A mock install still downloads Horus's prebuilt images, `llm-mock` among them, so it needs the token.
+- About **23 GiB** of free disk (the ZIP builds the images; 12 GiB with prebuilt images), instead of 150 GB. The first run takes about 10 minutes.
+- No access token and no licence file: the ZIP builds Horus's images, `llm-mock` among them, from its source, and the built-in Development licence is active.
 
 Steps:
 
-1. Extract the whole ZIP into a folder and save `registry-token.txt` in it, as above.
+1. Extract the whole ZIP into a folder.
 2. Run your START-HERE file with `--profile mock`, from a terminal, because a double-click cannot pass an option:
    - Windows (Command Prompt, in the folder): `START-HERE-Windows.bat --profile mock`
    - Linux: `bash START-HERE-Linux.sh --profile mock`
    - macOS (Terminal, in the folder): `bash START-HERE-macOS.command --profile mock`
-3. The installer prints `profile: mock`, a **MOCK AI MODE** warning, and then downloads the images and starts Horus. No model is downloaded.
+3. The installer prints `profile: mock`, a **MOCK AI MODE** warning, and then builds the images and starts Horus. No model is downloaded.
 4. When it finishes, open http://localhost:3000 and sign in with the user name and password it prints. The web client shows a banner, and each answer a **Simulated** badge.
 
 From a clone, run `py -3 installer/horus_install.py --build-from-source --profile mock` on Windows, or `python3 installer/horus_install.py --build-from-source --profile mock` on macOS/Linux, from the repository root.
@@ -211,10 +212,11 @@ the command for your system:
 | Git clone | macOS / Linux | `python3 installer/horus_install.py --build-from-source --profile mock` | `python3 installer/horus_install.py --ai mock` |
 
 For the first install, follow the prompts and the
-[beta guide](docs/beta-testers.md#choose-mock-mode). The ZIP needs the registry
-credentials in `registry-token.txt`; a source build does not. Mock requires
-3.0 GiB memory for Docker and 12 GiB free disk for prebuilt images, or 23 GiB
-for a source build. An active license is still required for core features.
+[beta guide](docs/beta-testers.md#choose-mock-mode). Neither the ZIP nor a
+clone needs registry credentials: both build from source. Mock requires
+3.0 GiB memory for Docker and about 23 GiB free disk for a source build (12 GiB
+with prebuilt images). No licence is needed: the built-in Development licence
+is active.
 
 When switching an existing installation, wait for the command to finish and
 answer any confirmation prompt. Horus updates stored documents for search, but

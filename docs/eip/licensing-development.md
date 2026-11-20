@@ -17,6 +17,7 @@ transitions and feature access, see [the licensing rules](./licensing-rules.md).
 | Core feature access, active-user cap, and reactivation enforcement | `src/services/mas/licensing/access.py` |
 | User active status and migration | `src/services/mas/db/models/users.py`, `src/services/mas/db/alembic/versions/a13c9e4b6d02_add_user_active_status.py` |
 | Startup license initialization | `src/services/mas/licensing/lifecycle.py`, invoked by `src/services/mas/core/app.py` |
+| Built-in development licence (default mode) | `src/services/mas/licensing/development.py` |
 | Local-only test licence generator | `scripts/generate_test_license.py` |
 | Offline production issuer | `scripts/issue_license.py`; operator procedure: [Production licence issuer operations](./licensing-issuer-operations.md) |
 
@@ -29,14 +30,38 @@ the licensing package.
 
 ## Runtime configuration
 
+### The one switch: `HORUS_LICENSE_MODE`
+
+| Value | Behaviour |
+|---|---|
+| `development` (**default** when the variable is unset or empty) | MAS loads the built-in **Development licence** and reads no licence file. `/license/status` reports state `valid`, name `Development licence`, tier `dev`, licence type `development`, no user cap, valid until `9999-12-31`, and `mode: "development"`. Chat, tasks, agents, registration and user reactivation are never gated. Admin → License shows a "Development / demo mode, not for production" badge and no upload; `POST /license/upload` answers `409`. At startup (and at each hourly re-check) MAS logs a warning that the Development licence is active and that `HORUS_LICENSE_MODE=production` enforces a signed licence. |
+| `production` | The real enforcement, unchanged: the signed `.jws` at `HORUS_LICENSE_PATH` is verified against `PRODUCTION_LICENSE_KEYS` and this installation's `site_id`; missing, invalid, not-yet-valid, restricted or clock-rollback states return `403` on the chat, task and agent routes and block registration and reactivation, and the user cap applies. `PRODUCTION_LICENSE_KEYS` is currently empty, so a production install is fully gated until an approved key is added. |
+| `test` | Same enforcement as `production`, but `HORUS_LICENSE_PUBKEY_HEX` adds a local test key (used by CI's end-to-end job and by [the local test licence](#generate-and-install-a-local-test-licence)). |
+
+Any other value (for example a typo such as `prodution`) is a configuration
+error: MAS fails closed with an `invalid` licence state and never falls back to
+the Development licence. The value is case-insensitive and trimmed.
+
+The Development licence exists so the 0.1.x builds (team, testers, jury; mock,
+CPU and GPU profiles) never need a licence file. It is **not** for production:
+set `HORUS_LICENSE_MODE=production` for any customer deployment.
+
+**Docker Compose note.** The Python default only applies when MAS receives no
+value. On `main` at the time of this change, `src/infra/docker-compose.yml`
+passes `HORUS_LICENSE_MODE=${HORUS_LICENSE_MODE:-production}` and
+`src/infra/.env.example` (copied to `.env` by the installer) sets
+`HORUS_LICENSE_MODE=production`, so Compose stacks keep enforcing until those
+two defaults change to `development`. An existing installation keeps the value
+already written in its `.env`.
+
 MAS reads these values from its environment:
 
 | Variable | Purpose |
 |---|---|
 | `HORUS_LICENSE_PATH` | Filesystem path to the compact JWS license. Compose mounts the configured license directory into the MAS container. |
-| `HORUS_LICENSE_MODE` | Defaults to `production`; `development` or `test` explicitly enables a local test key. Never use those modes for a production deployment. |
+| `HORUS_LICENSE_MODE` | `development` (default), `production` or `test`; see the table above. Never use `development` or `test` for a production deployment. |
 | `HORUS_LICENSE_KID` | Test key identifier; it must exactly match the JWS protected-header `kid`. |
-| `HORUS_LICENSE_PUBKEY_HEX` | Test-only raw Ed25519 public key as exactly 64 hexadecimal characters (32 decoded bytes). Rejected in production. |
+| `HORUS_LICENSE_PUBKEY_HEX` | Test-only raw Ed25519 public key as exactly 64 hexadecimal characters (32 decoded bytes). Used in `test` mode; rejected in production. |
 
 The signing private key is not a MAS setting. Never commit it, put it in
 `.env`, a container, or the customer installation. Production trusts only
@@ -79,6 +104,7 @@ application. It returns:
 | `license` | `null` when verified claims are unavailable; otherwise a summary of signed claims. |
 | `active_user_count` | Number of accounts with `is_active = true`. |
 | `is_capped` | Whether a valid, warning, or grace license has reached its active-user cap. |
+| `mode` | The configured `HORUS_LICENSE_MODE` (`development`, `production` or `test`); `development` whenever the built-in Development licence is loaded, `null` if the setting is invalid. `GET /license/live-status` reports it too. |
 
 When present, `license` includes the license ID and type, customer ID and
 name, authorized site IDs, tier, user cap, issue and validity dates, grace
@@ -119,7 +145,7 @@ The license API is documented in Swagger/OpenAPI under the **License** tag:
 | Operation | Purpose | Documented error responses |
 |---|---|---|
 | `GET /license/status` | Site ID, evaluated state/reason, and optional verified claims | `401` unauthenticated, `403` insufficient permission, `503` license state not initialized |
-| `POST /license/upload` | Multipart upload of the signed JWS (form field `file`, max 16 KiB) | `400` invalid license or failed recovery check, `401` unauthenticated, `403` insufficient permission, `413` file too large, `422` invalid/missing multipart file, `500` invalid key configuration or install failure, `503` no trusted key configured |
+| `POST /license/upload` | Multipart upload of the signed JWS (form field `file`, max 16 KiB) | `400` invalid license or failed recovery check, `401` unauthenticated, `403` insufficient permission, `409` development mode (licence files are not used), `413` file too large, `422` invalid/missing multipart file, `500` invalid key configuration or install failure, `503` no trusted key configured |
 | `GET /license/live-status` | Lightweight state, warning threshold, tier, and feature values for UI warnings | Returns `200`; if in-memory state is not initialized it reports `missing` |
 
 Swagger includes example status payloads both with and without verified claims,
