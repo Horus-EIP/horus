@@ -41,9 +41,21 @@
       "spdx": "OLDAP-2.8"
     }
   },
+  "cuda-bindings 13.4.3": {
+    "copies": [],
+    "from": "cuda-bindings-13.4.3.whl",
+    "notices": [],
+    "spdx": "Apache-2.0"
+  },
   "cuda-bindings 13.5.0": {
     "copies": [],
     "from": "cuda_bindings-13.5.0-py3-none-manylinux_2_28_x86_64.whl",
+    "notices": [],
+    "spdx": "Apache-2.0"
+  },
+  "cuda-pathfinder 1.8.3": {
+    "copies": [],
+    "from": "cuda-pathfinder-1.8.3.whl",
     "notices": [],
     "spdx": "Apache-2.0"
   },
@@ -53,12 +65,108 @@
     "notices": [],
     "spdx": "Apache-2.0"
   },
+  "cuda-toolkit 13.0.3.0": {
+    "copies": [],
+    "from": "cuda-toolkit-13.0.3.0.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-CUDA-Toolkit-EULA"
+  },
   "how": "Licence and NOTICE files read from each component's own distribution: the wheel on PyPI (only the needed members, by HTTP range requests) or its sdist when the wheel has none, node_modules or the npm tarball named in package-lock.json for the web client, the cargo registry for the desktop app. When a component whose licence carries a copyright line ships no licence file, the licence file of its repository is used, and the file says so. Native component licence files are fetched from the versioned source URLs in components.yaml. Licence texts from the SPDX licence list v3.29.0.",
+  "nvidia-cublas 13.1.1.3": {
+    "copies": [],
+    "from": "nvidia-cublas-13.1.1.3.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cuda-cupti 13.0.85": {
+    "copies": [],
+    "from": "nvidia-cuda-cupti-13.0.85.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cuda-nvrtc 13.0.88": {
+    "copies": [],
+    "from": "nvidia-cuda-nvrtc-13.0.88.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cuda-runtime 13.0.96": {
+    "copies": [],
+    "from": "nvidia-cuda-runtime-13.0.96.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-CUDA-Toolkit-EULA"
+  },
+  "nvidia-cudnn-cu13 9.24.0.43": {
+    "copies": [],
+    "from": "nvidia-cudnn-cu13-9.24.0.43.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-cuDNN-SLA"
+  },
+  "nvidia-cufft 12.0.0.61": {
+    "copies": [],
+    "from": "nvidia-cufft-12.0.0.61.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cufile 1.15.1.6": {
+    "copies": [],
+    "from": "nvidia-cufile-1.15.1.6.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-curand 10.4.0.35": {
+    "copies": [],
+    "from": "nvidia-curand-10.4.0.35.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cusolver 12.0.4.66": {
+    "copies": [],
+    "from": "nvidia-cusolver-12.0.4.66.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cusparse 12.6.3.3": {
+    "copies": [],
+    "from": "nvidia-cusparse-12.6.3.3.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cusparselt-cu13 0.8.1": {
+    "copies": [],
+    "from": "nvidia-cusparselt-cu13-0.8.1.whl",
+    "notices": [],
+    "spdx": "NVIDIA Proprietary Software"
+  },
+  "nvidia-nccl-cu13 2.30.7": {
+    "copies": [],
+    "from": "nvidia-nccl-cu13-2.30.7.whl",
+    "notices": [],
+    "spdx": "Apache-2.0 AND BSD-3-Clause"
+  },
+  "nvidia-nvjitlink 13.4.92": {
+    "copies": [],
+    "from": "nvidia-nvjitlink-13.4.92.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
   "nvidia-nvjitlink 13.5.37": {
     "copies": [],
     "from": "nvidia_nvjitlink-13.5.37-py3-none-manylinux_2_28_x86_64.whl",
     "notices": [],
     "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-nvshmem-cu13 3.4.5": {
+    "copies": [],
+    "from": "nvidia-nvshmem-cu13-3.4.5.whl",
+    "notices": [],
+    "spdx": "LicenseRef-NVIDIA-NVSHMEM-SLA"
+  },
+  "nvidia-nvtx 13.0.85": {
+    "copies": [],
+    "from": "nvidia-nvtx-13.0.85.whl",
+    "notices": [],
+    "spdx": "Apache 2.0"
   },
   "python": {
     "accelerate 1.15.0": {
@@ -901,6 +1009,14 @@
         "LICENSES/components/python/nvidia-nvjitlink-13.4.92.txt"
       ],
       "from": "nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+      "notices": [],
+      "spdx": "LicenseRef-NVIDIA-Proprietary"
+    },
+    "nvidia-nvjitlink 13.5.37": {
+      "copies": [
+        "LICENSES/components/python/nvidia-nvjitlink-13.5.37.txt"
+      ],
+      "from": "nvidia_nvjitlink-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
       "notices": [],
       "spdx": "LicenseRef-NVIDIA-Proprietary"
     },
@@ -1849,6 +1965,12 @@
     "from": "regex-2026.11.19-cp311-cp311-manylinux2014_x86_64.whl",
     "notices": [],
     "spdx": "Apache-2.0 OR ISC"
+  },
+  "regex 2026.9.29": {
+    "copies": [],
+    "from": "regex-2026.9.29.whl",
+    "notices": [],
+    "spdx": "Apache-2.0 AND CNRI-Python"
   },
   "rust": {
     "adler2 2.0.1": {
