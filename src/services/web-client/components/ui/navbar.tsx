@@ -40,6 +40,8 @@ export default function Navbar({ onToggleSidebar, sidebarOpen }: NavbarProps) {
                 type="button"
                 onClick={onToggleSidebar}
                 aria-pressed={sidebarOpen}
+                aria-label="Toggle sidebar"
+                title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
                 className="rounded-lg p-1.5 hover:bg-white/10 text-[var(--text)]"
             >
             <IconLayoutSidebar size={20} className="text-[var(--text)] my-auto rotate-y-180" stroke={1.25} />
