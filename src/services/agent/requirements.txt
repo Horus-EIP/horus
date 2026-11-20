@@ -12,8 +12,9 @@ langchain
 langchain-core
 bcrypt==5.0.0
 spacy
+torch>=2.4.0
 python-multipart
 pydantic
 redis>=4.2
 
-en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+en_core_web_trf @ https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl

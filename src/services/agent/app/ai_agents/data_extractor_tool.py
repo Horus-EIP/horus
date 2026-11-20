@@ -79,28 +79,12 @@ class DataExtractorTool(BaseTool):
             try:
                 if not spacy:
                     raise ImportError("Spacy missing")
-                prefer_sm = os.getenv("AGENT_SPACY_PREFER_SM", "").strip().lower() in (
-                    "1",
-                    "true",
-                    "yes",
-                )
-                if prefer_sm:
-                    logger.info("AGENT_SPACY_PREFER_SM: loading en_core_web_sm (lighter).")
-                    _nlp_model = spacy.load("en_core_web_sm")
-                else:
-                    logger.info("Loading spacy model en_core_web_trf...")
-                    _nlp_model = spacy.load("en_core_web_trf")
-                    logger.info("Spacy model loaded successfully")
-            except (OSError, ImportError):
-                logger.warning("Spacy 'en_core_web_trf' not found. Trying 'en_core_web_sm'.")
-                try:
-                    _nlp_model = spacy.load("en_core_web_sm")
-                except (OSError, ImportError):
-                     logger.warning("No Spacy model found. Using dummy.")
-                     from unittest.mock import MagicMock
-                     mock = MagicMock()
-                     mock.ents = []
-                     _nlp_model = lambda text: mock
+                logger.info("Loading spacy model en_core_web_trf...")
+                _nlp_model = spacy.load("en_core_web_trf")
+                logger.info("Spacy model en_core_web_trf loaded successfully")
+            except (OSError, ImportError) as e:
+                logger.error("Failed to load en_core_web_trf: %s", e)
+                raise
 
         self.nlp = _nlp_model
 

@@ -118,7 +118,7 @@ DOC_TYPE_KEYWORDS = {
 }
 
 CONFIDENCE_THRESHOLD = 0.6
-SPACY_MODELS = ("en_core_web_trf", "en_core_web_sm")
+SPACY_MODELS = ("en_core_web_trf",)
 SPACY_ENV = "HORUS_SPACY"
 OFF_VALUES = frozenset({"0", "false", "no", "off"})
 
