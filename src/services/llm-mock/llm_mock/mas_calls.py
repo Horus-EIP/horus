@@ -15,8 +15,8 @@ SMALL_TALK = re.compile(
 )
 CONVERSATIONAL_GREETING = re.compile(
     r"(?:hi|hello|hey|hiya|good (?:morning|afternoon|evening|day|night))"
-    r"(?: (?:there|horus|everyone|all|to you|how(?:'s| is) it going))*"
-    r"(?: what can you do)?[.!?]*",
+    r"(?: (?:there|horus|everyone|all|how(?:'s| is) it going))*"
+    r"[.!?]*",
     re.IGNORECASE,
 )
 COMPARISON_WORDS = frozenset(
