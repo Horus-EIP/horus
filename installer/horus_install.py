@@ -2772,9 +2772,8 @@ def _dispatch(log: Log, args) -> int:
     checking_backup_env_attendance(log, infra, non_interactive=args.non_interactive)
 
     env = profiles.env_for(name, probe)
-    env[COMPOSE_FILE_KEY] = with_wanted_monitoring(
-        log, infra, env[COMPOSE_FILE_KEY], separator_of(env[COMPOSE_FILE_KEY])
-    )
+    compose_sep = separator_of(env[COMPOSE_FILE_KEY])
+    env[COMPOSE_FILE_KEY] = with_wanted_monitoring(log, infra, env[COMPOSE_FILE_KEY], compose_sep)
     if monitoring_setting(infra):
         env[profiles.MONITORING_KEY] = monitoring_setting(infra)
     model_plan = plan_model(log, repo, name, args.models_dir)
@@ -2793,9 +2792,9 @@ def _dispatch(log: Log, args) -> int:
     log.ok(f"wrote {PROFILE_JSON.name}")
 
     log.step("Writing configuration")
-    left_behind = model_servers_left_behind(infra, env[COMPOSE_FILE_KEY]) + monitoring_left_behind(
-        infra, env[COMPOSE_FILE_KEY]
-    )
+    old_model_servers = model_servers_left_behind(infra, env[COMPOSE_FILE_KEY])
+    old_monitoring = monitoring_left_behind(infra, env[COMPOSE_FILE_KEY])
+    left_behind = old_model_servers + old_monitoring
     if left_behind:
         stop_services(log, infra, left_behind)
     apply_env(log, infra, env, reset=args.reset_env)
