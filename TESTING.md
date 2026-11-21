@@ -47,7 +47,7 @@ These need their own, stricter tests.
 | 2.5 | **CI wiring** | Version numbers, CPU build wiring, release images, repository wiring, third-party notices | `tests/ci/` | `unittest` | CI (`ci.yml` jobs `versions`, `licences` and `cpu-build-wiring`; `images.yml`) |
 | 2.6 | **Evaluation set checks** | The 100-question set itself, the eval runner's scoring and reports, the benchmark tooling | `tests/eval/` | pytest, hermetic | `eval-testset.yml`, when `demo_assets/`, `tests/eval/`, `scripts/eval/`, `scripts/benchmarks/` or the two reused `scripts/perf/` scripts change |
 | 2.7 | **Grounding evaluation** | Answers are correct, cite the right document, and out-of-corpus questions are refused | `tests/eval/testset.yaml` + `scripts/eval/run-eval.py` | Runner against a live stack; results in `benchmarks/` | By hand, before each release (section 6) |
-| 2.8 | **Integration checks** | Two or more real services together (MAS, RabbitMQ, Postgres, agent, knowledge store) | `scripts/integration-checks/` (20 files) | pytest or python, against a live stack | By hand. Not in CI (section 7) |
+| 2.8 | **Integration checks** | Two or more real services together (MAS, RabbitMQ, Postgres, agent, knowledge store) | `scripts/integration-checks/` | pytest (`requires_stack` for the live ones) | By hand. Not in CI (section 7) |
 | 2.9 | **MAS client scripts** | Manual calls to a running MAS on `localhost:8000` | `tests/mas/client_tests/` | python | By hand. pytest does not collect them (file names start with `client_`) |
 | 2.10 | **End-to-end smoke** | Knowledge store health, unauthenticated call refused, admin login, token accepted, a worker agent registers, the demo document is ingested, a question about it, the answer is grounded, a negative control question | `installer/smoke.py` (9 steps) | Run by the installer, or `python installer/smoke.py` on a running stack | End of every install (unless `--skip-smoke`); every release candidate on a clean CPU machine and on a GPU machine; every push and pull request with no model at all (`ci.yml` job `e2e-mock`, [mock AI mode](docs/mock-ai.md)) |
 | 2.11 | **Acceptance (manual)** | Real users following written scenarios | `docs/eip_pool_tek5/Horus_ATP_v7.xlsx` in the team's private repository (37 scenarios, F1 to F37) | Testers and the results sheet | Before each beta or MINOR release |
@@ -285,22 +285,17 @@ python scripts/eval/run-eval.py --mode retrieval --label eval-cpu16-retrieval   
 
 ## 7. Integration checks
 
-`scripts/integration-checks/` holds 20 files that were moved out of `tests/`. CI does not run them. Their state on 07/10/2026:
+`scripts/integration-checks/` holds the checks that go beyond one service. CI does not run them; run them by hand before a merge that touches several services, and before a release. How to start a stack for them, their settings and what to do when they fail: [scripts/integration-checks/README.md](scripts/integration-checks/README.md).
 
-- **They are written for a live stack.** Start it first (`docker compose up -d` in `src/infra/`).
-- **`pytest scripts/integration-checks/` collects nothing.** The file names (`mas-integration.py`, ...) do not match pytest's `test_*.py` pattern, and the folder has no `pytest.ini`. Its `README.md` still says that command runs them all.
-- **Name each file, with its service on `PYTHONPATH`:**
+```bash
+python3 -m pytest scripts/integration-checks/ -v                          # needs the live stack (mock AI mode is enough)
+python3 -m pytest scripts/integration-checks/ -v -m "not requires_stack"  # the hermetic ones only
+```
 
-  ```bash
-  PYTHONPATH=src/services/mas pytest scripts/integration-checks/mas-agents-persistence.py -v
-  PYTHONPATH=src/services/agent/app pytest scripts/integration-checks/agent-delegation-integration.py -v
-  ```
-
-- Ten files can also run with `python <file>` (they have a main block). `ks-upload-script.py` and `mas-task-workflow.py` hold no pytest test at all.
-- **`agent-delegation-integration.py`:** 8 of its 12 tests fail against the current ReAct loop.
-- **`mas-agents-persistence.py`** needs Postgres and RabbitMQ: it uses the MAS database engine, and `create_agent` declares a RabbitMQ queue.
-
-The plan is to turn the critical ones into tests under `tests/<service>/` marked `requires_stack`.
+- The folder has its own `pytest.ini` and `conftest.py`: files follow the `test_<service>_*.py` naming convention, and the conftest configures the appropriate service import path (MAS and the agent both have a top-level `core` package). No manual `PYTHONPATH` configuration is required.
+- The **live** checks are marked `requires_stack`. When MAS or the knowledge store does not answer, each fails with the reason; none is skipped. They write to the stack, so they also refuse a target that is not on this machine or not in mock AI mode, and the Postgres check writes only to the database holding the probed MAS's site ID.
+- The **hermetic** ones run MAS or agent code in-process, mocked, as the suites under `tests/` do.
+- Passed on 18/11/2026 against a mock-AI stack: 200 passed, 2 skipped (two decomposition tests that need torch and a GPU).
 
 ---
 

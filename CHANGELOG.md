@@ -43,6 +43,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 
 ### Fixed
 
+- [x] `pytest scripts/integration-checks/` runs again (B-115): the checks are named `test_<service>_*.py`, the folder has its own `pytest.ini` and a `conftest.py` that puts one service on `sys.path` at a time and fails every live check (`requires_stack`) with the reason when the stack does not answer. The eight delegation tests follow the B-99 ReAct loop (`decision_agent.reason`), the live checks assert instead of printing and follow a task to its worker agent, and the placeholder criteria that asserted constants are checked against the live knowledge store. 200 passed and 2 skipped (GPU only) against a mock-AI stack.
 - [x] Refused access to another user's conversation now returns the same `404` response as a missing conversation, preventing enumeration of sequential IDs (B-117; `ca7b7da`).
 - [x] The MAS log and traces no longer record the login token that the chat WebSocket takes in its URL: Uvicorn's access and handshake lines show `token=[REDACTED]`, the exported span's `http.url` does too, the request log of the correlation middleware masks its `query_params`, and other query parameters are kept (#91; `5429fd2`, `363206a`, `02e7df5`).
 
