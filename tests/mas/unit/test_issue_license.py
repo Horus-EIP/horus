@@ -75,10 +75,8 @@ def test_rotation_keeps_old_key_until_retired():
 
     assert verify_license(old_token, overlap, SITE_ID, now=NOW).state is LicenseState.VALID
     assert verify_license(new_token, overlap, SITE_ID, now=NOW).state is LicenseState.VALID
-    assert (
-        verify_license(old_token, {new_id: overlap[new_id]}, SITE_ID, now=NOW).state
+    assert verify_license(old_token, {new_id: overlap[new_id]}, SITE_ID, now=NOW).state \
         is LicenseState.INVALID
-    )
 
 
 def test_issuer_requires_encrypted_owner_only_key_file(tmp_path):
@@ -118,27 +116,18 @@ def test_issuer_cli_writes_new_verified_license_outside_repository(tmp_path, mon
         "licensing.config.PRODUCTION_LICENSE_KEYS",
         {KEY_ID: public_key_bytes(key)},
     )
-    result = issue_license.main(
-        [
-            "--claims",
-            str(claims_path),
-            "--key",
-            str(key_path),
-            "--kid",
-            KEY_ID,
-            "--out",
-            str(output_path),
-        ]
-    )
+    result = issue_license.main([
+        "--claims", str(claims_path),
+        "--key", str(key_path),
+        "--kid", KEY_ID,
+        "--out", str(output_path),
+    ])
 
     assert result == 0
     assert output_path.stat().st_mode & 0o777 == 0o600
-    assert (
-        verify_license(
-            output_path.read_text(encoding="ascii").strip(),
-            {KEY_ID: public_key_bytes(key)},
-            SITE_ID,
-            now=NOW,
-        ).state
-        is LicenseState.VALID
-    )
+    assert verify_license(
+        output_path.read_text(encoding="ascii").strip(),
+        {KEY_ID: public_key_bytes(key)},
+        SITE_ID,
+        now=NOW,
+    ).state is LicenseState.VALID

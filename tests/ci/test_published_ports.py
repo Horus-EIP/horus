@@ -16,18 +16,8 @@ BROWSER_FACING = "gateway"
 LOCAL_WEB_MAPPING = "127.0.0.1:3000:80"
 LAN_WEB_MAPPING = "${HORUS_WEB_BIND:-127.0.0.1}:3443:443"
 DEV_TOOLS = ("pgadmin",)
-PUBLISHING_SERVICES = {
-    "gateway",
-    "rabbitmq",
-    "mas",
-    "agent",
-    "vllm",
-    "knowledge_store",
-    "postgres",
-    "redis",
-    "pgadmin",
-    "tempo",
-}
+PUBLISHING_SERVICES = {"gateway", "rabbitmq", "mas", "agent", "vllm", "knowledge_store",
+                       "postgres", "redis", "pgadmin", "tempo"}
 
 sys.path.insert(0, str(REPO / "installer"))
 import preflight  # noqa: E402
@@ -80,7 +70,7 @@ class PublishedPorts(unittest.TestCase):
         self.assertIn("listen 443 ssl;", tls_template)
         self.assertIn("ssl_certificate /etc/nginx/certs/horus.crt;", tls_template)
         self.assertIn("ssl_certificate_key /etc/nginx/certs/horus.key;", tls_template)
-        self.assertIn("HORUS_LAN_TLS", startup)
+        self.assertIn('HORUS_LAN_TLS', startup)
         self.assertIn('rm -f "$https_conf"', startup)
         self.assertIn("auth_request /_horus_auth;", local_template)
         self.assertIn("auth_request /_horus_auth;", tls_template)
@@ -94,7 +84,9 @@ class PublishedPorts(unittest.TestCase):
         for service, mappings in self.base.items():
             for mapping in mappings:
                 with self.subTest(f"{service} {mapping}"):
-                    self.assertTrue(mapping.startswith(LOOPBACK) or mapping == LAN_WEB_MAPPING)
+                    self.assertTrue(
+                        mapping.startswith(LOOPBACK) or mapping == LAN_WEB_MAPPING
+                    )
 
     def test_the_template_keeps_the_web_client_on_this_machine(self):
         self.assertEqual(smoke.read_env(INFRA / ".env.example")["HORUS_WEB_BIND"], "127.0.0.1")
@@ -109,12 +101,9 @@ class PublishedPorts(unittest.TestCase):
         self.assertEqual(published_ports(MONITORING_OFF_OVERLAY), {})
 
     def test_the_installer_checks_every_port_the_stack_publishes(self):
-        published = {
-            default_host_port(mapping)
-            for service, mappings in self.base.items()
-            if service not in DEV_TOOLS
-            for mapping in mappings
-        }
+        published = {default_host_port(mapping)
+                     for service, mappings in self.base.items() if service not in DEV_TOOLS
+                     for mapping in mappings}
         self.assertEqual(published, {port for port, _service, _key in preflight.PORTS})
 
 

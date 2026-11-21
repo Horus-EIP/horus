@@ -11,7 +11,9 @@ def hash_credential(value: str) -> str:
 def verify_credential(value: str, stored_hash: str | bytes) -> bool:
     """Verify a bcrypt hash without changing the stored credential."""
     try:
-        hashed = stored_hash.encode("ascii") if isinstance(stored_hash, str) else stored_hash
+        hashed = (
+            stored_hash.encode("ascii") if isinstance(stored_hash, str) else stored_hash
+        )
         return checkpw(value.encode("utf-8")[:72], hashed)
     except (TypeError, UnicodeEncodeError, ValueError):
         return False

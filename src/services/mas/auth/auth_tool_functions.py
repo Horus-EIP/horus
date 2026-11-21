@@ -45,8 +45,12 @@ def authenticate_user(username: str, password: str, db, ip_address: str | None =
         try:
             all_users = db.query(Users).all()
             user_list = [u.username for u in all_users]
-            logger.error(f"DEBUG: User '{username}' not found. Existing users: {user_list}")
-            logger.error(f"DEBUG: Username type: {type(username)}, length: {len(username)}")
+            logger.error(
+                f"DEBUG: User '{username}' not found. Existing users: {user_list}"
+            )
+            logger.error(
+                f"DEBUG: Username type: {type(username)}, length: {len(username)}"
+            )
             logger.error(f"DEBUG: DB Session ID: {id(db)}")
         except Exception as e:
             logger.error(f"DEBUG: Failed to list users: {e}")
@@ -92,7 +96,9 @@ def authenticate_user(username: str, password: str, db, ip_address: str | None =
     return user
 
 
-def create_access_token(username: str, user_id: int, expires_delta: timedelta, user_role: str):
+def create_access_token(
+    username: str, user_id: int, expires_delta: timedelta, user_role: str
+):
     """
     Generates a JWT access token with an expiration time.
     """
@@ -111,20 +117,26 @@ def create_access_token(username: str, user_id: int, expires_delta: timedelta, u
         }
     )
 
-    token = jwt.encode(encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    token = jwt.encode(
+        encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
+    )
     log_auth_operation("TOKEN", username, success=True)
     logger.info(f"Token created successfully for user: {username}, expires: {exp}")
 
     return token
 
 
-def get_current_user(token: Annotated[str, Depends(oauth2_bearer)], db: Session = Depends(get_db)):
+def get_current_user(
+    token: Annotated[str, Depends(oauth2_bearer)], db: Session = Depends(get_db)
+):
     """
     Decodes the JWT token and retrieves user details.
     Raises an exception if the token is invalid or expired.
     """
     try:
-        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
+        payload = jwt.decode(
+            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
+        )
         raw_username = payload.get("sub")
         raw_user_id = payload.get("id")
         raw_nonce = payload.get("nonce")
@@ -180,10 +192,14 @@ def get_current_user(token: Annotated[str, Depends(oauth2_bearer)], db: Session 
         )
 
 
-def get_current_user_from_token(token: str, db: Session | None = None) -> dict[str, Any]:
+def get_current_user_from_token(
+    token: str, db: Session | None = None
+) -> dict[str, Any]:
     """Extract user info from token string"""
     try:
-        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
+        payload = jwt.decode(
+            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
+        )
         username = payload.get("sub")
         user_id = payload.get("id")
 
@@ -217,10 +233,10 @@ class PermissionChecker:
         role = user.get("role")
         if not isinstance(role, str):
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid user data format: role must be a string",
-            )
-
+            status_code=status.HTTP_400_BAD_REQUEST, 
+            detail="Invalid user data format: role must be a string"
+        )
+        
         if not check_permission(role, self.required_permission):
             log_warning(
                 "auth",
@@ -240,7 +256,9 @@ class PermissionChecker:
         return hash(self.required_permission)
 
 
-def modify_user_password(username: str, old_password: str, new_password: str, db: Session):
+def modify_user_password(
+    username: str, old_password: str, new_password: str, db: Session
+):
     logger.info(f"Authentication attempt for user: {username}")
 
     try:
@@ -276,7 +294,9 @@ def modify_user_password(username: str, old_password: str, new_password: str, db
     except Exception:
         db.rollback()
         logger.error("User password modification failed")
-        raise HTTPException(status_code=409, detail="Unable to modify password") from None
+        raise HTTPException(
+            status_code=409, detail="Unable to modify password"
+        ) from None
 
 
 def verify_agent_api_key(

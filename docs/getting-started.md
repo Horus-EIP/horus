@@ -4,6 +4,8 @@ This chapter covers everything you need to go from a fresh clone to a running st
 
 ## Choose your path
 
+- **Installing the beta ZIP or a Git clone:** use the [Beta tester guide](beta-testers.md) for installation, first use, and troubleshooting.
+- **Trying mock AI:** [install in mock mode](beta-testers.md#choose-mock-mode) or [switch an existing install](beta-testers.md#switch-an-existing-installation-to-mock). Answers and search are simulated.
 - **Using an existing Horus deployment:** start with [Using Horus and installing a license](#using-horus-and-installing-a-license). You do not need the source code or a signing key.
 - **Setting up a deployment:** follow [Developer onboarding](#developer-onboarding), then configure a license as described below.
 - **Contributing to Horus:** follow Developer onboarding and the [developer workflow](#developer-workflow-and-tests).
@@ -276,6 +278,11 @@ There is **no** Metabase or PostgreSQL Exporter service in the default `docker-c
 ### Developer workflow and tests
 
 #### Local license setup for development
+
+By default (`HORUS_LICENSE_MODE` unset or `development`) MAS runs with the
+built-in Development licence and nothing is gated; see
+[Licensing](eip/licensing-development.md#runtime-configuration). The steps
+below exercise the real verification with a local test key, in `test` mode.
 
 Local MAS/API tests that mount protected routers should initialize
 `app.state.license` to `LicenseState.VALID` by default. Tests specifically

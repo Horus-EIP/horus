@@ -8,6 +8,8 @@ export interface LicenseUploadResponse {
   state: string;
 }
 
+export type LicenseMode = "production" | "development" | "test";
+
 export interface LicenseInfo {
   site_id: string;
   state: string;
@@ -15,6 +17,8 @@ export interface LicenseInfo {
   license: LicenseSummary | null;
   active_user_count?: number;
   is_capped?: boolean;
+  /** HORUS_LICENSE_MODE as MAS reports it; older servers omit it. */
+  mode?: LicenseMode | null;
 }
 
 export interface LicenseSummary {
@@ -30,6 +34,12 @@ export interface LicenseSummary {
   valid_until: string;
   grace_days: number;
   features: string[];
+}
+
+/** True when MAS runs the built-in Development licence (nothing is enforced). */
+export function isDevelopmentLicense(info: LicenseInfo | null | undefined): boolean {
+  if (!info) return false;
+  return info.mode === "development" || info.license?.license_type === "development";
 }
 
 export const licenseApi = {

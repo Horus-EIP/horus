@@ -59,11 +59,17 @@ def signed_license():
             "grace_days": 15,
             "features": ["core"],
         }
-        header_segment = _base64url(json.dumps(header, separators=(",", ":")).encode("utf-8"))
-        payload_segment = _base64url(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+        header_segment = _base64url(
+            json.dumps(header, separators=(",", ":")).encode("utf-8")
+        )
+        payload_segment = _base64url(
+            json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        )
         signing_input = f"{header_segment}.{payload_segment}".encode("ascii")
         signature = private_key.sign(signing_input)
-        return f"{header_segment}.{payload_segment}.{_base64url(signature)}".encode("ascii")
+        return f"{header_segment}.{payload_segment}.{_base64url(signature)}".encode(
+            "ascii"
+        )
 
     return sign, public_key
 
@@ -206,9 +212,13 @@ def test_restricted_license_still_allows_permissioned_data_export(
 
     assert app.state.license.state is LicenseState.RESTRICTED
     assert response.status_code == 200
-    assert response.headers["content-disposition"] == ('attachment; filename="horus-export.json"')
+    assert response.headers["content-disposition"] == (
+        'attachment; filename="horus-export.json"'
+    )
     exported = response.json()
-    assert exported["conversations"][0]["messages"][0]["content"] == ("Export test message")
+    assert exported["conversations"][0]["messages"][0]["content"] == (
+        "Export test message"
+    )
 
 
 def test_restricted_license_export_still_requires_export_permission(

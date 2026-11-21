@@ -9,7 +9,8 @@ from db.models import Conversations, Task
 ROLES_THAT_READ_EVERY_TASK = frozenset({Role.ADMIN.value, Role.MANAGER.value})
 
 TASK_READ_REFUSED = (
-    "Only the task's owner, the owner of its conversation, a manager or an admin can read this task"
+    "Only the task's owner, the owner of its conversation, a manager or an admin can read "
+    "this task"
 )
 TASK_EVENTS_REFUSED = (
     "Only the task's owner, the owner of its conversation, a manager or an admin can read "
@@ -20,7 +21,6 @@ TASK_CANCEL_REFUSED = (
     "cancel this task"
 )
 
-
 def role_of(user: dict) -> str:
     role = user.get("role")
     return str(getattr(role, "value", role) or "").lower()
@@ -28,7 +28,6 @@ def role_of(user: dict) -> str:
 
 def reads_every_task(user: dict) -> bool:
     return role_of(user) in ROLES_THAT_READ_EVERY_TASK
-
 
 def is_admin(user: dict) -> bool:
     return role_of(user) == Role.ADMIN.value

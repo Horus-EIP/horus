@@ -17,7 +17,10 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    columns = {column["name"] for column in sa.inspect(op.get_bind()).get_columns("critical_logs")}
+    columns = {
+        column["name"]
+        for column in sa.inspect(op.get_bind()).get_columns("critical_logs")
+    }
     if "agent_id" not in columns:
         op.add_column(
             "critical_logs",
@@ -26,6 +29,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    columns = {column["name"] for column in sa.inspect(op.get_bind()).get_columns("critical_logs")}
+    columns = {
+        column["name"]
+        for column in sa.inspect(op.get_bind()).get_columns("critical_logs")
+    }
     if "agent_id" in columns:
         op.drop_column("critical_logs", "agent_id")

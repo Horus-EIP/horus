@@ -58,14 +58,10 @@ def generate_test_license(
     issued_at = issued_at.astimezone(UTC)
 
     private_key = Ed25519PrivateKey.generate()
-    public_key_hex = (
-        private_key.public_key()
-        .public_bytes(
-            encoding=serialization.Encoding.Raw,
-            format=serialization.PublicFormat.Raw,
-        )
-        .hex()
-    )
+    public_key_hex = private_key.public_key().public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    ).hex()
 
     header = {
         "alg": "EdDSA",
@@ -90,8 +86,12 @@ def generate_test_license(
     if normalized_nonce is not None:
         payload["clock_reset_nonce"] = normalized_nonce
 
-    protected_segment = _base64url(json.dumps(header, separators=(",", ":")).encode("utf-8"))
-    payload_segment = _base64url(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    protected_segment = _base64url(
+        json.dumps(header, separators=(",", ":")).encode("utf-8")
+    )
+    payload_segment = _base64url(
+        json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    )
     signing_input = f"{protected_segment}.{payload_segment}".encode("ascii")
     signature_segment = _base64url(private_key.sign(signing_input))
     return f"{protected_segment}.{payload_segment}.{signature_segment}", public_key_hex

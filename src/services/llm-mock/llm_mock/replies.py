@@ -18,7 +18,6 @@ STRUCTURED_CALLS: dict[str, Handler] = {
     "agent_answer": agent_calls.agent_answer,
 }
 TEXT_CALLS: dict[str, Handler] = {
-    "intent": mas_calls.intent,
     "plan": mas_calls.plan,
     "announce": mas_calls.announce,
     "review": mas_calls.review,
@@ -27,7 +26,7 @@ TEXT_CALLS: dict[str, Handler] = {
     "grounded": agent_calls.grounded,
     "instruction": agent_calls.instruction,
 }
-JSON_TEXT_CALLS = frozenset({"intent", "plan", "review"})
+JSON_TEXT_CALLS = frozenset({"plan", "review"})
 
 logger = logging.getLogger("llm_mock")
 
@@ -51,15 +50,12 @@ def reply_to(call: Call, settings: Settings) -> Reply:
 
 
 def answer(call: Call, settings: Settings) -> str:
-    calls, name = (
-        (STRUCTURED_CALLS, call.schema_name) if call.structured else (TEXT_CALLS, call.purpose)
-    )
+    calls, name = (STRUCTURED_CALLS, call.schema_name) if call.structured else (TEXT_CALLS, call.purpose)
     handler = calls.get(name)
     if handler is None:
         logger.warning(
             "No simulated reply for this call (schema %r, purpose %r): sending a neutral one",
-            call.schema_name or None,
-            call.purpose or None,
+            call.schema_name or None, call.purpose or None,
         )
         return neutral(call)
     try:

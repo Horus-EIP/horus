@@ -270,21 +270,6 @@ class TestPromptBuilders:
         assert "the result" in msgs[1]["content"]
         assert msgs[1]["content"].endswith("ORIGINAL USER REQUEST:\norig request")
 
-    def test_router_prompt_lists_agents_and_renders_single_brace_schema(self):
-        msgs = P.get_prompt("Q4 revenue?", self.AGENTS)
-        system = msgs[0]["content"]
-        assert "Researcher: finds facts" in system
-        assert '{\n  "classification"' in system
-        assert "{{" not in system and "}}" not in system
-        assert "COMPLEX_TASK" in system
-        assert msgs[1]["content"] == "USER INPUT:\nQ4 revenue?"
-
-    def test_router_prompt_limits_direct_answer_to_greetings_small_talk_and_arithmetic(self):
-        system = P.get_prompt("hi", self.AGENTS)[0]["content"]
-        assert "trivial questions" not in system
-        assert "A factual question is NEVER DIRECT_ANSWER" in system
-        assert "capital of Peru" in system
-
     def test_decomposition_prompt_normalises_dotted_enum_types(self):
         dotted = [("a1", "Researcher", "finds facts", "AgentType.RESEARCHER")]
         msgs = P.get_decomposition_prompt("do a thing", dotted)
@@ -349,7 +334,6 @@ ROSTER_WITH_IDS = [
 ]
 
 PROMPT_BUILDERS = {
-    "intent": lambda request, agents: P.get_prompt(request, agents),
     "plan": lambda request, agents: P.get_decomposition_prompt(request, agents),
     "aggregate": lambda request, _agents: P.get_prompt_final_answer_generation(
         request, f"Specialist output for: {request}"
@@ -391,10 +375,9 @@ class TestFixedPromptPrefix:
         [
             (lambda: D.aggregate_results("history", "result"), "aggregate"),
             (lambda: D.decompose_task("Compare revenue and leave", FakeDB()), "plan"),
-            (lambda: D.choose_route_with_llm("What was revenue?", FakeDB()), "intent"),
             (lambda: D.manager_review_step("d", "t", [], ["writer"], FakeDB()), "review"),
         ],
-        ids=["aggregate", "plan", "intent", "review"],
+        ids=["aggregate", "plan", "review"],
     )
     def test_each_llm_call_names_its_prompt_for_the_token_metrics(self, monkeypatch, run, expected):
         calls = []
@@ -572,7 +555,8 @@ class TestDecomposeTask:
     def test_status_and_depends_on_defaulted_when_missing(self, monkeypatch):
         # Planner omits status + depends_on; code should backfill and still
         # build a valid plan rather than discard it.
-        plan = {"sub_tasks": [{"id": "1", "agent_type": "researcher", "description": "do it"}]}
+        plan = {"sub_tasks": [{"id": "1", "agent_type": "researcher",
+                               "description": "do it"}]}
         monkeypatch.setattr(
             D, "get_available_agents", lambda db: [("a1", "R", "d", _Type.RESEARCHER)]
         )
@@ -689,8 +673,10 @@ class TestHeuristicDecompose:
         monkeypatch.setattr(m, "Agents", _FakeAgentsModel)
         db = FakeDB(
             [
-                FakeAgent(id="a1", name="Researcher", type=_Type.RESEARCHER, status="inactive"),
-                FakeAgent(id="a2", name="Writer", type=_Type.WRITER, status="inactive"),
+                FakeAgent(id="a1", name="Researcher", type=_Type.RESEARCHER,
+                          status="inactive"),
+                FakeAgent(id="a2", name="Writer", type=_Type.WRITER,
+                          status="inactive"),
             ]
         )
         first, rest = D._heuristic_decompose("help me", db)
@@ -727,7 +713,8 @@ class TestHeuristicDecompose:
         )
         monkeypatch.setattr(m, "Agents", _FakeAgentsModel)
         rows = [
-            FakeAgent(id="a1", name="Researcher", type=_Type.RESEARCHER, skills=["research"]),
+            FakeAgent(id="a1", name="Researcher", type=_Type.RESEARCHER,
+                      skills=["research"]),
             FakeAgent(id="a2", name="Writer", type=_Type.WRITER, skills=[]),
         ]
         db = FakeDB(rows)
@@ -744,11 +731,15 @@ class TestHeuristicDecompose:
         import db.models as m
 
         ranked = [{"agent_id": "ghost", "skill": "x", "score": 0.99}] + [
-            {"agent_id": f"a{i}", "skill": f"s{i}", "score": 0.9} for i in range(1, 6)
+            {"agent_id": f"a{i}", "skill": f"s{i}", "score": 0.9}
+            for i in range(1, 6)
         ]
         monkeypatch.setattr(sc, "rank_skills", lambda *a, **k: ranked)
         monkeypatch.setattr(m, "Agents", _FakeAgentsModel)
-        rows = [FakeAgent(id=f"a{i}", name=f"Agent{i}", type=_Type.RESEARCHER) for i in range(1, 6)]
+        rows = [
+            FakeAgent(id=f"a{i}", name=f"Agent{i}", type=_Type.RESEARCHER)
+            for i in range(1, 6)
+        ]
         db = FakeDB(rows)
         first, rest = D._heuristic_decompose("demand", db)
         # ghost dropped; exactly 4 chosen (first + 3 remaining).
@@ -822,7 +813,8 @@ class TestManagerHelpers:
         db = FakeDB([row])
         out = D._planned_steps_from_actions([("a1", "do x")], db)
         assert out == [
-            {"agent_type": "researcher", "agent_name": "Researcher", "description": "do x"}
+            {"agent_type": "researcher", "agent_name": "Researcher",
+             "description": "do x"}
         ]
 
     def test_planned_steps_unknown_agent_defaults(self, monkeypatch):
@@ -831,7 +823,9 @@ class TestManagerHelpers:
         monkeypatch.setattr(m, "Agents", _FakeAgentsModel)
         # No rows -> by_id empty -> '?' name and 'general' type.
         out = D._planned_steps_from_actions([("ghost", "demand")], FakeDB([]))
-        assert out == [{"agent_type": "general", "agent_name": "?", "description": "demand"}]
+        assert out == [
+            {"agent_type": "general", "agent_name": "?", "description": "demand"}
+        ]
 
 
 # ======================= manager_announce_plan ============================ #
@@ -850,7 +844,8 @@ class TestManagerAnnouncePlan:
 
     def test_empty_llm_response_uses_fallback(self, monkeypatch):
         steps = [
-            {"agent_type": "researcher", "agent_name": "Researcher", "description": "gather data"},
+            {"agent_type": "researcher", "agent_name": "Researcher",
+             "description": "gather data"},
         ]
         monkeypatch.setattr(D, "_planned_steps_from_actions", lambda a, db: steps)
         _patch_llm(monkeypatch, "   ")  # strips to empty -> raises -> fallback
@@ -938,215 +933,6 @@ class TestManagerReviewStep:
         assert "{{" not in rendered and "}}" not in rendered
 
 
-# ======================== select_agent_for_task =========================== #
-class TestSelectAgentForTask:
-    def _agents(self, monkeypatch):
-        monkeypatch.setattr(
-            D, "get_available_agents", lambda db: [("a1", "R", "d", _Type.RESEARCHER)]
-        )
-
-    def test_no_agents_returns_all_none(self, monkeypatch):
-        monkeypatch.setattr(D, "get_available_agents", lambda db: [])
-        _patch_llm(monkeypatch, "x")
-        assert D.select_agent_for_task("q", FakeDB()) == (None, None, None, [])
-
-    def test_json_parse_failure_returns_all_none(self, monkeypatch):
-        self._agents(monkeypatch)
-        _patch_llm(monkeypatch, "totally not json")
-        assert D.select_agent_for_task("q", FakeDB()) == (None, None, None, [])
-
-    def test_direct_answer(self, monkeypatch):
-        self._agents(monkeypatch)
-        _patch_llm(
-            monkeypatch,
-            json.dumps({"classification": "DIRECT_ANSWER", "final_answer": "42"}),
-        )
-        out = D.select_agent_for_task("what is 6x7?", FakeDB())
-        assert out == (None, None, "Response for user : 42", [])
-
-    def test_single_agent_success(self, monkeypatch):
-        self._agents(monkeypatch)
-        monkeypatch.setattr(D, "get_agent_id", lambda name, db: "id-R")
-        _patch_llm(
-            monkeypatch,
-            json.dumps(
-                {
-                    "classification": "SINGLE_AGENT",
-                    "agent_name": "Researcher",
-                    "rewritten_input": "optimized q",
-                }
-            ),
-        )
-        assert D.select_agent_for_task("q", FakeDB()) == ("id-R", "optimized q", None, [])
-
-    def test_single_agent_falls_back_to_user_input_when_no_rewrite(self, monkeypatch):
-        self._agents(monkeypatch)
-        monkeypatch.setattr(D, "get_agent_id", lambda name, db: "id-R")
-        _patch_llm(
-            monkeypatch,
-            json.dumps({"classification": "SINGLE_AGENT", "agent_name": "Researcher"}),
-        )
-        first, rewritten, direct, rest = D.select_agent_for_task("orig q", FakeDB())
-        assert rewritten == "orig q"
-
-    def test_single_agent_missing_name(self, monkeypatch):
-        self._agents(monkeypatch)
-        _patch_llm(monkeypatch, json.dumps({"classification": "SINGLE_AGENT"}))
-        assert D.select_agent_for_task("q", FakeDB()) == (None, None, None, [])
-
-    def test_single_agent_unknown_agent(self, monkeypatch):
-        self._agents(monkeypatch)
-        monkeypatch.setattr(D, "get_agent_id", lambda name, db: None)
-        _patch_llm(
-            monkeypatch,
-            json.dumps({"classification": "SINGLE_AGENT", "agent_name": "Ghost"}),
-        )
-        assert D.select_agent_for_task("q", FakeDB()) == (None, None, None, [])
-
-    def test_unknown_classification_returns_all_none(self, monkeypatch):
-        self._agents(monkeypatch)
-        _patch_llm(monkeypatch, json.dumps({"classification": "WEIRD"}))
-        assert D.select_agent_for_task("q", FakeDB()) == (None, None, None, [])
-
-    def test_complex_task_inlines_planner_with_plan(self, monkeypatch):
-        self._agents(monkeypatch)
-        _patch_llm(monkeypatch, json.dumps({"classification": "COMPLEX_TASK"}))
-        monkeypatch.setattr(
-            D, "decompose_task", lambda ui, db: (("id-r", "demand"), [("id-w", "x")])
-        )
-        out = D.select_agent_for_task("complex", FakeDB())
-        assert out == ("id-r", "demand", None, [("id-w", "x")])
-
-    def test_complex_task_no_plan_returns_all_none(self, monkeypatch):
-        self._agents(monkeypatch)
-        _patch_llm(monkeypatch, json.dumps({"classification": "COMPLEX_TASK"}))
-        monkeypatch.setattr(D, "decompose_task", lambda ui, db: (None, []))
-        assert D.select_agent_for_task("complex", FakeDB()) == (None, None, None, [])
-
-    def test_complex_task_planner_raises_returns_all_none(self, monkeypatch):
-        self._agents(monkeypatch)
-        _patch_llm(monkeypatch, json.dumps({"classification": "COMPLEX_TASK"}))
-
-        def _boom(ui, db):
-            raise RuntimeError("planner exploded")
-
-        monkeypatch.setattr(D, "decompose_task", _boom)
-        assert D.select_agent_for_task("complex", FakeDB()) == (None, None, None, [])
-
-    def test_db_none_uses_sessionlocal(self, monkeypatch):
-        monkeypatch.setattr(D, "SessionLocal", lambda: FakeDB())
-        monkeypatch.setattr(D, "get_available_agents", lambda db: [])
-        _patch_llm(monkeypatch, "x")
-        assert D.select_agent_for_task("q") == (None, None, None, [])
-
-
-class TestDirectAnswerPostCheck:
-    ROUTER_PLACEHOLDERS = {
-        "agent_name": "<agent_name_if_SINGLE_AGENT>",
-        "rewritten_input": "<optimized_input_if_SINGLE_AGENT>",
-    }
-
-    def _agents(self, monkeypatch, agents=None):
-        roster = (
-            agents
-            if agents is not None
-            else [
-                ("a1", "Researcher", "finds facts", _Type.RESEARCHER),
-                ("g1", "General-Assistant", "general RAG assistant", _Type.GENERAL),
-            ]
-        )
-        monkeypatch.setattr(D, "get_available_agents", lambda db: roster)
-
-    def _router_says_direct_answer(self, monkeypatch, final_answer, **extra):
-        reply = {"classification": "DIRECT_ANSWER", "final_answer": final_answer, **extra}
-        _patch_llm(monkeypatch, json.dumps(reply))
-
-    def test_f20_capital_of_peru_is_rerouted_to_single_agent(self, monkeypatch):
-        self._agents(monkeypatch)
-        self._router_says_direct_answer(
-            monkeypatch, "The capital of Peru is Lima.", **self.ROUTER_PLACEHOLDERS
-        )
-        out = D.select_agent_for_task("What is the capital of Peru?", FakeDB())
-        assert out == ("g1", "What is the capital of Peru?", None, [])
-
-    def test_hello_stays_direct_answer(self, monkeypatch):
-        self._agents(monkeypatch)
-        self._router_says_direct_answer(monkeypatch, "Hello! How can I help?")
-        out = D.select_agent_for_task("hello", FakeDB())
-        assert out == (None, None, "Response for user : Hello! How can I help?", [])
-
-    def test_small_talk_stays_direct_answer(self, monkeypatch):
-        self._agents(monkeypatch)
-        self._router_says_direct_answer(monkeypatch, "You're welcome!")
-        out = D.select_agent_for_task("Thanks a lot!", FakeDB())
-        assert out == (None, None, "Response for user : You're welcome!", [])
-
-    def test_arithmetic_stays_direct_answer(self, monkeypatch):
-        self._agents(monkeypatch)
-        self._router_says_direct_answer(monkeypatch, "4")
-        out = D.select_agent_for_task("what's 2+2?", FakeDB())
-        assert out == (None, None, "Response for user : 4", [])
-
-    def test_greeting_followed_by_factual_question_is_rerouted(self, monkeypatch):
-        self._agents(monkeypatch)
-        self._router_says_direct_answer(monkeypatch, "Hi! Lima.")
-        demand = "Hi! What is the capital of Peru?"
-        assert D.select_agent_for_task(demand, FakeDB()) == ("g1", demand, None, [])
-
-    def test_rerouted_request_uses_router_agent_name_when_it_is_available(self, monkeypatch):
-        self._agents(monkeypatch)
-        self._router_says_direct_answer(
-            monkeypatch, "Lima.", agent_name="Researcher", rewritten_input="capital?"
-        )
-        out = D.select_agent_for_task("What is the capital of Peru?", FakeDB())
-        assert out == ("a1", "What is the capital of Peru?", None, [])
-
-    @pytest.mark.parametrize("router_agent_name", ["Manager", "Offline-Analyst"])
-    def test_rerouted_request_ignores_router_agent_name_that_is_not_available(
-        self, monkeypatch, router_agent_name
-    ):
-        self._agents(monkeypatch)
-        monkeypatch.setattr(D, "get_agent_id", lambda name, db: "id-without-live-consumer")
-        self._router_says_direct_answer(monkeypatch, "Lima.", agent_name=router_agent_name)
-        out = D.select_agent_for_task("What is the capital of Peru?", FakeDB())
-        assert out == ("g1", "What is the capital of Peru?", None, [])
-
-    def test_rerouted_request_without_general_agent_uses_first_available(self, monkeypatch):
-        self._agents(
-            monkeypatch,
-            [
-                ("w1", "Writer", "writes prose", _Type.WRITER),
-                ("a1", "Researcher", "finds facts", _Type.RESEARCHER),
-            ],
-        )
-        self._router_says_direct_answer(monkeypatch, "Lima.")
-        out = D.select_agent_for_task("What is the capital of Peru?", FakeDB())
-        assert out == ("w1", "What is the capital of Peru?", None, [])
-
-    def test_rerouted_request_matches_plain_string_general_type(self, monkeypatch):
-        self._agents(
-            monkeypatch,
-            [
-                ("a1", "Researcher", "finds facts", "researcher"),
-                ("g1", "General-Assistant", "general RAG assistant", "general"),
-            ],
-        )
-        self._router_says_direct_answer(monkeypatch, "Lima.")
-        out = D.select_agent_for_task("What is the capital of Peru?", FakeDB())
-        assert out == ("g1", "What is the capital of Peru?", None, [])
-
-    def test_router_prompt_sent_to_model_has_single_braces(self, monkeypatch):
-        self._agents(monkeypatch)
-        prompts = _capture_llm_prompts(
-            monkeypatch, json.dumps({"classification": "DIRECT_ANSWER", "final_answer": "Hi!"})
-        )
-        D.select_agent_for_task("hello", FakeDB())
-        rendered = _rendered_text(prompts[0])
-        assert '{\n  "classification": "DIRECT_ANSWER" | "SINGLE_AGENT"' in rendered
-        assert '"final_answer": "<answer_if_DIRECT_ANSWER>"\n}' in rendered
-        assert "{{" not in rendered and "}}" not in rendered
-
-
 # ========================= select_agent_by_mode =========================== #
 class TestSelectAgentByMode:
     def test_specific_agent_missing_id_falls_back(self):
@@ -1174,14 +960,16 @@ class TestSelectAgentByMode:
     def test_any_with_skill_live_match_preferred(self, monkeypatch):
         monkeypatch.setattr(D, "_is_agent_recently_alive", lambda a: True)
         a = FakeAgent(id="live", skills=["research"])
-        out = D.select_agent_by_mode("demand", ["research"], "any_with_skill", None, FakeDB([a]))
+        out = D.select_agent_by_mode("demand", ["research"], "any_with_skill", None,
+                                     FakeDB([a]))
         assert out == ("live", "demand", None, [])
 
     def test_any_with_skill_seeded_fallback(self, monkeypatch):
         # Not recently alive -> recorded as seeded_match, returned when no live.
         monkeypatch.setattr(D, "_is_agent_recently_alive", lambda a: False)
         a = FakeAgent(id="seeded", skills=["research"])
-        out = D.select_agent_by_mode("demand", ["research"], "any_with_skill", None, FakeDB([a]))
+        out = D.select_agent_by_mode("demand", ["research"], "any_with_skill", None,
+                                     FakeDB([a]))
         assert out == ("seeded", "demand", None, [])
 
     def test_any_with_skill_first_seeded_match_kept(self, monkeypatch):
@@ -1190,16 +978,17 @@ class TestSelectAgentByMode:
         monkeypatch.setattr(D, "_is_agent_recently_alive", lambda a: False)
         a1 = FakeAgent(id="seed1", skills=["research"])
         a2 = FakeAgent(id="seed2", skills=["research"])
-        out = D.select_agent_by_mode(
-            "demand", ["research"], "any_with_skill", None, FakeDB([a1, a2])
-        )
+        out = D.select_agent_by_mode("demand", ["research"], "any_with_skill", None,
+                                     FakeDB([a1, a2]))
         assert out == ("seed1", "demand", None, [])
 
     def test_auto_mode_falls_back(self):
-        assert D.select_agent_by_mode("d", [], "auto", None, FakeDB()) == (None, None, None, [])
+        assert D.select_agent_by_mode("d", [], "auto", None, FakeDB()) == (
+            None, None, None, [])
 
     def test_none_mode_falls_back(self):
-        assert D.select_agent_by_mode("d", [], None, None, FakeDB()) == (None, None, None, [])
+        assert D.select_agent_by_mode("d", [], None, None, FakeDB()) == (
+            None, None, None, [])
 
 
 # ============================ aggregate_results =========================== #

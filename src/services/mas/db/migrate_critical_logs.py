@@ -27,7 +27,9 @@ def create_critical_logs_table():
     );
     """
 
-    ensure_agent_id_column_sql = "ALTER TABLE critical_logs ADD COLUMN IF NOT EXISTS agent_id TEXT;"
+    ensure_agent_id_column_sql = (
+        "ALTER TABLE critical_logs ADD COLUMN IF NOT EXISTS agent_id TEXT;"
+    )
 
     create_indexes_sql = [
         "CREATE INDEX IF NOT EXISTS idx_critical_logs_timestamp ON critical_logs(timestamp);",
@@ -38,9 +40,12 @@ def create_critical_logs_table():
     ]
 
     try:
-        log_db_operation("INIT", "critical_logs", "Creating critical_logs table and indexes")
+        log_db_operation(
+            "INIT", "critical_logs", "Creating critical_logs table and indexes"
+        )
 
         with engine.connect() as conn:
+
             conn.execute(text(create_table_sql))
             conn.execute(text(ensure_agent_id_column_sql))
 

@@ -81,9 +81,7 @@ class TestUserUpdateRole:
         mock_db.query.assert_not_called()
 
     @pytest.mark.parametrize("bad_role", ["root", "", "ADMIN", "xx"])
-    def test_update_role_rejects_invalid_role_string(
-        self, make_client, mock_db, as_admin, bad_role
-    ):
+    def test_update_role_rejects_invalid_role_string(self, make_client, mock_db, as_admin, bad_role):
         client = make_client(router, current_user=as_admin)
         r = client.post(
             "/users/update_role",
@@ -113,7 +111,9 @@ class TestUserActiveStatus:
         mock_db.commit.assert_called_once()
 
     @patch("users.routes.enforce_user_reactivation_license")
-    def test_admin_can_reactivate_a_user(self, mock_enforce, make_client, mock_db, as_admin):
+    def test_admin_can_reactivate_a_user(
+        self, mock_enforce, make_client, mock_db, as_admin
+    ):
         target = MagicMock(
             id=2,
             username="target",
@@ -206,14 +206,27 @@ class TestUserDelete:
 
 
 class TestLicenseUpload:
-    def test_admin_can_read_license_status_and_site_id(self, make_client, as_admin, mock_db):
+    @pytest.fixture(autouse=True)
+    def production_mode(self, monkeypatch):
+        # These cases cover the real signed-licence path, which needs an
+        # explicit HORUS_LICENSE_MODE=production since development became the
+        # default. Tests that need more settings replace this namespace.
+        monkeypatch.setattr(
+            "licensing.routes.settings", SimpleNamespace(license_mode="production")
+        )
+
+    def test_admin_can_read_license_status_and_site_id(
+        self, make_client, as_admin, mock_db
+    ):
         mock_db.query.return_value.filter.return_value.count.return_value = 0
         client = make_client(license_router, current_user=as_admin)
         client.app.state.license = LicenseCheck(
             state=LicenseState.INVALID,
             reason="Public key configuration is invalid",
         )
-        with patch("licensing.routes.get_or_create_site_id", return_value="site-id"):
+        with patch(
+            "licensing.routes.get_or_create_site_id", return_value="site-id"
+        ):
             response = client.get("/license/status")
 
         assert response.status_code == 200
@@ -224,9 +237,12 @@ class TestLicenseUpload:
             "license": None,
             "active_user_count": 0,
             "is_capped": False,
+            "mode": "production",
         }
 
-    def test_admin_can_read_verified_license_summary(self, make_client, as_admin, mock_db):
+    def test_admin_can_read_verified_license_summary(
+        self, make_client, as_admin, mock_db
+    ):
         mock_db.query.return_value.filter.return_value.count.return_value = 100
         claims = SimpleNamespace(
             license_id=UUID("018f0f6a-7b2c-7d5a-9b8c-0123456789ab"),
@@ -275,6 +291,7 @@ class TestLicenseUpload:
                 "grace_days": 15,
                 "features": ["core"],
             },
+            "mode": "production",
         }
 
     def test_admin_can_install_a_valid_license(
@@ -287,6 +304,7 @@ class TestLicenseUpload:
             SimpleNamespace(
                 license_path=str(license_path),
                 trusted_license_keys=trusted_keys,
+                license_mode="production",
             ),
         )
         license_check = LicenseCheck(state=LicenseState.VALID)
@@ -315,7 +333,9 @@ class TestLicenseUpload:
         assert license_path.read_bytes() == b"signed-license"
         verify.assert_called_once()
         assert verify.call_args.kwargs["trusted_keys"] == trusted_keys
-        advance_clock.assert_called_once_with(mock_db, verify.call_args.kwargs["now"])
+        advance_clock.assert_called_once_with(
+            mock_db, verify.call_args.kwargs["now"]
+        )
 
     def test_invalid_public_key_configuration_has_actionable_error(
         self, make_client, as_admin, monkeypatch, tmp_path
@@ -325,6 +345,7 @@ class TestLicenseUpload:
         class InvalidLicenseSettings:
             def __init__(self):
                 self.license_path = str(license_path)
+                self.license_mode = "production"
 
             @property
             def trusted_license_keys(self):
@@ -349,13 +370,16 @@ class TestLicenseUpload:
         assert not license_path.exists()
         verify.assert_not_called()
 
-    def test_invalid_license_is_not_installed(self, make_client, as_admin, monkeypatch, tmp_path):
+    def test_invalid_license_is_not_installed(
+        self, make_client, as_admin, monkeypatch, tmp_path
+    ):
         license_path = tmp_path / "license.jws"
         monkeypatch.setattr(
             "licensing.routes.settings",
             SimpleNamespace(
                 license_path=str(license_path),
                 trusted_license_keys={"test-key": b"\x00" * 32},
+                license_mode="production",
             ),
         )
 
@@ -392,11 +416,14 @@ class TestLicenseUpload:
             SimpleNamespace(
                 license_path=str(license_path),
                 trusted_license_keys={"test-key": b"\x00" * 32},
+                license_mode="production",
             ),
         )
         rollback_check = LicenseCheck(
             state=LicenseState.CLOCK_ROLLBACK,
-            claims=SimpleNamespace(clock_reset_nonce=UUID("018f0f6a-7b2c-7d5a-9b8c-0123456789ab")),
+            claims=SimpleNamespace(
+                clock_reset_nonce=UUID("018f0f6a-7b2c-7d5a-9b8c-0123456789ab")
+            ),
         )
 
         with (
@@ -431,11 +458,14 @@ class TestLicenseUpload:
             SimpleNamespace(
                 license_path=str(license_path),
                 trusted_license_keys={"test-key": b"\x00" * 32},
+                license_mode="production",
             ),
         )
         rollback_check = LicenseCheck(
             state=LicenseState.CLOCK_ROLLBACK,
-            claims=SimpleNamespace(clock_reset_nonce=UUID("018f0f6a-7b2c-7d5a-9b8c-0123456789ac")),
+            claims=SimpleNamespace(
+                clock_reset_nonce=UUID("018f0f6a-7b2c-7d5a-9b8c-0123456789ac")
+            ),
         )
         valid_check = LicenseCheck(state=LicenseState.VALID)
 
@@ -468,7 +498,9 @@ class TestLicenseUpload:
         assert write_license.call_count == 2
         mock_db.rollback.assert_called_once()
 
-    def test_upload_rejects_files_over_the_size_limit(self, make_client, as_admin):
+    def test_upload_rejects_files_over_the_size_limit(
+        self, make_client, as_admin
+    ):
         with patch("licensing.routes.verify_license") as verify:
             client = make_client(license_router, current_user=as_admin)
             response = client.post(

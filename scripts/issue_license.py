@@ -119,19 +119,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Issue a production licence using an encrypted offline Ed25519 key."
     )
-    parser.add_argument(
-        "--claims", required=True, type=Path, help="Claims JSON stored outside the repository."
-    )
-    parser.add_argument(
-        "--key",
-        required=True,
-        type=Path,
-        help="Encrypted PKCS#8 PEM key stored outside the repository.",
-    )
+    parser.add_argument("--claims", required=True, type=Path, help="Claims JSON stored outside the repository.")
+    parser.add_argument("--key", required=True, type=Path, help="Encrypted PKCS#8 PEM key stored outside the repository.")
     parser.add_argument("--kid", required=True, help="Key ID from the production trust set.")
-    parser.add_argument(
-        "--out", required=True, type=Path, help="New JWS output path outside the repository."
-    )
+    parser.add_argument("--out", required=True, type=Path, help="New JWS output path outside the repository.")
     args = parser.parse_args(argv)
 
     try:

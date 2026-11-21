@@ -1,6 +1,19 @@
 # Horus AI Documentation
 
-One file per topic. Use Ctrl+F inside any of them — they're long on purpose.
+## Start here
+
+| I want to... | Go to |
+|---|---|
+| Choose ZIP or Git clone, real AI or mock AI, and get started | [Start here: beta tester guide](beta-testers.md) |
+| Install directly in mock AI or switch an existing installation | [Install mock AI](beta-testers.md#choose-mock-mode) · [Switch to mock AI](beta-testers.md#switch-an-existing-installation-to-mock) |
+| Ask a question, use documents or create a task | [Using Horus](beta-testers.md#3-your-first-question) |
+| Choose settings or get help | [Settings](beta-testers.md#5-choose-your-settings) · [Troubleshooting](beta-testers.md#troubleshooting) |
+| Use an existing deployment or set up a development environment | [Getting Started](getting-started.md) |
+| Understand the system or operate a deployment | [Engineering docs](#engineering-docs) |
+
+New to Horus? Start with the beta guide. It explains what to install, how to
+open a terminal, and which commands to copy for your computer. It is also
+included in the beta ZIP, so you can open it offline.
 
 ## Engineering docs
 
@@ -13,7 +26,7 @@ One file per topic. Use Ctrl+F inside any of them — they're long on purpose.
 | [Security & Compliance](security.md) | RBAC matrix, security audit, data protection, telemetry. |
 | [Contributing](../CONTRIBUTING.md) | How to take part: Contributor Agreement, branches, commits, pull requests, tests. |
 | [Code Style](contributing.md) | Comments, docstrings, file organisation, tests. |
-| [Demo](demo.md) | Live-demo script, copy-paste cheatsheet, post-demo action plan. |
+| [Demo](demo.md) | Historical live-demo script and post-demo action plan; not a current feature checklist. |
 | [Changelog](../CHANGELOG.md) | Reverse-chronological log of every commit, grouped by month. |
 
 ## EIP Tech 4 deliverables
