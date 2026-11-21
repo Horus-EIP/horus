@@ -35,8 +35,9 @@ class MissingEnvSafety(unittest.TestCase):
         ):
             horus_install.checking_backup_env_attendance(self.log, self.infra)
 
-        self.assertEqual((self.infra / ".env").read_text(encoding="utf-8"),
-                         "REDIS_PASSWORD=latest\n")
+        self.assertEqual(
+            (self.infra / ".env").read_text(encoding="utf-8"), "REDIS_PASSWORD=latest\n"
+        )
         self.assertIn(latest.name, prompt.call_args.args[0])
         self.log.say.assert_any_call(f"  {older.name}  (2026-10-24 12:00:00)")
         self.log.say.assert_any_call(f"Selected backup: {latest}")
@@ -60,9 +61,7 @@ class MissingEnvSafety(unittest.TestCase):
         backup.write_text("REDIS_PASSWORD=secret\n", encoding="utf-8")
 
         with self.assertRaises(InstallError) as caught:
-            horus_install.checking_backup_env_attendance(
-                self.log, self.infra, non_interactive=True
-            )
+            horus_install.checking_backup_env_attendance(self.log, self.infra, non_interactive=True)
 
         self.assertEqual(caught.exception.code, EXIT_ENV_WRITE_FAILED)
         self.assertIn(backup.name, caught.exception.detail)

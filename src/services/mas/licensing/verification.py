@@ -25,9 +25,7 @@ GRACE_DAYS = 15
 WARNING_THRESHOLDS = (1, 7, 14, 30)
 CLOCK_ROLLBACK_TOLERANCE = timedelta(hours=48)
 _BASE64URL = re.compile(r"^[A-Za-z0-9_-]+$")
-_UTC_TIMESTAMP = re.compile(
-    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$"
-)
+_UTC_TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _EXPECTED_HEADER_KEYS = frozenset({"alg", "kid", "typ"})
 _REQUIRED_PAYLOAD_KEYS = frozenset(
@@ -108,10 +106,7 @@ def editing_license_file(content: bytes) -> None:
     try:
         license_path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(
-            dir=license_path.parent,
-            prefix=f".{license_path.name}.",
-            delete=False,
-            mode="wb"
+            dir=license_path.parent, prefix=f".{license_path.name}.", delete=False, mode="wb"
         ) as temporary_file:
             temporary_path = Path(temporary_file.name)
             temporary_file.write(content)
@@ -144,9 +139,7 @@ def verify_license(
     """
     if license_file is None:
         if last_seen_clock is not None:
-            current_time = _as_utc(
-                now if now is not None else datetime.now(UTC), "now"
-            )
+            current_time = _as_utc(now if now is not None else datetime.now(UTC), "now")
             if _clock_rollback_detected(current_time, last_seen_clock):
                 return LicenseCheck(
                     LicenseState.CLOCK_ROLLBACK,
@@ -169,11 +162,7 @@ def verify_license(
         key = trusted_keys.get(key_id)
         if key is None:
             raise _InvalidLicense("JWS kid is not trusted.")
-        public_key = (
-            Ed25519PublicKey.from_public_bytes(key)
-            if isinstance(key, bytes)
-            else key
-        )
+        public_key = Ed25519PublicKey.from_public_bytes(key) if isinstance(key, bytes) else key
         if not isinstance(public_key, Ed25519PublicKey):
             raise _InvalidLicense("Trusted key is not an Ed25519 public key.")
         public_key.verify(signature, signing_input)
@@ -211,9 +200,7 @@ def verify_license(
         expiry = datetime.combine(claims.valid_until + timedelta(days=1), time.min, UTC)
         remaining = expiry - current_time
         warning_threshold = next(
-            threshold
-            for threshold in WARNING_THRESHOLDS
-            if remaining <= timedelta(days=threshold)
+            threshold for threshold in WARNING_THRESHOLDS if remaining <= timedelta(days=threshold)
         )
 
     if _clock_rollback_detected(current_time, last_seen_clock):
@@ -331,7 +318,9 @@ def _parse_claims(payload_bytes: bytes) -> LicenseClaims:
     if not isinstance(payload, dict):
         raise _InvalidLicense("Licence payload must be a JSON object.")
     payload_keys = set(payload)
-    if not _REQUIRED_PAYLOAD_KEYS.issubset(payload_keys) or not payload_keys.issubset(_ALLOWED_PAYLOAD_KEYS):
+    if not _REQUIRED_PAYLOAD_KEYS.issubset(payload_keys) or not payload_keys.issubset(
+        _ALLOWED_PAYLOAD_KEYS
+    ):
         missing = sorted(_REQUIRED_PAYLOAD_KEYS - payload_keys)
         extra = sorted(payload_keys - _ALLOWED_PAYLOAD_KEYS)
         raise _InvalidLicense(f"Payload fields mismatch (missing={missing}, extra={extra}).")
@@ -380,8 +369,7 @@ def _parse_claims(payload_bytes: bytes) -> LicenseClaims:
     clock_reset = payload.get("clock_reset_nonce")
     clock_reset_uuid: uuid.UUID | None = None
     if clock_reset is not None:
-            clock_reset_uuid = _as_uuid(clock_reset, "clock_reset_nonce")
-
+        clock_reset_uuid = _as_uuid(clock_reset, "clock_reset_nonce")
 
     return LicenseClaims(
         format_version=1,
@@ -397,7 +385,7 @@ def _parse_claims(payload_bytes: bytes) -> LicenseClaims:
         valid_until=_parse_date(payload["valid_until"], "valid_until"),
         grace_days=grace_days,
         features=tuple(features),
-        clock_reset_nonce=clock_reset_uuid
+        clock_reset_nonce=clock_reset_uuid,
     )
 
 

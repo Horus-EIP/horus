@@ -36,7 +36,9 @@ def trusted_license_keys(
     mode = resolve_license_mode(mode)
     if mode == PRODUCTION_MODE:
         if public_key_hex and public_key_hex.strip():
-            raise ValueError("HORUS_LICENSE_PUBKEY_HEX is only allowed in development or test mode.")
+            raise ValueError(
+                "HORUS_LICENSE_PUBKEY_HEX is only allowed in development or test mode."
+            )
         return PRODUCTION_LICENSE_KEYS.copy()
     if public_key_hex is None or not public_key_hex.strip():
         return PRODUCTION_LICENSE_KEYS.copy()
@@ -51,7 +53,5 @@ def trusted_license_keys(
         ) from exc
 
     if len(public_key) != 32:
-        raise ValueError(
-            "HORUS_LICENSE_PUBKEY_HEX must decode to exactly 32 bytes."
-        )
+        raise ValueError("HORUS_LICENSE_PUBKEY_HEX must decode to exactly 32 bytes.")
     return {**PRODUCTION_LICENSE_KEYS, key_id.strip(): public_key}

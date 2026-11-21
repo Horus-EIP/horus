@@ -24,7 +24,9 @@ class Users(Base):
     username: Mapped[str] = mapped_column(String, unique=True, nullable=False, index=True)
     hashed_password: Mapped[str] = mapped_column(String, nullable=False)
     role: Mapped[str] = mapped_column(String, default=Role.USER.value, nullable=False)
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
+    is_active: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=true(), nullable=False
+    )
 
     conversations: Mapped[list["Conversations"]] = relationship(
         "Conversations",
@@ -37,9 +39,7 @@ class Users(Base):
 @event.listens_for(Users, "after_insert")
 def log_user_insert(mapper, connection, target):
     """Log user creation events for security auditing."""
-    log_db_operation(
-        "CREATE", "users", f"username: {target.username}, role: {target.role}"
-    )
+    log_db_operation("CREATE", "users", f"username: {target.username}, role: {target.role}")
 
 
 @event.listens_for(Users, "after_update")

@@ -109,9 +109,7 @@ class HybridLogger:
             finally:
                 db.close()
 
-        log_db_operation(
-            operation=operation.upper(), table=component, details=details or ""
-        )
+        log_db_operation(operation=operation.upper(), table=component, details=details or "")
 
     def log_system(
         self, level: LogLevel, component: str, operation: str, details: str | None = None
@@ -138,7 +136,11 @@ hybrid_logger = HybridLogger()
 
 
 def log_security_event(
-    operation: str, user_id: int | None = None, details: str | None = None, ip_address: str | None = None, agent_id: str | None = None
+    operation: str,
+    user_id: int | None = None,
+    details: str | None = None,
+    ip_address: str | None = None,
+    agent_id: str | None = None,
 ):
     """
     Convenience function for logging security events.

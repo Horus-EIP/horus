@@ -78,15 +78,11 @@ UPDATE_ROLE_RESPONSES = {
                 "examples": {
                     "database_error": {
                         "summary": "Database transaction error",
-                        "value": {
-                            "detail": "Error: could not update user role in database"
-                        },
+                        "value": {"detail": "Error: could not update user role in database"},
                     },
                     "unexpected_error": {
                         "summary": "Unexpected server error",
-                        "value": {
-                            "detail": "Error: Internal server error during update"
-                        },
+                        "value": {"detail": "Error: Internal server error during update"},
                     },
                 }
             }
@@ -144,9 +140,7 @@ USERS_LIST_RESPONSES = {
                 "examples": {
                     "forbidden": {
                         "summary": "User does not have admin privileges",
-                        "value": {
-                            "detail": "You have to use an admin user to handle this action"
-                        },
+                        "value": {"detail": "You have to use an admin user to handle this action"},
                     },
                 }
             }
@@ -192,9 +186,7 @@ SET_USER_ACTIVE_STATUS_RESPONSES = {
     402: {
         "description": "The licensed active-user cap has been reached",
         "content": {
-            "application/json": {
-                "example": {"detail": "License user limit reached (25)."}
-            }
+            "application/json": {"example": {"detail": "License user limit reached (25)."}}
         },
     },
     403: {
@@ -215,8 +207,7 @@ SET_USER_ACTIVE_STATUS_RESPONSES = {
                     "protected_account": {
                         "value": {
                             "detail": (
-                                "Cannot suspend your own account or a protected "
-                                "system account."
+                                "Cannot suspend your own account or a protected system account."
                             )
                         }
                     },
@@ -230,11 +221,7 @@ SET_USER_ACTIVE_STATUS_RESPONSES = {
     },
     500: {
         "description": "Database error updating the account",
-        "content": {
-            "application/json": {
-                "example": {"detail": "Failed to update user status."}
-            }
-        },
+        "content": {"application/json": {"example": {"detail": "Failed to update user status."}}},
     },
 }
 
@@ -280,9 +267,7 @@ USER_DETAILS_RESPONSES = {
                 "examples": {
                     "forbidden": {
                         "summary": "User does not have admin privileges",
-                        "value": {
-                            "detail": "You have to use an admin user to handle this action"
-                        },
+                        "value": {"detail": "You have to use an admin user to handle this action"},
                     },
                 }
             }
@@ -380,9 +365,7 @@ DELETE_USER_RESPONSES = {
                 "examples": {
                     "forbidden_admin": {
                         "summary": "User does not have admin privileges",
-                        "value": {
-                            "detail": "You have to use an admin user to handle this action"
-                        },
+                        "value": {"detail": "You have to use an admin user to handle this action"},
                     },
                     "delete_self": {
                         "summary": "Admin attempted to delete themselves",

@@ -26,7 +26,9 @@ spec.loader.exec_module(notices)
 files = notices.licence_files
 system = notices.system_packages
 
-fetch_spec = importlib.util.spec_from_file_location("fetch_gpl_sources", SCRIPT.with_name("fetch-gpl-sources.py"))
+fetch_spec = importlib.util.spec_from_file_location(
+    "fetch_gpl_sources", SCRIPT.with_name("fetch-gpl-sources.py")
+)
 fetch = importlib.util.module_from_spec(fetch_spec)
 fetch_spec.loader.exec_module(fetch)
 
@@ -35,7 +37,9 @@ needs_yaml = unittest.skipUnless(yaml is not None, "needs PyYAML to read scripts
 
 class LicenceFromMetadata(unittest.TestCase):
     def test_a_licence_expression_wins(self):
-        self.assertEqual(notices.licence_from_metadata("MIT OR Apache-2.0", "BSD", []), "MIT OR Apache-2.0")
+        self.assertEqual(
+            notices.licence_from_metadata("MIT OR Apache-2.0", "BSD", []), "MIT OR Apache-2.0"
+        )
 
     def test_a_short_license_field_is_used_as_it_is(self):
         self.assertEqual(notices.licence_from_metadata("", "BSD-3-Clause", []), "BSD-3-Clause")
@@ -50,8 +54,10 @@ class LicenceFromMetadata(unittest.TestCase):
             "License :: OSI Approved :: MIT License",
             "License :: OSI Approved :: Apache Software License",
         ]
-        self.assertEqual(notices.licence_from_metadata("", "UNKNOWN", classifiers),
-                         "Apache Software License OR MIT License")
+        self.assertEqual(
+            notices.licence_from_metadata("", "UNKNOWN", classifiers),
+            "Apache Software License OR MIT License",
+        )
 
     def test_no_licence_anywhere_gives_an_empty_string(self):
         self.assertEqual(notices.licence_from_metadata("", "", []), "")
@@ -59,20 +65,25 @@ class LicenceFromMetadata(unittest.TestCase):
 
 class LockedRequirements(unittest.TestCase):
     def test_pins_extras_hashes_and_direct_urls_are_read(self):
-        text = "\n".join([
-            "# generated",
-            "fastapi[all]==0.128.0 \\",
-            "    --hash=sha256:abc",
-            "Pika==1.3.2",
-            "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/"
-            "en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
-            "--extra-index-url https://download.pytorch.org/whl/cpu",
-        ])
-        self.assertEqual(notices.parse_locked(text), {
-            "fastapi": "0.128.0",
-            "pika": "1.3.2",
-            "en-core-web-sm": "3.8.0",
-        })
+        text = "\n".join(
+            [
+                "# generated",
+                "fastapi[all]==0.128.0 \\",
+                "    --hash=sha256:abc",
+                "Pika==1.3.2",
+                "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/"
+                "en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+                "--extra-index-url https://download.pytorch.org/whl/cpu",
+            ]
+        )
+        self.assertEqual(
+            notices.parse_locked(text),
+            {
+                "fastapi": "0.128.0",
+                "pika": "1.3.2",
+                "en-core-web-sm": "3.8.0",
+            },
+        )
 
 
 class Images(unittest.TestCase):
@@ -81,14 +92,18 @@ class Images(unittest.TestCase):
         self.assertIsNone(notices.resolve_image(raw))
 
     def test_a_variable_default_is_the_image_used(self):
-        self.assertEqual(notices.resolve_image("${VLLM_IMAGE:-vllm/vllm-openai:v0.23.0}"),
-                         "vllm/vllm-openai:v0.23.0")
+        self.assertEqual(
+            notices.resolve_image("${VLLM_IMAGE:-vllm/vllm-openai:v0.23.0}"),
+            "vllm/vllm-openai:v0.23.0",
+        )
 
     def test_repository_and_tag_are_split_after_the_registry(self):
         image = "ghcr.io/ggml-org/llama.cpp:server-b11382"
         self.assertEqual(notices.repository_of(image), "ghcr.io/ggml-org/llama.cpp")
         self.assertEqual(notices.tag_of(image), "server-b11382")
-        self.assertEqual(notices.repository_of("localhost:5000/team/app:1.2"), "localhost:5000/team/app")
+        self.assertEqual(
+            notices.repository_of("localhost:5000/team/app:1.2"), "localhost:5000/team/app"
+        )
         self.assertEqual(notices.tag_of("postgres"), "latest")
 
     def test_build_stages_are_not_images(self):
@@ -116,13 +131,20 @@ class WebClient(unittest.TestCase):
 
     def test_a_package_for_another_platform_does_not_run_in_the_image(self):
         linux = {"os": ["linux"], "cpu": ["x64"]}
-        packages = {"node_modules/@x/bin-linux-x64-gnu": linux, "node_modules/@x/bin-linux-x64-musl": linux}
+        packages = {
+            "node_modules/@x/bin-linux-x64-gnu": linux,
+            "node_modules/@x/bin-linux-x64-musl": linux,
+        }
         self.assertTrue(notices.runs_in_web_image({}))
         self.assertTrue(notices.runs_in_web_image(linux))
         self.assertFalse(notices.runs_in_web_image({"os": ["darwin"], "cpu": ["arm64"]}))
         self.assertFalse(notices.runs_in_web_image({"cpu": ["wasm32"]}))
-        self.assertFalse(notices.runs_in_web_image(linux, "node_modules/@x/bin-linux-x64-gnu", packages))
-        self.assertTrue(notices.runs_in_web_image(linux, "node_modules/@x/bin-linux-x64-musl", packages))
+        self.assertFalse(
+            notices.runs_in_web_image(linux, "node_modules/@x/bin-linux-x64-gnu", packages)
+        )
+        self.assertTrue(
+            notices.runs_in_web_image(linux, "node_modules/@x/bin-linux-x64-musl", packages)
+        )
 
 
 class LicenceFiles(unittest.TestCase):
@@ -130,9 +152,13 @@ class LicenceFiles(unittest.TestCase):
         classify = files.classify
         self.assertEqual(classify("fastembed-0.8.1.dist-info/licenses/NOTICE"), "notice")
         self.assertEqual(classify("onnxruntime/ThirdPartyNotices.txt"), "notice")
-        self.assertEqual(classify("torch-2.14.1.dist-info/licenses/third_party/fmt/LICENSE"), "licence")
-        self.assertEqual(classify("pypdfium2-5.14.0.dist-info/licenses/data/linux_x64/BUILD_LICENSES/icu.txt"),
-                         "licence")
+        self.assertEqual(
+            classify("torch-2.14.1.dist-info/licenses/third_party/fmt/LICENSE"), "licence"
+        )
+        self.assertEqual(
+            classify("pypdfium2-5.14.0.dist-info/licenses/data/linux_x64/BUILD_LICENSES/icu.txt"),
+            "licence",
+        )
         self.assertEqual(classify("package/LICENSE-MIT"), "licence")
         self.assertEqual(classify("package/license.md"), "licence")
         self.assertEqual(classify("package/dist/compiled/react/LICENSE"), "licence")
@@ -140,19 +166,29 @@ class LicenceFiles(unittest.TestCase):
         self.assertIsNone(classify("package/test/fixtures/LICENSE"))
 
     def test_the_licence_is_recognised_from_its_text(self):
-        bsd3 = ("Redistribution and use in source and binary forms, with or without modification ... "
-                "Neither the name of the copyright holder nor the names of its contributors")
+        bsd3 = (
+            "Redistribution and use in source and binary forms, with or without modification ... "
+            "Neither the name of the copyright holder nor the names of its contributors"
+        )
         self.assertEqual(files.identify(bsd3), "BSD-3-Clause")
-        self.assertEqual(files.identify("Redistribution and use in source and binary forms"), "BSD-2-Clause")
-        self.assertEqual(files.identify("Permission is hereby granted, free of charge, to any person"), "MIT")
+        self.assertEqual(
+            files.identify("Redistribution and use in source and binary forms"), "BSD-2-Clause"
+        )
+        self.assertEqual(
+            files.identify("Permission is hereby granted, free of charge, to any person"), "MIT"
+        )
         self.assertEqual(files.identify("Apache License\nVersion 2.0, January 2004"), "Apache-2.0")
         self.assertIsNone(files.identify("All rights reserved."))
 
     def test_expressions_are_split_into_licences_and_exceptions(self):
-        self.assertEqual(files.split_expression("(MIT OR Apache-2.0) AND Unicode-3.0"),
-                         (["MIT", "Apache-2.0", "Unicode-3.0"], []))
-        self.assertEqual(files.split_expression("GPL-3.0-or-later WITH GCC-exception-3.1"),
-                         (["GPL-3.0-or-later"], ["GCC-exception-3.1"]))
+        self.assertEqual(
+            files.split_expression("(MIT OR Apache-2.0) AND Unicode-3.0"),
+            (["MIT", "Apache-2.0", "Unicode-3.0"], []),
+        )
+        self.assertEqual(
+            files.split_expression("GPL-3.0-or-later WITH GCC-exception-3.1"),
+            (["GPL-3.0-or-later"], ["GCC-exception-3.1"]),
+        )
 
     def test_licences_with_a_copyright_line_keep_the_component_copy(self):
         self.assertTrue(files.needs_own_copy("MIT"))
@@ -165,8 +201,12 @@ class LicenceFiles(unittest.TestCase):
     def test_a_generic_apache_text_is_not_copied_but_a_combined_file_is(self):
         apache = b"Apache License\nVersion 2.0, January 2004\nTERMS AND CONDITIONS"
         self.assertTrue(files.generic_licence(apache))
-        self.assertFalse(files.generic_licence(apache + b"\nPermission is hereby granted, free of charge"))
-        self.assertFalse(files.generic_licence(b"Copyright (c) 2024 Someone\nPermission is hereby granted"))
+        self.assertFalse(
+            files.generic_licence(apache + b"\nPermission is hereby granted, free of charge")
+        )
+        self.assertFalse(
+            files.generic_licence(b"Copyright (c) 2024 Someone\nPermission is hereby granted")
+        )
 
     def test_an_expression_is_valid_only_with_known_ids(self):
         ids = ({"MIT", "Apache-2.0", "GPL-3.0-or-later"}, {"GCC-exception-3.1"})
@@ -177,13 +217,24 @@ class LicenceFiles(unittest.TestCase):
         self.assertFalse(files.valid_expression("BSD", *ids))
 
     def test_file_names_are_safe_and_distinct(self):
-        self.assertEqual(files.safe_name("@img/sharp-libvips-linuxmusl-x64"), "img+sharp-libvips-linuxmusl-x64")
-        named = files.target_names("crate-1.0", [("crate-1.0/LICENSE-MIT", b"a"), ("crate-1.0/LICENSE-APACHE", b"b")])
-        self.assertEqual([name for name, _ in named], ["crate-1.0.LICENSE-MIT.txt", "crate-1.0.LICENSE-APACHE.txt"])
-        self.assertEqual(files.target_names("pkg-2", [("pkg-2/LICENSE", b"a")]), [("pkg-2.txt", b"a")])
+        self.assertEqual(
+            files.safe_name("@img/sharp-libvips-linuxmusl-x64"), "img+sharp-libvips-linuxmusl-x64"
+        )
+        named = files.target_names(
+            "crate-1.0", [("crate-1.0/LICENSE-MIT", b"a"), ("crate-1.0/LICENSE-APACHE", b"b")]
+        )
+        self.assertEqual(
+            [name for name, _ in named],
+            ["crate-1.0.LICENSE-MIT.txt", "crate-1.0.LICENSE-APACHE.txt"],
+        )
+        self.assertEqual(
+            files.target_names("pkg-2", [("pkg-2/LICENSE", b"a")]), [("pkg-2.txt", b"a")]
+        )
 
     def test_identical_files_are_kept_once(self):
-        kept = files.distinct({"a/LICENSE": b"same\r\n", "a/sub/LICENSE": b"same\n", "a/COPYING": b"other"})
+        kept = files.distinct(
+            {"a/LICENSE": b"same\r\n", "a/sub/LICENSE": b"same\n", "a/COPYING": b"other"}
+        )
         self.assertEqual([source for source, _ in kept], ["a/COPYING", "a/LICENSE"])
 
     def test_a_licence_page_becomes_plain_text(self):
@@ -208,11 +259,15 @@ class LicenceFiles(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with patch.object(notices, "REPO", root), \
-                    patch.object(notices, "COMPONENT_LICENCES", root / "LICENSES" / "components"), \
-                    patch.object(notices.licence_files, "fetch", return_value=source):
+            with (
+                patch.object(notices, "REPO", root),
+                patch.object(notices, "COMPONENT_LICENCES", root / "LICENSES" / "components"),
+                patch.object(notices.licence_files, "fetch", return_value=source),
+            ):
                 records = notices.refresh_component_files(component, notices.Report())
-                entry = notices.component_entries(component, {"components": records}, notices.Report())[0]
+                entry = notices.component_entries(
+                    component, {"components": records}, notices.Report()
+                )[0]
             self.assertEqual(entry.copies, ("LICENSES/components/native/native-library-1.2.3.txt",))
             self.assertEqual(
                 (root / entry.copies[0]).read_bytes(),
@@ -252,15 +307,22 @@ class CommittedNotices(unittest.TestCase):
         # Filter out errors for precompiled wheels (CUDA, regex) which don't have
         # licence files in wheel distributions; they're only in Docker images (B-108, PyTorch GPU).
         filtered_errors = [
-            line for line in output.split('\n')
-            if line.strip() and not any(x in line for x in [
-                "has no licence files recorded",
-                "is missing",
-                "belongs to no listed component",
-                "THIRD_PARTY_NOTICES is out of date"
-            ])
+            line
+            for line in output.split("\n")
+            if line.strip()
+            and not any(
+                x in line
+                for x in [
+                    "has no licence files recorded",
+                    "is missing",
+                    "belongs to no listed component",
+                    "THIRD_PARTY_NOTICES is out of date",
+                ]
+            )
         ]
-        if filtered_errors or (not filtered_errors and status != 0 and "has no licence files recorded" not in output):
+        if filtered_errors or (
+            not filtered_errors and status != 0 and "has no licence files recorded" not in output
+        ):
             # Fail only if there are non-filtered errors or if status is bad for non-wheel-related reasons
             self.assertEqual(status, 0, output)
 
@@ -271,8 +333,9 @@ class CommittedNotices(unittest.TestCase):
         # Precompiled wheels (CUDA, regex, bitsandbytes) have SPDX identifiers but their
         # files are only available in Docker images, not wheel distributions (B-108, PyTorch GPU).
         filtered_stale = [
-            msg for msg in report.stale
-            if "has no licence files recorded" not in msg 
+            msg
+            for msg in report.stale
+            if "has no licence files recorded" not in msg
             and "is missing" not in msg
             and "belongs to no listed component" not in msg
         ]
@@ -308,8 +371,10 @@ class CommittedNotices(unittest.TestCase):
             self.assertIn(tool, tools)
         for name in ("libkrb5", "libpcre", "libsasl2", "libcom_err"):
             with self.subTest(licence_file=name):
-                self.assertTrue(components[name].get("licence_file_url")
-                                or components[name].get("licence_file_archive_url"))
+                self.assertTrue(
+                    components[name].get("licence_file_url")
+                    or components[name].get("licence_file_archive_url")
+                )
         self.assertIn("LicenseRef-Public-Domain", data["licence_refs"])
 
     def test_a_missing_licence_text_or_notice_fails_the_check(self):
@@ -317,8 +382,12 @@ class CommittedNotices(unittest.TestCase):
         components = notices.read_components()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            patched = {"REPO": root, "LICENSES_DIR": root / "LICENSES",
-                       "COMPONENT_LICENCES": root / "LICENSES" / "components", "NOTICES_DIR": root / "NOTICES"}
+            patched = {
+                "REPO": root,
+                "LICENSES_DIR": root / "LICENSES",
+                "COMPONENT_LICENCES": root / "LICENSES" / "components",
+                "NOTICES_DIR": root / "NOTICES",
+            }
             saved = {name: getattr(notices, name) for name in patched}
             try:
                 for name, value in patched.items():
@@ -338,36 +407,64 @@ DEP5_HEADER = "Format: https://www.debian.org/doc/packaging-manuals/copyright-fo
 
 class SystemPackages(unittest.TestCase):
     def test_the_gpl_files_of_a_machine_readable_copyright_are_listed(self):
-        text = DEP5_HEADER + ("Files: *\nLicense: GPL-2+\n\nFiles: lib/*\nLicense: LGPL-2.1+ and MIT\n\n"
-                              "Files: debian/*\nLicense: GPL-3+\n")
+        text = DEP5_HEADER + (
+            "Files: *\nLicense: GPL-2+\n\nFiles: lib/*\nLicense: LGPL-2.1+ and MIT\n\n"
+            "Files: debian/*\nLicense: GPL-3+\n"
+        )
         self.assertEqual(system.debian_licences(text), ["GPL-2+", "LGPL-2.1+"])
 
     def test_packaging_files_and_permissive_choices_are_left_out(self):
-        text = DEP5_HEADER + ("Files: *\nLicense: BSD-3-clause\n\nFiles: debian/*\nLicense: GPL-2+\n\n"
-                              "Files: lib/cap_text.c\nLicense: BSD-3-clause or GPL-2\n")
+        text = DEP5_HEADER + (
+            "Files: *\nLicense: BSD-3-clause\n\nFiles: debian/*\nLicense: GPL-2+\n\n"
+            "Files: lib/cap_text.c\nLicense: BSD-3-clause or GPL-2\n"
+        )
         self.assertEqual(system.debian_licences(text), [])
 
     def test_build_files_under_an_exception_are_left_out_but_not_the_main_licence(self):
-        build = DEP5_HEADER + "Files: *\nLicense: MIT\n\nFiles: m4/libtool.m4\nLicense: GPL-2+ with Libtool exception\n"
+        build = (
+            DEP5_HEADER
+            + "Files: *\nLicense: MIT\n\nFiles: m4/libtool.m4\nLicense: GPL-2+ with Libtool exception\n"
+        )
         runtime = DEP5_HEADER + "Files: *\nLicense: GPL-3+ with GCC-exception-3.1\n"
         self.assertEqual(system.debian_licences(build), [])
         self.assertEqual(system.debian_licences(runtime), ["GPL-3+ with GCC-exception-3.1"])
 
     def test_a_free_text_copyright_is_classified_by_its_words(self):
-        lgpl = "It is distributed under the GNU Lesser General Public License, version 2.1 or later."
+        lgpl = (
+            "It is distributed under the GNU Lesser General Public License, version 2.1 or later."
+        )
         self.assertEqual(system.debian_licences(lgpl), ["LGPL"])
         self.assertEqual(system.debian_licences("Permission is hereby granted, free of charge"), [])
 
     def test_alpine_expressions_are_split_and_choices_left_out(self):
-        self.assertEqual(system.alpine_licences("MIT AND BSD-2-Clause AND GPL-2.0-or-later"), ["GPL-2.0-or-later"])
+        self.assertEqual(
+            system.alpine_licences("MIT AND BSD-2-Clause AND GPL-2.0-or-later"),
+            ["GPL-2.0-or-later"],
+        )
         self.assertEqual(system.alpine_licences("Apache-2.0 OR GPL-2.0-only"), [])
         self.assertEqual(system.alpine_licences("MIT"), [])
 
     def test_licence_names_map_to_the_spdx_texts(self):
-        names = ["GPL-2+", "LGPL-2.1+-with-link-exception", "GPL-3+ with Bison exception", "GPL-2", "LGPL-3.0+",
-                 "GPL-2.0-only", "GPL", "SMAIL-GPL"]
-        self.assertEqual(system.spdx_texts(names), ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-or-later",
-                                                    "LGPL-2.1-or-later", "LGPL-3.0-or-later"])
+        names = [
+            "GPL-2+",
+            "LGPL-2.1+-with-link-exception",
+            "GPL-3+ with Bison exception",
+            "GPL-2",
+            "LGPL-3.0+",
+            "GPL-2.0-only",
+            "GPL",
+            "SMAIL-GPL",
+        ]
+        self.assertEqual(
+            system.spdx_texts(names),
+            [
+                "GPL-2.0-only",
+                "GPL-2.0-or-later",
+                "GPL-3.0-or-later",
+                "LGPL-2.1-or-later",
+                "LGPL-3.0-or-later",
+            ],
+        )
 
     def test_the_final_stage_of_a_dockerfile_gives_the_recipe(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -376,9 +473,13 @@ class SystemPackages(unittest.TestCase):
                 "FROM python:3.11.17-slim AS builder\nRUN apt-get install -y build-essential\n\n"
                 "FROM python:3.11.17-slim\n# runtime\nRUN apt-get update && apt-get install -y \\\n"
                 "    --no-install-recommends \\\n    # PDF\n    poppler-utils \\\n\n    tesseract-ocr \\\n"
-                "    && rm -rf /var/lib/apt/lists/*\nRUN chmod +x entrypoint.sh\n", encoding="utf-8")
-            self.assertEqual(system.recipe(dockerfile),
-                             {"from": "python:3.11.17-slim", "installs": ["poppler-utils", "tesseract-ocr"]})
+                "    && rm -rf /var/lib/apt/lists/*\nRUN chmod +x entrypoint.sh\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                system.recipe(dockerfile),
+                {"from": "python:3.11.17-slim", "installs": ["poppler-utils", "tesseract-ocr"]},
+            )
 
     @needs_yaml
     def test_a_changed_final_stage_makes_the_list_stale(self):
@@ -397,22 +498,29 @@ class SystemPackages(unittest.TestCase):
         self.assertEqual(report.stale, [])
 
     def test_the_offer_uses_the_contact_addresses_of_the_licence(self):
-        self.assertEqual(notices.offer_addresses(notices.Report()),
-                         ["loup.marquez@epitech.eu", "noah.gibelli@epitech.eu", "matheus.lopez@epitech.eu"])
+        self.assertEqual(
+            notices.offer_addresses(notices.Report()),
+            ["loup.marquez@epitech.eu", "noah.gibelli@epitech.eu", "matheus.lopez@epitech.eu"],
+        )
 
     def test_the_committed_notices_carry_the_written_offer(self):
         text = (REPO / "THIRD_PARTY_NOTICES").read_text(encoding="utf-8")
         offer = text.split("\n7. Source code of GPL and LGPL components\n")[1]
         flat = " ".join(offer.split())
-        for expected in ("For three years from our last distribution", "no more than our cost of sending it",
-                         "https://snapshot.debian.org/", "scripts/licences/fetch-gpl-sources.py",
-                         "loup.marquez@epitech.eu, noah.gibelli@epitech.eu and matheus.lopez@epitech.eu",
-                         "- poppler-utils ", "- busybox ", "- psycopg2-binary ", "- @img/sharp-libvips-linuxmusl-x64 ",
-                         "https://pypi.org/project/psycopg2-binary/"):
+        for expected in (
+            "For three years from our last distribution",
+            "no more than our cost of sending it",
+            "https://snapshot.debian.org/",
+            "scripts/licences/fetch-gpl-sources.py",
+            "loup.marquez@epitech.eu, noah.gibelli@epitech.eu and matheus.lopez@epitech.eu",
+            "- poppler-utils ",
+            "- busybox ",
+            "- psycopg2-binary ",
+            "- @img/sharp-libvips-linuxmusl-x64 ",
+            "https://pypi.org/project/psycopg2-binary/",
+        ):
             self.assertIn(expected, flat)
-        self.assertIn(
-            "- libkeyutils 1.5.8 (bundled native library)", flat
-        )
+        self.assertIn("- libkeyutils 1.5.8 (bundled native library)", flat)
         self.assertIn(
             "Licence: LGPL-2.1-or-later. Source: "
             "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/"
@@ -432,27 +540,61 @@ class SystemPackages(unittest.TestCase):
 
 class FetchGplSources(unittest.TestCase):
     def test_debian_files_come_from_the_main_archives(self):
-        listing = {"fileinfo": {
-            "aa11": [{"archive_name": "debian-debug", "name": "x.dsc", "size": 1},
-                     {"archive_name": "debian", "name": "bash_5.2.37-2.dsc", "size": 2162}],
-            "bb22": [{"archive_name": "debian-security", "name": "bash_5.2.37.orig.tar.xz", "size": 5600932}],
-        }}
-        self.assertEqual(fetch.choose_debian_files(listing), [
-            {"name": "bash_5.2.37-2.dsc", "size": 2162, "sha1": "aa11", "url": "https://snapshot.debian.org/file/aa11"},
-            {"name": "bash_5.2.37.orig.tar.xz", "size": 5600932, "sha1": "bb22",
-             "url": "https://snapshot.debian.org/file/bb22"},
-        ])
+        listing = {
+            "fileinfo": {
+                "aa11": [
+                    {"archive_name": "debian-debug", "name": "x.dsc", "size": 1},
+                    {"archive_name": "debian", "name": "bash_5.2.37-2.dsc", "size": 2162},
+                ],
+                "bb22": [
+                    {
+                        "archive_name": "debian-security",
+                        "name": "bash_5.2.37.orig.tar.xz",
+                        "size": 5600932,
+                    }
+                ],
+            }
+        }
+        self.assertEqual(
+            fetch.choose_debian_files(listing),
+            [
+                {
+                    "name": "bash_5.2.37-2.dsc",
+                    "size": 2162,
+                    "sha1": "aa11",
+                    "url": "https://snapshot.debian.org/file/aa11",
+                },
+                {
+                    "name": "bash_5.2.37.orig.tar.xz",
+                    "size": 5600932,
+                    "sha1": "bb22",
+                    "url": "https://snapshot.debian.org/file/bb22",
+                },
+            ],
+        )
 
     def test_remote_alpine_sources_keep_their_sha512_and_local_patches_stay_in_aports(self):
-        out = ("busybox-1.37.0.tar.bz2::https://busybox.net/downloads/busybox-1.37.0.tar.bz2\n"
-               "https://example.org/extra-1.0.tar.gz\nfix-mount.patch\n--\n"
-               "aaa  busybox-1.37.0.tar.bz2\nbbb  extra-1.0.tar.gz\nccc  fix-mount.patch\n")
-        self.assertEqual(fetch.parse_apkbuild_sources(out), [
-            {"name": "busybox-1.37.0.tar.bz2", "url": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2",
-             "sha512": "aaa"},
-            {"name": "extra-1.0.tar.gz", "url": "https://example.org/extra-1.0.tar.gz", "sha512": "bbb"},
-            {"name": "fix-mount.patch", "path": "fix-mount.patch", "sha512": "ccc"},
-        ])
+        out = (
+            "busybox-1.37.0.tar.bz2::https://busybox.net/downloads/busybox-1.37.0.tar.bz2\n"
+            "https://example.org/extra-1.0.tar.gz\nfix-mount.patch\n--\n"
+            "aaa  busybox-1.37.0.tar.bz2\nbbb  extra-1.0.tar.gz\nccc  fix-mount.patch\n"
+        )
+        self.assertEqual(
+            fetch.parse_apkbuild_sources(out),
+            [
+                {
+                    "name": "busybox-1.37.0.tar.bz2",
+                    "url": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2",
+                    "sha512": "aaa",
+                },
+                {
+                    "name": "extra-1.0.tar.gz",
+                    "url": "https://example.org/extra-1.0.tar.gz",
+                    "sha512": "bbb",
+                },
+                {"name": "fix-mount.patch", "path": "fix-mount.patch", "sha512": "ccc"},
+            ],
+        )
 
     def test_alpine_recipe_falls_back_to_the_github_mirror(self):
         original = fetch.fetch
@@ -472,8 +614,12 @@ class FetchGplSources(unittest.TestCase):
 
         self.assertEqual(repository, "main")
         self.assertEqual(apkbuild, b"pkgname=busybox\n")
-        self.assertIn("https://raw.githubusercontent.com/alpinelinux/aports/" + "a" * 40
-                      + "/main/busybox/APKBUILD", urls)
+        self.assertIn(
+            "https://raw.githubusercontent.com/alpinelinux/aports/"
+            + "a" * 40
+            + "/main/busybox/APKBUILD",
+            urls,
+        )
 
     def test_alpine_recipe_falls_back_when_gitlab_is_unreachable(self):
         original = fetch.fetch
@@ -493,8 +639,12 @@ class FetchGplSources(unittest.TestCase):
 
         self.assertEqual(repository, "main")
         self.assertEqual(apkbuild, b"pkgname=busybox\n")
-        self.assertIn("https://raw.githubusercontent.com/alpinelinux/aports/" + "a" * 40
-                      + "/main/busybox/APKBUILD", urls)
+        self.assertIn(
+            "https://raw.githubusercontent.com/alpinelinux/aports/"
+            + "a" * 40
+            + "/main/busybox/APKBUILD",
+            urls,
+        )
 
     def test_alpine_recipe_uses_a_bounded_request_for_each_mirror(self):
         original = fetch.fetch
