@@ -72,7 +72,7 @@ _SMALL_TALK_PHRASES = (
     rf"|thx|ty|cheers){_THANKS_OBJECT}(?:\s+again)?",
     r"much\s+appreciated",
     r"appreciate\s+it",
-    r"(?:good\s*)?bye(?:\s+bye)?",
+    r"(?:good\s*)?bye(?:\s+bye)?(?:\s+for\s+now)?",
     r"see\s+(?:you|ya)(?:\s+(?:later|soon|tomorrow))?",
     r"good\s+night",
     r"take\s+care",
@@ -84,6 +84,7 @@ _SMALL_TALK_PHRASES = (
     r"what(?:'s|\s+is)\s+your\s+name",
     r"what\s+can\s+you\s+do",
     r"are\s+you\s+there",
+    r"i(?:'m|\s+am)\s+new\s+here",
     r"ok(?:ay)?",
     r"k",
     r"cool",
@@ -176,6 +177,14 @@ _VS_BETWEEN_OPERANDS = re.compile(r"\w\s+vs\.?\s+(?!code\b)\w")
 _AND_ALSO = re.compile(r"\band\s+also\b")
 _SENTENCE_BREAK = re.compile(r"[!;:\n]|(?<!\d)\.|\.(?!\d)")
 _QUESTION_WORD = re.compile(r"[\w']+")
+_AVERAGE = re.compile(
+    r"(?:what\s+is|what's|calculate|compute)\s+"
+    r"(?:the\s+)?average\s+of\s+"
+    r"(?P<numbers>\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*"
+    r"(?:\s*,?\s+and\s+|\s*,\s*)\d+(?:\.\d+)?)\s*[?.]?"
+)
+_AVERAGE_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+_AMBIGUOUS_AVERAGE_COMMA = re.compile(r"(?<=\d),\d{3}(?!\d)")
 
 
 def classify_trivial_intent(text: str | None) -> TrivialIntent | None:
@@ -189,8 +198,14 @@ def classify_trivial_intent(text: str | None) -> TrivialIntent | None:
 def trivial_clauses(text: str | None) -> list[TrivialClause]:
     if not text or len(text) > _MAX_TRIVIAL_LENGTH:
         return []
+    normalised = _normalise(text).strip()
+    average = _AVERAGE.fullmatch(normalised)
+    if average is not None and not _AMBIGUOUS_AVERAGE_COMMA.search(average.group("numbers")):
+        numbers = _AVERAGE_NUMBER.findall(average.group("numbers"))
+        expression = f"({' + '.join(numbers)}) / {len(numbers)}"
+        return [TrivialClause(TrivialIntent.ARITHMETIC, expression)]
     clauses: list[TrivialClause] = []
-    for clause in _CLAUSE_SEPARATOR.split(_normalise(text)):
+    for clause in _CLAUSE_SEPARATOR.split(normalised):
         expression = _arithmetic_expression(clause)
         if expression is not None:
             clauses.append(TrivialClause(TrivialIntent.ARITHMETIC, expression))

@@ -128,6 +128,13 @@ class TestRules:
         assert decision.cue == "arithmetic"
         assert decision.direct_answer == "12 multiplied by 7 = 84"
 
+    def test_numeric_average_is_answered_with_the_computed_result(self):
+        decision = rule_decision("What is the average of 2, 4, and 9?", ROSTER)
+
+        assert decision.route is Route.DIRECT_ANSWER
+        assert decision.cue == "arithmetic"
+        assert decision.direct_answer == "(2 + 4 + 9) / 3 = 5"
+
     def test_small_talk_about_the_assistant_lists_the_live_agents(self):
         decision = rule_decision("who are you?", ROSTER)
 
