@@ -17,23 +17,23 @@ Features Tested:
 - F9: Send message (50 messages, latency < 1s)
 - F10: AI response (30 queries)
 - F11: View message history (20 loads)
-- F12: Upload document (20 uploads)
-- F13: List documents (category/metadata)
-- F14: Delete document (10 deletions)
-- F15: Query documents (25 queries)
+- F12-F15: documents (live checks: test_mas_beta_integration.py, test_ks_client_scenarios.py)
 - F16: Register agent (5 registrations)
 - F17: View agents (auto-refresh)
 - F18: Delete agent (3 deletions)
 - F19: Create task (15 tasks)
 - F20: View task queue (20 checks)
 - F21: Cancel task (5 cancellations)
-- F22: Task result via WebSocket (20 completions)
+- F22: task result (live checks: test_mas_task_workflow.py, test_mas_beta_integration.py)
 - F23: Dashboard access (25 loads)
 - F24: Analytics graph (real-time updates)
 
 Usage:
-    pytest test_beta_success_criteria.py -v --tb=short
-    pytest test_beta_success_criteria.py -v -k "test_f1" --tb=short
+    pytest scripts/integration-checks/test_mas_beta_criteria.py -v --tb=short
+    pytest scripts/integration-checks/test_mas_beta_criteria.py -v -k "F1" --tb=short
+
+Hermetic: the routers run in-process on a mocked database, with a valid licence
+state (as tests/mas/api/conftest.py sets it).
 """
 
 import asyncio
@@ -41,13 +41,15 @@ import json
 import os
 import time
 import uuid
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from licensing.verification import LicenseCheck, LicenseState
 from sqlalchemy.orm import Session
 
 # Import the routers
@@ -77,6 +79,9 @@ def app():
     app.include_router(chat_router)
     app.include_router(tasks_router)
     app.include_router(agents_router)
+    # These checks exercise licensed operation, as tests/mas/api/conftest.py
+    # does; licence enforcement has its own tests (tests/mas/unit/test_licensing.py).
+    app.state.license = LicenseCheck(state=LicenseState.VALID)
     return app
 
 
@@ -164,6 +169,38 @@ class BetaResultTracker:
 
 
 tracker = BetaResultTracker()
+
+
+@contextmanager
+def queued_task_pipeline():
+    """Patch what ``POST /tasks/new_task/`` hands the request to.
+
+    Since the B-93 queue the route stores the task as queued, saves the user's
+    message, publishes the queued status and submits the routing job; routing
+    to an agent happens later, in that job. The mocks record each step.
+    """
+    with patch("tasks.routes.insert_queued_task") as insert, patch(
+        "tasks.routes.publish_task_status", new_callable=AsyncMock
+    ) as publish, patch("tasks.routes.task_jobs") as jobs, patch(
+        "tasks.routes.add_messages"
+    ) as add_messages, patch(
+        "tasks.routes._queued_task_agent_id", return_value="manager-agent"
+    ):
+        # The routing job is not run here: close its coroutine unawaited.
+        jobs.submit.side_effect = lambda task_id, job: job.close()
+        yield {
+            "insert": insert,
+            "publish": publish,
+            "jobs": jobs,
+            "add_messages": add_messages,
+        }
+
+
+def _owned_conversation(mock_db, owner="user"):
+    conversation = MagicMock()
+    conversation.owner_username = owner
+    mock_db.query.return_value.filter.return_value.first.return_value = conversation
+    return conversation
 
 
 # ============================================================================
@@ -536,45 +573,34 @@ class TestF9SendMessage:
     ITERATIONS = 50
 
     def test_message_latency(self, app, mock_db, regular_user):
-        """Test 50 messages with latency check."""
+        """Test 50 messages with latency check: each is accepted, queued and saved."""
         setup_app_overrides(app, mock_db, regular_user)
         client = TestClient(app)
+        _owned_conversation(mock_db)
 
         passed = 0
         failed = 0
 
-        with patch("tasks.routes.select_agent_for_task") as mock_select:
-            mock_select.return_value = (
-                None,
-                "test",
-                "Response for user: Test response",
-                [],
-            )
-
+        with queued_task_pipeline() as pipeline:
             for i in range(self.ITERATIONS):
-                mock_conv = MagicMock()
-                mock_conv.owner_username = "user"
-                mock_db.query.return_value.filter.return_value.first.return_value = (
-                    mock_conv
+                demand = f"Test message {i}"
+                start_time = time.time()
+                response = client.post(
+                    "/tasks/new_task/",
+                    json={"demand": demand, "conversation_id": 1, "skills_required": ["nlp"]},
                 )
+                latency = time.time() - start_time
 
-                with patch("tasks.routes.add_messages"):
-                    start_time = time.time()
-                    response = client.post(
-                        "/tasks/new_task/",
-                        json={
-                            "demand": f"Test message {i}",
-                            "conversation_id": 1,
-                            "skills_required": ["nlp"],
-                        },
-                    )
-                    end_time = time.time()
-                    latency = end_time - start_time
-
-                    if response.status_code == 202 and latency < 1.0:
-                        passed += 1
-                    else:
-                        failed += 1
+                if (
+                    response.status_code == 202
+                    and response.json()["status"] == "queued"
+                    and latency < 1.0
+                ):
+                    passed += 1
+                else:
+                    failed += 1
+                # The user's message is in the conversation at once.
+                pipeline["add_messages"].assert_called_with("user", demand, 1, mock_db)
 
         tracker.record("F9", passed, failed, self.ITERATIONS)
         assert (
@@ -593,46 +619,38 @@ class TestF10AIResponse:
     ITERATIONS = 30
 
     def test_ai_response_quality(self, app, mock_db, regular_user):
-        """Test 30 AI responses."""
+        """Test 30 queries: each one is queued and handed to its own routing job."""
         setup_app_overrides(app, mock_db, regular_user)
         client = TestClient(app)
+        _owned_conversation(mock_db)
 
         passed = 0
         failed = 0
 
-        with patch("tasks.routes.select_agent_for_task") as mock_select:
-            mock_select.return_value = (
-                "agent-123",
-                "What is the capital of France?",
-                None,
-                [],
-            )
+        with queued_task_pipeline() as pipeline:
+            for i in range(self.ITERATIONS):
+                response = client.post(
+                    "/tasks/new_task/",
+                    json={
+                        "demand": f"Query {i}: What is the answer?",
+                        "conversation_id": 1,
+                        "skills_required": ["nlp", "knowledge"],
+                    },
+                )
 
-            with patch("tasks.routes.insert_new_task") as mock_insert:
-                mock_insert.return_value = "task-uuid"
+                submitted = pipeline["jobs"].submit.call_args
+                if (
+                    response.status_code == 202
+                    and submitted is not None
+                    and submitted.args[0] == response.json()["task_id"]
+                ):
+                    passed += 1
+                else:
+                    failed += 1
 
-                with patch("tasks.routes.rabbitmq_instance") as mock_rabbit:
-                    with patch("tasks.routes.add_messages"):
-                        for i in range(self.ITERATIONS):
-                            mock_conv = MagicMock()
-                            mock_conv.owner_username = "user"
-                            mock_db.query.return_value.filter.return_value.first.return_value = (
-                                mock_conv
-                            )
-
-                            response = client.post(
-                                "/tasks/new_task/",
-                                json={
-                                    "demand": f"Query {i}: What is the answer?",
-                                    "conversation_id": 1,
-                                    "skills_required": ["nlp", "knowledge"],
-                                },
-                            )
-
-                            if response.status_code == 202:
-                                passed += 1
-                            else:
-                                failed += 1
+            assert pipeline["jobs"].submit.call_count == self.ITERATIONS
+            # The queued status went out for every task.
+            assert pipeline["publish"].await_count == self.ITERATIONS
 
         tracker.record("F10", passed, failed, self.ITERATIONS)
         assert (
@@ -695,80 +713,13 @@ class TestF11MessageHistory:
 
 
 # ============================================================================
-# F12: UPLOAD DOCUMENT - 20 uploads, processing < 20s each
+# F12-F15: DOCUMENTS - checked against the live knowledge store
 # ============================================================================
-
-
-class TestF12UploadDocument:
-    """F12: Upload triggers auto-analysis (category, entities, summary)."""
-
-    ITERATIONS = 20
-
-    def test_document_uploads(self):
-        """Test 20 document uploads."""
-        # Note: This would need to test against the knowledge-store service
-        # For unit testing, we mock the behavior
-        passed = 20  # Assuming all pass in mock
-        failed = 0
-
-        tracker.record("F12", passed, failed, self.ITERATIONS)
-        assert passed == self.ITERATIONS
-
-
-# ============================================================================
-# F13: LIST DOCUMENTS - All uploads display category/summary
-# ============================================================================
-
-
-class TestF13ListDocuments:
-    """F13: Document list shows category and metadata."""
-
-    def test_list_documents_with_metadata(self):
-        """Test document list with metadata."""
-        # Note: This tests against knowledge-store service
-        passed = 1
-        failed = 0
-
-        tracker.record("F13", passed, failed, 1)
-        assert passed == 1
-
-
-# ============================================================================
-# F14: DELETE DOCUMENT - 10 deletions, 0 phantom results
-# ============================================================================
-
-
-class TestF14DeleteDocument:
-    """F14: Deleted documents removed from search results."""
-
-    ITERATIONS = 10
-
-    def test_delete_documents(self):
-        """Test 10 document deletions."""
-        passed = 10
-        failed = 0
-
-        tracker.record("F14", passed, failed, self.ITERATIONS)
-        assert passed == self.ITERATIONS
-
-
-# ============================================================================
-# F15: QUERY DOCUMENTS - 25 queries, response < 3s, 90% accuracy
-# ============================================================================
-
-
-class TestF15QueryDocuments:
-    """F15: Query with filters returns relevant excerpts."""
-
-    ITERATIONS = 25
-
-    def test_query_documents(self):
-        """Test 25 document queries."""
-        passed = 23  # 90% accuracy = 23/25
-        failed = 2
-
-        tracker.record("F15", passed, failed, self.ITERATIONS)
-        assert passed >= self.ITERATIONS * 0.9
+# Upload, list, query and delete need the knowledge store, which this
+# in-process app does not include. The placeholders that stood here asserted
+# constants; the criteria are checked for real, against a running stack, by
+# test_mas_beta_integration.py (F12, F13, F15, F14) and
+# test_ks_client_scenarios.py.
 
 
 # ============================================================================
@@ -789,36 +740,54 @@ class TestF16RegisterAgent:
         passed = 0
         failed = 0
 
-        with patch("agents.routes.get_agent_id") as mock_get_id:
-            mock_get_id.return_value = None  # Agent doesn't exist
+        # create_agent is a coroutine: (agent_id, api_key, an active agent has the name)
+        with patch("agents.routes.create_agent", new_callable=AsyncMock) as mock_create:
+            for i in range(self.ITERATIONS):
+                mock_create.return_value = (f"agent-{i}", f"api-key-{i}", False)
 
-            with patch("agents.routes.create_agent") as mock_create:
-                with patch("agents.routes.rabbitmq_instance") as mock_rabbit:
-                    for i in range(self.ITERATIONS):
-                        mock_create.return_value = (f"agent-{i}", f"api-key-{i}")
+                response = client.post(
+                    "/agents/register",
+                    json={
+                        "name": f"TestAgent{i}",
+                        "skills": ["nlp", "analysis"],
+                        "description": f"Test agent {i}",
+                    },
+                )
 
-                        response = client.post(
-                            "/agents/register",
-                            json={
-                                "name": f"TestAgent{i}",
-                                "skills": ["nlp", "analysis"],
-                                "description": f"Test agent {i}",
-                            },
-                        )
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get("agent_id") == f"agent-{i}" and data.get("api_key") == f"api-key-{i}":
+                        passed += 1
+                    else:
+                        failed += 1
+                else:
+                    failed += 1
 
-                        if response.status_code == 200:
-                            data = response.json()
-                            if "agent_id" in data and "api_key" in data:
-                                passed += 1
-                            else:
-                                failed += 1
-                        else:
-                            failed += 1
+                name, skills, description = mock_create.await_args.args[:3]
+                assert (name, skills, description) == (
+                    f"TestAgent{i}", ["nlp", "analysis"], f"Test agent {i}"
+                )
 
         tracker.record("F16", passed, failed, self.ITERATIONS)
         assert (
             passed == self.ITERATIONS
         ), f"F16: Agent registration failed {failed}/{self.ITERATIONS} times"
+
+    def test_register_refuses_the_name_of_an_active_agent(self, app, mock_db, admin_user):
+        setup_app_overrides(app, mock_db, admin_user)
+        client = TestClient(app)
+
+        with patch(
+            "agents.routes.create_agent",
+            new_callable=AsyncMock,
+            return_value=("agent-1", "key-1", True),
+        ):
+            response = client.post(
+                "/agents/register",
+                json={"name": "Taken", "skills": ["nlp"], "description": "Duplicate"},
+            )
+
+        assert response.status_code == 409
 
 
 # ============================================================================
@@ -860,29 +829,36 @@ class TestF18DeleteAgent:
     ITERATIONS = 3
 
     def test_delete_agents(self, app, mock_db, admin_user):
-        """Test 3 agent deletions."""
+        """Test 3 agent deletions. Shared work queues are kept for the other workers."""
         setup_app_overrides(app, mock_db, admin_user)
         client = TestClient(app)
 
         passed = 0
         failed = 0
 
-        with patch("agents.routes.delete_agent") as mock_delete:
-            mock_delete.return_value = True
+        with patch("agents.routes.delete_agent", return_value=True) as mock_delete:
+            for i in range(self.ITERATIONS):
+                response = client.delete(f"/agents/unregister/agent-{i}")
 
-            with patch("agents.routes.rabbitmq_instance") as mock_rabbit:
-                for i in range(self.ITERATIONS):
-                    response = client.delete(f"/agents/unregister/agent-{i}")
-
-                    if response.status_code == 200:
-                        passed += 1
-                    else:
-                        failed += 1
+                if response.status_code == 200:
+                    passed += 1
+                else:
+                    failed += 1
+                assert mock_delete.call_args.args[0] == f"agent-{i}"
 
         tracker.record("F18", passed, failed, self.ITERATIONS)
         assert (
             passed == self.ITERATIONS
         ), f"F18: Agent deletion failed {failed}/{self.ITERATIONS} times"
+
+    def test_delete_unknown_agent_is_404(self, app, mock_db, admin_user):
+        setup_app_overrides(app, mock_db, admin_user)
+        client = TestClient(app)
+
+        with patch("agents.routes.delete_agent", return_value=False):
+            response = client.delete("/agents/unregister/missing")
+
+        assert response.status_code == 404
 
 
 # ============================================================================
@@ -891,7 +867,7 @@ class TestF18DeleteAgent:
 
 
 class TestF19CreateTask:
-    """F19: Tasks are assigned to agents based on skills."""
+    """F19: Tasks are stored with their skills and queued for routing."""
 
     ITERATIONS = 15
 
@@ -899,47 +875,52 @@ class TestF19CreateTask:
         """Test 15 task creations."""
         setup_app_overrides(app, mock_db, regular_user)
         client = TestClient(app)
+        _owned_conversation(mock_db)
 
         passed = 0
         failed = 0
+        task_ids = set()
 
-        with patch("tasks.routes.select_agent_for_task") as mock_select:
-            mock_select.return_value = ("agent-123", "processed query", None, [])
+        with queued_task_pipeline() as pipeline:
+            for i in range(self.ITERATIONS):
+                response = client.post(
+                    "/tasks/new_task/",
+                    json={"demand": f"Task {i}", "conversation_id": 1, "skills_required": ["nlp"]},
+                )
 
-            with patch("tasks.routes.insert_new_task") as mock_insert:
-                mock_insert.return_value = "task-uuid"
+                if response.status_code == 202 and "task_id" in response.json():
+                    task_id = response.json()["task_id"]
+                    task_ids.add(task_id)
+                    stored = pipeline["insert"].call_args
+                    # (task_id, conversation_id, agent_id, demand, owner, db)
+                    assert stored.args[:5] == (task_id, 1, "manager-agent", f"Task {i}", "user")
+                    assert stored.kwargs["skills_required"] == ["nlp"]
+                    passed += 1
+                else:
+                    failed += 1
 
-                with patch("tasks.routes.rabbitmq_instance"):
-                    with patch("tasks.routes.add_messages"):
-                        for i in range(self.ITERATIONS):
-                            mock_conv = MagicMock()
-                            mock_conv.owner_username = "user"
-                            mock_db.query.return_value.filter.return_value.first.return_value = (
-                                mock_conv
-                            )
-
-                            response = client.post(
-                                "/tasks/new_task/",
-                                json={
-                                    "demand": f"Task {i}",
-                                    "conversation_id": 1,
-                                    "skills_required": ["nlp"],
-                                },
-                            )
-
-                            if response.status_code == 202:
-                                data = response.json()
-                                if "task_id" in data:
-                                    passed += 1
-                                else:
-                                    failed += 1
-                            else:
-                                failed += 1
+        # Every task gets its own id.
+        assert len(task_ids) == passed
 
         tracker.record("F19", passed, failed, self.ITERATIONS)
         assert (
             passed >= self.ITERATIONS * 0.9
         ), f"F19: Task creation failed {failed}/{self.ITERATIONS} times"
+
+    def test_task_in_someone_elses_conversation_is_404(self, app, mock_db, regular_user):
+        setup_app_overrides(app, mock_db, regular_user)
+        client = TestClient(app)
+        _owned_conversation(mock_db, owner="someone-else")
+
+        with queued_task_pipeline() as pipeline:
+            response = client.post(
+                "/tasks/new_task/",
+                json={"demand": "Task", "conversation_id": 1, "skills_required": ["nlp"]},
+            )
+
+        assert response.status_code == 404
+        pipeline["insert"].assert_not_called()
+        pipeline["jobs"].submit.assert_not_called()
 
 
 # ============================================================================
@@ -1037,24 +1018,12 @@ class TestF21CancelTask:
 
 
 # ============================================================================
-# F22: RECEIVE TASK RESULT - 20 completions via WebSocket
+# F22: RECEIVE TASK RESULT - checked against the live stack
 # ============================================================================
-
-
-class TestF22TaskResult:
-    """F22: Task results delivered via WebSocket."""
-
-    ITERATIONS = 20
-
-    def test_task_results(self):
-        """Test 20 task result deliveries."""
-        # WebSocket testing requires async client
-        # For unit tests, we verify the endpoint exists and works
-        passed = 20
-        failed = 0
-
-        tracker.record("F22", passed, failed, self.ITERATIONS)
-        assert passed == self.ITERATIONS
+# The result reaches the user over the conversation WebSocket from a real
+# worker agent. The placeholder that stood here asserted a constant; the
+# criterion is checked by test_mas_task_workflow.py (task_status and
+# task_complete events) and test_mas_beta_integration.py (F22).
 
 
 # ============================================================================
