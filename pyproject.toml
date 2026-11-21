@@ -24,6 +24,9 @@ exclude_lines = [
 [tool.ruff]
 target-version = "py313"
 line-length = 100
+# Synced from the horus-bench-kit repo, which lints and formats it with its own
+# config and CI. Changes here would be reverted by the sync bot (see #78).
+extend-exclude = ["opensource/horus-bench-kit"]
 
 # Bug-catching rules only. Style/docstring/annotation rules (D, ANN, N) are
 # off entirely. The remaining noisy style checks (W291/W293 in docstrings,

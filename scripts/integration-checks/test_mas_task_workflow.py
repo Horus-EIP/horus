@@ -74,9 +74,7 @@ async def setup_agents_and_conversation(headers_http: dict) -> tuple[dict, str]:
     """
     agent_ids = {}
     agent_keys = {}
-    async with httpx.AsyncClient(
-        base_url=BASE_URL, headers=headers_http, timeout=150.0
-    ) as client:
+    async with httpx.AsyncClient(base_url=BASE_URL, headers=headers_http, timeout=150.0) as client:
         # Register first agent - math operations
         response = await client.post(
             "/agents/register",
@@ -93,9 +91,7 @@ async def setup_agents_and_conversation(headers_http: dict) -> tuple[dict, str]:
             r = await client.get("/agents/details/")
             r.raise_for_status()
             agents = r.json()
-            existing_id = next(
-                (a["id"] for a in agents if a["name"] == "agent_test"), None
-            )
+            existing_id = next((a["id"] for a in agents if a["name"] == "agent_test"), None)
             if existing_id:
                 await client.delete(f"/agents/unregister/{existing_id}")
                 # Retry registration
@@ -130,9 +126,7 @@ async def setup_agents_and_conversation(headers_http: dict) -> tuple[dict, str]:
             r = await client.get("/agents/details/")
             r.raise_for_status()
             agents = r.json()
-            existing_id = next(
-                (a["id"] for a in agents if a["name"] == "agent_test2"), None
-            )
+            existing_id = next((a["id"] for a in agents if a["name"] == "agent_test2"), None)
             if existing_id:
                 await client.delete(f"/agents/unregister/{existing_id}")
                 # Retry registration
@@ -163,9 +157,7 @@ async def setup_agents_and_conversation(headers_http: dict) -> tuple[dict, str]:
         # List conversations to verify
         response = await client.get("/conversations/get-conversations/")
         response.raise_for_status()
-        print(
-            f"✅ Conversations list retrieved: {len(response.json())} conversation(s)"
-        )
+        print(f"✅ Conversations list retrieved: {len(response.json())} conversation(s)")
 
     return agent_ids, agent_keys, conv_id
 
@@ -186,9 +178,7 @@ async def create_initial_task(headers_http: dict, conv_id: str, agent_ids: dict)
     Returns:
         str: Created task ID
     """
-    async with httpx.AsyncClient(
-        base_url=BASE_URL, headers=headers_http, timeout=150.0
-    ) as client:
+    async with httpx.AsyncClient(base_url=BASE_URL, headers=headers_http, timeout=150.0) as client:
         response = await client.post(
             "/tasks/new_task/",
             json={
@@ -243,9 +233,7 @@ async def submit_task_result(
         "future_actions": future_actions,
     }
 
-    async with httpx.AsyncClient(
-        base_url=BASE_URL, headers=headers_http, timeout=10.0
-    ) as client:
+    async with httpx.AsyncClient(base_url=BASE_URL, headers=headers_http, timeout=10.0) as client:
         return await client.post("/tasks/task-result/", json=payload)
 
 
@@ -383,12 +371,16 @@ async def test_task_workflow():
 
         # Step 6: the WebSocket carried the task's progress and its result
         messages = await ws_task
-        events = [m for m in messages if isinstance(m, dict) and m.get("task_id") == initial_task_id]
-        print(f"ℹ️  {len(events)} WebSocket event(s) for the task: {[m.get('type') for m in events]}")
+        events = [
+            m for m in messages if isinstance(m, dict) and m.get("task_id") == initial_task_id
+        ]
+        print(
+            f"ℹ️  {len(events)} WebSocket event(s) for the task: {[m.get('type') for m in events]}"
+        )
         assert any(m.get("type") == "task_status" for m in events), messages
-        assert any(
-            m.get("type") == "task_complete" and m.get("content") for m in messages
-        ), messages
+        assert any(m.get("type") == "task_complete" and m.get("content") for m in messages), (
+            messages
+        )
 
         # Step 7: the conversation keeps the question and the answer
         async with httpx.AsyncClient(base_url=BASE_URL, headers=headers, timeout=10.0) as client:

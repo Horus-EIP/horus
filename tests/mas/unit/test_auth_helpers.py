@@ -92,9 +92,7 @@ class TestAuthenticateUser:
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
-    def test_authenticate_user_rejects_password_digest(
-        self, mock_log_security, mock_log_auth
-    ):
+    def test_authenticate_user_rejects_password_digest(self, mock_log_security, mock_log_auth):
         self.mock_db.query().filter().first.return_value = self.mock_user
         digest = hashlib.sha256(b"password123").hexdigest()
 
@@ -108,9 +106,7 @@ class TestAuthenticateUser:
         """Test authentication with non-existent user."""
         self.mock_db.query().filter().first.return_value = None
 
-        result = authenticate_user(
-            "nonexistent", "password123", self.mock_db, "127.0.0.1"
-        )
+        result = authenticate_user("nonexistent", "password123", self.mock_db, "127.0.0.1")
 
         assert result is False
         mock_log_auth.assert_called_with("LOGIN", "nonexistent", success=False)
@@ -126,9 +122,7 @@ class TestAuthenticateUser:
         """Test authentication with invalid password."""
         self.mock_db.query().filter().first.return_value = self.mock_user
 
-        result = authenticate_user(
-            "testuser", "wrongpassword", self.mock_db, "127.0.0.1"
-        )
+        result = authenticate_user("testuser", "wrongpassword", self.mock_db, "127.0.0.1")
 
         assert result is False
         mock_log_auth.assert_called_with("LOGIN", "testuser", success=False)
@@ -141,9 +135,7 @@ class TestAuthenticateUser:
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
-    def test_inactive_user_cannot_authenticate(
-        self, mock_log_security, mock_log_auth
-    ):
+    def test_inactive_user_cannot_authenticate(self, mock_log_security, mock_log_auth):
         self.mock_user.is_active = False
         self.mock_db.query().filter().first.return_value = self.mock_user
 
@@ -160,9 +152,7 @@ class TestAuthenticateUser:
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
-    def test_authenticate_user_without_ip_address(
-        self, mock_log_security, mock_log_auth
-    ):
+    def test_authenticate_user_without_ip_address(self, mock_log_security, mock_log_auth):
         """Test authentication without IP address."""
         self.mock_db.query().filter().first.return_value = self.mock_user
 
@@ -184,9 +174,7 @@ class TestAuthenticateUser:
 
         # Mock the query to raise ProgrammingError
         # The error needs to be raised when first() is called
-        self.mock_db.query().filter().first.side_effect = ProgrammingError(
-            "SELECT ...", {}, None
-        )
+        self.mock_db.query().filter().first.side_effect = ProgrammingError("SELECT ...", {}, None)
 
         result = authenticate_user("testuser", "password", self.mock_db)
 
@@ -204,9 +192,7 @@ class TestCreateAccessToken:
         token = create_access_token("testuser", 1, expires_delta, "user")
 
         # Decode token to verify contents
-        payload = jwt.decode(
-            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
-        )
+        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
 
         assert payload["sub"] == "testuser"
         assert payload["id"] == 1
@@ -225,9 +211,7 @@ class TestCreateAccessToken:
 
         token = create_access_token("adminuser", 2, expires_delta, "admin")
 
-        payload = jwt.decode(
-            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
-        )
+        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
 
         assert payload["sub"] == "adminuser"
         assert payload["id"] == 2
@@ -240,9 +224,7 @@ class TestCreateAccessToken:
 
         token = create_access_token("testuser", 1, expires_delta, "user")
 
-        payload = jwt.decode(
-            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
-        )
+        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
         token_exp = datetime.fromtimestamp(payload["exp"], tz=UTC)
         expected_exp = before_creation + expires_delta
 
@@ -275,9 +257,7 @@ class TestGetCurrentUser:
         self.mock_user.username = "testuser"
         self.mock_user.role = "user"
         self.mock_user.is_active = True
-        self.mock_db.query.return_value.filter.return_value.first.return_value = (
-            self.mock_user
-        )
+        self.mock_db.query.return_value.filter.return_value.first.return_value = self.mock_user
 
     @patch("auth.auth_tool_functions.redis_db")
     def test_get_current_user_success(self, mock_redis):
@@ -393,9 +373,7 @@ class TestGetCurrentUserFromToken:
 
     def test_get_current_user_from_token_rejects_inactive_database_user(self):
         db = MagicMock()
-        db.query.return_value.filter.return_value.first.return_value = MagicMock(
-            is_active=False
-        )
+        db.query.return_value.filter.return_value.first.return_value = MagicMock(is_active=False)
 
         with pytest.raises(JWTError, match="User account is inactive"):
             get_current_user_from_token(self.valid_token, db)
@@ -503,9 +481,7 @@ class TestModifyUserPassword:
         """Test successful password modification."""
         self.mock_db.query().filter().first.return_value = self.mock_user
 
-        result = modify_user_password(
-            "testuser", "old_password", "new_password", self.mock_db
-        )
+        result = modify_user_password("testuser", "old_password", "new_password", self.mock_db)
 
         assert result is True
         assert verify_password("new_password", self.mock_user.hashed_password)
@@ -513,15 +489,11 @@ class TestModifyUserPassword:
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
-    def test_modify_user_password_accepts_legacy_hash(
-        self, mock_log_security, mock_log_auth
-    ):
+    def test_modify_user_password_accepts_legacy_hash(self, mock_log_security, mock_log_auth):
         self.mock_user.hashed_password = hash_legacy_password("old_password")
         self.mock_db.query().filter().first.return_value = self.mock_user
 
-        result = modify_user_password(
-            "testuser", "old_password", "new_password", self.mock_db
-        )
+        result = modify_user_password("testuser", "old_password", "new_password", self.mock_db)
 
         assert result is True
         assert verify_password("new_password", self.mock_user.hashed_password)
@@ -529,15 +501,11 @@ class TestModifyUserPassword:
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
-    def test_modify_user_password_user_not_found(
-        self, mock_log_security, mock_log_auth
-    ):
+    def test_modify_user_password_user_not_found(self, mock_log_security, mock_log_auth):
         """Test password modification with non-existent user."""
         self.mock_db.query().filter().first.return_value = None
 
-        result = modify_user_password(
-            "nonexistent", "old_password", "new_password", self.mock_db
-        )
+        result = modify_user_password("nonexistent", "old_password", "new_password", self.mock_db)
 
         assert result is False
         mock_log_auth.assert_called_with("LOGIN", "nonexistent", success=False)
@@ -549,15 +517,11 @@ class TestModifyUserPassword:
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
-    def test_modify_user_password_invalid_old_password(
-        self, mock_log_security, mock_log_auth
-    ):
+    def test_modify_user_password_invalid_old_password(self, mock_log_security, mock_log_auth):
         """Test password modification with invalid old password."""
         self.mock_db.query().filter().first.return_value = self.mock_user
 
-        result = modify_user_password(
-            "testuser", "wrong_password", "new_password", self.mock_db
-        )
+        result = modify_user_password("testuser", "wrong_password", "new_password", self.mock_db)
 
         assert result is False
         mock_log_auth.assert_called_with("LOGIN", "testuser", success=False)
@@ -581,9 +545,7 @@ class TestModifyUserPassword:
         self.mock_db.commit.side_effect = mock_exception
 
         with pytest.raises(HTTPException) as exc_info:
-            modify_user_password(
-                "testuser", "old_password", "new_password", self.mock_db
-            )
+            modify_user_password("testuser", "old_password", "new_password", self.mock_db)
 
         assert exc_info.value.status_code == 409
         assert exc_info.value.detail == "Unable to modify password"
@@ -592,20 +554,14 @@ class TestModifyUserPassword:
 
     @patch("auth.auth_tool_functions.log_auth_operation")
     @patch("auth.auth_tool_functions.log_security_event")
-    def test_modify_user_password_table_not_exist(
-        self, mock_log_security, mock_log_auth
-    ):
+    def test_modify_user_password_table_not_exist(self, mock_log_security, mock_log_auth):
         """Test password modification when Users table does not exist."""
         from sqlalchemy.exc import ProgrammingError
 
         # Mock the query to raise ProgrammingError
-        self.mock_db.query().filter().first.side_effect = ProgrammingError(
-            "SELECT ...", {}, None
-        )
+        self.mock_db.query().filter().first.side_effect = ProgrammingError("SELECT ...", {}, None)
 
-        result = modify_user_password(
-            "testuser", "old_password", "new_password", self.mock_db
-        )
+        result = modify_user_password("testuser", "old_password", "new_password", self.mock_db)
 
         assert result is False
 
@@ -657,7 +613,8 @@ class TestAgentAuthentication:
             verify_agent_api_key(f"test-agent-id:{digest}", self.mock_db)
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
         assert verify_agent_api_key("test-agent-id:valid-api-key", self.mock_db) == (
-            "test-agent-id", "valid-api-key"
+            "test-agent-id",
+            "valid-api-key",
         )
         self.mock_db.commit.assert_not_called()
 
@@ -678,7 +635,8 @@ class TestAgentAuthentication:
             side_effect=verify_during_rotation,
         ):
             assert verify_agent_api_key("test-agent-id:valid-api-key", self.mock_db) == (
-                "test-agent-id", "valid-api-key"
+                "test-agent-id",
+                "valid-api-key",
             )
 
         assert self.mock_agent.api_key == new_hash
@@ -686,7 +644,8 @@ class TestAgentAuthentication:
             verify_agent_api_key("test-agent-id:valid-api-key", self.mock_db)
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
         assert verify_agent_api_key("test-agent-id:new-api-key", self.mock_db) == (
-            "test-agent-id", "new-api-key"
+            "test-agent-id",
+            "new-api-key",
         )
         self.mock_db.commit.assert_not_called()
 

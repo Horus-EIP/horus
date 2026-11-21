@@ -98,7 +98,7 @@ services:
       - HORUS_VERSION=${HORUS_VERSION:-}
       - HORUS_AI_MODE=local
       - HORUS_LICENSE_PATH=${HORUS_LICENSE_PATH:-/run/horus/license/licence.jws}
-      - HORUS_LICENSE_MODE=${HORUS_LICENSE_MODE:-production}
+      - HORUS_LICENSE_MODE=${HORUS_LICENSE_MODE:-development}
       - HORUS_LICENSE_KID=${HORUS_LICENSE_KID:-horus-prod-v1}
       - HORUS_LICENSE_PUBKEY_HEX=${HORUS_LICENSE_PUBKEY_HEX:-}
       # Must be the Docker service name, not localhost (compose passes .env which may use localhost for host-side tools).

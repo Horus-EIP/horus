@@ -24,9 +24,7 @@ import build_bundle  # noqa: E402
 import horus_install  # noqa: E402
 import profiles  # noqa: E402
 
-posix_only = unittest.skipUnless(
-    os.name == "posix", "needs a POSIX kernel for modes and symlinks"
-)
+posix_only = unittest.skipUnless(os.name == "posix", "needs a POSIX kernel for modes and symlinks")
 needs_yaml = unittest.skipUnless(yaml is not None, "needs PyYAML to read the compose file")
 
 SOURCE_BUILT_SERVICES = {"mas", "agent", "knowledge_store", "web-client"}
@@ -37,6 +35,7 @@ SWAP_REFERENCE = re.compile(r"^\$\{(\w+):-")
 
 INNERMOST_DEFAULT = re.compile(r"\$\{(\w+):-([^${}]*)\}")
 
+
 def interpolate(value: str, env: dict[str, str]) -> str:
     while True:
         resolved = INNERMOST_DEFAULT.sub(lambda m: env.get(m.group(1)) or m.group(2), value)
@@ -44,12 +43,15 @@ def interpolate(value: str, env: dict[str, str]) -> str:
             return resolved
         value = resolved
 
+
 def referenced_keys(value: str) -> set[str]:
     return set(re.findall(r"\$\{(\w+)", value))
+
 
 def compose_services() -> dict:
     text = (INFRA / "docker-compose.yml").read_text(encoding="utf-8")
     return yaml.safe_load(text)["services"]
+
 
 def duration_seconds(value) -> int:
     match = re.fullmatch(r"(\d+)([smh])", str(value).strip())
@@ -57,12 +59,15 @@ def duration_seconds(value) -> int:
         raise ValueError(f"not a plain duration: {value!r}")
     return int(match.group(1)) * {"s": 1, "m": 60, "h": 3600}[match.group(2)]
 
+
 def dependency_conditions(spec: dict) -> dict[str, str]:
     depends = spec.get("depends_on") or {}
     if isinstance(depends, list):
         return dict.fromkeys(depends, "service_started")
-    return {name: (rule or {}).get("condition", "service_started")
-            for name, rule in depends.items()}
+    return {
+        name: (rule or {}).get("condition", "service_started") for name, rule in depends.items()
+    }
+
 
 def probe_command(healthcheck: dict) -> list[str]:
     test = healthcheck["test"]
@@ -72,27 +77,30 @@ def probe_command(healthcheck: dict) -> list[str]:
         return test[1].split()
     return list(test[1:])
 
+
 def final_stage(dockerfile: Path) -> tuple[str, str]:
     text = dockerfile.read_text(encoding="utf-8").replace("\\\n", " ")
     starts = list(re.finditer(r"^FROM\s+(\S+)", text, re.MULTILINE))
     last = starts[-1]
-    return last.group(1), text[last.end():]
+    return last.group(1), text[last.end() :]
+
 
 def image_ships(tool: str, base: str, stage: str) -> bool:
     if tool in ("python", "python3") and base.startswith("python:"):
         return True
     if tool == "wget" and "alpine" in base:
         return True
-    installs = [line for line in stage.splitlines()
-                if line.lstrip().startswith("RUN") and "install" in line]
+    installs = [
+        line for line in stage.splitlines() if line.lstrip().startswith("RUN") and "install" in line
+    ]
     return any(re.search(rf"\b{re.escape(tool)}\b", line) for line in installs)
 
+
 def container_ports(spec: dict) -> set[str]:
-    published = {
-        str(mapping).rsplit(":", 1)[-1] for mapping in spec.get("ports", [])
-    }
+    published = {str(mapping).rsplit(":", 1)[-1] for mapping in spec.get("ports", [])}
     exposed = {str(port).rsplit(":", 1)[-1] for port in spec.get("expose", [])}
     return published | exposed
+
 
 def make_app(root: Path) -> Path:
     app = root / "Horus.app"
@@ -109,11 +117,16 @@ def make_app(root: Path) -> Path:
     os.symlink("Versions/Current/A", versions.parent.parent / "A")
     return app
 
+
 def build(app_dir: Path, out: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(BUNDLER), "--out", str(out), "--app-dir", str(app_dir)],
-        capture_output=True, text=True, cwd=str(REPO), timeout=300,
+        capture_output=True,
+        text=True,
+        cwd=str(REPO),
+        timeout=300,
     )
+
 
 def entries(zip_path: Path) -> dict:
     out = {}
@@ -125,6 +138,7 @@ def entries(zip_path: Path) -> dict:
             payload = zf.read(info.filename)
             out[info.filename] = (mode & 0o777, stat.S_ISLNK(mode), payload)
     return out
+
 
 @posix_only
 class AppBundleIntegrity(unittest.TestCase):
@@ -172,8 +186,11 @@ class AppBundleIntegrity(unittest.TestCase):
                 self.assertEqual(payload.decode(), target)
 
     def test_the_link_target_is_stored_once_not_twice(self):
-        copies = [n for n, (_, is_link, payload) in self.entries.items()
-                  if not is_link and payload == b"FRAMEWORK"]
+        copies = [
+            n
+            for n, (_, is_link, payload) in self.entries.items()
+            if not is_link and payload == b"FRAMEWORK"
+        ]
         self.assertEqual(len(copies), 1, f"duplicated as {copies}")
 
     def test_a_symlink_out_of_the_tree_is_refused(self):
@@ -205,8 +222,8 @@ class AppBundleIntegrity(unittest.TestCase):
             binary = root / "app/Horus.app/Contents/MacOS/Horus"
             self.assertTrue(os.access(binary, os.X_OK))
 
-class LineEndingGuard(unittest.TestCase):
 
+class LineEndingGuard(unittest.TestCase):
     def setUp(self):
         build_bundle.NORMALISED.clear()
 
@@ -227,8 +244,10 @@ class LineEndingGuard(unittest.TestCase):
 
     def test_command_files_and_dockerfiles_are_stored_as_lf(self):
         self.assertEqual(self.roundtrip("START-HERE-macOS.command", b"a\r\nb\r\n"), b"a\nb\n")
-        self.assertEqual(self.roundtrip("Dockerfile", b"FROM x\r\nRUN y \\\r\n  z\r\n"),
-                         b"FROM x\nRUN y \\\n  z\n")
+        self.assertEqual(
+            self.roundtrip("Dockerfile", b"FROM x\r\nRUN y \\\r\n  z\r\n"),
+            b"FROM x\nRUN y \\\n  z\n",
+        )
         self.assertEqual(len(build_bundle.NORMALISED), 2)
 
     def test_an_lf_batch_file_is_stored_as_crlf(self):
@@ -246,9 +265,9 @@ class LineEndingGuard(unittest.TestCase):
         self.assertEqual(self.roundtrip("README.md", b"a\r\n"), b"a\r\n")
         self.assertEqual(build_bundle.NORMALISED, [])
 
+
 @posix_only
 class ExecutableBitGuard(unittest.TestCase):
-
     def test_a_non_executable_app_binary_fails_the_build(self):
         with tempfile.TemporaryDirectory() as name:
             tmp = Path(name)
@@ -260,8 +279,10 @@ class ExecutableBitGuard(unittest.TestCase):
             result = build(app_dir, tmp / "dist")
             self.assertEqual(result.returncode, 1)
             self.assertIn("not executable", result.stdout)
-            self.assertFalse(list((tmp / "dist").glob("*.zip")),
-                             "a broken archive was written anyway")
+            self.assertFalse(
+                list((tmp / "dist").glob("*.zip")), "a broken archive was written anyway"
+            )
+
 
 class BundleShipsTheVersion(unittest.TestCase):
     @classmethod
@@ -270,7 +291,10 @@ class BundleShipsTheVersion(unittest.TestCase):
         cls.tmp = Path(cls._tmp.name)
         cls.result = subprocess.run(
             [sys.executable, str(BUNDLER), "--out", str(cls.tmp / "dist")],
-            capture_output=True, text=True, cwd=str(REPO), timeout=300,
+            capture_output=True,
+            text=True,
+            cwd=str(REPO),
+            timeout=300,
         )
         cls.zip_path = next((cls.tmp / "dist").glob("*.zip"), None)
         cls.version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
@@ -292,6 +316,14 @@ class BundleShipsTheVersion(unittest.TestCase):
             self.assertIn("VERSION", names)
             self.assertIn("installer/common.py", names)
             self.assertEqual(zf.read("VERSION").decode("utf-8").strip(), self.version)
+
+    def test_the_tester_guide_ships_at_the_readme_path(self):
+        with zipfile.ZipFile(self.zip_path) as zf:
+            self.assertIn(b"docs/beta-testers.md", zf.read("README-FIRST.txt"))
+            self.assertEqual(
+                zf.read("docs/beta-testers.md"),
+                (REPO / "docs" / "beta-testers.md").read_bytes(),
+            )
 
     def test_the_model_manifest_ships_where_the_installer_reads_it(self):
         with zipfile.ZipFile(self.zip_path) as zf:
@@ -337,14 +369,66 @@ class BundleShipsTheVersion(unittest.TestCase):
                 target.write_bytes(zf.read(name))
         proc = subprocess.run(
             [sys.executable, "-c", "import common; print(common.VERSION)"],
-            capture_output=True, text=True, cwd=str(dest / "installer"), timeout=60,
+            capture_output=True,
+            text=True,
+            cwd=str(dest / "installer"),
+            timeout=60,
         )
         self.assertEqual(proc.stdout.strip(), self.version, proc.stderr)
 
+    def test_the_archive_holds_no_registry_token(self):
+        with zipfile.ZipFile(self.zip_path) as zf:
+            names = zf.namelist()
+        self.assertEqual([n for n in names if n.endswith("registry-token.txt")], [])
+
+    def test_the_archive_builds_from_source_by_default(self):
+        with zipfile.ZipFile(self.zip_path) as zf:
+            defaults = zf.read(build_bundle.BUNDLE_DEFAULTS_ARCNAME).decode("utf-8")
+        self.assertIn("HORUS_BUILD_FROM_SOURCE=1", defaults.splitlines())
+
+    def test_the_unpacked_installer_reads_the_build_from_source_default(self):
+        dest = self.tmp / "unpacked-defaults"
+        with zipfile.ZipFile(self.zip_path) as zf:
+            for name in (
+                "VERSION",
+                "installer/common.py",
+                "installer/images.py",
+                build_bundle.BUNDLE_DEFAULTS_ARCNAME,
+            ):
+                target = dest / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(zf.read(name))
+        code = (
+            "import images; from pathlib import Path; "
+            "d = images.read_bundle_defaults(Path('.')); "
+            "print(images.build_from_source_requested(False, {}, d), "
+            "images.build_from_source_requested(False, "
+            "{'HORUS_BUILD_FROM_SOURCE': '0'}, d))"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True,
+            text=True,
+            cwd=str(dest / "installer"),
+            timeout=60,
+        )
+        self.assertEqual(proc.stdout.strip(), "True False", proc.stderr)
+
+
+class RegistryTokenStaysOutOfTheBundle(unittest.TestCase):
+    def test_a_registry_token_anywhere_is_pruned(self):
+        for name in (
+            "registry-token.txt",
+            "installer/registry-token.txt",
+            "src/infra/registry-token.txt",
+        ):
+            with self.subTest(name):
+                self.assertTrue(build_bundle.pruned(Path(name)))
+
+
 class ModelFilesStayOutOfTheBundle(unittest.TestCase):
     def test_downloaded_and_partial_models_are_pruned(self):
-        for name in ("models/qwen3.gguf", "models/qwen3.gguf.part",
-                     "models/qwen3.gguf.sha256"):
+        for name in ("models/qwen3.gguf", "models/qwen3.gguf.part", "models/qwen3.gguf.sha256"):
             with self.subTest(name):
                 self.assertTrue(build_bundle.pruned(Path(name)))
         self.assertFalse(build_bundle.pruned(Path("models/manifest.json")))
@@ -354,16 +438,14 @@ class ModelFilesStayOutOfTheBundle(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(build_bundle.pruned(Path(name)))
 
+
 class LocalLicensesStayOutOfTheBundle(unittest.TestCase):
     def test_local_license_files_are_pruned(self):
-        self.assertTrue(
-            build_bundle.pruned(Path("src/infra/license/test_licence.jws"))
-        )
+        self.assertTrue(build_bundle.pruned(Path("src/infra/license/test_licence.jws")))
 
     def test_local_signing_keys_are_pruned(self):
-        self.assertTrue(
-            build_bundle.pruned(Path("src/infra/.license-signing/production-key.pem"))
-        )
+        self.assertTrue(build_bundle.pruned(Path("src/infra/.license-signing/production-key.pem")))
+
 
 @needs_yaml
 class ComposeReleaseVersion(unittest.TestCase):
@@ -371,8 +453,10 @@ class ComposeReleaseVersion(unittest.TestCase):
         services = compose_services()
         for name in ("mas", "agent", "knowledge_store"):
             with self.subTest(name):
-                self.assertIn("HORUS_VERSION=${HORUS_VERSION:-}",
-                              services[name].get("environment", []))
+                self.assertIn(
+                    "HORUS_VERSION=${HORUS_VERSION:-}", services[name].get("environment", [])
+                )
+
 
 @needs_yaml
 class ComposeMemoryCeilings(unittest.TestCase):
@@ -382,8 +466,10 @@ class ComposeMemoryCeilings(unittest.TestCase):
 
     def limits(self, name: str, env: dict[str, str]) -> tuple[str, str]:
         spec = self.services[name]
-        return (interpolate(str(spec["mem_limit"]), env),
-                interpolate(str(spec["memswap_limit"]), env))
+        return (
+            interpolate(str(spec["mem_limit"]), env),
+            interpolate(str(spec["memswap_limit"]), env),
+        )
 
     def test_each_python_service_takes_its_memory_ceilings_from_the_env(self):
         for name in ("mas", "agent", "knowledge_store"):
@@ -421,21 +507,23 @@ class ComposeMemoryCeilings(unittest.TestCase):
                 key = MEMORY_REFERENCE.match(spec["mem_limit"]).group(1)
                 swap_key = SWAP_REFERENCE.match(spec["memswap_limit"]).group(1)
                 self.assertNotEqual(swap_key, key)
-                self.assertEqual(self.limits(name, {key: "16g", swap_key: "20g"}),
-                                 ("16g", "20g"))
+                self.assertEqual(self.limits(name, {key: "16g", swap_key: "20g"}), ("16g", "20g"))
 
     def test_every_memory_ceiling_a_profile_writes_is_read_by_compose(self):
         read = {
             key
             for services in (self.services, cpu_overlay_services())
             for spec in services.values()
-            for field in ("mem_limit", "memswap_limit") if field in spec
+            for field in ("mem_limit", "memswap_limit")
+            if field in spec
             for key in referenced_keys(str(spec[field]))
         }
-        written = {key for key in profiles.MANAGED_KEYS
-                   if key.endswith(("_MEM_LIMIT", "_MEMSWAP_LIMIT"))}
+        written = {
+            key for key in profiles.MANAGED_KEYS if key.endswith(("_MEM_LIMIT", "_MEMSWAP_LIMIT"))
+        }
         self.assertTrue(written)
         self.assertLessEqual(written, read)
+
 
 @needs_yaml
 class ComposeHealthchecks(unittest.TestCase):
@@ -456,8 +544,11 @@ class ComposeHealthchecks(unittest.TestCase):
     def test_every_service_the_installer_waits_for_declares_a_healthcheck(self):
         for name in [*horus_install.CORE_SERVICES, "vllm"]:
             with self.subTest(name):
-                self.assertIn("healthcheck", self.services[name],
-                              f"the installer waits on {name}, which never reports health")
+                self.assertIn(
+                    "healthcheck",
+                    self.services[name],
+                    f"the installer waits on {name}, which never reports health",
+                )
 
     def test_app_healthchecks_allow_a_slow_first_start(self):
         for name, spec in self.built.items():
@@ -472,8 +563,10 @@ class ComposeHealthchecks(unittest.TestCase):
                 dockerfile = INFRA / build["context"] / build.get("dockerfile", "Dockerfile")
                 base, stage = final_stage(dockerfile)
                 tool = probe_command(spec["healthcheck"])[0]
-                self.assertTrue(image_ships(tool, base, stage),
-                                f"{name} probes with {tool}, which its {base} image lacks")
+                self.assertTrue(
+                    image_ships(tool, base, stage),
+                    f"{name} probes with {tool}, which its {base} image lacks",
+                )
 
     def test_each_probe_targets_the_port_its_service_listens_on(self):
         for name, spec in self.built.items():
@@ -491,13 +584,18 @@ class ComposeHealthchecks(unittest.TestCase):
                 with self.subTest(f"{name} -> {dependency}"):
                     self.assertEqual(condition, "service_healthy")
 
+
 KNOWLEDGE_STORE_APP = REPO / "src" / "services" / "knowledge-store" / "app"
+
 
 def knowledge_store_settings() -> set[str]:
     names: set[str] = set()
     for source in KNOWLEDGE_STORE_APP.rglob("*.py"):
-        names.update(re.findall(r"\"(KNOWLEDGE_STORE_[A-Z_]+)\"", source.read_text(encoding="utf-8")))
+        names.update(
+            re.findall(r"\"(KNOWLEDGE_STORE_[A-Z_]+)\"", source.read_text(encoding="utf-8"))
+        )
     return names
+
 
 @needs_yaml
 class ComposeKnowledgeStoreSettings(unittest.TestCase):
@@ -509,11 +607,13 @@ class ComposeKnowledgeStoreSettings(unittest.TestCase):
         self.assertTrue(settings)
         self.assertEqual(settings - passed, set())
 
+
 def cpu_overlay_services() -> dict:
     loader = type("ComposeOverlayLoader", (yaml.SafeLoader,), {})
     loader.add_constructor("!reset", lambda _loader, _node: None)
     text = (INFRA / "docker-compose.cpu.yml").read_text(encoding="utf-8")
     return yaml.load(text, Loader=loader)["services"]
+
 
 @needs_yaml
 class ComposeAgentWaitsForVllm(unittest.TestCase):
@@ -533,6 +633,7 @@ class ComposeAgentWaitsForVllm(unittest.TestCase):
         vllm = cpu_overlay_services()["vllm"]
         self.assertEqual(vllm.get("profiles"), ["gpu"])
         self.assertEqual(vllm["deploy"]["replicas"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

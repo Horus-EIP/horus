@@ -70,7 +70,9 @@ class VectorEmbedder:
         return np.asarray([self.vectors[text] for text in texts], dtype=np.float32)
 
 
-FINANCE = RosterAgent("agent-finance", "Finance-Analyst", "Finance.", "analyst", ("financial_analysis",))
+FINANCE = RosterAgent(
+    "agent-finance", "Finance-Analyst", "Finance.", "analyst", ("financial_analysis",)
+)
 COMPLIANCE = RosterAgent(
     "agent-compliance", "Compliance-Officer", "Policy.", "analyst", ("it_security_policy",)
 )
@@ -80,7 +82,9 @@ ROSTER = (FINANCE, COMPLIANCE, HR)
 EXAMPLES = RouterExamples(
     version="test",
     groups=(
-        ExampleGroup("Finance-Analyst", ("financial_analysis",), ("revenue quarter", "revenue budget")),
+        ExampleGroup(
+            "Finance-Analyst", ("financial_analysis",), ("revenue quarter", "revenue budget")
+        ),
         ExampleGroup(
             "Compliance-Officer", ("it_security_policy",), ("password policy", "password length")
         ),
@@ -101,15 +105,16 @@ def index(embedder):
 
 
 def counter(method, route):
-    return REGISTRY.get_sample_value(
-        "mas_routing_decisions_total", {"method": method, "route": route}
-    ) or 0.0
+    return (
+        REGISTRY.get_sample_value("mas_routing_decisions_total", {"method": method, "route": route})
+        or 0.0
+    )
 
 
 def latency_count(method):
-    return REGISTRY.get_sample_value(
-        "mas_routing_decision_seconds_count", {"method": method}
-    ) or 0.0
+    return (
+        REGISTRY.get_sample_value("mas_routing_decision_seconds_count", {"method": method}) or 0.0
+    )
 
 
 class TestRules:
@@ -128,6 +133,13 @@ class TestRules:
         assert decision.cue == "arithmetic"
         assert decision.direct_answer == "12 multiplied by 7 = 84"
 
+    def test_numeric_average_is_answered_with_the_computed_result(self):
+        decision = rule_decision("What is the average of 2, 4, and 9?", ROSTER)
+
+        assert decision.route is Route.DIRECT_ANSWER
+        assert decision.cue == "arithmetic"
+        assert decision.direct_answer == "(2 + 4 + 9) / 3 = 5"
+
     def test_small_talk_about_the_assistant_lists_the_live_agents(self):
         decision = rule_decision("who are you?", ROSTER)
 
@@ -140,9 +152,7 @@ class TestRules:
     def test_f20_a_factual_question_or_a_phone_number_is_never_a_direct_answer(self, question):
         assert rule_decision(question, ROSTER) is None
 
-    @pytest.mark.parametrize(
-        "question", ["what is 50% + 10", "what is 9^100*9^100*9^100*9^100"]
-    )
+    @pytest.mark.parametrize("question", ["what is 50% + 10", "what is 9^100*9^100*9^100*9^100"])
     def test_arithmetic_that_cannot_be_computed_is_left_to_the_next_stage(self, question):
         assert rule_decision(question, ROSTER) is None
 
@@ -167,7 +177,9 @@ class TestRules:
 
 class TestEmbeddings:
     def test_a_confident_match_routes_to_that_live_agent(self, index):
-        decision, scores = embedding_decision("What was revenue last quarter?", ROSTER, index, SETTINGS)
+        decision, scores = embedding_decision(
+            "What was revenue last quarter?", ROSTER, index, SETTINGS
+        )
 
         assert decision.route is Route.SINGLE_AGENT
         assert decision.method is RouteMethod.EMBEDDING
@@ -195,7 +207,9 @@ class TestEmbeddings:
             "b2": [0, 1, 0],
             "question": [0.39, 0.0, (1 - 0.39**2) ** 0.5],
         }
-        examples = RouterExamples("v", (ExampleGroup("A", (), ("a1", "a2")), ExampleGroup("B", (), ("b1", "b2"))))
+        examples = RouterExamples(
+            "v", (ExampleGroup("A", (), ("a1", "a2")), ExampleGroup("B", (), ("b1", "b2")))
+        )
         roster = (RosterAgent("a", "A"), RosterAgent("b", "B"))
         index = ExampleIndex(examples, VectorEmbedder(vectors))
 
@@ -216,7 +230,9 @@ class TestEmbeddings:
             "b2": [0, 1],
             "question": [0.75, 0.66],
         }
-        examples = RouterExamples("v", (ExampleGroup("A", (), ("a1", "a2")), ExampleGroup("B", (), ("b1", "b2"))))
+        examples = RouterExamples(
+            "v", (ExampleGroup("A", (), ("a1", "a2")), ExampleGroup("B", (), ("b1", "b2")))
+        )
         roster = (RosterAgent("a", "A"), RosterAgent("b", "B"))
         index = ExampleIndex(examples, VectorEmbedder(vectors))
 
@@ -496,7 +512,9 @@ class TestAvailableRoster:
         db = MagicMock()
         db.query.return_value.all.return_value = [
             agent_row("m", "Manager", skills=["planning"], agent_type="manager"),
-            agent_row("f", "Finance-Analyst", skills=["financial_analysis"], description="Finance."),
+            agent_row(
+                "f", "Finance-Analyst", skills=["financial_analysis"], description="Finance."
+            ),
             agent_row("w", "Document-Writer", skills=["summarization"], alive=False),
             agent_row("g", "General-Assistant", skills=None, agent_type="general"),
         ]
@@ -522,11 +540,10 @@ def routed(monkeypatch, index):
     for name in ("ROUTER_MIN_SCORE", "ROUTER_MIN_MARGIN", "ROUTER_LLM_MAX_TOKENS"):
         monkeypatch.delenv(name, raising=False)
     with (
-        patch.object(router, "choose_route_with_llm") as full_router,
         patch.object(router, "decompose_task") as planner,
         patch.object(router, "ask_llm_with_json_schema") as constrained,
     ):
-        yield SimpleNamespace(full_router=full_router, planner=planner, constrained=constrained)
+        yield SimpleNamespace(planner=planner, constrained=constrained)
 
 
 class TestRouteTask:
@@ -536,7 +553,6 @@ class TestRouteTask:
         outcome = router.route_task("hi there", MagicMock(), task_id="t-1")
 
         assert outcome == (None, None, "Hello! What can I help you with?", [])
-        routed.full_router.assert_not_called()
         routed.constrained.assert_not_called()
         assert counter("rules", "DIRECT_ANSWER") == before + 1
 
@@ -546,7 +562,7 @@ class TestRouteTask:
         outcome = router.route_task("What was revenue last quarter?", MagicMock())
 
         assert outcome == ("agent-finance", "What was revenue last quarter?", None, [])
-        routed.full_router.assert_not_called()
+        routed.constrained.assert_not_called()
         assert latency_count("embedding") == before + 1
 
     def test_a_complex_task_runs_the_planner(self, routed):
@@ -579,7 +595,6 @@ class TestRouteTask:
         outcome = router.route_task("Who painted the Mona Lisa?", MagicMock())
 
         assert outcome == ("agent-hr", "Who painted the Mona Lisa?", None, [])
-        routed.full_router.assert_not_called()
         assert routed.constrained.call_args.args[3] == 32
         assert counter("llm", "SINGLE_AGENT") == before + 1
 
@@ -590,50 +605,13 @@ class TestRouteTask:
         routed.constrained.side_effect = OSError("llm down")
         before = counter("llm", "UNROUTED")
 
-        assert router.route_task("Who painted the Mona Lisa?", MagicMock()) == (None, None, None, [])
+        assert router.route_task("Who painted the Mona Lisa?", MagicMock()) == (
+            None,
+            None,
+            None,
+            [],
+        )
         assert counter("llm", "UNROUTED") == before + 1
-
-    def test_on_the_transformers_backend_an_undecided_question_keeps_the_current_router(
-        self, routed
-    ):
-        routed.full_router.return_value = ("SINGLE_AGENT", ("agent-hr", "rewritten", None, []))
-        db = MagicMock()
-
-        outcome = router.route_task("Who painted the Mona Lisa?", db)
-
-        routed.full_router.assert_called_once_with("Who painted the Mona Lisa?", db)
-        routed.constrained.assert_not_called()
-        assert outcome == ("agent-hr", "rewritten", None, [])
-
-    def test_on_the_transformers_backend_a_direct_answer_is_passed_on(self, routed):
-        routed.full_router.return_value = (
-            "DIRECT_ANSWER",
-            (None, None, "Response for user : 4", []),
-        )
-        before = counter("llm", "DIRECT_ANSWER")
-
-        outcome = router.route_task("Who painted the Mona Lisa?", MagicMock())
-
-        assert outcome == (None, None, "Response for user : 4", [])
-        assert counter("llm", "DIRECT_ANSWER") == before + 1
-
-    def test_on_the_transformers_backend_a_complex_task_is_timed_before_the_planner_runs(
-        self, routed
-    ):
-        routed.full_router.return_value = ("COMPLEX_TASK", (None, None, None, []))
-        before = latency_count("llm")
-        timed_before_planning = []
-        routed.planner.side_effect = lambda _text, _db: (
-            timed_before_planning.append(latency_count("llm") == before + 1)
-            or (("agent-finance", "step 1"), [("agent-hr", "step 2")])
-        )
-        db = MagicMock()
-
-        outcome = router.route_task("Who painted the Mona Lisa?", db)
-
-        routed.planner.assert_called_once_with("Who painted the Mona Lisa?", db)
-        assert timed_before_planning == [True]
-        assert outcome == ("agent-finance", "step 1", None, [("agent-hr", "step 2")])
 
     def test_rules_and_embeddings_time_a_complex_task_before_the_planner_runs(self, routed):
         before = latency_count("rules")
@@ -646,18 +624,15 @@ class TestRouteTask:
 
         assert timed_before_planning == [True]
 
-    def test_arithmetic_too_large_to_show_goes_on_to_the_next_stages(self, routed):
-        routed.full_router.return_value = ("SINGLE_AGENT", ("agent-hr", "big", None, []))
+    def test_arithmetic_too_large_to_show_is_left_unrouted_without_server_backend(self, routed):
+        outcome = router.route_task(
+            "what is 9^100*9^100*9^100*9^100",
+            MagicMock(),
+        )
 
-        outcome = router.route_task("what is 9^100*9^100*9^100*9^100", MagicMock())
-
-        assert outcome == ("agent-hr", "big", None, [])
-        routed.full_router.assert_called_once()
-
-    def test_on_the_transformers_backend_a_router_crash_leaves_the_task_unrouted(self, routed):
-        routed.full_router.side_effect = RuntimeError("LLM is not loaded")
-
-        assert router.route_task("Who painted the Mona Lisa?", MagicMock()) == (None, None, None, [])
+        assert outcome == (None, None, None, [])
+        routed.constrained.assert_not_called()
+        routed.planner.assert_not_called()
 
     def test_with_no_agent_online_a_question_is_unrouted_without_an_llm_call(
         self, routed, monkeypatch
@@ -666,7 +641,7 @@ class TestRouteTask:
         before = counter("none", "UNROUTED")
 
         assert router.route_task("What was revenue?", MagicMock()) == (None, None, None, [])
-        routed.full_router.assert_not_called()
+        routed.constrained.assert_not_called()
         assert counter("none", "UNROUTED") == before + 1
 
     def test_every_decision_is_logged_with_method_scores_agent_and_latency(self, routed, caplog):

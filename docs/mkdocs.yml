@@ -47,19 +47,21 @@ markdown_extensions:
 
 nav:
   - Home: README.md
+  - Beta tester guide: beta-testers.md
   - Getting Started: getting-started.md
-  - Architecture: architecture.md
-  - API Reference: api-reference.md
-  - Operations: operations.md
-  - Mock AI mode: mock-ai.md
-  - Security & Compliance: security.md
-  - Validation & Error Handling: validation-and-error-handling.md
-  - Logging Rules: logging.md
-  - Retry Rules: retries.md
-  - Code Style: contributing.md
-  - CI & Branches: ci-and-branches.md
-  - Demo: demo.md
-  - Changelog: ../CHANGELOG.md
+  - Technical reference (optional):
+      - Architecture: architecture.md
+      - API Reference: api-reference.md
+      - Operations: operations.md
+      - Mock AI mode details: mock-ai.md
+      - Security & Compliance: security.md
+      - Validation & Error Handling: validation-and-error-handling.md
+      - Logging Rules: logging.md
+      - Retry Rules: retries.md
+      - Code Style: contributing.md
+      - CI & Branches: ci-and-branches.md
+      - Historical Demo: demo.md
+      - Changelog: ../CHANGELOG.md
   - EIP Deliverables:
       - Index: eip/README.md
       - Objectives Audit: eip/objectives-audit.md

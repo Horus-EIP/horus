@@ -87,8 +87,11 @@ def markdown_report(service: str, notices: str, packages: list[dict]) -> tuple[s
     if not packages:
         lines.append("| No GPL/LGPL OS packages detected | — | — | Scan completed |")
     if mismatches:
-        lines += ["", f"**Error:** {len(mismatches)} package(s) do not match Section 7. "
-                  "Refresh the system package notices for the release images."]
+        lines += [
+            "",
+            f"**Error:** {len(mismatches)} package(s) do not match Section 7. "
+            "Refresh the system package notices for the release images.",
+        ]
     lines.append("")
     return "\n".join(lines), not mismatches
 

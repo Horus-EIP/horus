@@ -18,9 +18,7 @@ def test_is_model_dir_exists_false():
 
 
 def test_is_model_dir_exists_missing_files():
-    with patch(
-        "os.path.exists", side_effect=lambda p: str(p) == "./models/Qwen3_instruct_4B"
-    ):
+    with patch("os.path.exists", side_effect=lambda p: str(p) == "./models/Qwen3_instruct_4B"):
         # MODEL_DIR exists, but files inside don't
         assert is_model_dir_exists() is False
 
@@ -41,9 +39,7 @@ def test_get_llm_mocked_cpu_path():
     mock_tokenizer = MagicMock()
     mock_model = MagicMock()
     with patch("torch.cuda.is_available", return_value=False):
-        with patch(
-            "core.llm_setup.AutoTokenizer.from_pretrained", return_value=mock_tokenizer
-        ):
+        with patch("core.llm_setup.AutoTokenizer.from_pretrained", return_value=mock_tokenizer):
             with patch(
                 "core.llm_setup.AutoModelForCausalLM.from_pretrained",
                 return_value=mock_model,
@@ -59,9 +55,7 @@ def test_get_llm_mocked_with_gpu():
     mock_tokenizer = MagicMock()
     mock_model = MagicMock()
 
-    with patch(
-        "core.llm_setup.AutoTokenizer.from_pretrained", return_value=mock_tokenizer
-    ):
+    with patch("core.llm_setup.AutoTokenizer.from_pretrained", return_value=mock_tokenizer):
         with patch(
             "core.llm_setup.AutoModelForCausalLM.from_pretrained",
             return_value=mock_model,
@@ -199,11 +193,11 @@ def test_the_in_process_router_records_the_tokenizer_count_of_its_prompt(monkeyp
     out.sequences = [list(range(60))]
     tokenizer, model = _fake_router_llm(lambda **_kwargs: out)
     tokenizer.return_value = {"input_ids": _PromptIds(57)}
-    labels = {"call": "intent", "source": "tokenizer"}
+    labels = {"call": "task_route", "source": "tokenizer"}
     sum_before = REGISTRY.get_sample_value("mas_llm_prompt_tokens_sum", labels) or 0.0
 
     with patch("core.llm_setup.tokenizer", tokenizer), patch("core.llm_setup.model", model):
-        assert ask_llm([{"role": "user", "content": "route me"}], 16, call="intent") == "routed"
+        assert ask_llm([{"role": "user", "content": "route me"}], 16, call="task_route") == "routed"
 
     assert REGISTRY.get_sample_value("mas_llm_prompt_tokens_sum", labels) == sum_before + 57
     assert tokenizer.decode.call_args.args[0] == [57, 58, 59]

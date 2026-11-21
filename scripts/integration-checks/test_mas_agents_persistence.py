@@ -277,9 +277,7 @@ def test_get_agent_id_returns_none_when_not_found(db_session: Session):
 
 def test_is_agent_recently_alive_with_recent_heartbeat(db_session: Session):
     """Test that recently heartbeat agent is considered alive."""
-    agent_id, _, _ = _create_agent(
-        "RecentAgent", ["test"], "Test", db_session, AgentTypes.GENERAL
-    )
+    agent_id, _, _ = _create_agent("RecentAgent", ["test"], "Test", db_session, AgentTypes.GENERAL)
     agent = db_session.query(Agents).filter(Agents.id == agent_id).first()
 
     result = _is_agent_recently_alive(agent, max_age_seconds=90)
@@ -289,9 +287,7 @@ def test_is_agent_recently_alive_with_recent_heartbeat(db_session: Session):
 
 def test_is_agent_recently_alive_with_old_heartbeat(db_session: Session):
     """Test that old heartbeat agent is considered dead."""
-    agent_id, _, _ = _create_agent(
-        "OldAgent", ["test"], "Test", db_session, AgentTypes.GENERAL
-    )
+    agent_id, _, _ = _create_agent("OldAgent", ["test"], "Test", db_session, AgentTypes.GENERAL)
     agent = db_session.query(Agents).filter(Agents.id == agent_id).first()
 
     # Set heartbeat to old time

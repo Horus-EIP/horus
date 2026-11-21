@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { userApi } from "@/lib/users/api";
 import { registerField } from "@/lib/auth/schemas";
 import type { User, UserRole } from "@/lib/types";
@@ -25,7 +25,7 @@ const header = ["ID", "Username", "Role", "Status"];
 
 const AdminUsersPage = () => {
   const [users, setUsers] = useState<User[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
@@ -48,21 +48,35 @@ const AdminUsersPage = () => {
     return ROLES_OPTIONS.filter((r) => r.value !== "all");
   }, []);
 
-  const loadUsers = async () => {
-    try {
-      setIsLoading(true);
-      const list = await userApi.listUsers();
-      setUsers(list);
-    } catch (e) {
-      notifyError("Failed to load users.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Sets state only after the request settles, so the initial-load effect can
+  // call it without a synchronous setState; `isActive` lets that effect drop
+  // the result once the page has unmounted.
+  const fetchUsers = useCallback(
+    async (isActive: () => boolean = () => true) => {
+      try {
+        const list = await userApi.listUsers();
+        if (isActive()) setUsers(list);
+      } catch {
+        if (isActive()) notifyError("Failed to load users.");
+      } finally {
+        if (isActive()) setIsLoading(false);
+      }
+    },
+    [notifyError],
+  );
+
+  const loadUsers = useCallback(async () => {
+    setIsLoading(true);
+    await fetchUsers();
+  }, [fetchUsers]);
 
   useEffect(() => {
-    void loadUsers();
-  }, []);
+    let ignore = false;
+    void fetchUsers(() => !ignore);
+    return () => {
+      ignore = true;
+    };
+  }, [fetchUsers]);
 
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
@@ -200,7 +214,7 @@ const AdminUsersPage = () => {
       }
       await loadUsers();
       close();
-    } catch (error) {
+    } catch {
       notifyError("Failed to update user role.");
     } finally {
       setIsSaving(false);
@@ -238,7 +252,7 @@ const AdminUsersPage = () => {
       } else {
         notifyError(result.error || "Failed to create user");
       }
-    } catch (error) {
+    } catch {
       notifyError("Failed to create user");
     } finally {
       setIsCreating(false);

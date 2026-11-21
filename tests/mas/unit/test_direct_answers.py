@@ -26,6 +26,8 @@ AGENTS = ["General-Assistant", "Finance-Analyst"]
         ("Thanks, that's all for now.", "You're welcome! Have a good day."),
         ("bye", "Goodbye, and come back any time."),
         ("goodbye", "Goodbye, and come back any time."),
+        ("goodbye for now", "Goodbye, and come back any time."),
+        ("hello, I'm new here", "Hello! What can I help you with?"),
         ("ok", "Glad to help. What else can I help you with?"),
         ("nice to meet you", "Nice to meet you too! What can I help you with?"),
     ],
@@ -55,6 +57,8 @@ def test_who_are_you_without_agents_online_names_none():
         ("calculate 15% of 200", "15% of 200 = 30"),
         ("2+2; 3*3", "2+2 = 4\n3*3 = 9"),
         ("what is 1/0", "1/0 is undefined: a number cannot be divided by zero."),
+        ("What is the average of 4, 8, and 12?", "(4 + 8 + 12) / 3 = 8"),
+        ("calculate the average of 1.5 and 2.5", "(1.5 + 2.5) / 2 = 2"),
     ],
 )
 def test_arithmetic_is_computed_not_generated(text, reply):
@@ -69,6 +73,10 @@ def test_arithmetic_is_computed_not_generated(text, reply):
         "what is 555-1234",
         "what is 50% + 10",
         "what is 9^9^9",
+        "What is the average revenue of 4, 8, and 12?",
+        "What is the average of 4 and 8, according to the report?",
+        "What is the average of 4?",
+        "What is the average of 1,000 and 2,000?",
         "",
         None,
     ],
@@ -89,9 +97,7 @@ def _eval_direct_items():
 
 
 @pytest.mark.parametrize(("question", "patterns"), _eval_direct_items())
-def test_the_eval_set_direct_questions_get_an_answer_that_passes_their_patterns(
-    question, patterns
-):
+def test_the_eval_set_direct_questions_get_an_answer_that_passes_their_patterns(question, patterns):
     reply = direct_answer(question, AGENTS)
 
     assert reply is not None

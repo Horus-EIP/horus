@@ -55,9 +55,7 @@ async def test_agent_heartbeat_flow():
         # Check if agent exists and delete if so
         r = await client.get("/agents/details/", headers=headers)
         r.raise_for_status()
-        existing_id = next(
-            (a["id"] for a in r.json() if a["name"] == "heartbeat_test_agent"), None
-        )
+        existing_id = next((a["id"] for a in r.json() if a["name"] == "heartbeat_test_agent"), None)
         if existing_id:
             await client.delete(f"/agents/unregister/{existing_id}", headers=headers)
 

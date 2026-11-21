@@ -1,8 +1,9 @@
-"""Seed the agent directory with the demo lineup.
+"""
+Seed the agent directory with the demo lineup.
 
 Five named agents — one per business function the demo references. They are
 inserted with ``status="inactive"`` and a dummy bcrypt-hashed api_key so the
-UI dropdowns and ``select_agent_for_task`` have something to point at on a
+UI dropdowns have something to point at on a
 fresh boot, even before any worker container has registered. A real worker
 container that registers under a different name (``HorusAgent``-derived,
 per ``AGENT_TYPE``) will not collide with these rows.
@@ -90,9 +91,7 @@ def seed_default_agents(db: Session) -> int:
     """
     log_db_operation("SEED", "agents", "Seeding default agent directory...")
 
-    existing_names = {
-        name for (name,) in db.query(Agents.name).all() if name
-    }
+    existing_names = {name for (name,) in db.query(Agents.name).all() if name}
     inserted = 0
     # Stagger heartbeat in the past so the UI's "stale" indicator visibly fires
     # — these are placeholders until a real worker registers and overrides them.
@@ -123,9 +122,7 @@ def seed_default_agents(db: Session) -> int:
             inserted += 1
         except Exception as exc:
             db.rollback()
-            logger.error(
-                f"Failed to seed agent '{entry['name']}': {exc}", exc_info=True
-            )
+            logger.error(f"Failed to seed agent '{entry['name']}': {exc}", exc_info=True)
             continue
 
     if inserted:
@@ -134,9 +131,7 @@ def seed_default_agents(db: Session) -> int:
             log_success(
                 "seed_agents",
                 f"Seeded {inserted} default agent(s): "
-                + ", ".join(
-                    e["name"] for e in DEFAULT_AGENTS if e["name"] not in existing_names
-                ),
+                + ", ".join(e["name"] for e in DEFAULT_AGENTS if e["name"] not in existing_names),
             )
         except Exception as exc:
             db.rollback()
@@ -159,9 +154,7 @@ def seed_manager_agent(db: Session) -> int:
     (the recurring "Manager agent not found in directory" warning). Idempotent —
     matched by name.
     """
-    manager_entry = next(
-        (e for e in DEFAULT_AGENTS if e["type"] == AgentTypes.MANAGER), None
-    )
+    manager_entry = next((e for e in DEFAULT_AGENTS if e["type"] == AgentTypes.MANAGER), None)
     if manager_entry is None:
         return 0
     if db.query(Agents.id).filter(Agents.name == manager_entry["name"]).first():

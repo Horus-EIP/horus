@@ -156,9 +156,7 @@ class BetaResultTracker:
             "failed": failed,
             "total": total,
             "success_rate": f"{passed}/{total}",
-            "status": (
-                "PASS" if passed == total else "PARTIAL" if passed > 0 else "FAIL"
-            ),
+            "status": ("PASS" if passed == total else "PARTIAL" if passed > 0 else "FAIL"),
         }
 
     def summary(self) -> str:
@@ -179,12 +177,12 @@ def queued_task_pipeline():
     message, publishes the queued status and submits the routing job; routing
     to an agent happens later, in that job. The mocks record each step.
     """
-    with patch("tasks.routes.insert_queued_task") as insert, patch(
-        "tasks.routes.publish_task_status", new_callable=AsyncMock
-    ) as publish, patch("tasks.routes.task_jobs") as jobs, patch(
-        "tasks.routes.add_messages"
-    ) as add_messages, patch(
-        "tasks.routes._queued_task_agent_id", return_value="manager-agent"
+    with (
+        patch("tasks.routes.insert_queued_task") as insert,
+        patch("tasks.routes.publish_task_status", new_callable=AsyncMock) as publish,
+        patch("tasks.routes.task_jobs") as jobs,
+        patch("tasks.routes.add_messages") as add_messages,
+        patch("tasks.routes._queued_task_agent_id", return_value="manager-agent"),
     ):
         # The routing job is not run here: close its coroutine unawaited.
         jobs.submit.side_effect = lambda task_id, job: job.close()
@@ -215,9 +213,7 @@ class TestF1Login:
 
     @patch("auth.routes.authenticate_user")
     @patch("auth.routes.create_access_token")
-    def test_login_success_multiple(
-        self, mock_create_token, mock_authenticate, app, mock_db
-    ):
+    def test_login_success_multiple(self, mock_create_token, mock_authenticate, app, mock_db):
         """Test 30 successful login attempts."""
         setup_app_overrides(app, mock_db, None)
         client = TestClient(app)
@@ -246,9 +242,7 @@ class TestF1Login:
                 failed += 1
 
         tracker.record("F1", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F1: Login failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, f"F1: Login failed {failed}/{self.ITERATIONS} times"
 
     @patch("auth.routes.authenticate_user")
     def test_login_failure_invalid_credentials(self, mock_authenticate, app, mock_db):
@@ -258,9 +252,7 @@ class TestF1Login:
 
         mock_authenticate.return_value = False
 
-        response = client.post(
-            "/auth/token", data={"username": "invalid", "password": "wrong"}
-        )
+        response = client.post("/auth/token", data={"username": "invalid", "password": "wrong"})
 
         assert response.status_code == 401
         assert "Could not validate User" in response.json()["detail"]
@@ -305,9 +297,9 @@ class TestF2CreateUser:
                 failed += 1
 
         tracker.record("F2", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F2: User creation failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F2: User creation failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -335,9 +327,7 @@ class TestF3DeleteUser:
             mock_user = MagicMock()
             mock_user.id = user_id
             mock_user.username = f"deleteuser_{i}"
-            mock_db.query.return_value.filter.return_value.first.return_value = (
-                mock_user
-            )
+            mock_db.query.return_value.filter.return_value.first.return_value = mock_user
             mock_db.reset_mock()
 
             with patch("users.routes.delete_user_tool") as mock_delete:
@@ -354,9 +344,9 @@ class TestF3DeleteUser:
                     failed += 1
 
         tracker.record("F3", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F3: User deletion failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F3: User deletion failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -400,9 +390,7 @@ class TestF4AssignRole:
                 failed += 1
 
         tracker.record("F4", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F4: Role change failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, f"F4: Role change failed {failed}/{self.ITERATIONS} times"
 
 
 # ============================================================================
@@ -475,9 +463,9 @@ class TestF6CreateConversation:
                 failed += 1
 
         tracker.record("F6", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F6: Conversation creation failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F6: Conversation creation failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -517,9 +505,9 @@ class TestF7ListConversations:
                     failed += 1
 
         tracker.record("F7", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F7: List conversations failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F7: List conversations failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -557,9 +545,9 @@ class TestF8DeleteConversation:
                 failed += 1
 
         tracker.record("F8", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F8: Conversation deletion failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F8: Conversation deletion failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -603,9 +591,9 @@ class TestF9SendMessage:
                 pipeline["add_messages"].assert_called_with("user", demand, 1, mock_db)
 
         tracker.record("F9", passed, failed, self.ITERATIONS)
-        assert (
-            passed >= self.ITERATIONS * 0.9
-        ), f"F9: Message latency failed {failed}/{self.ITERATIONS} times"
+        assert passed >= self.ITERATIONS * 0.9, (
+            f"F9: Message latency failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -653,9 +641,9 @@ class TestF10AIResponse:
             assert pipeline["publish"].await_count == self.ITERATIONS
 
         tracker.record("F10", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F10: AI response failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F10: AI response failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -686,9 +674,7 @@ class TestF11MessageHistory:
             for i in range(self.ITERATIONS):
                 mock_conv = MagicMock()
                 mock_conv.owner_username = "user"
-                mock_db.query.return_value.filter.return_value.first.return_value = (
-                    mock_conv
-                )
+                mock_db.query.return_value.filter.return_value.first.return_value = mock_conv
 
                 response = client.get(f"/conversations/get_history/{i + 1}")
 
@@ -707,9 +693,9 @@ class TestF11MessageHistory:
                     failed += 1
 
         tracker.record("F11", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F11: History load failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F11: History load failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -756,7 +742,10 @@ class TestF16RegisterAgent:
 
                 if response.status_code == 200:
                     data = response.json()
-                    if data.get("agent_id") == f"agent-{i}" and data.get("api_key") == f"api-key-{i}":
+                    if (
+                        data.get("agent_id") == f"agent-{i}"
+                        and data.get("api_key") == f"api-key-{i}"
+                    ):
                         passed += 1
                     else:
                         failed += 1
@@ -765,13 +754,15 @@ class TestF16RegisterAgent:
 
                 name, skills, description = mock_create.await_args.args[:3]
                 assert (name, skills, description) == (
-                    f"TestAgent{i}", ["nlp", "analysis"], f"Test agent {i}"
+                    f"TestAgent{i}",
+                    ["nlp", "analysis"],
+                    f"Test agent {i}",
                 )
 
         tracker.record("F16", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F16: Agent registration failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F16: Agent registration failed {failed}/{self.ITERATIONS} times"
+        )
 
     def test_register_refuses_the_name_of_an_active_agent(self, app, mock_db, admin_user):
         setup_app_overrides(app, mock_db, admin_user)
@@ -847,9 +838,9 @@ class TestF18DeleteAgent:
                 assert mock_delete.call_args.args[0] == f"agent-{i}"
 
         tracker.record("F18", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F18: Agent deletion failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F18: Agent deletion failed {failed}/{self.ITERATIONS} times"
+        )
 
     def test_delete_unknown_agent_is_404(self, app, mock_db, admin_user):
         setup_app_overrides(app, mock_db, admin_user)
@@ -903,9 +894,9 @@ class TestF19CreateTask:
         assert len(task_ids) == passed
 
         tracker.record("F19", passed, failed, self.ITERATIONS)
-        assert (
-            passed >= self.ITERATIONS * 0.9
-        ), f"F19: Task creation failed {failed}/{self.ITERATIONS} times"
+        assert passed >= self.ITERATIONS * 0.9, (
+            f"F19: Task creation failed {failed}/{self.ITERATIONS} times"
+        )
 
     def test_task_in_someone_elses_conversation_is_404(self, app, mock_db, regular_user):
         setup_app_overrides(app, mock_db, regular_user)
@@ -965,9 +956,9 @@ class TestF20TaskQueue:
                         failed += 1
 
         tracker.record("F20", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F20: Task queue check failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F20: Task queue check failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -1003,18 +994,15 @@ class TestF21CancelTask:
                         )
                         end_time = time.time()
 
-                        if (
-                            response.status_code == 200
-                            and (end_time - start_time) < 5.0
-                        ):
+                        if response.status_code == 200 and (end_time - start_time) < 5.0:
                             passed += 1
                         else:
                             failed += 1
 
         tracker.record("F21", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F21: Task cancellation failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F21: Task cancellation failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -1060,9 +1048,9 @@ class TestF23Dashboard:
                     failed += 1
 
         tracker.record("F23", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F23: Dashboard load failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F23: Dashboard load failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================
@@ -1102,9 +1090,9 @@ class TestF24Analytics:
                         failed += 1
 
         tracker.record("F24", passed, failed, self.ITERATIONS)
-        assert (
-            passed == self.ITERATIONS
-        ), f"F24: Analytics update failed {failed}/{self.ITERATIONS} times"
+        assert passed == self.ITERATIONS, (
+            f"F24: Analytics update failed {failed}/{self.ITERATIONS} times"
+        )
 
 
 # ============================================================================

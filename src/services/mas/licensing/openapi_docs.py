@@ -14,7 +14,8 @@ LicenseStateValue = Literal[
     "restricted",
     "clock_rollback",
 ]
-LicenseTier = Literal["starter", "team", "enterprise"]
+LicenseTier = Literal["starter", "team", "enterprise", "dev"]
+LicenseModeValue = Literal["production", "development", "test"]
 
 
 class LicenseClaimsSummary(BaseModel):
@@ -22,7 +23,7 @@ class LicenseClaimsSummary(BaseModel):
         examples=["018f0f6a-7b2c-7d5a-9b8c-0123456789ab"],
         json_schema_extra={"format": "uuid"},
     )
-    license_type: Literal["commercial", "evaluation"] = Field(
+    license_type: Literal["commercial", "evaluation", "development"] = Field(
         examples=["commercial"]
     )
     customer_id: str = Field(
@@ -62,6 +63,14 @@ class LicenseStatusResponse(BaseModel):
     license: LicenseClaimsSummary | None
     active_user_count: int = Field(examples=[42])
     is_capped: bool = Field(examples=[False])
+    mode: LicenseModeValue | None = Field(
+        default=None,
+        examples=["production"],
+        description=(
+            "Configured HORUS_LICENSE_MODE. development means the built-in "
+            "Development licence is active and nothing is enforced."
+        ),
+    )
 
 
 class LicenseUploadResponse(BaseModel):
@@ -71,11 +80,10 @@ class LicenseUploadResponse(BaseModel):
 
 class LicenseLiveStatusResponse(BaseModel):
     state: LicenseStateValue = Field(examples=["warning"])
-    warning_threshold_days: Literal[1, 7, 14, 30] | None = Field(
-        default=None, examples=[14]
-    )
+    warning_threshold_days: Literal[1, 7, 14, 30] | None = Field(default=None, examples=[14])
     tier: LicenseTier | None = Field(default=None, examples=["team"])
     features: list[Literal["core"]] = Field(default_factory=list, examples=[["core"]])
+    mode: LicenseModeValue | None = Field(default=None, examples=["production"])
 
 
 def error_response(description: str, detail: object) -> dict[str, object]:
@@ -107,6 +115,36 @@ LICENSE_STATUS_RESPONSES = {
                             "is_capped": False,
                         },
                     },
+                    "developmentLicence": {
+                        "summary": "Built-in development licence (default mode)",
+                        "value": {
+                            "site_id": "018f0f6a-7b2c-7d5a-9b8c-0123456789ad",
+                            "state": "valid",
+                            "reason": (
+                                "Development / demo mode, not for production: "
+                                "licensing is not enforced. Set "
+                                "HORUS_LICENSE_MODE=production to enforce a "
+                                "signed licence."
+                            ),
+                            "active_user_count": 3,
+                            "is_capped": False,
+                            "mode": "development",
+                            "license": {
+                                "license_id": "00000000-0000-4000-8000-00000000de01",
+                                "license_type": "development",
+                                "customer_id": "00000000-0000-4000-8000-00000000de02",
+                                "customer_name": "Development licence",
+                                "site_ids": [],
+                                "tier": "dev",
+                                "user_cap": None,
+                                "issued_at": "2026-01-01T00:00:00+00:00",
+                                "valid_from": "2026-01-01",
+                                "valid_until": "9999-12-31",
+                                "grace_days": 0,
+                                "features": ["core"],
+                            },
+                        },
+                    },
                     "verifiedLicense": {
                         "summary": "Verified license claims",
                         "value": {
@@ -120,9 +158,7 @@ LICENSE_STATUS_RESPONSES = {
                                 "license_type": "commercial",
                                 "customer_id": "018f0f6a-7b2c-7d5a-9b8c-0123456789ac",
                                 "customer_name": "Example Customer",
-                                "site_ids": [
-                                    "018f0f6a-7b2c-7d5a-9b8c-0123456789ad"
-                                ],
+                                "site_ids": ["018f0f6a-7b2c-7d5a-9b8c-0123456789ad"],
                                 "tier": "team",
                                 "user_cap": 100,
                                 "issued_at": "2026-10-24T12:00:00+00:00",
@@ -175,6 +211,12 @@ LICENSE_UPLOAD_RESPONSES = {
         "The authenticated user lacks system-configuration permission.",
         "Insufficient permissions",
     ),
+    409: error_response(
+        "HORUS_LICENSE_MODE is development: the built-in Development licence "
+        "is active and licence files are not used.",
+        "Development mode uses the built-in Development licence; set "
+        "HORUS_LICENSE_MODE=production to install a signed licence.",
+    ),
     413: error_response(
         "The uploaded license exceeds the 16 KiB limit.",
         "The file is too large. Maximum allowed: 16 KiB.",
@@ -202,8 +244,7 @@ LICENSE_UPLOAD_RESPONSES = {
                         "summary": "Malformed trusted public-key configuration",
                         "value": {
                             "detail": (
-                                "HORUS_LICENSE_PUBKEY_HEX must be a hexadecimal "
-                                "Ed25519 public key."
+                                "HORUS_LICENSE_PUBKEY_HEX must be a hexadecimal Ed25519 public key."
                             )
                         },
                     },

@@ -59,10 +59,7 @@ def sign(private_key, claims=None, *, header=None, raw_payload=None):
         ).encode()
     payload_segment = b64url(raw_payload)
     signing_input = f"{header_segment}.{payload_segment}".encode("ascii")
-    return (
-        f"{header_segment}.{payload_segment}."
-        f"{b64url(private_key.sign(signing_input))}"
-    )
+    return f"{header_segment}.{payload_segment}.{b64url(private_key.sign(signing_input))}"
 
 
 def check(token, private_key, **kwargs):
@@ -145,10 +142,14 @@ def test_warning_starts_at_exactly_30_days_before_expiration(signing_key):
     before = datetime(2026, 10, 23, 23, 59, 59, tzinfo=UTC)
     threshold = datetime(2026, 10, 24, tzinfo=UTC)
 
-    assert verify_license(token, {KEY_ID: public_key_bytes(signing_key)}, SITE_ID,
-                          now=before).state is LicenseState.VALID
-    assert verify_license(token, {KEY_ID: public_key_bytes(signing_key)}, SITE_ID,
-                          now=threshold).state is LicenseState.WARNING
+    assert (
+        verify_license(token, {KEY_ID: public_key_bytes(signing_key)}, SITE_ID, now=before).state
+        is LicenseState.VALID
+    )
+    assert (
+        verify_license(token, {KEY_ID: public_key_bytes(signing_key)}, SITE_ID, now=threshold).state
+        is LicenseState.WARNING
+    )
 
 
 @pytest.mark.parametrize(
@@ -258,9 +259,7 @@ def test_signature_tampering_is_rejected(signing_key):
 
 
 def test_unknown_key_id_is_rejected(signing_key):
-    token = sign(signing_key, header={
-        "alg": "EdDSA", "kid": "unknown", "typ": "HORUS-LICENSE"
-    })
+    token = sign(signing_key, header={"alg": "EdDSA", "kid": "unknown", "typ": "HORUS-LICENSE"})
 
     assert check(token, signing_key).state is LicenseState.INVALID
 
@@ -332,5 +331,9 @@ def test_file_size_limit_and_whitespace_are_enforced(signing_key):
 
 def test_naive_clock_inputs_are_rejected(signing_key):
     with pytest.raises(ValueError, match="timezone-aware"):
-        verify_license(sign(signing_key), {KEY_ID: public_key_bytes(signing_key)}, SITE_ID,
-                       now=datetime(2026, 10, 23))
+        verify_license(
+            sign(signing_key),
+            {KEY_ID: public_key_bytes(signing_key)},
+            SITE_ID,
+            now=datetime(2026, 10, 23),
+        )

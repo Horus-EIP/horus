@@ -37,10 +37,13 @@ class NoticePackages(unittest.TestCase):
 
     def test_reads_real_section_7_format_and_wrapped_image_lists(self):
         found = reporter.notice_packages(self.notices, "knowledge_store")
-        self.assertEqual(found, {
-            "adduser": ("3.152", "GPL-2+"),
-            "poppler-utils": ("25.03", "GPL-2.0-only"),
-        })
+        self.assertEqual(
+            found,
+            {
+                "adduser": ("3.152", "GPL-2+"),
+                "poppler-utils": ("25.03", "GPL-2.0-only"),
+            },
+        )
 
     def test_reads_alpine_entries_for_web_client(self):
         self.assertEqual(

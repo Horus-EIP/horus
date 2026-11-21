@@ -70,9 +70,7 @@ def test_inactive_users_do_not_consume_license_seats(licensing_db, account_chang
     "account_change",
     [enforce_registration_license, enforce_user_reactivation_license],
 )
-def test_account_change_is_blocked_when_active_user_cap_is_reached(
-    licensing_db, account_change
-):
+def test_account_change_is_blocked_when_active_user_cap_is_reached(licensing_db, account_change):
     _add_users(licensing_db, active_count=2, inactive_count=10)
 
     with pytest.raises(HTTPException) as exc_info:

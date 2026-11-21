@@ -1,0 +1,9 @@
+# Commits that only reformat code. git blame skips them when run with
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub's blame view reads this file automatically).
+
+# [~] format codebase with Ruff 0.16.6 (PR #67)
+2a225338153762d8dd35735f4e0fc80c4a21467f
+
+# [~] format the files merged from main with Ruff 0.16.6 (PR #67 refresh after #71 and #111)
+8d77c69484c7bb3ec7543feb0e5c8649da621dc6

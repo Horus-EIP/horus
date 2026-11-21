@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { userApi } from "@/lib/users/api";
-import { licenseApi } from "@/lib/license/api";
+import { isDevelopmentLicense, licenseApi } from "@/lib/license/api";
 import { apiClient } from "@/lib/api-client";
 import type { User } from "@/lib/types";
 
@@ -360,5 +360,13 @@ describe("userApi", () => {
     const result = await userApi.changeUsername("bad user");
 
     expect(result).toBe(false);
+  });
+
+  it("recognises the built-in development licence", () => {
+    const base = { site_id: "s", state: "valid", reason: null, license: null };
+    expect(isDevelopmentLicense({ ...base, mode: "development" })).toBe(true);
+    expect(isDevelopmentLicense({ ...base, mode: "production" })).toBe(false);
+    expect(isDevelopmentLicense(base)).toBe(false);
+    expect(isDevelopmentLicense(null)).toBe(false);
   });
 });

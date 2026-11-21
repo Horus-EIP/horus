@@ -1,12 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Card, FileInput, Group, SimpleGrid, Text } from "@mantine/core";
-import { IconAlertCircle, IconCheck, IconKey, IconRefresh } from "@tabler/icons-react";
-import { licenseApi } from "@/lib/license/api";
+import { Alert, Badge, Button, Card, FileInput, Group, SimpleGrid, Text } from "@mantine/core";
+import {
+  IconAlertCircle,
+  IconCheck,
+  IconFlask,
+  IconKey,
+  IconRefresh,
+} from "@tabler/icons-react";
+import { isDevelopmentLicense, licenseApi } from "@/lib/license/api";
 import type { LicenseInfo, LicenseUploadResponse } from "@/lib/license/api";
 
 const MAX_LICENSE_BYTES = 16 * 1024;
+
+export const DEVELOPMENT_BADGE_TEXT = "Development / demo mode, not for production";
 
 function LicenseFact({ label, value }: { label: string; value: string }) {
   return (
@@ -42,6 +50,8 @@ export default function AdminLicensePage() {
     void loadLicenseInfo();
   }, [loadLicenseInfo]);
 
+  const developmentMode = isDevelopmentLicense(licenseInfo);
+
   const installLicense = async () => {
     if (!file) {
       setError("Select a license file first.");
@@ -73,11 +83,39 @@ export default function AdminLicensePage() {
   return (
     <main className="space-y-6 p-4 md:p-6">
       <div>
-        <h1 className="text-xl font-semibold text-[var(--text)]">License</h1>
+        <Group gap="sm" align="center">
+          <h1 className="text-xl font-semibold text-[var(--text)]">License</h1>
+          {developmentMode && (
+            <Badge
+              color="yellow"
+              variant="light"
+              radius="sm"
+              leftSection={<IconFlask size={12} />}
+              data-testid="license-development-badge"
+            >
+              {DEVELOPMENT_BADGE_TEXT}
+            </Badge>
+          )}
+        </Group>
         <p className="mt-1 text-sm text-[var(--textSoft)]">
           Install a signed Horus license file to test the license verification backend.
         </p>
       </div>
+
+      {developmentMode && (
+        <Alert
+          color="yellow"
+          icon={<IconFlask size={16} />}
+          title="Development licence active"
+          className="max-w-2xl"
+        >
+          This installation runs with the built-in Development licence: chat, tasks,
+          agents, sign-up and user reactivation are not limited and no licence file is
+          needed. It is meant for development, testing and demos, not for production.
+          To enforce a signed licence, set HORUS_LICENSE_MODE=production for MAS and
+          restart it.
+        </Alert>
+      )}
 
       <Card
         withBorder
@@ -126,7 +164,11 @@ export default function AdminLicensePage() {
                 </Text>
                 {licenseInfo.license ? (
                   <div className="space-y-3 border-t border-white/10 pt-3">
-                    <Text size="sm" fw={600}>Verified license details</Text>
+                    <Text size="sm" fw={600}>
+                      {developmentMode
+                        ? "Built-in development licence details"
+                        : "Verified license details"}
+                    </Text>
                     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
                       <LicenseFact
                         label="Customer"
@@ -162,7 +204,11 @@ export default function AdminLicensePage() {
                       />
                       <LicenseFact
                         label="Valid until"
-                        value={licenseInfo.license.valid_until}
+                        value={
+                          developmentMode
+                            ? "No expiry"
+                            : licenseInfo.license.valid_until
+                        }
                       />
                       <LicenseFact
                         label="Issued at (UTC)"
@@ -174,7 +220,11 @@ export default function AdminLicensePage() {
                       />
                       <LicenseFact
                         label="Authorized site IDs"
-                        value={licenseInfo.license.site_ids.join(", ")}
+                        value={
+                          developmentMode
+                            ? "Any installation"
+                            : licenseInfo.license.site_ids.join(", ")
+                        }
                       />
                       <LicenseFact
                         label="Features"
@@ -190,6 +240,13 @@ export default function AdminLicensePage() {
               </>
             )}
           </div>
+          {developmentMode ? (
+            <Text size="sm" c="dimmed" data-testid="license-upload-disabled">
+              Licence files are not used in development mode. Set
+              HORUS_LICENSE_MODE=production to install a signed licence.
+            </Text>
+          ) : (
+          <>
           <FileInput
             label="License file"
             placeholder="Choose a .jws file"
@@ -215,6 +272,8 @@ export default function AdminLicensePage() {
               Install license
             </Button>
           </Group>
+          </>
+          )}
           {error && (
             <Alert
               color="red"

@@ -21,6 +21,8 @@ from licensing.clock import (
     force_reset_last_seen_clock,
     get_last_seen_clock,
 )
+from licensing.config import DEVELOPMENT_MODE, resolve_license_mode
+from licensing.development import is_development_license
 from licensing.openapi_docs import (
     LICENSE_STATUS_RESPONSES,
     LICENSE_UPLOAD_RESPONSES,
@@ -35,6 +37,16 @@ router = APIRouter(prefix="/license", tags=["License"])
 logger = get_logger("licensing_routes")
 
 MAX_LICENSE_SIZE = 16 * 1024
+
+
+def _reported_mode(license_check) -> str | None:
+    """The licence mode shown to clients; None when the setting is invalid."""
+    if is_development_license(license_check):
+        return DEVELOPMENT_MODE
+    try:
+        return resolve_license_mode(getattr(settings, "license_mode", None))
+    except ValueError:
+        return None
 
 
 @router.get(
@@ -82,6 +94,7 @@ def get_live_license_status(request: Request) -> LicenseLiveStatusResponse:
         warning_threshold_days=license_check.warning_threshold_days,
         tier=license_check.claims.tier if license_check.claims else None,
         features=list(license_check.claims.features) if license_check.claims else [],
+        mode=_reported_mode(license_check),
     )
 
 
@@ -142,6 +155,7 @@ def get_license_status(
         license=license_summary,
         active_user_count=active_user_count,
         is_capped=is_capped,
+        mode=_reported_mode(license_check),
     )
 
 
@@ -166,6 +180,23 @@ async def upload_license(
 ) -> LicenseUploadResponse:
     if user is None:
         raise HTTPException(status_code=401, detail="Authentication Failed")
+
+    try:
+        license_mode = resolve_license_mode(getattr(settings, "license_mode", None))
+    except ValueError as exc:
+        logger.error(f"Invalid license mode configuration: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(exc),
+        ) from exc
+    if license_mode == DEVELOPMENT_MODE:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Development mode uses the built-in Development licence; set "
+                "HORUS_LICENSE_MODE=production to install a signed licence."
+            ),
+        )
 
     content = await file.read(MAX_LICENSE_SIZE + 1)
     if len(content) > MAX_LICENSE_SIZE:
@@ -249,8 +280,7 @@ async def upload_license(
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=(
-                        "The recovery license is not active "
-                        f"(state: {license_check.state.value})."
+                        f"The recovery license is not active (state: {license_check.state.value})."
                     ),
                 )
         else:
@@ -262,15 +292,11 @@ async def upload_license(
 
     except HTTPException:
         db.rollback()
-        _restore_license_file(
-            license_path, previous_license, license_write_attempted
-        )
+        _restore_license_file(license_path, previous_license, license_write_attempted)
         raise
     except (SQLAlchemyError, OSError) as exc:
         db.rollback()
-        _restore_license_file(
-            license_path, previous_license, license_write_attempted
-        )
+        _restore_license_file(license_path, previous_license, license_write_attempted)
         logger.error(f"License installation failed: {exc}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

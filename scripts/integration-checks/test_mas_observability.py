@@ -43,9 +43,7 @@ async def test_observability():
 
     headers = bearer_headers(await login())
 
-    async with httpx.AsyncClient(
-        base_url=BASE_URL, headers=headers, timeout=10.0
-    ) as client:
+    async with httpx.AsyncClient(base_url=BASE_URL, headers=headers, timeout=10.0) as client:
         # 1. Prometheus metrics: the process metrics and MAS's own.
         print("\n1️⃣  Checking /metrics endpoint...")
         r = await client.get("/metrics")
@@ -53,8 +51,11 @@ async def test_observability():
         for metric in ("python_gc_objects_collected_total", "process_virtual_memory_bytes"):
             assert metric in r.text, f"{metric} missing from /metrics"
         mas_metrics = sorted(
-            {line.split("{")[0].split(" ")[0] for line in r.text.splitlines()
-             if line.startswith("mas_")}
+            {
+                line.split("{")[0].split(" ")[0]
+                for line in r.text.splitlines()
+                if line.startswith("mas_")
+            }
         )
         print(f"✅ /metrics answers, MAS metrics: {mas_metrics[:10]}")
         assert mas_metrics, "no mas_* metric in /metrics"
