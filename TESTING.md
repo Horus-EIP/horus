@@ -288,8 +288,8 @@ python scripts/eval/run-eval.py --mode retrieval --label eval-cpu16-retrieval   
 `scripts/integration-checks/` holds the checks that go beyond one service. CI does not run them; run them by hand before a merge that touches several services, and before a release. How to start a stack for them, their settings and what to do when they fail: [scripts/integration-checks/README.md](scripts/integration-checks/README.md).
 
 ```bash
-python3 -m pytest scripts/integration-checks/ -v                          # needs the live stack (mock AI mode is enough)
-python3 -m pytest scripts/integration-checks/ -v -m "not requires_stack"  # the hermetic ones only
+pytest scripts/integration-checks/ -v                          # needs the live stack (mock AI mode is enough)
+pytest scripts/integration-checks/ -v -m "not requires_stack"  # the hermetic ones only
 ```
 
 - The folder has its own `pytest.ini` and `conftest.py`: files follow the `test_<service>_*.py` naming convention, and the conftest configures the appropriate service import path (MAS and the agent both have a top-level `core` package). No manual `PYTHONPATH` configuration is required.

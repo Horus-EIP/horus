@@ -3,9 +3,9 @@
 Checks that go beyond one service. CI does not run them ([TESTING.md](../../TESTING.md), section 7); run them by hand before a merge that touches several services, and before a release.
 
 ```bash
-python3 -m pytest scripts/integration-checks/ -v                          # everything: needs the live stack
-python3 -m pytest scripts/integration-checks/ -v -m "not requires_stack"  # the hermetic checks only
-python3 -m pytest scripts/integration-checks/test_mas_integration.py -v   # one file
+pytest scripts/integration-checks/ -v                          # everything: needs the live stack
+pytest scripts/integration-checks/ -v -m "not requires_stack"  # the hermetic checks only
+pytest scripts/integration-checks/test_mas_integration.py -v   # one file
 ```
 
 Run from the repository root, in a venv with the MAS and agent requirements and their `requirements-test.txt` (as for `tests/`). No `PYTHONPATH` is needed: `conftest.py` puts the right service on `sys.path`.
@@ -62,7 +62,7 @@ export HORUS_LICENSE_MODE=test HORUS_LICENSE_KID=horus-test-v1
 export HORUS_LICENSE_PUBKEY_HEX=$(printf '%s\n' "$out" | sed -n 's/^HORUS_LICENSE_PUBKEY_HEX=//p')
 docker compose up -d --wait --wait-timeout 900    # returns once every service is healthy
 cd ../..
-python3 -m pytest scripts/integration-checks/ -v
+pytest scripts/integration-checks/ -v
 ```
 
 The licence directory is outside the repository; delete it with the stack. The variables must stay exported in the shell that runs pytest: the checks read `SUPER_USER_PASSWORD` and `DB_PORT` from it before `src/infra/.env`.
