@@ -1,10 +1,13 @@
 import json
+from pathlib import Path
+from unittest.mock import patch
 
 import jsonschema
 import pytest
+import yaml
 from clients import ROSTER, mas_prompts, route_body, text_body
 
-from llm_mock.mas_calls import SMALL_TALK_REPLY
+from llm_mock.mas_calls import domains_in, is_direct
 
 PROMPTS = mas_prompts()
 NAMES = {name for _, name, _, _ in ROSTER}
@@ -25,8 +28,9 @@ GREETINGS = ("Hello!", "hi there", "Thanks!", "Thank you very much", "good morni
 
 def route(server, question, roster=ROSTER):
     body = route_body(question, roster)
+    schema = body["response_format"]["json_schema"]["schema"]
     reply = json.loads(server.content(body, "task_route"))
-    jsonschema.validate(reply, body["response_format"]["json_schema"]["schema"])
+    jsonschema.validate(reply, schema)
     return reply
 
 
@@ -81,6 +85,67 @@ def test_a_route_schema_of_another_shape_still_gets_valid_json(server):
     schema = {"type": "object", "properties": {"route": {"type": "string"}}, "required": ["route"]}
     body["response_format"]["json_schema"]["schema"] = schema
     jsonschema.validate(json.loads(server.content(body)), schema)
+
+
+def test_route_requires_the_schema_in_the_request(server):
+    with patch(__name__ + ".route_body", return_value={"response_format": {}}):
+        with pytest.raises(KeyError):
+            route(server, "A question")
+
+
+@pytest.mark.parametrize("greeting", GREETINGS)
+def test_greetings_are_answered_directly(greeting):
+    assert is_direct(greeting)
+
+
+@pytest.mark.parametrize("question", FACTUAL)
+def test_a_factual_question_is_never_answered_directly(server, question):
+    assert not is_direct(question)
+    reply = route(server, question)
+    assert reply["route"] in ("SINGLE_AGENT", "COMPLEX_TASK")
+    assert reply["agent"] in NAMES
+
+
+@pytest.mark.parametrize("question", [
+    "What % of revenue came from cloud?",
+    "What was the root cause of the P1 incident?",
+    "Budget for 2024-2025",
+    "What is the power consumption of the office?",
+    "What was revenue minus expenses?",
+    "How does 2 + 2 affect the forecast?",
+    "Calculate 2 + 2 and show the revenue forecast",
+    "What is (3 + 4",
+    "Calculate balance * 2",
+])
+def test_document_questions_with_math_terms_are_not_direct(question):
+    assert not is_direct(question)
+
+
+@pytest.mark.parametrize("question", [
+    "what is 2 plus 2?",
+    "3 times 4",
+    "8 - 3",
+    "calculate 12 / 3",
+    "5 * 2",
+    "10 % 3",
+    "compute 6 * (2 + 5)",
+    "how much is 64 divided by 8?",
+    "what's 15% of 200",
+    "square root of 81",
+    "2 to the power of 5",
+    "2,000 - 800 =",
+])
+def test_complete_arithmetic_expressions_are_direct(question):
+    assert is_direct(question)
+
+
+@pytest.mark.parametrize("greeting", [
+    "Hello, how's it going?",
+    "Okay, goodbye!",
+    "Thanks, that is all for now.",
+])
+def test_complete_conversational_clauses_are_direct(greeting):
+    assert is_direct(greeting)
 
 
 def test_the_plan_chains_one_step_per_agent_named_by_agent(server):
@@ -199,3 +264,101 @@ def test_an_aggregate_with_an_unreadable_history_keeps_the_final_output(server):
     assert server.content(body, "aggregate") == "## Answer\n\n### Step 1\n\nOnly this."
     body = text_body(PROMPTS.get_prompt_final_answer_generation({"role": "user"}, "Still this."))
     assert server.content(body, "aggregate") == "## Answer\n\n### Step 1\n\nStill this."
+
+
+def test_router_accuracy_on_testset(server):
+    testset_path = Path(__file__).parents[2] / "tests" / "mas" / "data" / "router_testset.yaml"
+    with open(testset_path, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+
+    items = data["items"]
+    assert items, "Router test set is empty"
+    correct = 0
+    total = len(items)
+
+    for item in items:
+        question = item["question"]
+        expected_route = item["route"]
+        expected_agents = item.get("agents", [])
+
+        if expected_route == "DIRECT_ANSWER":
+            route_ok = is_direct(question)
+            agent_ok = True
+        else:
+            reply = route(server, question)
+            route_ok = (reply["route"] == expected_route)
+            agent_ok = True
+            if expected_agents:
+                agent_ok = (reply["agent"] in expected_agents)
+
+        if route_ok and agent_ok:
+            correct += 1
+
+    accuracy = correct / total if total > 0 else 0
+    assert accuracy >= 0.90, f"Current accuracy : {accuracy * 100:.1f}% (required threshold : 90%)"
+
+
+def test_router_accuracy_on_development_set(server):
+    holdout_path = Path(__file__).parents[2] / "tests" / "mas" / "data" / "router_holdout.yaml"
+    assert holdout_path.exists(), "Router development dataset missing."
+
+    with open(holdout_path, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+
+    items = data["items"]
+    assert items, "Router development set is empty"
+    correct = 0
+    total = len(items)
+
+    for item in items:
+        expected_route = item["route"]
+        expected_agents = item.get("agents", [])
+
+        if expected_route == "DIRECT_ANSWER":
+            route_ok = is_direct(item["question"])
+            agent_ok = True
+        else:
+            reply = route(server, item["question"])
+            route_ok = (reply["route"] == expected_route)
+            agent_ok = True
+            if expected_agents:
+                agent_ok = (reply["agent"] in expected_agents)
+
+        if route_ok and agent_ok:
+            correct += 1
+
+    accuracy = correct / total if total > 0 else 0
+    assert accuracy >= 0.90, f"Development-set accuracy : {accuracy * 100:.1f}% (required threshold : 90%)"
+
+
+FRESH_HOLDOUT_TARGET = 0.90  # the 0.1.3 target; not enforced yet
+
+
+def test_router_accuracy_on_the_fresh_holdout_report_only(server, capsys):
+    """Report-only: prints the accuracy on the fresh holdout and never fails on it.
+
+    router_fresh_holdout.yaml was written apart from the routing rules. The 90%
+    bar on it is the 0.1.3 target, so this test only checks that every question
+    gets a schema-valid route and prints the score. Do not tune the rules on it.
+    """
+    path = Path(__file__).parents[2] / "tests" / "mas" / "data" / "router_fresh_holdout.yaml"
+    items = yaml.safe_load(path.read_text(encoding="utf-8"))["items"]
+    assert items, "Router fresh holdout is empty"
+    missed = []
+    for item in items:
+        question = item["question"]
+        if item["route"] == "DIRECT_ANSWER":
+            correct = is_direct(question)
+        else:
+            reply = route(server, question)
+            correct = reply["route"] == item["route"] and (
+                not item.get("agents") or reply["agent"] in item["agents"]
+            )
+        if not correct:
+            missed.append(item["id"])
+    accuracy = 1 - len(missed) / len(items)
+    with capsys.disabled():
+        print(
+            f"\nFresh holdout (report only): {accuracy * 100:.1f}% of {len(items)}, "
+            f"0.1.3 target {FRESH_HOLDOUT_TARGET * 100:.0f}%, missed {missed}"
+        )
