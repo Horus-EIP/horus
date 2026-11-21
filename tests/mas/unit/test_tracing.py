@@ -155,12 +155,6 @@ class TestPipelineSpans:
 
         assert span_names(exported_spans) == ["route_task"]
 
-    def test_the_full_llm_router_runs_inside_a_route_task_llm_span(self, exported_spans):
-        with patch("tasks.decomposition.get_available_agents", return_value=[]):
-            decomposition.select_agent_for_task("What is our hotel limit?", MagicMock())
-
-        assert span_names(exported_spans) == ["route_task_llm"]
-
     def test_decomposition_runs_inside_a_decompose_task_span(self, exported_spans):
         with patch("tasks.decomposition.get_available_agents", return_value=[]):
             decomposition.decompose_task("Compare Q1 and Q2", MagicMock())

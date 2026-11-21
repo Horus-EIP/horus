@@ -18,7 +18,6 @@ STRUCTURED_CALLS: dict[str, Handler] = {
     "agent_answer": agent_calls.agent_answer,
 }
 TEXT_CALLS: dict[str, Handler] = {
-    "intent": mas_calls.intent,
     "plan": mas_calls.plan,
     "announce": mas_calls.announce,
     "review": mas_calls.review,
@@ -27,7 +26,7 @@ TEXT_CALLS: dict[str, Handler] = {
     "grounded": agent_calls.grounded,
     "instruction": agent_calls.instruction,
 }
-JSON_TEXT_CALLS = frozenset({"intent", "plan", "review"})
+JSON_TEXT_CALLS = frozenset({"plan", "review"})
 
 logger = logging.getLogger("llm_mock")
 

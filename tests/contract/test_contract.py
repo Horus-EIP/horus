@@ -54,7 +54,7 @@ def test_every_structured_reply_is_valid_against_its_schema(server, entry):
     jsonschema.validate(json.loads(server.content(entry)), schema_of(entry))
 
 
-@pytest.mark.parametrize("entry", entries(MAS, "intent", "plan", "review"), ids=named)
+@pytest.mark.parametrize("entry", entries(MAS, "plan", "review"), ids=named)
 def test_every_json_text_reply_is_one_mas_can_read(server, entry):
     reply = json.loads(CLEAN_JSON(server.content(entry)))
     assert isinstance(reply, dict)
@@ -63,14 +63,6 @@ def test_every_json_text_reply_is_one_mas_can_read(server, entry):
         assert all(step["agent_type"] and step["description"] for step in reply["sub_tasks"])
     if entry["name"] == "review":
         assert str(reply.get("decision") or "CONTINUE").upper() in REVIEW_DECISIONS
-
-
-@pytest.mark.parametrize(
-    "entry", [entry for entry in entries(MAS, "intent") if entry["question"] in FACTUAL], ids=named
-)
-def test_no_factual_question_is_answered_directly(server, entry):
-    reply = json.loads(CLEAN_JSON(server.content(entry)))
-    assert reply.get("classification") != "DIRECT_ANSWER", reply
 
 
 def test_an_answer_cites_the_passages_it_uses(server):

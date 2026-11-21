@@ -20,7 +20,7 @@ from core.llm_setup import ask_llm_with_json_schema, llm_server_backend
 from core.logger import get_logger
 from core.metrics import observe_routing_decision
 from db.models import Agents
-from tasks.decomposition import choose_route_with_llm, decompose_task
+from tasks.decomposition import decompose_task
 from tasks.demo_log import pretty_log
 from tasks.direct_answers import direct_answer
 from tasks.intent_rules import classify_trivial_intent, find_complex_cue
@@ -458,45 +458,11 @@ def route_task(user_input: str, db: Session, *, task_id: str | None = None) -> R
         decision = router.decide_with_llm(
             user_input, roster, settings, scores, ask_llm_with_json_schema
         )
-    full_router_outcome = None
     if decision is None:
-        classification, full_router_outcome = _route_with_the_full_llm_router(user_input, db)
-        decision = _decision_from_full_llm_router(
-            classification, full_router_outcome, roster, scores
-        )
+        decision = RouteDecision(Route.UNROUTED, RouteMethod.NONE, scores=scores)
+
     _record_decision(decision, task_id, time.perf_counter() - started)
-    if full_router_outcome is None or decision.route is Route.COMPLEX_TASK:
-        return _outcome(decision, user_input, db)
-    return full_router_outcome
-
-
-def _route_with_the_full_llm_router(
-    user_input: str, db: Session
-) -> tuple[str | None, RoutingOutcome]:
-    try:
-        return choose_route_with_llm(user_input, db)
-    except Exception:
-        logger.exception("The LLM router failed; leaving the task to the fallback agents")
-        return None, _unrouted()
-
-
-def _decision_from_full_llm_router(
-    classification: str | None,
-    outcome: RoutingOutcome,
-    roster: Sequence[RosterAgent],
-    scores: tuple[AgentScore, ...],
-) -> RouteDecision:
-    if classification == Route.COMPLEX_TASK.value:
-        return RouteDecision(Route.COMPLEX_TASK, RouteMethod.LLM, scores=scores)
-    agent_id, _demand, direct_response, _remaining = outcome
-    agent = next((agent for agent in roster if agent.agent_id == agent_id), None)
-    if direct_response:
-        return RouteDecision(
-            Route.DIRECT_ANSWER, RouteMethod.LLM, direct_answer=direct_response, scores=scores
-        )
-    if agent_id:
-        return RouteDecision(Route.SINGLE_AGENT, RouteMethod.LLM, agent, scores=scores)
-    return RouteDecision(Route.UNROUTED, RouteMethod.LLM, scores=scores)
+    return _outcome(decision, user_input, db)
 
 
 def _outcome(decision: RouteDecision, user_input: str, db: Session) -> RoutingOutcome:

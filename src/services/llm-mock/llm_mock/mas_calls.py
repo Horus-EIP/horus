@@ -165,24 +165,6 @@ def task_route(call: Call, settings: Settings) -> str:
     return dumps({"route": wanted if wanted in routes else routes[0], "agent": agents[0]})
 
 
-def intent(call: Call, settings: Settings) -> str:
-    question = question_of(call)
-    if is_small_talk(question):
-        return dumps({
-            "classification": "DIRECT_ANSWER",
-            "agent_name": "",
-            "rewritten_input": "",
-            "final_answer": SMALL_TALK_REPLY,
-        })
-    agents = choose_agents(question, roster_from(after(call.system, "AVAILABLE AGENTS")))
-    return dumps({
-        "classification": "COMPLEX_TASK" if is_complex(question, agents) else "SINGLE_AGENT",
-        "agent_name": agents[0] if agents else "",
-        "rewritten_input": question,
-        "final_answer": "",
-    })
-
-
 def plan(call: Call, settings: Settings) -> str:
     question = question_of(call)
     roster = roster_from(after(call.system, "AVAILABLE AGENT TYPES:"), PLAN_ROSTER_LINE)

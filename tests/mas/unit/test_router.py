@@ -522,11 +522,10 @@ def routed(monkeypatch, index):
     for name in ("ROUTER_MIN_SCORE", "ROUTER_MIN_MARGIN", "ROUTER_LLM_MAX_TOKENS"):
         monkeypatch.delenv(name, raising=False)
     with (
-        patch.object(router, "choose_route_with_llm") as full_router,
         patch.object(router, "decompose_task") as planner,
         patch.object(router, "ask_llm_with_json_schema") as constrained,
     ):
-        yield SimpleNamespace(full_router=full_router, planner=planner, constrained=constrained)
+        yield SimpleNamespace(planner=planner, constrained=constrained)
 
 
 class TestRouteTask:
@@ -536,7 +535,6 @@ class TestRouteTask:
         outcome = router.route_task("hi there", MagicMock(), task_id="t-1")
 
         assert outcome == (None, None, "Hello! What can I help you with?", [])
-        routed.full_router.assert_not_called()
         routed.constrained.assert_not_called()
         assert counter("rules", "DIRECT_ANSWER") == before + 1
 
@@ -546,7 +544,7 @@ class TestRouteTask:
         outcome = router.route_task("What was revenue last quarter?", MagicMock())
 
         assert outcome == ("agent-finance", "What was revenue last quarter?", None, [])
-        routed.full_router.assert_not_called()
+        routed.constrained.assert_not_called()
         assert latency_count("embedding") == before + 1
 
     def test_a_complex_task_runs_the_planner(self, routed):
@@ -579,7 +577,6 @@ class TestRouteTask:
         outcome = router.route_task("Who painted the Mona Lisa?", MagicMock())
 
         assert outcome == ("agent-hr", "Who painted the Mona Lisa?", None, [])
-        routed.full_router.assert_not_called()
         assert routed.constrained.call_args.args[3] == 32
         assert counter("llm", "SINGLE_AGENT") == before + 1
 
@@ -593,48 +590,6 @@ class TestRouteTask:
         assert router.route_task("Who painted the Mona Lisa?", MagicMock()) == (None, None, None, [])
         assert counter("llm", "UNROUTED") == before + 1
 
-    def test_on_the_transformers_backend_an_undecided_question_keeps_the_current_router(
-        self, routed
-    ):
-        routed.full_router.return_value = ("SINGLE_AGENT", ("agent-hr", "rewritten", None, []))
-        db = MagicMock()
-
-        outcome = router.route_task("Who painted the Mona Lisa?", db)
-
-        routed.full_router.assert_called_once_with("Who painted the Mona Lisa?", db)
-        routed.constrained.assert_not_called()
-        assert outcome == ("agent-hr", "rewritten", None, [])
-
-    def test_on_the_transformers_backend_a_direct_answer_is_passed_on(self, routed):
-        routed.full_router.return_value = (
-            "DIRECT_ANSWER",
-            (None, None, "Response for user : 4", []),
-        )
-        before = counter("llm", "DIRECT_ANSWER")
-
-        outcome = router.route_task("Who painted the Mona Lisa?", MagicMock())
-
-        assert outcome == (None, None, "Response for user : 4", [])
-        assert counter("llm", "DIRECT_ANSWER") == before + 1
-
-    def test_on_the_transformers_backend_a_complex_task_is_timed_before_the_planner_runs(
-        self, routed
-    ):
-        routed.full_router.return_value = ("COMPLEX_TASK", (None, None, None, []))
-        before = latency_count("llm")
-        timed_before_planning = []
-        routed.planner.side_effect = lambda _text, _db: (
-            timed_before_planning.append(latency_count("llm") == before + 1)
-            or (("agent-finance", "step 1"), [("agent-hr", "step 2")])
-        )
-        db = MagicMock()
-
-        outcome = router.route_task("Who painted the Mona Lisa?", db)
-
-        routed.planner.assert_called_once_with("Who painted the Mona Lisa?", db)
-        assert timed_before_planning == [True]
-        assert outcome == ("agent-finance", "step 1", None, [("agent-hr", "step 2")])
-
     def test_rules_and_embeddings_time_a_complex_task_before_the_planner_runs(self, routed):
         before = latency_count("rules")
         timed_before_planning = []
@@ -646,18 +601,17 @@ class TestRouteTask:
 
         assert timed_before_planning == [True]
 
-    def test_arithmetic_too_large_to_show_goes_on_to_the_next_stages(self, routed):
-        routed.full_router.return_value = ("SINGLE_AGENT", ("agent-hr", "big", None, []))
+    def test_arithmetic_too_large_to_show_is_left_unrouted_without_server_backend(
+        self, routed
+    ):
+        outcome = router.route_task(
+            "what is 9^100*9^100*9^100*9^100",
+            MagicMock(),
+        )
 
-        outcome = router.route_task("what is 9^100*9^100*9^100*9^100", MagicMock())
-
-        assert outcome == ("agent-hr", "big", None, [])
-        routed.full_router.assert_called_once()
-
-    def test_on_the_transformers_backend_a_router_crash_leaves_the_task_unrouted(self, routed):
-        routed.full_router.side_effect = RuntimeError("LLM is not loaded")
-
-        assert router.route_task("Who painted the Mona Lisa?", MagicMock()) == (None, None, None, [])
+        assert outcome == (None, None, None, [])
+        routed.constrained.assert_not_called()
+        routed.planner.assert_not_called()
 
     def test_with_no_agent_online_a_question_is_unrouted_without_an_llm_call(
         self, routed, monkeypatch
@@ -666,7 +620,7 @@ class TestRouteTask:
         before = counter("none", "UNROUTED")
 
         assert router.route_task("What was revenue?", MagicMock()) == (None, None, None, [])
-        routed.full_router.assert_not_called()
+        routed.constrained.assert_not_called()
         assert counter("none", "UNROUTED") == before + 1
 
     def test_every_decision_is_logged_with_method_scores_agent_and_latency(self, routed, caplog):
