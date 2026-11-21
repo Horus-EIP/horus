@@ -835,7 +835,7 @@ April 2026 cleanup:
 | `tasks/router.py` | Task router: rules, then embeddings over `tasks/router_examples.yaml`, then a constrained LLM call (see the MAS README, "Task Routing") |
 | `tasks/intent_rules.py`, `tasks/direct_answers.py`, `tasks/arithmetic.py` | The rules stage: greetings, small talk, exact arithmetic, multi-question cues |
 | `tasks/router_eval.py` | Router report on the labelled test set (`python -m tasks.router_eval`) |
-| `tasks/decomposition.py`, `tasks/prompts.py` | Planner, the full LLM router of the in-process backend, explicit dispatch modes, orchestrator prompts |
+| `tasks/decomposition.py`, `tasks/prompts.py` | Planner, Manager announce and review, explicit dispatch modes, aggregation, orchestrator prompts |
 | `tasks/agent_answers.py` | Second attempt on a `not_found` or `failed` answer, source merging |
 | `tasks/work_queue_line.py` | MAS's first-in, first-out line for a full work queue |
 | `tasks/task_jobs.py`, `tasks/idempotency.py` | Background routing jobs, `Idempotency-Key` records |

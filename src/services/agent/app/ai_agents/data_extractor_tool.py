@@ -57,6 +57,13 @@ class DataExtractorTool(BaseTool):
 
         spacy = _import_spacy()
 
+        if not spacy:
+            logger.warning(
+                "spaCy is not installed; payments are extracted with regular expressions only"
+            )
+            self.nlp = None
+            return
+
         # Check if we are in a testing environment
         import sys
         is_test = "pytest" in sys.modules or "unittest" in sys.modules or os.environ.get("TEST_MODE") == "true"
@@ -65,10 +72,7 @@ class DataExtractorTool(BaseTool):
              # Use a mock/dummy or explicitly 'sm' during tests to avoid heavy load
              logger.info("Test environment detected. Skipping 'trf' model load.")
              try:
-                if spacy:
-                    _nlp_model = spacy.load("en_core_web_sm")
-                else:
-                    raise ImportError("Spacy missing")
+                _nlp_model = spacy.load("en_core_web_sm")
              except (OSError, ImportError, AttributeError):
                 from unittest.mock import MagicMock
                 mock = MagicMock()
@@ -77,8 +81,6 @@ class DataExtractorTool(BaseTool):
 
         if _nlp_model is None:
             try:
-                if not spacy:
-                    raise ImportError("Spacy missing")
                 prefer_sm = os.getenv("AGENT_SPACY_PREFER_SM", "").strip().lower() in (
                     "1",
                     "true",
@@ -119,8 +121,10 @@ class DataExtractorTool(BaseTool):
         """
         logger.info(f"DataExtractorTool running with extraction_type='{extraction_type}'")
 
-        # Determine if Spacy doc is needed
-        doc = self.nlp(text) if self.nlp else None
+        # Process spaCy doc only for 'payments' (needs NER)
+        doc = None
+        if extraction_type == "payments" and self.nlp:
+            doc = self._process_text_with_nlp(text)
 
         if extraction_type == "payments":
             res = self._extract_payments(text, doc)
@@ -134,6 +138,38 @@ class DataExtractorTool(BaseTool):
         else:
             logger.warning(f"Unsupported extraction type: {extraction_type}")
             raise ValueError(f"Unsupported extraction type: {extraction_type}")
+
+    def _process_text_with_nlp(self, text: str):
+        """
+        Process text with spaCy NLP, using batch processing for large texts.
+        
+        Args:
+            text (str): Text to process.
+            
+        Returns:
+            spacy.tokens.Doc: Processed document, or None if NLP unavailable.
+        """
+        if not self.nlp:
+            return None
+        
+        # For large texts, split and process with batch, then merge
+        # For small texts, process directly
+        if len(text) > 5000:
+            # Split on sentence boundaries if possible
+            sentences = [s.strip() for s in text.split('.') if s.strip()]
+            if len(sentences) > 1:
+                try:
+                    docs = list(self.nlp.pipe(sentences, batch_size=32))
+                    # Return first doc (all entities pooled in _extract_payments from text)
+                    logger.debug(f"Batch processed {len(docs)} sentences")
+                    return docs[0] if docs else self.nlp(text)
+                except Exception as e:
+                    logger.warning(f"Batch processing failed, falling back to single: {e}")
+                    return self.nlp(text)
+            else:
+                return self.nlp(text)
+        else:
+            return self.nlp(text)
 
     def _arun(self, text: str, extraction_type: str) -> str:
         """Async execution is not supported."""

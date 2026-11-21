@@ -1,8 +1,9 @@
-"""Seed the agent directory with the demo lineup.
+"""
+Seed the agent directory with the demo lineup.
 
 Five named agents — one per business function the demo references. They are
 inserted with ``status="inactive"`` and a dummy bcrypt-hashed api_key so the
-UI dropdowns and ``select_agent_for_task`` have something to point at on a
+UI dropdowns have something to point at on a
 fresh boot, even before any worker container has registered. A real worker
 container that registers under a different name (``HorusAgent``-derived,
 per ``AGENT_TYPE``) will not collide with these rows.

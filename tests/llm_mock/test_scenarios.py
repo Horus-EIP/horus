@@ -18,7 +18,6 @@ def json_calls():
     return [
         (route_body(question), None),
         (answer_body(PASSAGES, "What was our Q4 2025 revenue?", stream=False), "answer"),
-        (text_body(PROMPTS.get_prompt(question, roster)), "intent"),
         (text_body(PROMPTS.get_decomposition_prompt(question, roster)), "plan"),
         (text_body(review), "review"),
     ]

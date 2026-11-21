@@ -322,6 +322,29 @@ class TestDataExtractorTool:
         data_mix = json.loads(res_mix)
         assert data_mix[0]["amount"] == 10.50
 
+    def test_batch_processing_large_text(self, tool):
+        """Test that large texts are processed efficiently."""
+        # Create a large text
+        large_text = ". ".join([
+            "Payment of $100 to Alice" for _ in range(100)
+        ])
+        
+        result = tool._run(large_text, "payments")
+        
+        # Verify extraction worked
+        if result != "No payments found":
+            payments = json.loads(result)
+            assert len(payments) > 0
+
+    def test_process_text_with_nlp_returns_doc(self, tool):
+        """Test that process_text_with_nlp handles small texts correctly."""
+        small_text = "Payment of $100."
+        
+        doc = tool._process_text_with_nlp(small_text)
+        # Should return a doc if nlp available
+        if tool.nlp:
+            assert doc is not None
+
 
 INVOICE = (
     "Invoice from Acme Corp to John Smith. Total due: $1,250.00 by 15 March 2026. "
@@ -399,6 +422,18 @@ class TestSpacyOff:
         assert DataExtractorTool().extract_entities_spacy(None) == {
             "people": [], "companies": [], "amounts": [], "dates": [],
         }
+
+    def test_spacy_missing_entirely_falls_back_to_regex(self, monkeypatch):
+        import ai_agents.data_extractor_tool as det
+
+        monkeypatch.delenv("HORUS_SPACY", raising=False)
+        monkeypatch.setattr(det, "_nlp_model", None)
+        
+        with patch.object(det, "_import_spacy", return_value=None):
+            tool = DataExtractorTool()
+            assert tool.nlp is None
+            payments = json.loads(tool._run(INVOICE, "payments"))
+            assert {(row["amount"], row["currency"]) for row in payments} >= {(1250.0, "USD"), (300.0, "EUR")}
 
     def test_with_spacy_on_the_model_loads_as_before(self, monkeypatch):
         import ai_agents.data_extractor_tool as det

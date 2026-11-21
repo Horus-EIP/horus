@@ -30,11 +30,6 @@ def route(server, question, roster=ROSTER):
     return reply
 
 
-def intent(server, question):
-    body = text_body(PROMPTS.get_prompt(question, list(ROSTER)), 1024)
-    return json.loads(server.content(body, "intent"))
-
-
 @pytest.mark.parametrize("question", FACTUAL + GREETINGS)
 def test_every_route_is_valid_against_the_schema_sent(server, question):
     route(server, question)
@@ -75,29 +70,6 @@ def test_a_route_schema_of_another_shape_still_gets_valid_json(server):
     schema = {"type": "object", "properties": {"route": {"type": "string"}}, "required": ["route"]}
     body["response_format"]["json_schema"]["schema"] = schema
     jsonschema.validate(json.loads(server.content(body)), schema)
-
-
-@pytest.mark.parametrize("greeting", GREETINGS)
-def test_greetings_are_answered_directly(server, greeting):
-    reply = intent(server, greeting)
-    assert reply["classification"] == "DIRECT_ANSWER"
-    assert reply["final_answer"] == SMALL_TALK_REPLY
-
-
-@pytest.mark.parametrize("question", FACTUAL)
-def test_a_factual_question_is_never_answered_directly(server, question):
-    reply = intent(server, question)
-    assert reply["classification"] in ("SINGLE_AGENT", "COMPLEX_TASK")
-    assert reply["final_answer"] == ""
-    assert reply["agent_name"] in NAMES
-    assert reply["rewritten_input"] == question
-
-
-def test_the_intent_call_names_the_agent_and_the_route(server):
-    assert intent(server, "What is the capital of Peru?")["agent_name"] == "General-Assistant"
-    complex_task = intent(server, "Review the Q4 financials and the GDPR audit findings")
-    assert complex_task["classification"] == "COMPLEX_TASK"
-    assert complex_task["agent_name"] == "Finance-Analyst"
 
 
 def test_the_plan_chains_one_step_per_agent_named_by_agent(server):
