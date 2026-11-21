@@ -334,3 +334,36 @@ def test_router_accuracy_on_development_set(server):
 
     accuracy = correct / total if total > 0 else 0
     assert accuracy >= 0.90, f"Development-set accuracy : {accuracy * 100:.1f}% (required threshold : 90%)"
+
+
+FRESH_HOLDOUT_TARGET = 0.90  # the 0.1.3 target; not enforced yet
+
+
+def test_router_accuracy_on_the_fresh_holdout_report_only(server, capsys):
+    """Report-only: prints the accuracy on the fresh holdout and never fails on it.
+
+    router_fresh_holdout.yaml was written apart from the routing rules. The 90%
+    bar on it is the 0.1.3 target, so this test only checks that every question
+    gets a schema-valid route and prints the score. Do not tune the rules on it.
+    """
+    path = Path(__file__).parents[2] / "tests" / "mas" / "data" / "router_fresh_holdout.yaml"
+    items = yaml.safe_load(path.read_text(encoding="utf-8"))["items"]
+    assert items, "Router fresh holdout is empty"
+    missed = []
+    for item in items:
+        question = item["question"]
+        if item["route"] == "DIRECT_ANSWER":
+            correct = is_direct(question)
+        else:
+            reply = route(server, question)
+            correct = reply["route"] == item["route"] and (
+                not item.get("agents") or reply["agent"] in item["agents"]
+            )
+        if not correct:
+            missed.append(item["id"])
+    accuracy = 1 - len(missed) / len(items)
+    with capsys.disabled():
+        print(
+            f"\nFresh holdout (report only): {accuracy * 100:.1f}% of {len(items)}, "
+            f"0.1.3 target {FRESH_HOLDOUT_TARGET * 100:.0f}%, missed {missed}"
+        )

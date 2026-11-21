@@ -1,0 +1,194 @@
+# Fresh holdout for the llm-mock router (issue #45, review of PR #71).
+# Written by pc1 (not by the author of the routing rules) on 21 Nov 2026 from
+# the five demo documents' point of view, before running the router on it.
+# Do not tune the llm-mock rules on these questions: write a new set instead.
+# Report-only for now (tests/llm_mock/test_mas_calls.py prints the score and
+# never fails on it): 84.6% on 21 Nov 2026, the 0.1.3 target is 90%.
+version: 1.0.0
+document_owners:
+  1_Q4_2025_Financial_Report.md: [Finance-Analyst]
+  2_Employee_Handbook.md: [HR-Assistant]
+  3_Compliance_Guidelines.md: [Compliance-Officer]
+  4_Expense_Policy.md: [Finance-Analyst, HR-Assistant]
+  5_IT_Security_Policy.md: [Compliance-Officer]
+roster:
+  - name: General-Assistant
+    type: general
+    skills: [knowledge_retrieval, decision_making, rag_pipeline]
+    description: "General-purpose RAG assistant. Default fallback when no specialised agent matches the demand."
+  - name: Finance-Analyst
+    type: analyst
+    skills: [financial_analysis, quarterly_report_qa, revenue_breakdown, expense_review, budget_summary, knowledge_retrieval]
+    description: "Financial analysis specialist. Grounded in the Q4 2025 Financial Report and the Expense Policy."
+  - name: Compliance-Officer
+    type: analyst
+    skills: [compliance_check, policy_review, audit, gdpr, sox, mica, finra, data_protection, it_security_policy, access_control, incident_response, knowledge_retrieval]
+    description: "Policy and compliance reviewer. Grounded in the Compliance Guidelines and the IT Security Policy."
+  - name: HR-Assistant
+    type: general
+    skills: [hr_policy, employee_handbook, leave_policy, benefits_qa, remote_work_policy, code_of_conduct, expense_review, knowledge_retrieval]
+    description: "HR specialist. Grounded in the Employee Handbook and the Expense Policy."
+  - name: Researcher
+    type: researcher
+    skills: [research, literature_review, citation_lookup, knowledge_retrieval]
+    description: "Multi-source researcher. Pulls and synthesises information across the knowledge store."
+items:
+# --- DIRECT ANSWER ---
+  - id: fresh-direct-01
+    category: direct
+    question: "Good afternoon!"
+    route: DIRECT_ANSWER
+
+  - id: fresh-direct-02
+    category: direct
+    question: "thank you, that helped"
+    route: DIRECT_ANSWER
+
+  - id: fresh-direct-03
+    category: direct
+    question: "what is 48 divided by 6?"
+    route: DIRECT_ANSWER
+
+  - id: fresh-direct-04
+    category: direct
+    question: "17 * 3"
+    route: DIRECT_ANSWER
+
+# --- FINANCE ---
+  - id: fresh-fin-01
+    category: document
+    question: "Which business segment brought in the most money in Q4 2025?"
+    route: SINGLE_AGENT
+    agents: [Finance-Analyst]
+
+  - id: fresh-fin-02
+    category: document
+    question: "What was the operating margin at the end of 2025?"
+    route: SINGLE_AGENT
+    agents: [Finance-Analyst]
+
+  - id: fresh-fin-03
+    category: document
+    question: "How much cash did the company hold on December 31?"
+    route: SINGLE_AGENT
+    agents: [Finance-Analyst]
+
+  - id: fresh-fin-04
+    category: document
+    question: "What guidance did management give for next year's revenue?"
+    route: SINGLE_AGENT
+    agents: [Finance-Analyst]
+
+# --- HR ---
+  - id: fresh-hr-01
+    category: document
+    question: "How many weeks of maternity leave does the handbook allow?"
+    route: SINGLE_AGENT
+    agents: [HR-Assistant]
+
+  - id: fresh-hr-02
+    category: document
+    question: "Can I work from home on Fridays?"
+    route: SINGLE_AGENT
+    agents: [HR-Assistant]
+
+  - id: fresh-hr-03
+    category: document
+    question: "What happens if I am repeatedly late to work?"
+    route: SINGLE_AGENT
+    agents: [HR-Assistant]
+
+  - id: fresh-hr-04
+    category: document
+    question: "How do I report a sick day to my manager?"
+    route: SINGLE_AGENT
+    agents: [HR-Assistant]
+
+# --- COMPLIANCE AND IT SECURITY ---
+  - id: fresh-comp-01
+    category: document
+    question: "How often must we rotate our passwords?"
+    route: SINGLE_AGENT
+    agents: [Compliance-Officer]
+
+  - id: fresh-comp-02
+    category: document
+    question: "What should I do if I lose my company laptop?"
+    route: SINGLE_AGENT
+    agents: [Compliance-Officer]
+
+  - id: fresh-comp-03
+    category: document
+    question: "Are we allowed to store client data outside the EU?"
+    route: SINGLE_AGENT
+    agents: [Compliance-Officer]
+
+  - id: fresh-comp-04
+    category: document
+    question: "Who must sign off on anti-money-laundering checks for new clients?"
+    route: SINGLE_AGENT
+    agents: [Compliance-Officer]
+
+# --- EXPENSE POLICY (two owners) ---
+  - id: fresh-exp-01
+    category: document
+    question: "Can I expense a taxi ride to the airport?"
+    route: SINGLE_AGENT
+    agents: [Finance-Analyst, HR-Assistant]
+
+  - id: fresh-exp-02
+    category: document
+    question: "What is the daily limit for meals on a business trip?"
+    route: SINGLE_AGENT
+    agents: [Finance-Analyst, HR-Assistant]
+
+# --- RESEARCH ---
+  - id: fresh-res-01
+    category: research
+    question: "Find every document that mentions data retention and cite them."
+    route: SINGLE_AGENT
+    agents: [Researcher]
+
+  - id: fresh-res-02
+    category: research
+    question: "Gather what all our files say about remote access and list the sources."
+    route: SINGLE_AGENT
+    agents: [Researcher]
+
+# --- GENERAL ---
+  - id: fresh-gen-01
+    category: general
+    question: "What is the tallest mountain in Africa?"
+    route: SINGLE_AGENT
+    agents: [General-Assistant]
+
+  - id: fresh-gen-02
+    category: general
+    question: "How do I convert Celsius to Fahrenheit?"
+    route: SINGLE_AGENT
+    agents: [General-Assistant]
+
+# --- COMPLEX (two domains) ---
+  - id: fresh-complex-01
+    category: complex
+    question: "What was our Q4 travel spend, and how many nights of hotel does the expense policy cover?"
+    route: COMPLEX_TASK
+    agents: [Finance-Analyst, HR-Assistant]
+
+  - id: fresh-complex-02
+    category: complex
+    question: "How much parental leave do employees get, and what does GDPR require for storing their medical records?"
+    route: COMPLEX_TASK
+    agents: [HR-Assistant, Compliance-Officer]
+
+  - id: fresh-complex-03
+    category: complex
+    question: "Summarise Q4 revenue and list the password rules from the IT security policy."
+    route: COMPLEX_TASK
+    agents: [Finance-Analyst, Compliance-Officer]
+
+  - id: fresh-complex-04
+    category: complex
+    question: "Which security incidents happened last quarter, and what did they cost us?"
+    route: COMPLEX_TASK
+    agents: [Compliance-Officer, Finance-Analyst]
