@@ -80,9 +80,7 @@ class LicenseUploadResponse(BaseModel):
 
 class LicenseLiveStatusResponse(BaseModel):
     state: LicenseStateValue = Field(examples=["warning"])
-    warning_threshold_days: Literal[1, 7, 14, 30] | None = Field(
-        default=None, examples=[14]
-    )
+    warning_threshold_days: Literal[1, 7, 14, 30] | None = Field(default=None, examples=[14])
     tier: LicenseTier | None = Field(default=None, examples=["team"])
     features: list[Literal["core"]] = Field(default_factory=list, examples=[["core"]])
     mode: LicenseModeValue | None = Field(default=None, examples=["production"])
@@ -160,9 +158,7 @@ LICENSE_STATUS_RESPONSES = {
                                 "license_type": "commercial",
                                 "customer_id": "018f0f6a-7b2c-7d5a-9b8c-0123456789ac",
                                 "customer_name": "Example Customer",
-                                "site_ids": [
-                                    "018f0f6a-7b2c-7d5a-9b8c-0123456789ad"
-                                ],
+                                "site_ids": ["018f0f6a-7b2c-7d5a-9b8c-0123456789ad"],
                                 "tier": "team",
                                 "user_cap": 100,
                                 "issued_at": "2026-10-24T12:00:00+00:00",
@@ -248,8 +244,7 @@ LICENSE_UPLOAD_RESPONSES = {
                         "summary": "Malformed trusted public-key configuration",
                         "value": {
                             "detail": (
-                                "HORUS_LICENSE_PUBKEY_HEX must be a hexadecimal "
-                                "Ed25519 public key."
+                                "HORUS_LICENSE_PUBKEY_HEX must be a hexadecimal Ed25519 public key."
                             )
                         },
                     },

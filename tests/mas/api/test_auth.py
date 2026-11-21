@@ -85,9 +85,7 @@ class TestRegister:
         assert r.status_code == 201
 
     @pytest.mark.parametrize("state", [LicenseState.WARNING, LicenseState.GRACE])
-    def test_register_allows_warning_and_grace_states(
-        self, make_client, state
-    ):
+    def test_register_allows_warning_and_grace_states(self, make_client, state):
         client = make_client(auth_router)
         client.app.state.license = LicenseCheck(state=state)
 
@@ -143,9 +141,7 @@ class TestRegister:
             LicenseState.CLOCK_ROLLBACK,
         ],
     )
-    def test_register_rejects_non_active_license_states(
-        self, make_client, state
-    ):
+    def test_register_rejects_non_active_license_states(self, make_client, state):
         client = make_client(auth_router)
         client.app.state.license = LicenseCheck(state=state)
 
