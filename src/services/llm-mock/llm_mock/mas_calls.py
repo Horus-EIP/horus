@@ -57,101 +57,38 @@ STOP_WORDS = frozenset({
 DOMAINS = {
     "finance": frozenset(
         {
-            "revenue",
-            "profit",
-            "margin",
-            "earning",
-            "income",
-            "ebitda",
-            "budget",
-            "financial",
-            "finance",
-            "quarter",
-            "quarterly",
-            "q1",
-            "q2",
-            "q3",
-            "q4",
-            "sale",
-            "spend",
-            "spent",
-            "cost",
-            "cash",
-            "forecast",
-            "segment",
-            "fiscal",
-            "opex",
-            "payroll",
+            "revenue", "profit", "margin", "earning", "income", "ebitda", "budget", "financial",
+            "finance", "quarter", "quarterly", "q1", "q2", "q3", "q4", "sale", "spend", "spent",
+            "cost", "cash", "forecast", "segment", "fiscal", "opex", "payroll",
+            "statement", "infrastructure", "purchase", "airfare",
         }
     ),
     "hr": frozenset(
         {
-            "hr",
-            "leave",
-            "vacation",
-            "holiday",
-            "benefit",
-            "handbook",
-            "employee",
-            "remote",
-            "onboard",
-            "pto",
-            "conduct",
-            "parental",
-            "sick",
-            "recruit",
-            "salary",
-            "overtime",
-            "probation",
-            "staff",
-            "workplace",
-            "harassment",
+            "hr", "leave", "vacation", "holiday", "benefit", "handbook", "employee", "remote",
+            "onboard", "pto", "conduct", "parental", "sick", "recruit", "salary", "overtime",
+            "probation", "staff", "workplace", "harassment", "office", "hour", "pension",
+            "bonus", "bonuse", "pay", "insurance", "grievance", "resign", "home",
         }
     ),
     "compliance": frozenset(
         {
-            "compliance",
-            "sox",
-            "gdpr",
-            "mica",
-            "finra",
-            "audit",
-            "regulatory",
-            "regulation",
-            "aml",
-            "kyc",
-            "sanction",
+            "compliance", "sox", "gdpr", "mica", "finra", "audit", "regulatory", "regulation",
+            "aml", "kyc", "sanction", "diligence", "transaction", "confidential", "protection",
+            "processing", "restricted",
         }
     ),
     "it_security": frozenset(
         {
-            "password",
-            "security",
-            "mfa",
-            "encryption",
-            "phish",
-            "incident",
-            "vpn",
-            "classification",
-            "breach",
-            "malware",
-            "access",
-            "laptop",
-            "device",
+            "password", "security", "mfa", "encryption", "phish", "incident", "vpn",
+            "classification", "breach", "malware", "access", "laptop", "device",
+            "authentication", "authenticator",
         }
     ),
     "expenses": frozenset(
         {
-            "expense",
-            "reimbursement",
-            "reimburse",
-            "hotel",
-            "travel",
-            "diem",
-            "meal",
-            "mileage",
-            "receipt",
-            "allowance",
+            "expense", "reimbursement", "reimburse", "hotel", "travel", "diem", "meal",
+            "mileage", "receipt", "allowance", "corporate", "flight", "fly",
         }
     ),
 }
@@ -183,9 +120,10 @@ DOMAIN_HINTS = {
     "it_security": frozenset({"security"}),
     "expenses": frozenset({"expense"}),
 }
-ROSTER_LINE = re.compile(r"^- (?P<name>[^:\n]+?)(?:: (?P<description>.*))?$")
+
+ROSTER_LINE = re.compile(r"^[-\s]*(?P<name>[a-zA-Z0-9_-]+)(?:: (?P<description>.*))?$")
 PLAN_ROSTER_LINE = re.compile(
-    r"^- Type: [^\n]*? \(Name: (?P<name>[^)\n]+)\)(?:: (?P<description>.*))?$"
+    r"^[-\s]*Type: [^\n]*? \(Name: (?P<name>[^)\n]+)\)(?:: (?P<description>.*))?$"
 )
 TYPE_SUFFIX = re.compile(r" \(Type: [^)]*\)$")
 DOCUMENTS_OF = re.compile(r"From the (.+?) documents:")
@@ -210,7 +148,7 @@ class Agent:
 
 def after(text: str, marker: str) -> str:
     at = text.find(marker)
-    return text[at + len(marker) :] if at >= 0 else text
+    return text[at + len(marker):] if at >= 0 else text
 
 
 def question_of(call: Call) -> str:
@@ -261,9 +199,8 @@ def domains_in(question: str) -> list[str]:
     return sorted(scores, key=lambda domain: (-scores[domain], DOMAIN_PRIORITY[domain]))
 
 
-def agent_for(
-    domain: str, roster: list[Agent], question: frozenset[str], taken: list[str]
-) -> Agent | None:
+def agent_for(domain: str, roster: list[Agent], question: frozenset[str],
+              taken: list[str]) -> Agent | None:
     hinted = [agent for agent in roster if agent.words & DOMAIN_HINTS[domain]]
     fresh = [agent for agent in hinted if agent.name not in taken] or hinted
     if not fresh:
@@ -442,15 +379,13 @@ def plan(call: Call, settings: Settings) -> str:
     roster = roster_from(after(call.system, "AVAILABLE AGENT TYPES:"), PLAN_ROSTER_LINE)
     sub_tasks = []
     for number, name in enumerate(choose_agents(question, roster), start=1):
-        sub_tasks.append(
-            {
-                "id": str(number),
-                "agent_type": name,
-                "description": f"From the {name} documents: {question}",
-                "depends_on": [str(number - 1)] if number > 1 else [],
-                "status": "pending",
-            }
-        )
+        sub_tasks.append({
+            "id": str(number),
+            "agent_type": name,
+            "description": f"From the {name} documents: {question}",
+            "depends_on": [str(number - 1)] if number > 1 else [],
+            "status": "pending",
+        })
     return dumps({"sub_tasks": sub_tasks})
 
 
@@ -468,25 +403,21 @@ def announce(call: Call, settings: Settings) -> str:
 def review(call: Call, settings: Settings) -> str:
     text = call.user
     start = text.rfind("REMAINING PLANNED STEPS:\n")
-    remaining = text[start + len("REMAINING PLANNED STEPS:\n") :] if start >= 0 else ""
+    remaining = text[start + len("REMAINING PLANNED STEPS:\n"):] if start >= 0 else ""
     remaining = remaining.split("\n\nAVAILABLE AGENT TYPES", 1)[0].strip()
     if not remaining or remaining.startswith(NO_STEP_LEFT):
-        return dumps(
-            {
-                "decision": "DONE",
-                "next_agent_type": None,
-                "next_action": None,
-                "reasoning": "No planned step remains.",
-            }
-        )
-    return dumps(
-        {
-            "decision": "CONTINUE",
+        return dumps({
+            "decision": "DONE",
             "next_agent_type": None,
             "next_action": None,
-            "reasoning": "The next planned step can start.",
-        }
-    )
+            "reasoning": "No planned step remains.",
+        })
+    return dumps({
+        "decision": "CONTINUE",
+        "next_agent_type": None,
+        "next_action": None,
+        "reasoning": "The next planned step can start.",
+    })
 
 
 def aggregate(call: Call, settings: Settings) -> str:
@@ -496,9 +427,9 @@ def aggregate(call: Call, settings: Settings) -> str:
     lines = ["## Answer", ""]
     for number, result in enumerate(results, start=1):
         lines += [f"### Step {number}", "", result, ""]
-    sources = list(
-        dict.fromkeys(source.strip() for result in results for source in SOURCE_TAG.findall(result))
-    )
+    sources = list(dict.fromkeys(
+        source.strip() for result in results for source in SOURCE_TAG.findall(result)
+    ))
     if sources:
         lines += [f"**Sources:** {', '.join(sources)}", ""]
     return "\n".join(lines).strip()
@@ -514,8 +445,7 @@ def step_results(history: str) -> list[str]:
     results = [
         str(entry.get("message", "")).strip()
         for entry in entries
-        if isinstance(entry, dict)
-        and entry.get("role") == "assistant"
+        if isinstance(entry, dict) and entry.get("role") == "assistant"
         and not RETRY_KEYS & set(entry)
     ]
     return list(dict.fromkeys(result for result in results if result))
