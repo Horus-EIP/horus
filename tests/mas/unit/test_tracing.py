@@ -2,7 +2,7 @@ import os
 from unittest.mock import MagicMock, patch
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
@@ -155,12 +155,6 @@ class TestPipelineSpans:
 
         assert span_names(exported_spans) == ["route_task"]
 
-    def test_the_full_llm_router_runs_inside_a_route_task_llm_span(self, exported_spans):
-        with patch("tasks.decomposition.get_available_agents", return_value=[]):
-            decomposition.select_agent_for_task("What is our hotel limit?", MagicMock())
-
-        assert span_names(exported_spans) == ["route_task_llm"]
-
     def test_decomposition_runs_inside_a_decompose_task_span(self, exported_spans):
         with patch("tasks.decomposition.get_available_agents", return_value=[]):
             decomposition.decompose_task("Compare Q1 and Q2", MagicMock())
@@ -202,3 +196,87 @@ class TestPipelineSpans:
         assert span.attributes["messaging.destination.name"] == "horus.work.general"
         headers = channel.basic_publish.call_args.kwargs["properties"].headers
         assert format(span.context.span_id, "016x") in headers["traceparent"]
+
+
+FAKE_TOKEN = "faketoken-not-real-123"
+
+
+def redacting_provider():
+    exporter = InMemorySpanExporter()
+    with patch.dict(os.environ, {"OTEL_SDK_DISABLED": "false"}):
+        provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(tracing.RedactingSpanExporter(exporter)))
+    return provider, exporter
+
+
+def attribute_text(exporter):
+    return " ".join(
+        str(value) for span in exporter.get_finished_spans() for value in span.attributes.values()
+    )
+
+
+class TestQueryRedactionInSpans:
+    def test_the_token_in_a_url_attribute_is_masked_before_export(self):
+        provider, exporter = redacting_provider()
+        attributes = {
+            "http.url": f"ws://127.0.0.1/chat/1/?token={FAKE_TOKEN}",
+            "http.target": f"/chat/1/?token={FAKE_TOKEN}",
+            "url.full": f"ws://127.0.0.1/chat/1/?lang=fr&token={FAKE_TOKEN}",
+            "url.query": f"lang=fr&token={FAKE_TOKEN}",
+            "http.route": "/chat/{conversation_id}/",
+        }
+
+        with provider.get_tracer("test").start_as_current_span("chat") as span:
+            span.set_attributes(attributes)
+
+        (exported,) = exporter.get_finished_spans()
+        assert FAKE_TOKEN not in attribute_text(exporter)
+        assert exported.attributes["http.url"] == "ws://127.0.0.1/chat/1/?token=[REDACTED]"
+        assert exported.attributes["http.target"] == "/chat/1/?token=[REDACTED]"
+        assert exported.attributes["url.full"] == "ws://127.0.0.1/chat/1/?lang=fr&token=[REDACTED]"
+        assert exported.attributes["url.query"] == "lang=fr&token=[REDACTED]"
+        assert exported.attributes["http.route"] == "/chat/{conversation_id}/"
+        assert exported.name == "chat"
+
+    def test_a_url_without_a_secret_is_exported_as_it_was(self):
+        provider, exporter = redacting_provider()
+        url = "http://mas:8000/tasks/list?limit=10&offset=0"
+
+        with provider.get_tracer("test").start_as_current_span("list") as span:
+            span.set_attribute("http.url", url)
+
+        (exported,) = exporter.get_finished_spans()
+        assert exported.attributes["http.url"] == url
+
+    def test_a_websocket_through_the_fastapi_instrumentation_never_exports_the_token(self):
+        from fastapi.testclient import TestClient
+        from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+
+        provider, exporter = redacting_provider()
+        app = FastAPI()
+
+        @app.websocket("/chat/{conversation_id}/")
+        async def chat(websocket: WebSocket, conversation_id: str, token: str | None = None):
+            await websocket.accept()
+            await websocket.send_text("hello")
+            await websocket.receive_text()
+
+        FastAPIInstrumentor.instrument_app(app, tracer_provider=provider)
+        try:
+            with TestClient(app) as client:
+                with client.websocket_connect(f"/chat/1/?token={FAKE_TOKEN}") as websocket:
+                    assert websocket.receive_text() == "hello"
+                    websocket.send_text("bye")
+        finally:
+            FastAPIInstrumentor.uninstrument_app(app)
+
+        assert exporter.get_finished_spans()
+        assert FAKE_TOKEN not in attribute_text(exporter)
+        assert "[REDACTED]" in attribute_text(exporter)
+
+    def test_init_tracing_exports_through_the_redacting_exporter(self):
+        _, provider, _, otlp_exporter = run_init_tracing(FastAPI(), {})
+
+        (processor,) = provider._active_span_processor._span_processors
+        assert isinstance(processor.span_exporter, tracing.RedactingSpanExporter)
+        assert processor.span_exporter._exporter is otlp_exporter.return_value

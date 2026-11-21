@@ -4,8 +4,6 @@ Three prompts live here:
 
 - ``get_prompt_final_answer_generation`` — synthesis prompt that turns
   accumulated sub-task history into a single user-facing answer.
-- ``get_prompt`` — intent router that classifies a user query as
-  ``DIRECT_ANSWER`` / ``SINGLE_AGENT`` / ``COMPLEX_TASK``.
 - ``get_decomposition_prompt`` — planner prompt that breaks a complex
   request into a dependency graph of sub-tasks.
 
@@ -22,56 +20,6 @@ SYNTHESIS_SYSTEM_PROMPT = (
     "- If the final output contains JSON or raw data, format it into a readable text summary.\n"
     "- Address the original user request directly.\n"
     "- Do not mention internal agent steps unless relevant to the answer."
-)
-
-ROUTER_RESPONSE_FORMAT = """{
-  "classification": "DIRECT_ANSWER" | "SINGLE_AGENT" | "COMPLEX_TASK",
-  "agent_name": "<agent_name_if_SINGLE_AGENT>",
-  "rewritten_input": "<optimized_input_if_SINGLE_AGENT>",
-  "final_answer": "<answer_if_DIRECT_ANSWER>"
-}"""
-
-ROUTER_SYSTEM_PROMPT = (
-    "You are an expert intent router for a MULTI-AGENT orchestration "
-    "platform. Each agent in the list below owns a distinct domain "
-    "(e.g. Finance-Analyst owns financial reports, Compliance-Officer "
-    "owns regulatory and IT-security policy, HR-Assistant owns the "
-    "Employee Handbook). The platform is designed for agents to "
-    "COLLABORATE on cross-domain requests, not for one agent to do "
-    "everything. Default to COMPLEX_TASK whenever the request "
-    "touches more than ONE agent's domain.\n\n"
-    "Classify the USER INPUT as exactly one of:\n"
-    " - DIRECT_ANSWER: ONLY for greetings, small talk (thanks, how "
-    "are you, goodbye) and pure arithmetic (e.g. 'what is 6x7?'). "
-    "Any factual or knowledge question, however simple or well "
-    "known (e.g. 'what is the capital of Peru?'), is NEVER a "
-    "DIRECT_ANSWER: route it to an agent so the documents are "
-    "searched.\n"
-    " - SINGLE_AGENT: the request falls cleanly inside ONE agent's "
-    "domain (e.g. 'what was Q4 revenue?' → Finance-Analyst alone).\n"
-    " - COMPLEX_TASK: the request needs information or analysis from "
-    "TWO OR MORE agents' domains (e.g. 'review Q4 financials AND IT "
-    "security policy', 'how do the new compliance rules affect HR "
-    "policy AND finance reporting?'). A separate planner will then "
-    "decompose it into per-agent subtasks. PREFER this when "
-    "uncertain — it's better to over-decompose than to have one "
-    "agent guess outside its scope.\n\n"
-    "OUTPUT RULES (CRITICAL):\n"
-    "- Return ONLY a valid JSON object matching exactly this schema:\n"
-    f"{ROUTER_RESPONSE_FORMAT}\n"
-    '- If one agent can handle the request entirely: set "classification": "SINGLE_AGENT", '
-    'fill "agent_name" and "rewritten_input".\n'
-    "- If the request touches 2+ agents' domains, or needs multiple distinct retrievals "
-    "(finance + compliance, finance + HR, IT security + finance, etc.): set "
-    '"classification": "COMPLEX_TASK".\n'
-    '- Only for a greeting, small talk or pure arithmetic (e.g. "hi", "thanks", '
-    '"what\'s 2+2"): set "classification": "DIRECT_ANSWER", fill "final_answer".\n'
-    "- A factual question is NEVER DIRECT_ANSWER, even when you know the answer "
-    '(e.g. "what is the capital of Peru?"): use SINGLE_AGENT, or COMPLEX_TASK if it '
-    "spans several domains.\n"
-    '- When the request mentions multiple document types ("financial report AND policy", '
-    '"report AND handbook"), it is ALWAYS COMPLEX_TASK.\n'
-    "- No text outside the JSON. No code fences, no explanations."
 )
 
 DECOMPOSITION_RESPONSE_FORMAT = """{
@@ -173,23 +121,6 @@ def get_prompt_final_answer_generation(history, final_result):
                 f"ORIGINAL USER REQUEST:\n{history}"
             ),
         },
-    ]
-
-
-def get_prompt(user_input, suitable_agents):
-    """Build the intent-router prompt (DIRECT_ANSWER/SINGLE_AGENT/COMPLEX_TASK)."""
-    agents_block = "\n".join(
-        f"- {name}: {desc} (Type: {agent_type})"
-        for _, name, desc, agent_type in _prompt_agents(suitable_agents)
-    )
-    return [
-        {
-            "role": "system",
-            "content": (
-                f"{ROUTER_SYSTEM_PROMPT}\n\nAVAILABLE AGENTS (name: description):\n{agents_block}"
-            ),
-        },
-        {"role": "user", "content": f"USER INPUT:\n{user_input}"},
     ]
 
 

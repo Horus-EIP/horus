@@ -4,6 +4,7 @@ import time
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.pool import StaticPool
+from starlette.exceptions import HTTPException
 
 from core.config import settings
 from core.logger import get_logger, log_error, log_success
@@ -94,6 +95,14 @@ def get_db():
     try:
         yield db
         logger.debug("Database session completed successfully")
+    except HTTPException as e:
+        if e.status_code < 500:
+            # A deliberate answer to a bad request (413, 400, 422, ...), not a database fault.
+            logger.warning(f"Request rejected: HTTP {e.status_code}: {e.detail}")
+        else:
+            logger.error(f"Database session error: {str(e)}", exc_info=True)
+        db.rollback()
+        raise
     except Exception as e:
         logger.error(f"Database session error: {str(e)}", exc_info=True)
         db.rollback()

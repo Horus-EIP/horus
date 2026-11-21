@@ -239,13 +239,13 @@ class TestF2CreateUser:
 
     ITERATIONS = 10
 
-    @patch("auth.routes.bcrypt_context")
-    def test_create_users_success(self, mock_bcrypt, app, mock_db):
+    @patch("auth.routes.hash_credential")
+    def test_create_users_success(self, mock_hash_credential, app, mock_db):
         """Test 10 user creations."""
         setup_app_overrides(app, mock_db, None)
         client = TestClient(app)
 
-        mock_bcrypt.hash.return_value = "hashed_password"
+        mock_hash_credential.return_value = "hashed_password"
 
         passed = 0
         failed = 0
@@ -543,7 +543,7 @@ class TestF9SendMessage:
         passed = 0
         failed = 0
 
-        with patch("tasks.routes.select_agent_for_task") as mock_select:
+        with patch("tasks.routes.route_task") as mock_select:
             mock_select.return_value = (
                 None,
                 "test",
@@ -600,7 +600,7 @@ class TestF10AIResponse:
         passed = 0
         failed = 0
 
-        with patch("tasks.routes.select_agent_for_task") as mock_select:
+        with patch("tasks.routes.route_task") as mock_select:
             mock_select.return_value = (
                 "agent-123",
                 "What is the capital of France?",
@@ -903,7 +903,7 @@ class TestF19CreateTask:
         passed = 0
         failed = 0
 
-        with patch("tasks.routes.select_agent_for_task") as mock_select:
+        with patch("tasks.routes.route_task") as mock_select:
             mock_select.return_value = ("agent-123", "processed query", None, [])
 
             with patch("tasks.routes.insert_new_task") as mock_insert:

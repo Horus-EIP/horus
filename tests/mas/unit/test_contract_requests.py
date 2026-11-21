@@ -11,7 +11,7 @@ import core.llm_setup as llm_setup
 from core import embedding_setup, skill_cache
 from core.embeddings_client import EmbeddingsClient
 from tasks import prompts
-from tasks.decomposition import INTENT_CALL, PLAN_CALL, REVIEW_CALL
+from tasks.decomposition import PLAN_CALL, REVIEW_CALL
 from tasks.router import (
     ExampleIndex,
     RosterAgent,
@@ -82,8 +82,6 @@ def requests_mas_sends() -> list[dict]:
     settings = RouterSettings.from_env()
     for question in (*FACTUAL, COMPARISON):
         add("route", question, lambda q=question: llm_decision(q, roster, settings))
-        add("intent", question,
-            lambda q=question: llm_setup.ask_llm(prompts.get_prompt(q, rows), 1024, call=INTENT_CALL))
     add("plan", COMPARISON, lambda: llm_setup.ask_llm(
         prompts.get_decomposition_prompt(COMPARISON, rows), 2048, call=PLAN_CALL))
     transcript = ("=== Chain transcript (in order) ===\n\n[Step 1 — Finance-Analyst (analyst)]\n"
@@ -108,7 +106,7 @@ def test_the_contract_tests_send_what_mas_sends():
         "tests/mas/unit/test_contract_requests.py, then the contract tests (tests/contract).")
 
 
-@pytest.mark.parametrize("name, purpose", [("route", "task_route"), ("intent", "intent"),
+@pytest.mark.parametrize("name, purpose", [("route", "task_route"),
                                            ("plan", "plan"), ("review", "review")])
 def test_each_request_names_its_purpose(name, purpose):
     assert {entry["purpose"] for entry in requests_mas_sends() if entry["name"] == name} == {purpose}

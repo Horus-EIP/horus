@@ -76,6 +76,7 @@ On a pull request, a new push cancels the run still going for that pull request;
 | Security (bandit) | bandit 1.9.4 on `src/`, `installer/` and `scripts/`, without the tests and `scripts/integration-checks/`. Every finding goes to the job summary; the job fails on a high-severity one. |
 | Version numbers match VERSION | The `tests/ci` suite, then every version number in the repository against `VERSION`. |
 | Licences | `THIRD_PARTY_NOTICES` is up to date, and there is no GPL, AGPL or SSPL licence among the Python packages, the web client and the desktop app. |
+| Web client quality | In `src/services/web-client`, on Ubuntu 24.04 with Node.js 20: `npm ci`, then `npm run lint` (ESLint), `npm run typecheck` (`tsc --noEmit`) and `npm test` (vitest). It keeps lint errors, type errors and failing unit tests out of the web client. |
 | Bench kit (standalone, Python 3.10 and 3.13) | The kit installed on its own, its tests, its zip, and no Horus content in it. |
 | CPU build wiring | The torch pin, the Dockerfiles, the CPU overlay and the image job. |
 | CPU image · mas, agent, knowledge_store | Each image builds through the CPU overlay, with no CUDA package and no torch; its size and build time go to the job summary. |
@@ -87,16 +88,44 @@ On a pull request, a new push cancels the run still going for that pull request;
 
 | Check | Issue |
 |---|---|
-| The web client: typecheck and vitest, then lint | B-40, [#17](https://github.com/Horus-EIP/horus/issues/17) |
 | `ruff format --check` | B-41, [#18](https://github.com/Horus-EIP/horus/issues/18) |
 | mypy | B-43, [#20](https://github.com/Horus-EIP/horus/issues/20) |
 | The integration checks in `scripts/integration-checks/`, which need a live stack | B-115, [#23](https://github.com/Horus-EIP/horus/issues/23) |
 
 ### What GitHub enforces
 
-On `Horus-EIP/horus`, nothing: GitHub Free can't require checks or reviews on a private repository. We hold ourselves to it: merge only when every job is green and a maintainer has approved ([How we merge](../CONTRIBUTING.md#how-we-merge)). On the public bench kit, its ruleset does enforce both.
+> **Update, 11 November 2026, evening:** the repository was switched to private. On GitHub's free plan, rulesets are not enforced on private repositories, so the rules below are set up but not active. Meanwhile the team keeps them by hand, as before: no merge without an approval and a green CI.
+
+Since 11 November 2026 a ruleset on `main` of `Horus-EIP/horus`, "Main: pull request, 1 approval, CI green", makes GitHub refuse a merge into `main` unless:
+
+- the change comes through a pull request with **1 approval**, and
+- these 17 jobs of `ci.yml` have passed: Lint (ruff), Security (bandit), Version numbers match VERSION, Licences, Bench kit (standalone, Python 3.10), Bench kit (standalone, Python 3.13), CPU build wiring, CPU image · mas, CPU image · agent, CPU image · knowledge_store, Tests · MAS, Tests · Agent, Tests · Knowledge Store, Tests · Installer, Tests · LLM mock, End to end · mock AI, Coverage summary.
+
+Only jobs that run on every pull request are required. `Eval test set` runs only when the evaluation files change, so it is not required: a pull request that doesn't touch them would wait for it forever. A job added to `ci.yml` is not required until someone adds it to the ruleset (Settings, Rules, Rulesets), so a pull request that adds a job also adds it there and says so on this page. Nobody can bypass the ruleset. A second ruleset, "Block Force Push Everywhere", refuses force pushes on every branch.
+
+What the ruleset does not enforce: the second approval for changes to authentication, permissions or the installer's security checks, and review by the owners named in `.github/CODEOWNERS`. Those two stay our own rule ([How we merge](../CONTRIBUTING.md#how-we-merge)). On the public bench kit, its own ruleset enforces one approval and green CI.
+
+Before the ruleset, nothing was enforced and we held ourselves to the rule; [a case where it failed is below](#when-a-merge-went-through-red).
 
 ---
+
+## CI stopped a broken change
+
+**Pull request [#47](https://github.com/Horus-EIP/horus/pull/47), "bandit security scan in CI" (issue #19), 14 October 2026.**
+
+- **What happened.** The pull request added the bandit job and fixed what it reported. Its first full run on the pull request, [run 38527572357](https://github.com/Horus-EIP/horus/actions/runs/38527572357) (commit `b004260`, 07:19 UTC), failed on one job: [Tests · MAS](https://github.com/Horus-EIP/horus/actions/runs/38527572357/job/115731455348). The sixteen other jobs passed. The job log is no longer readable (GitHub's API answers HTTP 502), and it reports only "Process completed with exit code 1".
+- **Cause (from the fix, not from the log).** The change to the bandit findings altered how `alembic_helper` runs its commands, from a shell string to an argument list with no shell. The MAS unit tests of that helper still expected the old call.
+- **Fix.** Commit `2364f18`, before the merge, updated `tests/mas/unit/test_crud_users_setup_coverage.py` (the `run_command` and `main` tests now expect `["alembic", "current"]` and `shell=False`) and the other bandit fixes (`installer/smoke.py`, `pyproject.toml`, `scripts/licences/fetch-gpl-sources.py`, `ci.yml`).
+- **Result.** [Run 38544419308](https://github.com/Horus-EIP/horus/actions/runs/38544419308) on `2364f18` (09:43 UTC) was green. The pull request was merged at 10:08 UTC (merge commit `dc10d9f`).
+
+The red run is what kept the broken tests out of `main`: the change was fixed on its branch and merged green.
+
+### When a merge went through red
+
+**Pull request [#54](https://github.com/Horus-EIP/horus/pull/54), 21 October 2026.** It was merged while 14 of its CI jobs were red, during the GitHub billing outage of that day (the CPU image jobs were skipped). Nothing stopped it, because GitHub did not enforce checks. This is why the ruleset above exists: today GitHub would have refused that merge.
+
+---
+
 
 ## The benchmark kit sync (`sync-bench-kit.yml`)
 

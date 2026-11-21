@@ -40,6 +40,7 @@ from common import (  # noqa: E402
     EXIT_PROFILE_UNKNOWN,
     EXIT_SMOKE_FAILED,
     EXIT_UNINSTALL_FAILED,
+    INSTALLER_DIR,
     VERSION,
     Events,
     InstallError,
@@ -933,7 +934,8 @@ def wait_for_health(log: Log, infra: Path, expect: list[str],
 ARM_MACHINES = frozenset({"arm64", "aarch64"})
 
 def image_source(args, infra: Path) -> str | None:
-    if images.build_from_source_requested(args.build_from_source):
+    if images.build_from_source_requested(args.build_from_source, os.environ,
+                                          images.read_bundle_defaults(INSTALLER_DIR)):
         return None
     configured = smoke.read_env(infra / ".env").get(images.REGISTRY_KEY, "")
     return images.registry_to_use(args.registry, os.environ, configured)

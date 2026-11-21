@@ -1,7 +1,6 @@
 """Task decomposition and agent selection — the planning layer.
 
-Calls the LLM via :mod:`tasks.prompts` to either route a single query to a
-suitable agent (``select_agent_for_task``) or break a complex request into a
+Calls the LLM via :mod:`tasks.prompts` to break a complex request into a
 dependency-ordered list of sub-tasks (``decompose_task``). Also exposes the
 synthesis helper (``aggregate_results``) that consolidates sub-task output.
 """
@@ -22,21 +21,18 @@ from core.llm_setup import ask_llm
 from core.logger import get_logger
 from core.rabbitmq_tool import rabbitmq_instance
 from db.database import SessionLocal
-from db.models import Agents, AgentTypes
+from db.models import Agents
 from tasks.collaborative_task import CollaborativeTask
 from tasks.demo_log import pretty_log
-from tasks.intent_rules import classify_trivial_intent
 from tasks.prompts import (
     clean_json_output,
     get_decomposition_prompt,
-    get_prompt,
     get_prompt_final_answer_generation,
 )
 
 logger = get_logger("task_tool_functions")
 tracer = trace.get_tracer(__name__)
 
-INTENT_CALL = "intent"
 PLAN_CALL = "plan"
 ANNOUNCE_CALL = "announce"
 REVIEW_CALL = "review"
@@ -475,170 +471,6 @@ def manager_review_step(
     }
 
 
-def select_agent_for_task(user_input: str, db: Session = None):
-    """Route a user query to the right agent via the LLM intent router.
-
-    Returns ``(first_agent_id, action_text, direct_response, remaining_actions)``.
-
-    Three router classifications drive the return shape:
-
-    - ``SINGLE_AGENT`` → ``(agent_id, rewritten_input, None, [])`` — caller
-      dispatches to that one agent.
-    - ``DIRECT_ANSWER`` → ``(None, None, "Response for user : ...", [])`` —
-      caller returns the orchestrator's answer immediately.
-    - ``COMPLEX_TASK`` → runs the planner inline and returns
-      ``(first_agent_id, first_demand, None, remaining_actions)`` so the
-      existing single-agent dispatch + subtask-chaining path handles it.
-      Multi-agent collaboration fires automatically here without the caller
-      needing to know whether the request was single- or multi-agent.
-
-    All-None ``(None, None, None, [])`` means the router couldn't decide
-    (JSON parse failure, unknown classification, or the planner produced no
-    plan) and the caller should fall back to its skill-match / catch-all paths.
-    """
-    if db is None:
-        db = SessionLocal()
-
-    classification, outcome = choose_route_with_llm(user_input, db)
-    if classification != "COMPLEX_TASK":
-        return outcome
-
-    # Multi-agent collaboration is the headline feature of this platform —
-    # when the router flags a request as COMPLEX_TASK, hand it straight to
-    # the planner here so the caller doesn't fall back to single-agent
-    # paths (skill-match, auto-create-specialist, catch-all) that would
-    # capture the request before decomposition could ever fire. Returning
-    # the planner's output through the existing 4-tuple lets the regular
-    # subtask-chaining in routes.py + tasks-result/ kick in unchanged.
-    logger.info("LLM requested DECOMPOSITION. Inlining planner.")
-    pretty_log("COMPLEX TASK DETECTED -> RUNNING PLANNER INLINE", "🔨")
-    try:
-        first_action, actions_list = decompose_task(user_input, db)
-    except Exception as exc:
-        logger.exception("Inline decomposition raised: %s", exc)
-        return None, None, None, []
-    if first_action:
-        first_agent, first_demand = first_action
-        pretty_log(
-            f"PLAN READY: {len(actions_list) + 1} subtask(s), first -> {first_agent}",
-            "🗺️",
-        )
-        return first_agent, first_demand, None, actions_list
-    # Planner produced no plan — fall through to the legacy all-None
-    # return so the caller's downstream fallbacks (skill-match → auto-
-    # create → catch-all) still get a chance to dispatch something.
-    return None, None, None, []
-
-
-@tracer.start_as_current_span("route_task_llm")
-def choose_route_with_llm(user_input: str, db: Session) -> tuple[str | None, tuple]:
-    pretty_log(f"ANALYZING USER INPUT: '{user_input}'", "🔍")
-
-    available_agents = get_available_agents(db)
-    logger.debug(
-        "Available agents count: %d", len(available_agents) if available_agents else 0
-    )
-
-    if not available_agents:
-        pretty_log("NO AGENTS AVAILABLE", "❌")
-        return None, _unrouted()
-
-    pretty_log(f"FOUND {len(available_agents)} ACTIVE AGENTS", "🤖")
-
-    pretty_log("ROUTING TASK TO INTELLIGENT PLANNER...", "🧠")
-
-    prompt = get_prompt(user_input, available_agents)
-    logger.info("Calling ask_llm from select_agent_for_task...")
-    output = ask_llm(prompt, max_new_tokens=1024, call=INTENT_CALL)
-    logger.info(f"Received LLM output (length: {len(output)}): {output[:100]}...")
-
-    output = clean_json_output(output)
-
-    logger.info(f"Raw LLM output in select_agent_for_task: '{output}'")
-
-    try:
-        json_output = json.loads(output)
-    except json.JSONDecodeError as e:
-        logger.error(f"Failed to parse JSON from LLM: {e}. Output was: '{output}'")
-        pretty_log(
-            "SELECTOR FAILED TO PARSE JSON - FALLING BACK TO DECOMPOSITION", "⚠️"
-        )
-        return None, _unrouted()
-
-    classification = json_output.get("classification", "UNKNOWN")
-    pretty_log(f"ROUTER CLASSIFICATION: {classification.upper()}", "🎯")
-
-    if classification == "DIRECT_ANSWER" and classify_trivial_intent(user_input) is None:
-        return "SINGLE_AGENT", _reroute_direct_answer_to_single_agent(
-            user_input, json_output.get("agent_name"), available_agents
-        )
-
-    if classification == "COMPLEX_TASK":
-        return classification, _unrouted()
-
-    if classification == "DIRECT_ANSWER":
-        pretty_log("RESPONDING DIRECTLY TO USER", "💬")
-        return classification, (
-            None,
-            None,
-            f"Response for user : {json_output.get('final_answer', '')}",
-            [],
-        )
-
-    if classification == "SINGLE_AGENT":
-        agent_name = json_output.get("agent_name")
-        rewritten_input = json_output.get("rewritten_input") or user_input
-
-        if not agent_name:
-            logger.error("SINGLE_AGENT classification but no agent_name provided.")
-            return classification, _unrouted()
-
-        agent_id = get_agent_id(agent_name, db)
-        if not agent_id:
-            logger.error(f"Agent '{agent_name}' not found.")
-            return classification, _unrouted()
-
-        pretty_log(f"SELECTED SINGLE AGENT: {agent_name}", "✅")
-        return classification, (agent_id, rewritten_input, None, [])
-
-    logger.warning(
-        f"Unknown classification '{classification}'. Falling back to decomposition."
-    )
-    return classification, _unrouted()
-
-
-def _unrouted() -> tuple:
-    return None, None, None, []
-
-
-def _reroute_direct_answer_to_single_agent(
-    user_input: str, router_agent_name: str | None, available_agents: list
-):
-    named_agent_id = _available_agent_id_by_name(router_agent_name, available_agents)
-    agent_id = named_agent_id or _default_agent_id(available_agents)
-    logger.info(
-        "DIRECT_ANSWER refused for a request that is not a greeting, small talk or "
-        "arithmetic; re-routing to SINGLE_AGENT",
-        agent_id=agent_id,
-    )
-    pretty_log(f"DIRECT ANSWER REFUSED -> SINGLE AGENT {agent_id}", "↪️")
-    return agent_id, user_input, None, []
-
-
-def _available_agent_id_by_name(agent_name: str | None, available_agents: list) -> str | None:
-    for agent_id, name, _description, _agent_type in available_agents:
-        if name == agent_name:
-            return agent_id
-    return None
-
-
-def _default_agent_id(available_agents: list) -> str:
-    for agent_id, _name, _description, agent_type in available_agents:
-        if str(getattr(agent_type, "value", agent_type)).lower() == AgentTypes.GENERAL.value:
-            return agent_id
-    return available_agents[0][0]
-
-
 def select_agent_by_mode(
     demand: str,
     skills_required: list,
@@ -648,9 +480,7 @@ def select_agent_by_mode(
 ):
     """Pick an agent according to the explicit dispatch mode.
 
-    Returns the same 4-tuple shape as :func:`select_agent_for_task` so the
-    route can fall through to the existing decomposition flow when the mode
-    fails to resolve.
+    Returns the same 4-tuple shape consumed by the task dispatch flow.
 
     Modes:
         - ``specific_agent``: ``agent_id`` is required and must match a row in
@@ -661,7 +491,7 @@ def select_agent_by_mode(
           (inactive) ones used as a fallback so the demo can dispatch even
           before a real worker has registered.
         - any other value (or ``auto``/``None``): returns ``(None, None, None, [])``
-          and the caller should fall back to :func:`select_agent_for_task`.
+          and the caller should fall back to the automatic routing flow handled by ``route_task``.
     """
     if mode == "specific_agent":
         if not agent_id:

@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { userApi } from "@/lib/users/api";
 import { registerField } from "@/lib/auth/schemas";
 import type { User, UserRole } from "@/lib/types";
 import Info from "@/components/ui/info";
-import { IconEdit, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconEdit, IconLock, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Modal, Button, Group, Text, Select, TextInput, PasswordInput } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { modals } from '@mantine/modals';
@@ -21,11 +21,11 @@ const ROLES_OPTIONS = [
   { value: "user", label: "User" },
 ];
 
-const header = ["ID", "Username", "Role"];
+const header = ["ID", "Username", "Role", "Status"];
 
 const AdminUsersPage = () => {
   const [users, setUsers] = useState<User[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
@@ -48,21 +48,35 @@ const AdminUsersPage = () => {
     return ROLES_OPTIONS.filter((r) => r.value !== "all");
   }, []);
 
-  const loadUsers = async () => {
-    try {
-      setIsLoading(true);
-      const list = await userApi.listUsers();
-      setUsers(list);
-    } catch (e) {
-      notifyError("Failed to load users.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Sets state only after the request settles, so the initial-load effect can
+  // call it without a synchronous setState; `isActive` lets that effect drop
+  // the result once the page has unmounted.
+  const fetchUsers = useCallback(
+    async (isActive: () => boolean = () => true) => {
+      try {
+        const list = await userApi.listUsers();
+        if (isActive()) setUsers(list);
+      } catch {
+        if (isActive()) notifyError("Failed to load users.");
+      } finally {
+        if (isActive()) setIsLoading(false);
+      }
+    },
+    [notifyError],
+  );
+
+  const loadUsers = useCallback(async () => {
+    setIsLoading(true);
+    await fetchUsers();
+  }, [fetchUsers]);
 
   useEffect(() => {
-    void loadUsers();
-  }, []);
+    let ignore = false;
+    void fetchUsers(() => !ignore);
+    return () => {
+      ignore = true;
+    };
+  }, [fetchUsers]);
 
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
@@ -78,7 +92,57 @@ const AdminUsersPage = () => {
     u.id,
     u.username,
     (u.role as UserRole | undefined) ?? "user",
+    u.is_active === false ? "Suspended" : "Active",
   ]);
+
+  const handleToggleActiveStatus = (rowIndex: number) => {
+    const targetUser = filteredUsers[rowIndex];
+    if (!targetUser) return;
+
+    const nextIsActive = targetUser.is_active === false;
+    modals.openConfirmModal({
+      title: (
+        <span className="font-semibold text-[var(--text)] text-lg">
+          {nextIsActive ? "Reactivate User" : "Suspend User"}
+        </span>
+      ),
+      centered: true,
+      children: (
+        <Text size="md" p={6}>
+          {nextIsActive
+            ? `Reactivate ${targetUser.username}? This requires an available license seat.`
+            : `Suspend ${targetUser.username}? They will be signed out and unable to log in.`}
+        </Text>
+      ),
+      labels: {
+        confirm: nextIsActive ? "Reactivate User" : "Suspend User",
+        cancel: "Cancel",
+      },
+      confirmProps: { color: nextIsActive ? "blue" : "orange" },
+      onConfirm: async () => {
+        const ok = await userApi.setActiveStatus(targetUser.id, nextIsActive);
+        if (!ok) {
+          notifyError(
+            nextIsActive
+              ? "Failed to reactivate user. Check license status and available seats."
+              : "Failed to suspend user."
+          );
+          return;
+        }
+
+        setUsers((current) =>
+          current.map((item) =>
+            item.id === targetUser.id
+              ? { ...item, is_active: nextIsActive }
+              : item
+          )
+        );
+        notifySuccess(
+          nextIsActive ? "User reactivated successfully." : "User suspended successfully."
+        );
+      },
+    });
+  };
 
   const handleDeleteRow = async (rowIndex: number) => {
     const userToDelete = filteredUsers[rowIndex];
@@ -150,7 +214,7 @@ const AdminUsersPage = () => {
       }
       await loadUsers();
       close();
-    } catch (error) {
+    } catch {
       notifyError("Failed to update user role.");
     } finally {
       setIsSaving(false);
@@ -188,7 +252,7 @@ const AdminUsersPage = () => {
       } else {
         notifyError(result.error || "Failed to create user");
       }
-    } catch (error) {
+    } catch {
       notifyError("Failed to create user");
     } finally {
       setIsCreating(false);
@@ -207,6 +271,11 @@ const AdminUsersPage = () => {
       icon: <IconEdit className="w-5 h-5" stroke={1.25} />,
       ariaLabel: "Edit user role",
       onClick: handleEditClick,
+    },
+    {
+      icon: <IconLock className="w-5 h-5" stroke={1.25} />,
+      ariaLabel: "Toggle user active status",
+      onClick: handleToggleActiveStatus,
     },
     {
       icon: <IconTrash className="w-5 h-5" stroke={1.25} />,

@@ -7,7 +7,7 @@ import pytest
 import yaml
 from clients import ROSTER, mas_prompts, route_body, text_body
 
-from llm_mock.mas_calls import SMALL_TALK_REPLY, domains_in
+from llm_mock.mas_calls import domains_in, is_direct
 
 PROMPTS = mas_prompts()
 NAMES = {name for _, name, _, _ in ROSTER}
@@ -32,11 +32,6 @@ def route(server, question, roster=ROSTER):
     reply = json.loads(server.content(body, "task_route"))
     jsonschema.validate(reply, schema)
     return reply
-
-
-def intent(server, question):
-    body = text_body(PROMPTS.get_prompt(question, list(ROSTER)), 1024)
-    return json.loads(server.content(body, "intent"))
 
 
 @pytest.mark.parametrize("question", FACTUAL + GREETINGS)
@@ -140,19 +135,16 @@ def test_route_requires_the_schema_in_the_request(server):
 
 
 @pytest.mark.parametrize("greeting", GREETINGS)
-def test_greetings_are_answered_directly(server, greeting):
-    reply = intent(server, greeting)
-    assert reply["classification"] == "DIRECT_ANSWER"
-    assert reply["final_answer"] == SMALL_TALK_REPLY
+def test_greetings_are_answered_directly(greeting):
+    assert is_direct(greeting)
 
 
 @pytest.mark.parametrize("question", FACTUAL)
 def test_a_factual_question_is_never_answered_directly(server, question):
-    reply = intent(server, question)
-    assert reply["classification"] in ("SINGLE_AGENT", "COMPLEX_TASK")
-    assert reply["final_answer"] == ""
-    assert reply["agent_name"] in NAMES
-    assert reply["rewritten_input"] == question
+    assert not is_direct(question)
+    reply = route(server, question)
+    assert reply["route"] in ("SINGLE_AGENT", "COMPLEX_TASK")
+    assert reply["agent"] in NAMES
 
 
 @pytest.mark.parametrize("question", [
@@ -166,10 +158,8 @@ def test_a_factual_question_is_never_answered_directly(server, question):
     "What is (3 + 4",
     "Calculate balance * 2",
 ])
-def test_document_questions_with_math_terms_are_not_direct(server, question):
-    reply = intent(server, question)
-    assert reply["classification"] != "DIRECT_ANSWER"
-    assert reply["final_answer"] == ""
+def test_document_questions_with_math_terms_are_not_direct(question):
+    assert not is_direct(question)
 
 
 @pytest.mark.parametrize("question", [
@@ -186,8 +176,8 @@ def test_document_questions_with_math_terms_are_not_direct(server, question):
     "2 to the power of 5",
     "2,000 - 800 =",
 ])
-def test_complete_arithmetic_expressions_are_direct(server, question):
-    assert intent(server, question)["classification"] == "DIRECT_ANSWER"
+def test_complete_arithmetic_expressions_are_direct(question):
+    assert is_direct(question)
 
 
 @pytest.mark.parametrize("greeting", [
@@ -195,15 +185,8 @@ def test_complete_arithmetic_expressions_are_direct(server, question):
     "Okay, goodbye!",
     "Thanks, that is all for now.",
 ])
-def test_complete_conversational_clauses_are_direct(server, greeting):
-    assert intent(server, greeting)["classification"] == "DIRECT_ANSWER"
-
-
-def test_the_intent_call_names_the_agent_and_the_route(server):
-    assert intent(server, "What is the capital of Peru?")["agent_name"] == "General-Assistant"
-    complex_task = intent(server, "Review the Q4 financials and the GDPR audit findings")
-    assert complex_task["classification"] == "COMPLEX_TASK"
-    assert complex_task["agent_name"] == "Finance-Analyst"
+def test_complete_conversational_clauses_are_direct(greeting):
+    assert is_direct(greeting)
 
 
 def test_the_plan_chains_one_step_per_agent_named_by_agent(server):
@@ -304,7 +287,7 @@ def test_router_accuracy_on_testset(server):
         expected_agents = item.get("agents", [])
 
         if expected_route == "DIRECT_ANSWER":
-            route_ok = intent(server, question)["classification"] == "DIRECT_ANSWER"
+            route_ok = is_direct(question)
             agent_ok = True
         else:
             reply = route(server, question)
@@ -337,7 +320,7 @@ def test_router_accuracy_on_development_set(server):
         expected_agents = item.get("agents", [])
 
         if expected_route == "DIRECT_ANSWER":
-            route_ok = intent(server, item["question"])["classification"] == "DIRECT_ANSWER"
+            route_ok = is_direct(item["question"])
             agent_ok = True
         else:
             reply = route(server, item["question"])

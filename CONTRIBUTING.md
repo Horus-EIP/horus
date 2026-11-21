@@ -82,7 +82,7 @@ with the request id, and the client gets a fixed message.
 - **One approval** from a maintainer who did not write the change. Changes to authentication, permissions or the installer's security checks need **two**. So will the licence-key check, once it is written ([ADR-004](docs/adr/ADR-004-closed-source-licence.md)).
 - **A merge commit, never squash:** the changelog cites commit ids. The reviewer who approves merges the pull request. GitHub then deletes the branch if it is in `Horus-EIP/horus`; delete a branch in your fork yourself.
 
-GitHub can't enforce these rules on a private repository on the Free plan: required reviews and required checks need a paid plan there. So we hold ourselves to them. `.github/CODEOWNERS` names the `maintainers` team as the owner of every file; GitHub acts on it in a private repository only on a paid plan, so until then it records who reviews.
+Since 11 November 2026 GitHub enforces the first two points on `main` with a ruleset: a merge is refused without a pull request, without 1 approval, or while one of the 17 required CI jobs is red or missing. The list of jobs and what the ruleset does not cover are in [docs/ci-and-branches.md](docs/ci-and-branches.md#what-github-enforces). It does not enforce the second approval for authentication, permissions and the installer's security checks, nor `.github/CODEOWNERS` (the `maintainers` team owns every file, and the file records who reviews): those two we hold ourselves to.
 
 ### The benchmark kit
 

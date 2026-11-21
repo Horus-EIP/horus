@@ -545,7 +545,7 @@ A complete example with all variables is available at `src/infra/.env.example`.
 | Alembic | Database schema migrations |
 | Pydantic | Request/response validation and settings management |
 | python-jose | JWT token encoding/decoding |
-| passlib + bcrypt | Password hashing |
+| bcrypt | Password hashing (direct API, first 72 UTF-8 bytes) |
 | pika | RabbitMQ (AMQP) client |
 | redis-py | Redis client |
 | httpx | Async HTTP client for inter-service communication |
@@ -708,7 +708,7 @@ User 1 ─── N Conversation 1 ─── N Message
 
 #### Security notes
 
-- Passwords are always stored as bcrypt hashes. No plaintext path exists.
+- Passwords are stored as bcrypt hashes of their first 72 UTF-8 bytes. No plaintext path exists.
 - Cascading deletes are deliberate; orphaned rows are never acceptable.
 - The audit log is append-only at the application layer.
 
@@ -835,7 +835,7 @@ April 2026 cleanup:
 | `tasks/router.py` | Task router: rules, then embeddings over `tasks/router_examples.yaml`, then a constrained LLM call (see the MAS README, "Task Routing") |
 | `tasks/intent_rules.py`, `tasks/direct_answers.py`, `tasks/arithmetic.py` | The rules stage: greetings, small talk, exact arithmetic, multi-question cues |
 | `tasks/router_eval.py` | Router report on the labelled test set (`python -m tasks.router_eval`) |
-| `tasks/decomposition.py`, `tasks/prompts.py` | Planner, the full LLM router of the in-process backend, explicit dispatch modes, orchestrator prompts |
+| `tasks/decomposition.py`, `tasks/prompts.py` | Planner, Manager announce and review, explicit dispatch modes, aggregation, orchestrator prompts |
 | `tasks/agent_answers.py` | Second attempt on a `not_found` or `failed` answer, source merging |
 | `tasks/work_queue_line.py` | MAS's first-in, first-out line for a full work queue |
 | `tasks/task_jobs.py`, `tasks/idempotency.py` | Background routing jobs, `Idempotency-Key` records |
@@ -1786,7 +1786,7 @@ Horus is an AI-powered Multi-Agent System (MAS) designed to orchestrate intellig
 
 - **Method:** JWT (JSON Web Tokens)
 - **Token Lifetime:** Configurable (default 30 minutes)
-- **Password Storage:** bcrypt with cost factor 12
+- **Password Storage:** bcrypt with cost factor 12 over the first 72 UTF-8 bytes, compatible with legacy Passlib hashes.
 
 #### 5.2 Authorization
 

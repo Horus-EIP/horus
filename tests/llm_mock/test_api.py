@@ -66,13 +66,6 @@ def test_the_model_defaults_to_the_mock_s_own_name(mock_server):
     assert mock_server(model="horus-mock").complete(body)["model"] == "horus-mock"
 
 
-def test_message_content_given_as_parts_is_read(server):
-    parts = [{"type": "text", "text": "USER INPUT:\n"}, {"type": "image_url"}, {"type": "text", "text": "hello"}]
-    messages = [{"role": "system", "content": "s"}, {"role": "user", "content": parts}]
-    reply = json.loads(server.content(text_body(messages), "intent"))
-    assert reply["classification"] == "DIRECT_ANSWER"
-
-
 def test_the_same_request_always_gets_the_same_response(server):
     body = route_body("Compare our Q4 spend against the expense policy")
     first = server.request("POST", "/v1/chat/completions", body)[2]

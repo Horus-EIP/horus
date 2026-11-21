@@ -530,6 +530,13 @@ async def _answer(payload: dict, queue_type: str, task_id: str, demand: str) -> 
     raise ValueError(f"Unsupported queue type: {effective_type}")
 
 
+GENERIC_FAILURE_DETAIL = "The task could not be completed. The cause is in the agent log."
+GENERIC_FAILURE_MESSAGE = (
+    "The task could not be completed because of an internal problem. "
+    "Please try again in a moment."
+)
+
+
 def _report_failure(
     emit_step: Callable[[dict], None],
     title: str,
@@ -665,10 +672,8 @@ def _run_task(payload: dict, queue_type: str, correlation_id: str | None) -> Non
             peak_rss_mb(),
             exc_info=True,
         )
-        _report_failure(emit_step, "Task processing failed", str(e), "pipeline")
-        _send_failed_result(
-            f"Agent processing failed: {e}", conversation_id, task_id, payload, "error"
-        )
+        _report_failure(emit_step, "Task processing failed", GENERIC_FAILURE_DETAIL, "pipeline")
+        _send_failed_result(GENERIC_FAILURE_MESSAGE, conversation_id, task_id, payload, "error")
     finally:
         try:
             current_persona.reset(persona_token)

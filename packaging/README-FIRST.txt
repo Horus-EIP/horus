@@ -1,38 +1,76 @@
 HORUS - BETA TEST BUILD
 =======================
+CHOOSE IN SECONDS
+  Want real answers? Use the normal install below. Horus chooses GPU
+  or CPU for you.
+  Just exploring or short on memory? Choose mock AI below. It uses no
+  model and its answers and search are simulated.
+  Unsure which files to share? At the prompt choose 1 (demo). You can
+  upload your own files later in Knowledge-Store.
+
+For the full step-by-step guide, open docs/beta-testers.md in this
+folder (use a text editor if needed). It works offline.
+
 BEFORE YOU START you need Docker Desktop installed AND RUNNING
 (https://www.docker.com/products/docker-desktop/) with Docker
 Compose 2.33 or newer (check with: docker compose version), Python 3.11+
-(https://www.python.org/downloads/), 150 GB free disk, and internet.
-With an NVIDIA GPU 125 GB is enough.
+(https://www.python.org/downloads/), and internet.
+For real AI, allow 150 GB free disk (125 GB with an NVIDIA GPU).
 Without an NVIDIA GPU, Docker needs at least 13.5 GiB of memory. On
 Windows Docker gets only half of the RAM unless you raise it, so in
 practice that takes a 24 GB machine. The installer checks this first
 and, if it is short, stops before downloading anything and says what
-you can do.
+you can do. Mock AI needs about 23 GiB free disk and 3.0 GiB memory
+for Docker instead, and takes about 10 minutes the first time.
 
-YOUR ACCESS TOKEN
-Horus downloads its own containers from our private registry. Save
-the access token we sent you as  registry-token.txt  in this folder,
-on one line:  USERNAME:TOKEN
-It never goes into install-log.txt. Do not send that file to anyone.
+NO TOKEN, NO LICENCE NEEDED
+This ZIP builds Horus's own containers on your machine from the
+source it contains, so you need no registry token and no GitHub
+account. It runs with the built-in Development licence: chat, tasks
+and agents are not locked and you need no licence file. Admin >
+License shows "Development / demo mode, not for production".
+
+OPEN A TERMINAL IN THIS FOLDER
+Windows: open this folder in File Explorer, type cmd in its address
+  bar and press Enter.
+macOS: open Terminal, type cd followed by a space, drag this folder
+  from Finder into Terminal, then press Enter.
+Linux: open Terminal, type cd followed by a space, drag this folder
+  from your file manager into Terminal, then press Enter.
+Paste the command for your system into that window and press Enter.
 
 TO INSTALL
   Windows  double-click  START-HERE-Windows.bat
   macOS    RIGHT-CLICK   START-HERE-macOS.command  and choose Open
-  Linux    run           ./START-HERE-Linux.sh
-It asks two or three questions, then downloads and starts everything.
-Our containers come prebuilt: nothing is built on your
-machine. When testers built them, the first run took 1.5 to 2 hours;
-downloading them instead has not been timed yet. Then it downloads an
-AI model. It is NOT frozen. Leave it running and it will finish. A
+  Linux    run           bash START-HERE-Linux.sh
+It asks two or three questions, then builds Horus's containers on
+your machine and starts everything. For real AI the first run took
+testers 1.5 to 2 hours; mock AI takes about 10 minutes. Real AI then
+downloads an AI model. It is NOT frozen. Leave it running and it will finish. A
 download that fails is retried automatically, and an interrupted one
 resumes where it stopped when you run it again.
 
+MOCK AI INSTEAD
+Open a terminal in this extracted folder, then run:
+  Windows Command Prompt: START-HERE-Windows.bat --profile mock
+  macOS Terminal:        bash START-HERE-macOS.command --profile mock
+  Linux:                 bash START-HERE-Linux.sh --profile mock
+Mock needs Docker to have 3.0 GiB memory and about 23 GiB free disk.
+It needs no token and no licence, and downloads no language model.
+
+ALREADY INSTALLED? SWITCH TO MOCK
+Start Docker, open a terminal in this extracted folder, and run:
+  Windows Command Prompt: START-HERE-Windows.bat --ai mock
+  macOS Terminal:        bash START-HERE-macOS.command --ai mock
+  Linux:                 bash START-HERE-Linux.sh --ai mock
+Wait for the switch and answer any confirmation prompt. Stored documents
+are re-embedded; their analysis is not recomputed. To return to real AI,
+run the same command with --ai local instead. Use --ai status to check.
+Mock answers and search are simulated, not real AI results.
+
 ABOUT THE DISK SPACE
-150 GB is the peak we measured when the containers were built on the
-tester's machine. Downloading them should need less, but until we have
-measured it the installer still asks for 150 GB.
+150 GB is the peak we measured for real AI when the containers were
+built on the tester's machine, which is what this ZIP does.
 
 SECURITY WARNINGS ARE EXPECTED
 Our apps are not code-signed yet, so your computer will warn you:
@@ -48,17 +86,33 @@ Open Horus from the app folder here (Linux: install the .deb in it) -
 it starts and stops Horus for you. Or use http://localhost:3000.
 Sign in with the username and password the installer prints at the end.
 It shows a password it generated only once; it is also in
-src/infra/.env, as SUPER_USER_PASSWORD.
+horus/src/infra/.env, as SUPER_USER_PASSWORD. Keep that file private.
+If an existing account's password was changed, it may not match .env.
+Chat and tasks need no licence: the built-in Development licence is
+active (see "License and configuration" in the beta tester guide).
 
 ABOUT YOUR FILES
-The installer asks which folders Horus may read and mounts them
-read-only. Unsure? Pick option 1: it uses our sample documents.
+The installer asks which folder Horus may read and mounts it
+read-only. Unsure? Pick option 1: it mounts our sample folder.
+Mounting does not automatically index files. To ask about one, use
+Knowledge-Store > Add files > Upload. See the beta tester guide.
 
 IF SOMETHING GOES WRONG
 Send us install-log.txt and horus-profile.json from this folder.
-They hold no passwords, and they show us exactly what happened.
+Review them for sensitive information before sharing. Never send
+a registry token, .env, passwords, or confidential documents.
 
-TO STOP OR REMOVE
-  Stop, keeping your data:  run your START-HERE file with  --stop
-  Remove everything:        run it with  --uninstall
---uninstall DELETES every document you added. It asks before doing it.
+TO START OR STOP AGAIN
+Open a terminal in this folder (see above), then copy one command:
+  Windows: START-HERE-Windows.bat --start
+  macOS:   bash START-HERE-macOS.command --start
+  Linux:   bash START-HERE-Linux.sh --start
+To stop Horus and keep your data:
+  Windows: START-HERE-Windows.bat --stop
+  macOS:   bash START-HERE-macOS.command --stop
+  Linux:   bash START-HERE-Linux.sh --stop
+
+For commands to check the AI mode, return to real AI, restart or
+uninstall, open docs/beta-testers.md in this folder and find
+"Start, stop, switch mode or uninstall". Uninstalling deletes the
+documents, accounts, conversations and tasks stored by Horus.

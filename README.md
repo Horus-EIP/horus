@@ -13,6 +13,232 @@ What Horus is not:
 - **Not open source.** Horus is proprietary. Using it needs a signed agreement; only its benchmark and evaluation kit is open source (see [License](#license)).
 - **Not finished.** Horus is a beta for invited testers. Its version is in `VERSION`.
 
+## Start here
+
+| Your situation | Choose |
+|---|---|
+| You received the beta ZIP | [Install from the ZIP](docs/beta-testers.md#install-from-the-beta-zip): prebuilt images and registry credentials. |
+| You cloned the repository | [Install from a clone](docs/beta-testers.md#install-from-a-git-clone): build the checked-out code. |
+| You want to evaluate real answers | Choose **real AI**; the installer selects the GPU or CPU profile. |
+| You only want to explore or have a smaller machine | [Install with mock AI](docs/beta-testers.md#choose-mock-mode): lighter, but answers and search are simulated. |
+| Horus is installed and you want mock AI | [Switch to mock AI](docs/beta-testers.md#switch-an-existing-installation-to-mock). |
+
+[Check requirements and install](docs/beta-testers.md) ·
+[Ask your first question](docs/beta-testers.md#3-your-first-question) ·
+[Choose settings](docs/beta-testers.md#5-choose-your-settings) ·
+[Get help](docs/beta-testers.md#troubleshooting)
+
+No licence file is needed: 0.1.2 runs with the built-in **Development
+licence** by default (Admin → License shows "Development / demo mode, not for
+production") and nothing is locked. Real enforcement is the explicit
+`HORUS_LICENSE_MODE=production` setting; see
+[Licensing](docs/eip/licensing-development.md#runtime-configuration).
+
+## Requirements
+
+For most people: install and open [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+and [Python 3.11 or newer](https://www.python.org/downloads/), and keep an
+internet connection available for installation. Docker is the application
+that runs Horus on your computer. On Windows, select **Add python.exe to PATH**
+when installing Python.
+
+| What you want | Space and memory |
+|---|---|
+| Real AI answers | 150 GB free disk on CPU (125 GB with NVIDIA GPU); without a usable NVIDIA GPU, at least 13.5 GiB of memory available to Docker. |
+| Try the interface with simulated answers | 12 GiB free disk for the ZIP or 23 GiB for a source build, and at least 3.0 GiB memory available to Docker. |
+
+The installer checks your machine. See the [beta guide](docs/beta-testers.md#1-before-you-start)
+for prerequisites and what to do if it cannot proceed.
+
+<details>
+<summary>Detailed hardware requirements (optional)</summary>
+
+| | |
+|---|---|
+| Docker | Docker Desktop or Docker Engine, running, with **Docker Compose 2.33.0 or newer** (`docker compose version`). The installer stops on an older Compose. |
+| Python | 3.11 or newer, only to run the installer. |
+| Free disk | **150 GB** for CPU or **125 GB** with an NVIDIA GPU. The installer checks the requirement for the selected profile and stops below it. It settles to about 130 GB (CPU) or 110 GB (GPU) after the install. These figures were measured when the images were built on a tester's machine; the download of the prebuilt images has not been measured yet. |
+| With an NVIDIA GPU | Docker must be able to use the card (NVIDIA Container Toolkit; on Windows, WSL 2 and the NVIDIA driver). At least 6.0 GiB of VRAM. The installer picks `gpu-8g` from 6.0 to under 10.0 GiB, `gpu-16g` from 10.0 to under 17.0, `gpu-24g` from 17.0 to under 25.0, and `gpu-large` from 25.0. Only `gpu-8g` has been measured. AMD and Intel GPUs, and every Mac, run on the CPU. |
+| Without a usable NVIDIA GPU | Memory Docker can use: **15.0 GiB** or more for `cpu-standard`, **13.5 to under 15.0 GiB** for `cpu-lean`. Under 13.5 GiB the installer stops before any large download and says what to change. On Windows Docker gets half of the RAM unless WSL is given more, so in practice that takes a 24 GB machine. These are the planning figures of [ADR-006](docs/adr/ADR-006-low-ram-machines.md), kept until the run on the 16 GB reference machine. A first run on a development laptop gives 10.5 GiB for `cpu-standard` by the ADR's rule. |
+| Mock AI mode | No GPU and no model download: **3.0 GiB** of memory for Docker and **12 GiB** of free disk (23 GiB with `--build-from-source`). The answers and the search are simulated, so it is for demos and tests ([Mock AI mode](#mock-ai-mode-horus-without-any-ai-model)). |
+| Time | A first install that built the images took 1.5 to 2 hours. The beta installer downloads prebuilt images instead; that has not been timed yet. |
+
+The prebuilt images are built for x86-64 only. On Apple Silicon Docker runs them through emulation.
+
+</details>
+
+## Install
+
+### Where are the files?
+
+Paths below are relative to the **extracted ZIP folder** or the **repository
+root** (the `horus` folder created by `git clone`, containing `installer/`
+and `src/`). In a terminal, open that folder before running its commands.
+
+| What | Beta ZIP, after extraction | Git clone |
+|---|---|---|
+| Start the installer | `START-HERE-Windows.bat`, `START-HERE-macOS.command` or `START-HERE-Linux.sh` in the extracted folder | [`installer/horus_install.py`](installer/horus_install.py), run from the repository root using the commands below |
+| Beta guide | `docs/beta-testers.md` | [`docs/beta-testers.md`](docs/beta-testers.md) |
+| Registry credentials | None: the ZIP builds Horus's containers from source by default | Create `registry-token.txt` in the repository root **only if using prebuilt images**; a source build does not need it |
+| Configuration example | `horus/src/infra/.env.example` | [`src/infra/.env.example`](src/infra/.env.example) |
+| Active configuration | `horus/src/infra/.env` | `src/infra/.env` |
+| Example documents | `horus/demo_assets/` | [`demo_assets/`](demo_assets/) |
+| Install log and hardware report | `install-log.txt` and `horus-profile.json` in the extracted folder | `install-log.txt` and `horus-profile.json` in the repository root |
+
+The installer creates `.env` during installation; `.env.example` describes
+the available settings. You do not need to edit either for a normal install.
+Files starting with a dot may be hidden in your file browser. The log and
+hardware report are generated during installation and may be absent if it
+stops early. Keep `.env` and `registry-token.txt` private: they contain
+credentials. For configuration changes, see
+[Choose your settings](docs/beta-testers.md#5-choose-your-settings).
+
+### Testers: the beta bundle
+
+You need the Horus-Beta ZIP; no access token and no licence file. For the
+complete step-by-step path, including your first question, see the
+[beta tester guide](docs/beta-testers.md), also included in the ZIP.
+
+1. Extract the whole ZIP into a folder.
+2. Run the START-HERE file for your system:
+   - Windows: double-click `START-HERE-Windows.bat`
+   - macOS: right-click `START-HERE-macOS.command` and choose Open
+   - Linux: `bash START-HERE-Linux.sh`
+
+The START-HERE files run `installer/horus_install.py`. It checks Docker, Compose, the disk, the network and the ports, picks a profile for your hardware, asks which folder Horus may read (read-only), builds Horus's images from the source in the ZIP (the ZIP's default, `HORUS_BUILD_FROM_SOURCE=1`; set it to `0` to download the prebuilt images instead, which needs a registry token), downloads the model, and starts everything. Mounting a folder does not automatically add its documents; upload them in Knowledge-Store to get started. Local access needs no certificate; configure a trusted TLS certificate first only if you want LAN access (see [Getting started](docs/getting-started.md#local-and-lan-access)). When it finishes, open http://localhost:3000 and sign in with the user name and password it prints.
+
+- To stop, restart, or remove Horus, use the [complete commands for your system](docs/beta-testers.md#start-stop-switch-mode-or-uninstall). Uninstalling deletes the documents added to Horus.
+- If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the same folder.
+
+The short tester notes are `README-FIRST.txt` in the extracted ZIP folder;
+in a clone, their source is [packaging/README-FIRST.txt](packaging/README-FIRST.txt).
+
+#### Testers: install in mock AI mode only
+
+Use this when the machine cannot run the models (no NVIDIA GPU and under 13.5 GiB of memory for Docker, as on most laptops), or when you only want to try Horus. Nothing is downloaded for a language model, and the answers and the search are simulated (see [Mock AI mode](#mock-ai-mode-horus-without-any-ai-model)).
+
+What you need, from the same ZIP:
+
+- Docker Desktop installed and running, with Docker Compose 2.33.0 or newer (`docker compose version`), able to use **3.0 GiB** of memory or more.
+- Python 3.11 or newer, only to run the installer.
+- About **23 GiB** of free disk (the ZIP builds the images; 12 GiB with prebuilt images), instead of 150 GB. The first run takes about 10 minutes.
+- No access token and no licence file: the ZIP builds Horus's images, `llm-mock` among them, from its source, and the built-in Development licence is active.
+
+Steps:
+
+1. Extract the whole ZIP into a folder.
+2. Run your START-HERE file with `--profile mock`, from a terminal, because a double-click cannot pass an option:
+   - Windows (Command Prompt, in the folder): `START-HERE-Windows.bat --profile mock`
+   - Linux: `bash START-HERE-Linux.sh --profile mock`
+   - macOS (Terminal, in the folder): `bash START-HERE-macOS.command --profile mock`
+3. The installer prints `profile: mock`, a **MOCK AI MODE** warning, and then builds the images and starts Horus. No model is downloaded.
+4. When it finishes, open http://localhost:3000 and sign in with the user name and password it prints. The web client shows a banner, and each answer a **Simulated** badge.
+
+From a clone, run `py -3 installer/horus_install.py --build-from-source --profile mock` on Windows, or `python3 installer/horus_install.py --build-from-source --profile mock` on macOS/Linux, from the repository root.
+
+Without `--profile mock`, an interactive install on a machine too small for the CPU profiles stops, or, when Docker can use at least 3.0 GiB, asks "Install Horus in mock AI mode instead?". `--non-interactive` never asks. To see the choice without installing anything, add `--dry-run`. To move to a real model later: `--ai local` (it checks memory and disk and downloads the model); `--ai status` says which mode is on.
+
+On macOS:
+
+- Open Docker Desktop first and wait until it says it is running. If it can use less than 3.0 GiB, raise the memory in Docker Desktop's settings, then run the installer again.
+- A Mac with an Apple Silicon chip runs the prebuilt x86-64 images through emulation, which is slower and not tested yet. If the download or the start fails, add `--build-from-source` (23 GiB of free disk, and the build takes longer).
+- Running the command in Terminal as above avoids the "developer cannot be verified" warning of a double-click. If macOS still blocks the file, right-click it and choose Open, then Open again.
+- If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the extracted folder.
+
+### Contributors: from the repository
+
+Testers using a clone can follow the
+[beta tester guide](docs/beta-testers.md#install-from-a-git-clone) for
+platform-specific commands, mock mode, and first use.
+
+Contributions need a signed Contributor Agreement first (see [Contributing](#contributing)).
+
+Open a terminal in the folder where you want to keep Horus ([how to do this](docs/beta-testers.md#open-a-terminal-in-the-right-folder)).
+Copy and run these commands one at a time; the first creates a `horus` folder
+and the second opens it:
+
+```bash
+git clone https://github.com/Horus-EIP/horus.git
+```
+
+```bash
+cd horus
+```
+
+With Docker running, copy the install command for your system:
+
+| System | Command |
+|---|---|
+| Windows Command Prompt | `py -3 installer/horus_install.py --build-from-source` |
+| macOS / Linux Terminal | `python3 installer/horus_install.py --build-from-source` |
+
+The installer chooses the hardware settings, creates `src/infra/.env`, and
+builds the images. For help opening the terminal and the next steps, use the
+[clone instructions](docs/beta-testers.md#install-from-a-git-clone).
+
+<details>
+<summary>Manual Docker setup for developers (optional)</summary>
+
+Or, on a machine with an NVIDIA GPU, with Docker Compose directly:
+
+```bash
+cd src/infra
+./init-env.sh             # creates .env; no certificate is needed for localhost
+docker compose up --build
+```
+
+Without a GPU the stack needs the CPU overlay ([`src/infra/docker-compose.cpu.yml`](src/infra/docker-compose.cpu.yml)) and the CPU settings in `src/infra/.env`: the model server URL `http://llm:8080/v1`, longer timeouts and a context size. The installer writes them; `python installer/horus_install.py --dry-run` prints them. The model file is listed in [`models/manifest.json`](models/manifest.json): the installer downloads it into `models/`, and without the installer the one-shot `llm-model` service fetches it ([the CPU model server](docs/operations.md#the-cpu-model-server)). See also [docs/getting-started.md](docs/getting-started.md) and [docs/operations.md](docs/operations.md#local-deployment-with-docker).
+
+</details>
+
+### Mock AI mode: Horus without any AI model
+
+Mock mode lets you explore Horus without downloading or running an AI model.
+**Answers and search are simulated**, so do not use them to evaluate AI quality.
+The web interface shows a mock-mode banner and marks answers **Simulated**.
+
+Start Docker, then open a terminal in the **extracted ZIP folder** or, for a
+clone, the **repository root** (the folder containing `installer/` and `src/`).
+If you are unfamiliar with a terminal, follow
+[these steps](docs/beta-testers.md#open-a-terminal-in-the-right-folder). Choose
+the command for your system:
+
+| Your copy | System | First install in mock mode | Switch an existing install to mock |
+|---|---|---|---|
+| ZIP | Windows Command Prompt | `START-HERE-Windows.bat --profile mock` | `START-HERE-Windows.bat --ai mock` |
+| ZIP | macOS Terminal | `bash START-HERE-macOS.command --profile mock` | `bash START-HERE-macOS.command --ai mock` |
+| ZIP | Linux | `bash START-HERE-Linux.sh --profile mock` | `bash START-HERE-Linux.sh --ai mock` |
+| Git clone | Windows Command Prompt | `py -3 installer/horus_install.py --build-from-source --profile mock` | `py -3 installer/horus_install.py --ai mock` |
+| Git clone | macOS / Linux | `python3 installer/horus_install.py --build-from-source --profile mock` | `python3 installer/horus_install.py --ai mock` |
+
+For the first install, follow the prompts and the
+[beta guide](docs/beta-testers.md#choose-mock-mode). Neither the ZIP nor a
+clone needs registry credentials: both build from source. Mock requires
+3.0 GiB memory for Docker and about 23 GiB free disk for a source build (12 GiB
+with prebuilt images). No licence is needed: the built-in Development licence
+is active.
+
+When switching an existing installation, wait for the command to finish and
+answer any confirmation prompt. Horus updates stored documents for search, but
+does not recompute their analysis. For ready-to-copy commands to return to real
+AI or check the current mode, see [everyday commands](docs/beta-testers.md#start-stop-switch-mode-or-uninstall).
+Returning to real AI checks hardware and may download a model.
+
+**Advanced configuration:** The installer manages the Compose files and
+`COMPOSE_FILE` for you; you do not need to edit them to switch modes. The
+active settings are in `horus/src/infra/.env` in the extracted ZIP or
+`src/infra/.env` in a clone. The `.env.example` in the same folder documents
+the options; editing it does not change an existing installation. These files
+may be hidden by your file browser, and `.env` contains secrets.
+
+Mock uses the `docker-compose.cpu.yml` and `docker-compose.mock.yml` files in
+that same folder. It disables spaCy and, by default, monitoring. To enable
+monitoring, set `HORUS_MONITORING=on` in the active `.env`, then use the
+[Restart command for your system](docs/beta-testers.md#start-stop-switch-mode-or-uninstall).
+For manual Compose setup and other settings, see [Mock AI mode](docs/mock-ai.md).
+
+CI runs the whole stack this way on every push (`e2e-mock`). How it works and its settings: [docs/mock-ai.md](docs/mock-ai.md) and [ADR-008](docs/adr/ADR-008-mock-ai-mode.md).
+
 ## What it looks like
 
 ![Chat: a question about the Q4 2025 financial report, answered with the document it came from](docs/assets/readme/chat.png)
@@ -32,74 +258,6 @@ The dashboard: the agents online, their skills, and the tasks.
 For admins, the logs, metrics and traces of the whole stack, inside the web client. Here, one trace across the agent and MAS: the agent handing back an answer, down to each database call.
 
 Taken on 14/10/2026 with Horus 0.1.2, local mode, `cpu-standard` profile (Qwen3-4B-Instruct-2507, Q4_K_M), with the five documents in `demo_assets/`.
-
-## Requirements
-
-| | |
-|---|---|
-| Docker | Docker Desktop or Docker Engine, running, with **Docker Compose 2.33.0 or newer** (`docker compose version`). The installer stops on an older Compose. |
-| Python | 3.11 or newer, only to run the installer. |
-| Free disk | **150 GB**. The installer checks this and stops below it. With an NVIDIA GPU 125 GB is enough: re-run with `--skip-disk-check`. It settles to about 130 GB (CPU) or 110 GB (GPU) after the install. These figures were measured when the images were built on a tester's machine; the download of the prebuilt images has not been measured yet. |
-| With an NVIDIA GPU | Docker must be able to use the card (NVIDIA Container Toolkit; on Windows, WSL 2 and the NVIDIA driver). At least 6.0 GiB of VRAM. The installer picks `gpu-8g` from 6.0 to under 10.0 GiB, `gpu-16g` from 10.0 to under 17.0, `gpu-24g` from 17.0 to under 25.0, and `gpu-large` from 25.0. Only `gpu-8g` has been measured. AMD and Intel GPUs, and every Mac, run on the CPU. |
-| Without a usable NVIDIA GPU | Memory Docker can use: **15.0 GiB** or more for `cpu-standard`, **13.5 to under 15.0 GiB** for `cpu-lean`. Under 13.5 GiB the installer stops before any large download and says what to change. On Windows Docker gets half of the RAM unless WSL is given more, so in practice that takes a 24 GB machine. These are the planning figures of [ADR-006](docs/adr/ADR-006-low-ram-machines.md), kept until the run on the 16 GB reference machine. A first run on a development laptop gives 10.5 GiB for `cpu-standard` by the ADR's rule. |
-| Mock AI mode | No GPU and no model download: **3.0 GiB** of memory for Docker and **12 GiB** of free disk (23 GiB with `--build-from-source`). The answers and the search are simulated, so it is for demos and tests ([Mock AI mode](#mock-ai-mode-horus-without-any-ai-model)). |
-| Time | A first install that built the images took 1.5 to 2 hours. The beta installer downloads prebuilt images instead; that has not been timed yet. |
-
-The prebuilt images are built for x86-64 only. On Apple Silicon Docker runs them through emulation.
-
-## Install
-
-### Testers: the beta bundle
-
-You need the Horus-Beta ZIP and the access token we sent you.
-
-1. Extract the whole ZIP into a folder.
-2. Save the token in that folder as `registry-token.txt`, on one line: `USERNAME:TOKEN`.
-3. Run the START-HERE file for your system:
-   - Windows: double-click `START-HERE-Windows.bat`
-   - macOS: right-click `START-HERE-macOS.command` and choose Open
-   - Linux: `./START-HERE-Linux.sh`
-
-The START-HERE files run `installer/horus_install.py`. It checks Docker, Compose, the disk, the network and the ports, picks a profile for your hardware, asks which folders Horus may read (read-only), downloads the prebuilt images and the model, and starts everything. It does not build anything. Local access needs no certificate; configure a trusted TLS certificate first only if you want LAN access (see [Getting started](docs/getting-started.md#local-and-lan-access)). When it finishes, open http://localhost:3000 and sign in with the user name and password it prints.
-
-- To see which profile it would pick without changing anything: `--dry-run`.
-- To stop and keep your data: run your START-HERE file with `--stop`. To remove everything: `--uninstall` (this deletes the documents you added).
-- If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the same folder.
-
-The full tester notes are in [packaging/README-FIRST.txt](packaging/README-FIRST.txt).
-
-### Contributors: from the repository
-
-Contributions need a signed Contributor Agreement first (see [Contributing](#contributing)).
-
-The simplest way is the installer, which picks the profile and writes `src/infra/.env` for you, then builds the images on your machine:
-
-```bash
-git clone https://github.com/Horus-EIP/horus.git
-cd horus
-python installer/horus_install.py --build-from-source
-```
-
-Or, on a machine with an NVIDIA GPU, with Docker Compose directly:
-
-```bash
-cd src/infra
-./init-env.sh             # creates .env; no certificate is needed for localhost
-docker compose up --build
-```
-
-Without a GPU the stack needs the CPU overlay (`docker-compose.cpu.yml`) and the CPU settings in `.env`: the model server URL `http://llm:8080/v1`, longer timeouts and a context size. The installer writes them; `python installer/horus_install.py --dry-run` prints them. The model file is listed in [`models/manifest.json`](models/manifest.json): the installer downloads it into `models/`, and without the installer the one-shot `llm-model` service fetches it ([the CPU model server](docs/operations.md#the-cpu-model-server)). See also [docs/getting-started.md](docs/getting-started.md) and [docs/operations.md](docs/operations.md#local-deployment-with-docker).
-
-### Mock AI mode: Horus without any AI model
-
-On a machine that cannot run the models, for a demo, or to test everything but the AI, Horus can run in mock AI mode. No AI model runs at all. A small server, `llm-mock`, takes the place of the model server: it answers from the documents the knowledge store retrieved, with their sources, or says it does not have the information, and it computes the embeddings MAS and the knowledge store search with from the words of each text, so search is word matching. spaCy is off, and so is monitoring (Prometheus, Loki, Tempo, Alloy) unless `HORUS_MONITORING=on`. Sign-in, tasks and the rest are real, but **the answers and the search are simulated**: never judge Horus's answers or search by them. The web client shows a banner and a **Simulated** badge on each answer, and the desktop app shows `AI: Mock`.
-
-- Switch an install: run your START-HERE file with `--ai mock`, `--ai local` or `--ai status`. A switch says how many documents it will re-embed, asks first above 100, restarts Horus, waits for the re-embedding, runs the smoke test and rolls back if it fails.
-- Install in mock mode: `--profile mock`. On a machine under the minimum, an interactive install offers it.
-- By hand: add `docker-compose.mock.yml` after `docker-compose.cpu.yml` in `COMPOSE_FILE`, then `docker-compose.monitoring-off.yml` to turn monitoring off.
-- Settings: `HORUS_MONITORING`, and the ones the mock overlay sets (`MAS_EMBED_URL`, `KNOWLEDGE_STORE_EMBED_URL` and their `_MODEL`, `HORUS_SPACY`), which a local install can use too; see `src/infra/.env.example`.
-
-CI runs the whole stack this way on every push (`e2e-mock`). How it works and its settings: [docs/mock-ai.md](docs/mock-ai.md) and [ADR-008](docs/adr/ADR-008-mock-ai-mode.md).
 
 ## Measured results
 
@@ -183,6 +341,7 @@ LICENSES/, NOTICES/       Licence texts and NOTICE files of the third-party comp
 | Service | URL | Notes |
 |---------|-----|-------|
 | Web Client | http://localhost:3000 | Dashboard, chat, knowledge store UI |
+| LAN gateway | `https://<host-or-ip>:3443` | Optional; requires trusted TLS and explicit enablement |
 | MAS API | http://localhost:8000 | Swagger at `/docs` |
 | Agent | http://localhost:8001 | |
 | Knowledge Store | http://localhost:8080 | Swagger at `/docs` (`root_path` is only for proxies) |
@@ -193,7 +352,7 @@ LICENSES/, NOTICES/       Licence texts and NOTICE files of the third-party comp
 | Observability | http://localhost:3000/admin/logs · /admin/metrics · /admin/traces | Admin role, in the web client |
 | PgAdmin | http://localhost:5433 | Development tool, only with `docker compose --profile dev-tools up` |
 
-Every port is published on 127.0.0.1, the web client's included, so Horus answers on this machine only; Prometheus, Loki, Tempo's query port and the CPU model server are not published at all. To reach the web client from other machines, set `HORUS_WEB_BIND=0.0.0.0` in `src/infra/.env`: the web client, its sign-in page and the MAS API behind it then answer on the network, but chat and the knowledge store still do not work from another machine. From scripts, use `127.0.0.1` rather than `localhost`: on Windows a client that tries `::1` first waits about 2 s per connection before it falls back to 127.0.0.1.
+By default, published ports bind to 127.0.0.1. Prometheus, Loki, Tempo's query port and the CPU model server are not published at all. The HTTP gateway on port 3000 remains local. For LAN access, configure `HORUS_WEB_BIND=0.0.0.0`, `HORUS_LAN_TLS=1`, and a trusted certificate and key; clients then use HTTPS on port 3443. Follow [Local and LAN access](docs/getting-started.md#local-and-lan-access) and do not expose Horus to the public Internet. From scripts, use `127.0.0.1` rather than `localhost`: on Windows a client that tries `::1` first waits about 2 s per connection before it falls back to 127.0.0.1.
 
 ## Running tests
 
@@ -233,6 +392,7 @@ Full documentation lives under [`docs/`](docs/) and is published as a browsable 
 
 | Topic | Link |
 |-------|------|
+| Beta testing (ZIP or Git clone, first use, tasks and troubleshooting) | [docs/beta-testers.md](docs/beta-testers.md) |
 | Getting started (onboarding, config, troubleshooting) | [docs/getting-started.md](docs/getting-started.md) |
 | Architecture (overview, services, data model) | [docs/architecture.md](docs/architecture.md) |
 | API reference (MAS, Knowledge Store, WebSocket) | [docs/api-reference.md](docs/api-reference.md) |
