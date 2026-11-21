@@ -76,6 +76,7 @@ On a pull request, a new push cancels the run still going for that pull request;
 | Security (bandit) | bandit 1.9.4 on `src/`, `installer/` and `scripts/`, without the tests and `scripts/integration-checks/`. Every finding goes to the job summary; the job fails on a high-severity one. |
 | Version numbers match VERSION | The `tests/ci` suite, then every version number in the repository against `VERSION`. |
 | Licences | `THIRD_PARTY_NOTICES` is up to date, and there is no GPL, AGPL or SSPL licence among the Python packages, the web client and the desktop app. |
+| Web client quality | In `src/services/web-client`, on Ubuntu 24.04 with Node.js 20: `npm ci`, then `npm run lint` (ESLint), `npm run typecheck` (`tsc --noEmit`) and `npm test` (vitest). It keeps lint errors, type errors and failing unit tests out of the web client. |
 | Bench kit (standalone, Python 3.10 and 3.13) | The kit installed on its own, its tests, its zip, and no Horus content in it. |
 | CPU build wiring | The torch pin, the Dockerfiles, the CPU overlay and the image job. |
 | CPU image · mas, agent, knowledge_store | Each image builds through the CPU overlay, with no CUDA package and no torch; its size and build time go to the job summary. |
@@ -87,7 +88,6 @@ On a pull request, a new push cancels the run still going for that pull request;
 
 | Check | Issue |
 |---|---|
-| The web client: typecheck and vitest, then lint | B-40, [#17](https://github.com/Horus-EIP/horus/issues/17) |
 | `ruff format --check` | B-41, [#18](https://github.com/Horus-EIP/horus/issues/18) |
 | mypy | B-43, [#20](https://github.com/Horus-EIP/horus/issues/20) |
 | The integration checks in `scripts/integration-checks/`, which need a live stack | B-115, [#23](https://github.com/Horus-EIP/horus/issues/23) |
