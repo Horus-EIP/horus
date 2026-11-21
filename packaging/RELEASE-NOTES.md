@@ -1,5 +1,25 @@
-First beta build of Horus. Everything runs locally on your machine — no data
+Horus 0.1.2, a beta build. Everything runs locally on your machine — no data
 leaves it.
+
+## What's new in 0.1.2
+
+- **No licence needed.** The built-in Development licence is on by default
+  ("Development / demo mode, not for production"). Production installs set
+  `HORUS_LICENSE_MODE=production` to enforce a signed licence.
+- **No access token needed.** The ZIP builds Horus's containers from the
+  source it ships; there is no `registry-token.txt` and no licence file.
+- The agent starts even when its spaCy language model is missing, and the
+  GPU images of MAS and the knowledge store no longer carry PyTorch.
+- Mock AI sends the demo questions to the right agent.
+- A file above 20 MiB is refused on its own; the other files of the upload
+  go through.
+- When the model server is cut off, you see a readable message instead of
+  a raw connection error.
+- The login token of the chat connection no longer appears in the logs.
+- Production licensing (signed licence file, offline check, grace period,
+  restricted mode) and an Admin → License page.
+
+Everything else is in `CHANGELOG.md`.
 
 ## Before you start
 
