@@ -22,11 +22,22 @@ def current_license_mode() -> str:
     return resolve_license_mode(getattr(settings, "license_mode", None))
 
 
+def _ensure_site_id() -> None:
+    """Create the installation site ID if needed, without gating on failure."""
+    try:
+        with SessionLocal() as db:
+            get_or_create_site_id(db)
+    except Exception as exc:
+        logger.warning("Could not create the installation site ID: %s", exc)
+
+
 def initialize_license_state() -> LicenseCheck:
     """Load and verify the configured licence and persist its clock state.
 
     In development mode (the default) it returns the built-in development
-    licence without reading a file or the database, so nothing is gated.
+    licence without reading a licence file, so nothing is gated. It still
+    creates the installation site ID, as every mode does; a database error
+    there is logged and never changes the development licence.
     """
     try:
         if current_license_mode() == DEVELOPMENT_MODE:
@@ -36,6 +47,7 @@ def initialize_license_state() -> LicenseCheck:
                 "for production). Set HORUS_LICENSE_MODE=production to enforce "
                 "a signed licence."
             )
+            _ensure_site_id()
             return development_license_check()
 
         with SessionLocal() as db:
