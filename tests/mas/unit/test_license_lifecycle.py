@@ -143,7 +143,8 @@ def test_development_mode_creates_the_site_id_and_leaves_the_clock_alone(
     empty_database, monkeypatch, tmp_path
 ):
     monkeypatch.setattr(
-        lifecycle, "settings",
+        lifecycle,
+        "settings",
         SimpleNamespace(license_path=str(tmp_path / "absent.jws"), license_mode="development"),
     )
 
@@ -183,7 +184,8 @@ def test_development_mode_logs_a_site_id_failure_and_stays_valid(monkeypatch):
 
 def test_production_mode_creates_the_site_id_as_before(empty_database, monkeypatch, tmp_path):
     monkeypatch.setattr(
-        lifecycle, "settings",
+        lifecycle,
+        "settings",
         SimpleNamespace(
             license_path=str(tmp_path / "absent.jws"),
             trusted_license_keys={},
