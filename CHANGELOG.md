@@ -24,7 +24,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ---
 
-## 0.1.2 (unreleased)
+## 0.1.2 - 2026-11-21
 
 For testers, 0.1.2 needs no licence and no access token: the built-in Development licence is the default (`HORUS_LICENSE_MODE=production` enforces the signed licence), and the tester ZIP builds Horus's containers from the source it ships, with no `registry-token.txt` and no licence file. The ATP beta fixes of September, the first 0.1.2 work, are at the end of this section.
 
