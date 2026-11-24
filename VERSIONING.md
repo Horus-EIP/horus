@@ -167,13 +167,11 @@ Before removing something in a MAJOR release, **deprecate it for at least one MI
 
 - **v0.1.0** (02/09/2026, `18704c0`): the first tagged beta.
 - **v0.1.1** (07/09/2026, `0fc5378`): installer fixes (free disk raised to 150 GB, 125 GB with a GPU; one retry of `docker compose up`; offer to reclaim the Docker build cache; `--skip-disk-check`). Its installer still reported 0.1.0, because the bump commit only changed a document. This is why `VERSION` and the check exist.
+- **v0.1.2** (21/11/2026, `a54512f`, GitHub pre-release): `VERSION` says 0.1.2, and `CHANGELOG.md` has a `0.1.2 - 2026-11-21` section with the fixes for what the ATP testers hit (ATP v7, 18/09/2026). The smoke test on a clean CPU VM and on the GPU VM (B-47) is still open.
 
-Both tags point at commits of the `archive/Year_2025-2026` branch, which is in the Epitech repository; neither is on `main` or on the Epitech `master`.
+The tags v0.1.0 and v0.1.1 point at commits of the `archive/Year_2025-2026` branch, which is in the Epitech repository; neither is on `main` or on the Epitech `master`. The tag v0.1.2 is on `main`.
 
 **Not tagged yet:**
-
-- **0.1.2**: `VERSION` says 0.1.2, and `CHANGELOG.md` has a `0.1.2 (unreleased)` section with the fixes for what the ATP testers hit (ATP v7, 18/09/2026). The tag waits for the smoke test on a clean CPU VM and on the GPU VM (B-47).
-  0.1.2 is not a strict PATCH: it also adds the knowledge-store search and category filter (F13/F14) and two health endpoints, which section 4 calls MINOR. It was numbered before these rules were agreed; they apply from the next release.
 - **Unreleased**: everything under `## Unreleased` in `CHANGELOG.md`. It needs upgrade steps (database migrations, a one-time re-embedding in the knowledge store, Docker Compose 2.33.0 or later) and changes who can read which task (B-110), so it ships as **0.2.0**, not 0.1.3.
 
 **Proposed next versions** (dates follow the pitch timeline; adjust them together):
