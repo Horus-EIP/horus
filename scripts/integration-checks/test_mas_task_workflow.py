@@ -13,14 +13,20 @@ Usage:
 
 import asyncio
 import json
+import os
 
 import httpx
+import pytest
 from websockets.asyncio.client import connect
+from websockets.exceptions import ConnectionClosedOK
 
-BASE_URL = "http://localhost:8000"
+BASE_URL = os.getenv("TEST_BASE_URL", "http://localhost:8000")
+WS_BASE_URL = os.getenv("TEST_WS_BASE_URL", "ws://localhost:8000")
+
+pytestmark = pytest.mark.requires_stack
 LOGIN_PATH = "/auth/token"
-USERNAME = "admin"
-PASSWORD = "secret"
+USERNAME = os.getenv("TEST_ADMIN_USER", "admin")
+PASSWORD = os.getenv("TEST_ADMIN_PASS", "")
 
 
 def bearer_headers(token: str) -> dict:
@@ -211,7 +217,7 @@ async def submit_task_result(
         future_actions (list, optional): Remaining actions to execute
 
     Returns:
-        dict: Response from server
+        httpx.Response: The server's answer, for the caller to check.
     """
     if history is None:
         history = []
@@ -228,12 +234,10 @@ async def submit_task_result(
     }
 
     async with httpx.AsyncClient(base_url=BASE_URL, headers=headers_http, timeout=10.0) as client:
-        response = await client.post("/tasks/task-result/", json=payload)
-        response.raise_for_status()
-        return response.json()
+        return await client.post("/tasks/task-result/", json=payload)
 
 
-async def websocket_listener(token: str, conv_id: str, agent_id: str, timeout: int = 5):
+async def websocket_listener(token: str, conv_id: str, agent_id: str, timeout: int = 5) -> list:
     """
     Listen to WebSocket for real-time message updates.
 
@@ -241,195 +245,162 @@ async def websocket_listener(token: str, conv_id: str, agent_id: str, timeout: i
         token (str): JWT authentication token
         conv_id (str): Conversation ID to listen to
         agent_id (str): Agent ID (for routing context)
-        timeout (int): Timeout in seconds for receiving messages
+        timeout (int): Seconds without a message after which listening stops
+
+    Returns:
+        list: The messages received. A connection error is raised, not hidden.
     """
-    ws_uri = f"ws://localhost:8000/chat/{conv_id}/?token={token}&agent_id={agent_id}"
-    print(f"🔌 Connecting to WebSocket: {ws_uri}")
+    ws_uri = f"{WS_BASE_URL}/chat/{conv_id}/?token={token}&agent_id={agent_id}"
+    print(f"🔌 Connecting to WebSocket: {WS_BASE_URL}/chat/{conv_id}/")
 
-    try:
-        async with connect(ws_uri) as websocket:
-            print("✅ WebSocket connected")
-            try:
-                while True:
-                    raw = await asyncio.wait_for(websocket.recv(), timeout=timeout)
-                    try:
-                        msg = json.loads(raw)
-                    except json.JSONDecodeError:
-                        msg = raw
-                    print(f"📨 WebSocket message: {msg}")
-            except asyncio.TimeoutError:
-                print(f"⏱️  WebSocket timeout ({timeout}s) - no more messages")
-    except Exception as e:
-        print(f"❌ WebSocket error: {e}")
-
-
-async def simulate_agent_task_flow(
-    headers_http: dict, agent_ids: dict, conv_id: str, initial_task_id: str
-):
-    """
-    Simulate agents completing tasks in sequence.
-
-    Flow:
-    1. Agent 1 (math) completes calculation task
-    2. System creates Agent 2 (translation) subtask
-    3. Agent 2 completes translation task
-    4. Conversation ends (no more future_actions)
-
-    Args:
-        headers_http (dict): HTTP headers with Bearer token
-        agent_ids (dict): Agent IDs mapping
-        conv_id (str): Conversation ID
-        initial_task_id (str): Initial task ID created
-    """
-    print("\n" + "=" * 60)
-    print("SIMULATING AGENT TASK FLOW")
-    print("=" * 60)
+    messages = []
+    async with connect(ws_uri) as websocket:
+        print("✅ WebSocket connected")
+        try:
+            while True:
+                raw = await asyncio.wait_for(websocket.recv(), timeout=timeout)
+                try:
+                    msg = json.loads(raw)
+                except json.JSONDecodeError:
+                    msg = raw
+                print(f"📨 WebSocket message: {str(msg)[:200]}")
+                messages.append(msg)
+        except TimeoutError:
+            print(f"⏱️  WebSocket timeout ({timeout}s) - no more messages")
+        except ConnectionClosedOK:
+            print("ℹ️  WebSocket closed by the server")
+    return messages
 
 
-async def simulate_agent_task_flow(
+async def check_unassigned_agents_are_refused(
     headers_http: dict,
     agent_ids: dict,
     agent_keys: dict,
     conv_id: str,
-    initial_task_id: str,
+    task_id: str,
 ):
     """
-    Simulate agents completing tasks in sequence.
+    The registered test agents try to answer a task MAS routed to another agent.
 
-    Flow:
-    1. Agent 1 (math) completes calculation task
-    2. System creates Agent 2 (translation) subtask
-    3. Agent 2 completes translation task
-    4. Conversation ends (no more future_actions)
-
-    Args:
-        headers_http (dict): HTTP headers with Bearer token
-        agent_ids (dict): Agent IDs mapping
-        agent_keys (dict): Agent API keys mapping
-        conv_id (str): Conversation ID
-        initial_task_id (str): Initial task ID created
+    MAS routes a new task to a worker agent of the stack, and only that agent may
+    submit its result: a result from any other agent, even with a valid API key,
+    is refused with 403 and changes nothing.
     """
     print("\n" + "=" * 60)
-    print("SIMULATING AGENT TASK FLOW")
+    print("RESULTS FROM AGENTS THE TASK IS NOT ASSIGNED TO")
     print("=" * 60)
 
-    # Step 1: Agent 1 completes math task
-    print("\n[Step 1] Agent 1 (math) completes calculation")
-    print("-" * 60)
-
-    history_1 = [
+    history = [
         {
             "role": "user",
             "message": "Calculate the square root of 4 and translate the result into English",
         }
     ]
-    future_actions_1 = [[agent_ids["agent_test2"], "Translate result into English"]]
-
-    # Use agent authentication headers
-    combined_key1 = f"{agent_ids['agent_test']}:{agent_keys['agent_test']}"
-    headers_agent1 = {
-        "X-API-Key": combined_key1,
-        "Authorization": headers_http["Authorization"],
-    }
-
-    result_1 = await submit_task_result(
-        headers_http=headers_agent1,
-        task_id=initial_task_id,
-        result="The square root of 4 is 2.",
-        agent_id=agent_ids["agent_test"],
-        conv_id=conv_id,
-        history=history_1,
-        future_actions=future_actions_1,
-    )
-    print("✅ Agent 1 task result submitted:")
-    print(f"   Response: {result_1['message']}")
-
-    # Wait a bit for task processing
-    await asyncio.sleep(0.5)
-
-    # Step 2: Agent 2 completes translation task
-    print("\n[Step 2] Agent 2 (translation) completes translation")
-    print("-" * 60)
-
-    history_2 = [
-        {
-            "role": "user",
-            "message": "Calculate the square root of 4 and translate the result into English",
-        },
-        {"role": "assistant", "message": "The square root of 4 is 2."},
-    ]
-
-    # Use agent authentication headers
-    combined_key2 = f"{agent_ids['agent_test2']}:{agent_keys['agent_test2']}"
-    headers_agent2 = {
-        "X-API-Key": combined_key2,
-        "Authorization": headers_http["Authorization"],
-    }
-
-    # Note: In real scenario, the system would have created a new task_id for the subtask
-    # For this test, we simulate it by noting the flow
-    result_2 = await submit_task_result(
-        headers_http=headers_agent2,
-        task_id=initial_task_id,  # In practice, this would be the subtask_id
-        result="La racine carrée de 4 est 2.",
-        agent_id=agent_ids["agent_test2"],
-        conv_id=conv_id,
-        history=history_2,
-        future_actions=[],  # No more actions
-    )
-    print("✅ Agent 2 task result submitted:")
-    print(f"   Response: {result_2['message']}")
+    for name, result in (
+        ("agent_test", "The square root of 4 is 2."),
+        ("agent_test2", "La racine carrée de 4 est 2."),
+    ):
+        headers_agent = {
+            "X-API-Key": f"{agent_ids[name]}:{agent_keys[name]}",
+            "Authorization": headers_http["Authorization"],
+        }
+        response = await submit_task_result(
+            headers_http=headers_agent,
+            task_id=task_id,
+            result=result,
+            agent_id=agent_ids[name],
+            conv_id=conv_id,
+            history=history,
+        )
+        print(f"ℹ️  {name}: {response.status_code} {response.text[:120]}")
+        assert response.status_code == 403, (
+            f"{name} completed a task assigned to another agent: "
+            f"{response.status_code} {response.text}"
+        )
 
 
-async def main():
-    """Main test orchestration function."""
+async def wait_for_final_status(headers_http: dict, task_id: str, timeout: float = 180.0) -> dict:
+    """Poll GET /tasks/{id} until the task is completed, failed or cancelled."""
+    deadline = asyncio.get_running_loop().time() + timeout
+    async with httpx.AsyncClient(base_url=BASE_URL, headers=headers_http, timeout=10.0) as client:
+        while True:
+            response = await client.get(f"/tasks/{task_id}")
+            assert response.status_code == 200, response.text
+            task = response.json()
+            if task["status"] in ("completed", "failed", "cancelled"):
+                return task
+            assert asyncio.get_running_loop().time() < deadline, (
+                f"Task {task_id} still {task['status']} after {timeout:.0f}s"
+            )
+            await asyncio.sleep(1.0)
+
+
+async def test_task_workflow():
+    """A task is routed to a worker agent and answered; other agents cannot answer it."""
     print("\n" + "=" * 60)
     print("TASK WORKFLOW TEST")
     print("=" * 60)
 
+    # Step 1: Authentication
+    token = await login_and_get_token()
+    headers = bearer_headers(token)
+    print("✅ Authentication successful.")
+
+    # Step 2: Setup
+    agent_ids, agent_keys, conv_id = await setup_agents_and_conversation(headers)
+    print(f"✅ Setup complete with agents: {list(agent_ids.keys())}")
     try:
-        # Step 1: Authentication
-        print("\n[Step 1] Authenticating...")
-        print("-" * 60)
-        token = await login_and_get_token()
-        headers = bearer_headers(token)
-        print(f"✅ Authentication successful. Token: {token[:20]}...")
-
-        # Step 2: Setup
-        print("\n[Step 2] Setting up agents and conversation...")
-        print("-" * 60)
-        agent_ids, agent_keys, conv_id = await setup_agents_and_conversation(headers)
-        print(f"✅ Setup complete with agents: {list(agent_ids.keys())}")
-
-        # Step 3: Create initial task
-        print("\n[Step 3] Creating initial task...")
-        print("-" * 60)
-        initial_task_id = await create_initial_task(headers, conv_id, agent_ids)
-
-        # Step 4: WebSocket listener (background)
-        print("\n[Step 4] Starting WebSocket listener...")
-        print("-" * 60)
+        # Step 3: WebSocket listener (background), then the task
         ws_task = asyncio.create_task(
-            websocket_listener(token, conv_id, agent_ids["agent_test"], timeout=3)
+            websocket_listener(token, conv_id, agent_ids["agent_test"], timeout=10)
+        )
+        await asyncio.sleep(0.5)
+        initial_task_id = await create_initial_task(headers, conv_id, agent_ids)
+        assert initial_task_id
+
+        # Step 4: agents the task is not assigned to cannot complete it
+        await check_unassigned_agents_are_refused(
+            headers, agent_ids, agent_keys, conv_id, initial_task_id
         )
 
-        # Step 5: Simulate agent task flow
-        print("\n[Step 5] Simulating agent task flow...")
-        print("-" * 60)
-        await simulate_agent_task_flow(headers, agent_ids, agent_keys, conv_id, initial_task_id)
+        # Step 5: the worker agent answers it
+        task = await wait_for_final_status(headers, initial_task_id)
+        print(f"✅ Task {initial_task_id}: {task['status']}")
+        assert task["status"] == "completed", task
+        assert task["agent_id"] not in agent_ids.values()
 
-        # Wait for WebSocket to finish (timeout)
-        await ws_task
+        # Step 6: the WebSocket carried the task's progress and its result
+        messages = await ws_task
+        events = [
+            m for m in messages if isinstance(m, dict) and m.get("task_id") == initial_task_id
+        ]
+        print(
+            f"ℹ️  {len(events)} WebSocket event(s) for the task: {[m.get('type') for m in events]}"
+        )
+        assert any(m.get("type") == "task_status" for m in events), messages
+        assert any(m.get("type") == "task_complete" and m.get("content") for m in messages), (
+            messages
+        )
 
-        print("\n" + "=" * 60)
-        print("✅ TEST COMPLETED SUCCESSFULLY")
-        print("=" * 60)
+        # Step 7: the conversation keeps the question and the answer
+        async with httpx.AsyncClient(base_url=BASE_URL, headers=headers, timeout=10.0) as client:
+            r = await client.get(f"/conversations/get_history/{conv_id}")
+            assert r.status_code == 200, r.text
+            assert len(r.json()) >= 2, r.json()
+    finally:
+        async with httpx.AsyncClient(base_url=BASE_URL, headers=headers, timeout=10.0) as client:
+            for agent_id in agent_ids.values():
+                await client.delete(f"/agents/unregister/{agent_id}")
+            await client.delete(f"/conversations/delete-conversation/{conv_id}")
 
-    except Exception as e:
-        print(f"\n❌ Test failed with error: {e}")
-        import traceback
+    print("\n" + "=" * 60)
+    print("✅ TEST COMPLETED SUCCESSFULLY")
+    print("=" * 60)
 
-        traceback.print_exc()
+
+async def main():
+    """Run the workflow as a script."""
+    await test_task_workflow()
 
 
 if __name__ == "__main__":

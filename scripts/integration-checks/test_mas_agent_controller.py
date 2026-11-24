@@ -30,6 +30,9 @@ async def test_heartbeat_sets_active_and_inactive(monkeypatch):
     from datetime import timezone
 
     fixed_now = datetime.now(timezone.utc)
+    # The threshold is AGENT_INACTIVITY_TIMEOUT (90 s by default): B is past
+    # it, C exactly on it, which still counts as active.
+    period = controller._INACTIVITY_PERIOD_SECONDS
 
     class FixedDateTime(controller.datetime.datetime):
         @classmethod
@@ -49,7 +52,7 @@ async def test_heartbeat_sets_active_and_inactive(monkeypatch):
 
     agent_b = MagicMock()
     agent_b.id = "b-inactive"
-    agent_b.last_heartbeat = fixed_now - timedelta(seconds=40)
+    agent_b.last_heartbeat = fixed_now - timedelta(seconds=period + 10)
     agent_b.status = "active"
     agent_b.name = "Agent B"
     agent_b.skills = []
@@ -57,7 +60,7 @@ async def test_heartbeat_sets_active_and_inactive(monkeypatch):
 
     agent_c = MagicMock()
     agent_c.id = "c-edge-active"
-    agent_c.last_heartbeat = fixed_now - timedelta(seconds=30)
+    agent_c.last_heartbeat = fixed_now - timedelta(seconds=period)
     agent_c.status = "inactive"
     agent_c.name = "Agent C"
     agent_c.skills = []
@@ -154,25 +157,23 @@ def test_get_all_agents(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_heartbeat_exception_handling(monkeypatch):
-    # Mock SessionLocal to raise exception
-    monkeypatch.setattr(
-        "agents.controller.SessionLocal", MagicMock(side_effect=Exception("DB Error"))
-    )
+    """A database error is logged and retried after a 5 s pause, never raised."""
+    session_local = MagicMock(side_effect=Exception("DB Error"))
+    monkeypatch.setattr("agents.controller.SessionLocal", session_local)
 
-    # Mock asyncio.sleep to exit after first call
-    call_count = {"n": 0}
+    # The second pause stops the loop.
+    pauses = []
 
-    async def fake_sleep(_seconds):
-        call_count["n"] += 1
-        if call_count["n"] > 1:
+    async def fake_sleep(seconds):
+        pauses.append(seconds)
+        if len(pauses) > 1:
             raise asyncio.CancelledError
 
     monkeypatch.setattr(asyncio, "sleep", fake_sleep)
 
-    try:
+    # Only the CancelledError of the test leaves the loop: the DB error does not.
+    with pytest.raises(asyncio.CancelledError):
         await controller.check_agent_heartbeat(test_mode=True)
-    except asyncio.CancelledError:
-        pass
-    except Exception:
-        # Should catch the exception and log it, not raise it
-        pass
+
+    assert session_local.call_count == 2
+    assert pauses == [5, 5]

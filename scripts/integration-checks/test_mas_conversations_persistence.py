@@ -86,15 +86,56 @@ def test_add_messages_creates_and_saves_message(mock_messages_model, mock_sessio
 
     conv.add_messages("user", "Test message", 456, db=mock_db)
 
-    # Verify message was created with correct parameters
+    # Verify message was created with correct parameters; a user message
+    # carries no agent attribution, answer sources or AI provider.
     mock_messages_model.assert_called_once_with(
-        role="user", content="Test message", conversation_id=456
+        role="user",
+        content="Test message",
+        conversation_id=456,
+        agent_id=None,
+        agent_name=None,
+        skill_used=None,
+        sources=None,
+        ai_provider=None,
     )
 
     # Verify database operations
     mock_db.add.assert_called_once_with(mock_message_instance)
     mock_db.commit.assert_called_once()
     mock_db.refresh.assert_called_once_with(mock_message_instance)
+
+
+@patch("conversations.conversation_tool_functions.SessionLocal")
+@patch("conversations.conversation_tool_functions.Messages")
+def test_add_messages_keeps_the_agent_attribution(mock_messages_model, mock_session_local):
+    """An agent's answer is stored with its agent, skill, sources and AI provider."""
+    mock_db = MagicMock()
+    sources = [{"doc_id": "d1", "chunk_id": "d1:0", "title": "Report.pdf", "page": 2}]
+
+    conv.add_messages(
+        "assistant",
+        "The total is 600.",
+        456,
+        db=mock_db,
+        agent_id="agent-1",
+        agent_name="Finance-Analyst",
+        skill_used="finance",
+        sources=sources,
+        ai_provider="local",
+    )
+
+    mock_messages_model.assert_called_once_with(
+        role="assistant",
+        content="The total is 600.",
+        conversation_id=456,
+        agent_id="agent-1",
+        agent_name="Finance-Analyst",
+        skill_used="finance",
+        sources=sources,
+        ai_provider="local",
+    )
+    mock_db.add.assert_called_once_with(mock_messages_model.return_value)
+    mock_db.commit.assert_called_once()
 
 
 @patch("conversations.conversation_tool_functions.SessionLocal")

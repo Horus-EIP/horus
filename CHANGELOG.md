@@ -54,6 +54,7 @@ The rest of the ATP fixes (Phase 0C) and the low-end hardware plan (Phases 1 to 
 
 ### Fixed
 
+- [x] `pytest scripts/integration-checks/` runs again (B-115): the checks are named `test_<service>_*.py`, the folder has its own `pytest.ini` and a `conftest.py` that puts one service on `sys.path` at a time and fails every live check (`requires_stack`) with the reason when the stack does not answer. The eight delegation tests follow the B-99 ReAct loop (`decision_agent.reason`), the live checks assert instead of printing and follow a task to its worker agent, and the placeholder criteria that asserted constants are checked against the live knowledge store. 200 passed and 2 skipped (GPU only) against a mock-AI stack.
 - [x] Corrected the documented LAN setup and local monitoring URLs: LAN access requires trusted TLS and explicit enablement on port 3443; the local web client uses HTTP on port 3000 (`025e5ed6`).
 - [x] The knowledge-store upload endpoint rejects individual files above `UPLOAD_MAX_FILE_BYTES` (20 MiB by default) with a per-file error while processing the other files in the request (`8a9ad95e`, `894f0fda`).
 - [x] Agent no longer crashes at startup when spaCy model is missing (e.g., offline environment or install without GPU models); service starts and answers with regex extraction fallback (B-139, `7396a2b6`).
