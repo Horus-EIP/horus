@@ -14,7 +14,9 @@
 
 The roadmap's agent automation work starts with a personal agent. It prepares a short morning briefing about unfinished and failed tasks and new results in Horus. A user should be able to leave it to run without granting it access to the rest of their computer or to online services.
 
-F39 describes a scheduled agent task set up by an Admin. This personal agent is different: each user sets it up for themselves. F41 asks for results and errors to be reported back; a failed briefing must be visible, not presented as a successful empty briefing.
+In ATP v8, F39 is an Admin-configured scheduled task: its example schedule runs every five minutes, with one task per tick and no duplicates; pausing or deleting it stops runs. This personal agent is different: each user sets it up for themselves and chooses their own schedule.
+
+F41 says finished or failed automatic tasks notify the user, with success and failure notifications arriving without opening Tasks. That notification requirement conflicts with this agent's no-send boundary. For this personal agent, the result or error is reported on its user-owned task and is visible in Tasks; it does not send a notification. F41's notification behavior is not part of this decision and must not be inferred for this agent.
 
 ## Decision
 
@@ -34,7 +36,7 @@ The agent must not use a worker or administrator identity to expand the user's a
 
 Its only user-facing action is to **write its own short briefing**, stored as the result of its task for the user to read in Horus. The normal task lifecycle and internal service communication needed to run it and record its result or failure are not additional user-facing actions.
 
-Each run is a normal MAS task owned by the user. It uses the existing dispatch, ownership, task status, retry and failure rules, and appears on the Tasks page with its result or error. In particular, a task interrupted by an agent restart follows the existing failure rules; a missed schedule is not a retry of an interrupted task.
+Each run is a normal MAS task owned by the user. It uses the existing dispatch, ownership, task status, retry and failure rules, and appears on the Tasks page with its result or error. This task record is how the result or failure is reported; the agent does not notify the user separately. In particular, a task interrupted by an agent restart follows the existing failure rules; a missed schedule is not a retry of an interrupted task.
 
 ### What the agent never does
 
@@ -61,6 +63,7 @@ If one or more scheduled runs are missed while Horus is off, create **one catch-
 ## Options we did not take
 
 - **Admin-configured automation:** F39's Admin setup is useful for system-wide automation, but would not give each user control over this personal agent's sources or activation.
+- **F41 notifications for this agent:** a notification without opening Tasks would be an additional send action. The existing task result and error are sufficient for this agent's reporting boundary.
 - **Replay every missed run:** a long shutdown could produce a backlog of stale briefings. One current catch-up is enough.
 - **External integrations or model services:** these would broaden both the agent's authority and the data leaving Horus, contrary to its local-only boundary.
 
@@ -69,5 +72,6 @@ If one or more scheduled runs are missed while Horus is off, create **one catch-
 - Future implementation must enforce the selected sources and the user's access on every run, not rely on the agent's prompt alone.
 - Scheduling must retain enough state across shutdowns to coalesce missed occurrences and avoid duplicate tasks. Disabling the agent prevents a catch-up.
 - The briefing and failures use the existing task visibility and reporting model, including administrator and manager oversight; this is not a private diary.
+- ATP v8 F41's separate notification behavior is not included for this agent; the acceptance criteria for the personal agent must check the visible task result and error instead.
 - The local-only rule applies to the whole briefing path, including model calls and telemetry. A deployment that cannot satisfy it must not run this agent.
-- F39 needs a personal-agent acceptance case with user setup; F41 must cover both a visible result and a visible error.
+- F39 needs a personal-agent acceptance case with user setup. Acceptance coverage derived from F41 must check that the task result and error are visible, not require a separate notification.
