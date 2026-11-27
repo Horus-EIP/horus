@@ -24,6 +24,16 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ---
 
+## 0.1.3 (unreleased)
+
+A hotfix of the 0.1.2 pre-release for three bugs testers hit (#130): real AI on RTX 20-series GPUs, GTX 10-series GPUs given a GPU profile they cannot run, and the Knowledge Store page. Fixes only, with no manual step: running the installer again writes the new vLLM setting.
+
+### Fixed
+
+- [x] Real AI answers on RTX 20-series GPUs (compute capability 7.5). vLLM 0.23.0 ignored `VLLM_ATTENTION_BACKEND`, so it fell back to FlashInfer, whose prefill kernel fails on these cards: every request got an HTTP 500 and the smoke test stopped at 7/9. The dead variable is gone. The `vllm` command passes `--attention-config` with the backend from `VLLM_ATTENTION_CONFIG_BACKEND` (default `auto`), and the installer reads the card's compute capability with `nvidia-smi` and writes `TRITON_ATTN` below 8.0 (#130, `9e56b15`).
+- [x] GTX 10-series and older GPUs (compute capability under 7.5) run Horus on the CPU. The vLLM image has no kernels for them, but the installer gave them a GPU profile. It now says why and takes the CPU memory decision, as for a card with too little VRAM. When the compute capability cannot be read, the choice is the same as in 0.1.2 (#130, `f886647`).
+- [x] The Knowledge Store page lists the stored documents again, and its delete button works. Its list and delete calls sent no `Authorization` header, so the gateway's token check answered 401 (#130, `ed3f0fc`).
+
 ## 0.1.2 - 2026-11-21
 
 For testers, 0.1.2 needs no licence and no access token: the built-in Development licence is the default (`HORUS_LICENSE_MODE=production` enforces the signed licence), and the tester ZIP builds Horus's containers from the source it ships, with no `registry-token.txt` and no licence file. The ATP beta fixes of September, the first 0.1.2 work, are at the end of this section.
