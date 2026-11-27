@@ -80,7 +80,8 @@ def llm_check():
     """Ensures LLM is initialized via auto-init for GPU usage."""
     import os
 
-    import torch
+    # The in-process model needs torch, which the CPU images and venvs leave out.
+    torch = pytest.importorskip("torch", reason="needs torch and a GPU for the in-process LLM")
 
     from core import llm_setup
     from core.config import settings
@@ -140,25 +141,26 @@ def test_01_dependency_sorting(db_utils):
 
     collab_task = CollaborativeTask(sub_tasks=[subtask3, subtask2, subtask1])
 
-    # Get all agents to pass to function (mocked or real from DB)
-    agents_available = []  # build_subtask_list re-queries by type anyway or uses passed list just for validation?
-    # Actually build_subtask_list calls get_agent_by_type(element.agent_type, db) inside.
-    # The 'agents_available' arg is unused in the current implementation of build_subtask_list shown in context,
-    # but let's pass an empty list just to satisfy signature.
-
     sorted_actions = build_subtask_list(collab_task, agents_available=[], db=session)
 
     # Expectation:
     # 1. Researcher (Find data)
     # 2. Analyst (Analyze data)
     # 3. Writer (Write report)
-
     assert len(sorted_actions) == 3
 
-    # Check descriptions to verify order
-    assert sorted_actions[0][1] == "Find data"
-    assert sorted_actions[1][1] == "Analyze data"
-    assert sorted_actions[2][1] == "Write report"
+    # Each step is scoped to its own assigned task (decomposition.py), so a
+    # specialist does not answer the whole request.
+    expected = [
+        ("Find data", AgentTypes.RESEARCHER),
+        ("Analyze data", AgentTypes.ANALYST),
+        ("Write report", AgentTypes.WRITER),
+    ]
+    for (agent_id, question), (description, agent_type) in zip(sorted_actions, expected):
+        assert question.startswith("You are ONE specialist in a multi-step team.")
+        assert question.endswith(f"=== Your assigned task ===\n{description}")
+        agent = session.query(Agents).filter(Agents.id == agent_id).one()
+        assert agent.type == agent_type
 
 
 @pytest.mark.asyncio
@@ -191,10 +193,7 @@ async def test_02_decompose_task_real_llm(db_utils, llm_check):
     # Call decompose
     result = decompose_task(user_input, db=session)
 
-    if result is None:
-        pytest.skip(
-            "LLM failed to decompose (returned None or invalid JSON). This can happen with smaller models."
-        )
+    assert result is not None, "decompose_task returned None (invalid JSON from the model?)"
 
     first_action, subsequent_actions = result
 

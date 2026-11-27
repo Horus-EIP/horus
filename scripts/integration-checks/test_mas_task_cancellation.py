@@ -12,13 +12,16 @@ Usage:
 """
 
 import asyncio
+import os
 
 import httpx
 import pytest
 
-BASE_URL = "http://localhost:8000"
-USERNAME = "admin"
-PASSWORD = "secret"
+pytestmark = pytest.mark.requires_stack
+
+BASE_URL = os.getenv("TEST_BASE_URL", "http://localhost:8000")
+USERNAME = os.getenv("TEST_ADMIN_USER", "admin")
+PASSWORD = os.getenv("TEST_ADMIN_PASS", "")
 
 
 def bearer_headers(token: str) -> dict:
@@ -27,20 +30,13 @@ def bearer_headers(token: str) -> dict:
 
 async def login() -> str:
     async with httpx.AsyncClient(base_url=BASE_URL, timeout=10.0) as client:
-        try:
-            r = await client.post(
-                "/auth/token",
-                data={"username": USERNAME, "password": PASSWORD},
-                headers={"Content-Type": "application/x-www-form-urlencoded"},
-            )
-            r.raise_for_status()
-            return r.json()["access_token"]
-        except httpx.HTTPStatusError as e:
-            print(f"❌ LOGIN failed: {e.response.status_code} {e.response.text}")
-            pytest.skip(f"Live MAS not available at {BASE_URL}: HTTP {e.response.status_code}")
-        except Exception as e:
-            print(f"❌ LOGIN failed: {e}")
-            pytest.skip(f"Live MAS not available at {BASE_URL}: {e}")
+        r = await client.post(
+            "/auth/token",
+            data={"username": USERNAME, "password": PASSWORD},
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        assert r.status_code == 200, f"Login as {USERNAME} failed: {r.status_code} {r.text}"
+        return r.json()["access_token"]
 
 
 async def setup_agent(headers: dict) -> str:
@@ -96,37 +92,35 @@ async def test_cancellation_workflow():
                 "skills_required": ["testing"],
             }
             r = await client.post("/tasks/new_task/", json=task_payload)
-            if r.status_code != 202:
-                print(f"❌ Task creation failed: {r.text}")
-                return
-
-            task_data = r.json()
-            # Handle different response structures
-            if "task_id" in task_data:
-                task_id = task_data["task_id"]
-            elif "id" in task_data:
-                task_id = task_data["id"]
-            else:
-                print(f"❌ Task not assigned: {task_data}")
-                return
-
+            assert r.status_code == 202, f"Task creation failed: {r.status_code} {r.text}"
+            task_id = r.json()["task_id"]
             print(f"✅ Task created: {task_id}")
 
-            # 2. Cancel the task
+            # 2. Cancel the task. A mock-AI worker may finish it first: then
+            #    the cancellation is refused and the task keeps its final status.
             print(f"\n2️⃣  Canceling task {task_id}...")
             r = await client.patch(f"/tasks/task-cancel/{task_id}")
-            if r.status_code == 200:
-                print(f"✅ Cancellation request successful: {r.json()}")
-            else:
-                print(f"❌ Cancellation failed: {r.status_code} {r.text}")
+            assert r.status_code in (200, 400, 409), (
+                f"Cancellation failed: {r.status_code} {r.text}"
+            )
+            first_cancel = r.status_code
+            print(f"ℹ️  Cancellation response: {r.status_code} {r.text[:200]}")
 
-            # 3. Try to cancel again (should fail or handle gracefully)
+            # 3. The task's status reflects it.
+            r = await client.get(f"/tasks/{task_id}")
+            assert r.status_code == 200, r.text
+            status = r.json()["status"]
+            if first_cancel == 200:
+                assert status == "cancelled", f"Cancelled task has status {status}"
+            else:
+                assert status in ("completed", "failed", "cancelled"), status
+
+            # 4. A second cancellation is refused, not an error.
             print("\n3️⃣  Attempting duplicate cancellation...")
             r = await client.patch(f"/tasks/task-cancel/{task_id}")
-            print(f"ℹ️  Duplicate cancellation response: {r.status_code} {r.json()}")
+            print(f"ℹ️  Duplicate cancellation response: {r.status_code} {r.text[:200]}")
+            assert r.status_code in (400, 409), f"Duplicate cancellation: {r.status_code} {r.text}"
 
-    except Exception as e:
-        print(f"❌ Test failed with exception: {e}")
     finally:
         if agent_id:
             async with httpx.AsyncClient(

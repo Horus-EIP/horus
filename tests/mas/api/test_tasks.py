@@ -31,7 +31,7 @@ class TestTaskCreate:
     # Heavy task-creation path has many helpers (skill router, LLM, RMQ).
     # Verifying just that the endpoint exists and accepts the schema is
     # enough at the contract level; full behaviour is covered under
-    # scripts/integration-checks/mas-task-workflow.py.
+    # scripts/integration-checks/test_mas_task_workflow.py.
     def test_new_task_rejects_invalid_body(self, make_client, mock_db, as_user):
         client = make_client(router, current_user=as_user)
         r = client.post("/tasks/new_task/", json={})

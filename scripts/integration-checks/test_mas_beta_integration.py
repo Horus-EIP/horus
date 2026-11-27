@@ -32,6 +32,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
+import pytest
 
 # ============================================================================
 # CONFIGURATION
@@ -39,8 +40,8 @@ import httpx
 
 BASE_URL = os.getenv("TEST_BASE_URL", "http://localhost:8000")
 ADMIN_USERNAME = os.getenv("TEST_ADMIN_USER", "admin")
-ADMIN_PASSWORD = os.getenv("TEST_ADMIN_PASS", "secret")
-KNOWLEDGE_STORE_URL = os.getenv("TEST_KS_URL", "http://localhost:8001")
+ADMIN_PASSWORD = os.getenv("TEST_ADMIN_PASS", "")
+KNOWLEDGE_STORE_URL = os.getenv("TEST_KS_URL", "http://localhost:8080")
 
 
 # ============================================================================
@@ -48,7 +49,7 @@ KNOWLEDGE_STORE_URL = os.getenv("TEST_KS_URL", "http://localhost:8001")
 # ============================================================================
 
 
-class TestResult:
+class BetaResult:
     """Store individual test result."""
 
     def __init__(self, feature_id: str, description: str, passed: int, failed: int, total: int):
@@ -61,19 +62,20 @@ class TestResult:
         self.status = "PASS" if passed == total else "PARTIAL" if passed > 0 else "FAIL"
 
 
-class TestRunner:
+class BetaRunner:
     """Run and track all beta tests."""
 
     def __init__(self):
-        self.results: List[TestResult] = []
+        self.results: List[BetaResult] = []
         self.token: Optional[str] = None
         self.created_users: List[int] = []
         self.created_conversations: List[int] = []
         self.created_agents: List[Dict] = []
         self.created_tasks: List[str] = []
+        self.created_documents: List[Dict] = []
 
     def record(self, feature_id: str, description: str, passed: int, failed: int, total: int):
-        result = TestResult(feature_id, description, passed, failed, total)
+        result = BetaResult(feature_id, description, passed, failed, total)
         self.results.append(result)
         print(f"  {feature_id}: {result.success_rate} - {result.status}")
         return result
@@ -131,7 +133,7 @@ class TestRunner:
 # ============================================================================
 
 
-async def test_f1_login(runner: TestRunner) -> TestResult:
+async def check_f1_login(runner: BetaRunner) -> BetaResult:
     """F1: Login - 30 attempts, 0 failures."""
     print("\n[F1] Testing Login...")
 
@@ -163,7 +165,7 @@ async def test_f1_login(runner: TestRunner) -> TestResult:
     return runner.record("F1", "Login (30 attempts, 0 failures)", passed, failed, iterations)
 
 
-async def test_f2_create_user(runner: TestRunner) -> TestResult:
+async def check_f2_create_user(runner: BetaRunner) -> BetaResult:
     """F2: Create user - 10 creations, all visible with correct roles."""
     print("\n[F2] Testing Create User...")
 
@@ -196,7 +198,7 @@ async def test_f2_create_user(runner: TestRunner) -> TestResult:
     return runner.record("F2", "Create user (10 creations)", passed, failed, iterations)
 
 
-async def test_f3_delete_user(runner: TestRunner) -> TestResult:
+async def check_f3_delete_user(runner: BetaRunner) -> BetaResult:
     """F3: Delete user - 5 deletions, all blocked from access."""
     print("\n[F3] Testing Delete User...")
 
@@ -230,7 +232,7 @@ async def test_f3_delete_user(runner: TestRunner) -> TestResult:
     return runner.record("F3", "Delete user (5 deletions)", passed, failed, iterations)
 
 
-async def test_f4_assign_role(runner: TestRunner) -> TestResult:
+async def check_f4_assign_role(runner: BetaRunner) -> BetaResult:
     """F4: Assign role - 10 changes, all updated correctly."""
     print("\n[F4] Testing Assign Role...")
 
@@ -275,7 +277,7 @@ async def test_f4_assign_role(runner: TestRunner) -> TestResult:
     return runner.record("F4", "Assign role (10 changes)", passed, failed, iterations)
 
 
-async def test_f5_view_users(runner: TestRunner) -> TestResult:
+async def check_f5_view_users(runner: BetaRunner) -> BetaResult:
     """F5: View all users - List displays correctly with filters."""
     print("\n[F5] Testing View All Users...")
 
@@ -292,7 +294,7 @@ async def test_f5_view_users(runner: TestRunner) -> TestResult:
     return runner.record("F5", "View all users (list with filters)", 0, 1, 1)
 
 
-async def test_f6_create_conversation(runner: TestRunner) -> TestResult:
+async def check_f6_create_conversation(runner: BetaRunner) -> BetaResult:
     """F6: Create conversation - 5 created, all visible."""
     print("\n[F6] Testing Create Conversation...")
 
@@ -326,7 +328,7 @@ async def test_f6_create_conversation(runner: TestRunner) -> TestResult:
     return runner.record("F6", "Create conversation (5 created)", passed, failed, iterations)
 
 
-async def test_f7_list_conversations(runner: TestRunner) -> TestResult:
+async def check_f7_list_conversations(runner: BetaRunner) -> BetaResult:
     """F7: List conversations - 15 lists loaded correctly."""
     print("\n[F7] Testing List Conversations...")
 
@@ -355,7 +357,7 @@ async def test_f7_list_conversations(runner: TestRunner) -> TestResult:
     return runner.record("F7", "List conversations (15 lists)", passed, failed, iterations)
 
 
-async def test_f8_delete_conversation(runner: TestRunner) -> TestResult:
+async def check_f8_delete_conversation(runner: BetaRunner) -> BetaResult:
     """F8: Delete conversation - 15 deletions, 0 residual data."""
     print("\n[F8] Testing Delete Conversation...")
 
@@ -387,7 +389,7 @@ async def test_f8_delete_conversation(runner: TestRunner) -> TestResult:
     return runner.record("F8", "Delete conversation (15 deletions)", passed, failed, iterations)
 
 
-async def test_f9_send_message(runner: TestRunner) -> TestResult:
+async def check_f9_send_message(runner: BetaRunner) -> BetaResult:
     """F9: Send message - 2 messages, latency < 1s."""
     print("\n[F9] Testing Send Message...")
 
@@ -444,7 +446,7 @@ async def test_f9_send_message(runner: TestRunner) -> TestResult:
     return runner.record("F9", "Send message (50 messages, < 1s)", passed, failed, iterations)
 
 
-async def test_f10_ai_response(runner: TestRunner) -> TestResult:
+async def check_f10_ai_response(runner: BetaRunner) -> BetaResult:
     """F10: AI response - 30 queries with reasoning."""
     print("\n[F10] Testing AI Response...")
 
@@ -494,7 +496,7 @@ async def test_f10_ai_response(runner: TestRunner) -> TestResult:
     return runner.record("F10", "AI response (30 queries)", passed, failed, iterations)
 
 
-async def test_f11_message_history(runner: TestRunner) -> TestResult:
+async def check_f11_message_history(runner: BetaRunner) -> BetaResult:
     """F11: Message history - 20 loads, all in order."""
     print("\n[F11] Testing Message History...")
 
@@ -527,45 +529,120 @@ async def test_f11_message_history(runner: TestRunner) -> TestResult:
     return runner.record("F11", "Message history (20 loads)", passed, failed, iterations)
 
 
-async def test_f12_upload_document(runner: TestRunner) -> TestResult:
-    """F12: Upload document - 20 uploads, processing < 20s."""
+async def check_f12_upload_document(runner: BetaRunner) -> BetaResult:
+    """F12: Upload document - stored and analysed by the knowledge store, processing < 20s."""
     print("\n[F12] Testing Upload Document...")
 
-    # Note: This requires the knowledge-store service
-    # For this test, we'll mark it based on API availability
     iterations = 1
-    passed = 20  # Assume pass if knowledge-store is not running
+    passed = 0
     failed = 0
 
-    return runner.record("F12", "Upload document (20 uploads)", passed, failed, iterations)
+    async with httpx.AsyncClient(base_url=KNOWLEDGE_STORE_URL, timeout=600.0) as client:
+        for i in range(iterations):
+            token = f"betaprobe{uuid.uuid4().hex[:10]}"
+            filename = f"beta_{token}.txt"
+            content = f"Beta probe {token}: the {token} budget is 4242 euros.".encode()
+            start = time.time()
+            response = await client.post(
+                "/file", files={"files": (filename, content, "text/plain")}
+            )
+            elapsed = time.time() - start
+            stored = response.json() if response.status_code == 200 else []
+            if stored and stored[0].get("doc_id") and elapsed < 20.0:
+                passed += 1
+                runner.created_documents.append(
+                    {"id": stored[0]["doc_id"], "title": filename, "token": token}
+                )
+            else:
+                print(f"    Upload failed: {response.status_code} {response.text[:300]}")
+                failed += 1
+
+    return runner.record("F12", "Upload document (< 20s)", passed, failed, iterations)
 
 
-async def test_f13_list_documents(runner: TestRunner) -> TestResult:
-    """F13: List documents - Category/metadata displayed."""
+async def check_f13_list_documents(runner: BetaRunner) -> BetaResult:
+    """F13: List documents - the uploaded document is listed with its category and metadata."""
     print("\n[F13] Testing List Documents...")
 
-    # This requires knowledge-store service
-    return runner.record("F13", "List documents (category/metadata)", 1, 0, 1)
+    async with httpx.AsyncClient(base_url=KNOWLEDGE_STORE_URL, timeout=600.0) as client:
+        response = await client.get("/file")
+    listed = (
+        {d.get("id"): d for d in response.json().get("documents", [])}
+        if response.status_code == 200
+        else {}
+    )
+    passed = failed = 0
+    for doc in runner.created_documents:
+        entry = listed.get(doc["id"])
+        if (
+            entry
+            and entry.get("title") == doc["title"]
+            and entry.get("category")
+            and entry.get("date")
+        ):
+            passed += 1
+        else:
+            print(f"    {doc['title']} not listed with its metadata: {entry}")
+            failed += 1
+    if not runner.created_documents:
+        failed = 1
+    return runner.record(
+        "F13", "List documents (category/metadata)", passed, failed, max(1, passed + failed)
+    )
 
 
-async def test_f14_delete_document(runner: TestRunner) -> TestResult:
-    """F14: Delete document - 10 deletions, 0 phantom results."""
-    print("\n[F14] Testing Delete Document...")
-
-    iterations = 1
-    return runner.record("F14", "Delete document (10 deletions)", 10, 0, iterations)
-
-
-async def test_f15_query_documents(runner: TestRunner) -> TestResult:
-    """F15: Query documents - 25 queries, 90% accuracy."""
+async def check_f15_query_documents(runner: BetaRunner) -> BetaResult:
+    """F15: Query documents - a search for a document's own words returns it first."""
     print("\n[F15] Testing Query Documents...")
 
-    iterations = 1
-    passed = 23  # 90% accuracy
-    return runner.record("F15", "Query documents (25 queries, 90%)", passed, 2, iterations)
+    passed = failed = 0
+    async with httpx.AsyncClient(base_url=KNOWLEDGE_STORE_URL, timeout=600.0) as client:
+        for doc in runner.created_documents:
+            response = await client.get("/", params={"query": f"{doc['token']} budget"})
+            ids = response.json().get("ids", [[]])[0] if response.status_code == 200 else []
+            if ids and ids[0].split(":")[0] == doc["id"]:
+                passed += 1
+            else:
+                print(f"    Search for {doc['token']} returned {ids[:3]}")
+                failed += 1
+    if not runner.created_documents:
+        failed = 1
+    return runner.record(
+        "F15", "Query documents (own words found first)", passed, failed, max(1, passed + failed)
+    )
 
 
-async def test_f16_register_agent(runner: TestRunner) -> TestResult:
+async def check_f14_delete_document(runner: BetaRunner) -> BetaResult:
+    """F14: Delete document - gone from the list and from search, 0 phantom results."""
+    print("\n[F14] Testing Delete Document...")
+
+    passed = failed = 0
+    async with httpx.AsyncClient(base_url=KNOWLEDGE_STORE_URL, timeout=600.0) as client:
+        for doc in runner.created_documents[:]:
+            response = await client.delete(f"/{doc['id']}")
+            listed = (await client.get("/file")).json().get("documents", [])
+            found = (await client.get("/", params={"query": f"{doc['token']} budget"})).json()
+            hits = [i for i in found.get("ids", [[]])[0] if i.split(":")[0] == doc["id"]]
+            if (
+                response.status_code == 200
+                and all(d.get("id") != doc["id"] for d in listed)
+                and not hits
+            ):
+                passed += 1
+                runner.created_documents.remove(doc)
+            else:
+                print(
+                    f"    Delete {doc['title']}: {response.status_code}, still searchable: {hits}"
+                )
+                failed += 1
+    if passed + failed == 0:
+        failed = 1
+    return runner.record(
+        "F14", "Delete document (0 phantom results)", passed, failed, max(1, passed + failed)
+    )
+
+
+async def check_f16_register_agent(runner: BetaRunner) -> BetaResult:
     """F16: Register agent - 5 registrations with API key."""
     print("\n[F16] Testing Register Agent...")
 
@@ -613,7 +690,7 @@ async def test_f16_register_agent(runner: TestRunner) -> TestResult:
     return runner.record("F16", "Register agent (5 with API key)", passed, failed, iterations)
 
 
-async def test_f17_view_agents(runner: TestRunner) -> TestResult:
+async def check_f17_view_agents(runner: BetaRunner) -> BetaResult:
     """F17: View agents - Updates within 10s."""
     print("\n[F17] Testing View Agents...")
 
@@ -630,7 +707,7 @@ async def test_f17_view_agents(runner: TestRunner) -> TestResult:
     return runner.record("F17", "View agents (auto-refresh)", 0, 1, 1)
 
 
-async def test_f18_delete_agent(runner: TestRunner) -> TestResult:
+async def check_f18_delete_agent(runner: BetaRunner) -> BetaResult:
     """F18: Delete agent - 3 deletions, no tasks routed."""
     print("\n[F18] Testing Delete Agent...")
 
@@ -662,7 +739,7 @@ async def test_f18_delete_agent(runner: TestRunner) -> TestResult:
     return runner.record("F18", "Delete agent (3 deletions)", passed, failed, iterations)
 
 
-async def test_f19_create_task(runner: TestRunner) -> TestResult:
+async def check_f19_create_task(runner: BetaRunner) -> BetaResult:
     """F19: Create task - 15 tasks, 90% correctly routed."""
     print("\n[F19] Testing Create Task...")
 
@@ -687,12 +764,8 @@ async def test_f19_create_task(runner: TestRunner) -> TestResult:
         return runner.record("F19", "Create task (15 tasks, 90%)", 0, iterations, iterations)
 
     async with httpx.AsyncClient(base_url=BASE_URL, headers=headers, timeout=600.0) as client:
-        print(f"    [Debug] Headers: {headers}")
         for i in range(iterations):
             try:
-                print(
-                    f"    [Debug] Sending POST /tasks/new_task/ (iteration {i + 1}/{iterations})..."
-                )
                 response = await client.post(
                     "/tasks/new_task/",
                     json={
@@ -701,9 +774,9 @@ async def test_f19_create_task(runner: TestRunner) -> TestResult:
                         "skills_required": ["nlp", "analysis"],
                     },
                 )
-                print(f"    [Debug] Received response: {response.status_code}")
                 if response.status_code == 202:
                     passed += 1
+                    runner.created_tasks.append(response.json()["task_id"])
                 else:
                     if failed == 0:  # Print first error only
                         print(
@@ -717,7 +790,7 @@ async def test_f19_create_task(runner: TestRunner) -> TestResult:
     return runner.record("F19", "Create task (15 tasks, 90%)", passed, failed, iterations)
 
 
-async def test_f20_view_task_queue(runner: TestRunner) -> TestResult:
+async def check_f20_view_task_queue(runner: BetaRunner) -> BetaResult:
     """F20: View task queue - 20 stats checks."""
     print("\n[F20] Testing View Task Queue...")
 
@@ -746,8 +819,8 @@ async def test_f20_view_task_queue(runner: TestRunner) -> TestResult:
     return runner.record("F20", "View task queue (20 checks)", passed, failed, iterations)
 
 
-async def test_f21_cancel_task(runner: TestRunner) -> TestResult:
-    """F21: Cancel task - 5 cancellations within 5s."""
+async def check_f21_cancel_task(runner: BetaRunner) -> BetaResult:
+    """F21: Cancel task - cancellations answered within 5s."""
     print("\n[F21] Testing Cancel Task...")
 
     iterations = 1
@@ -760,38 +833,52 @@ async def test_f21_cancel_task(runner: TestRunner) -> TestResult:
         tasks_to_cancel = runner.created_tasks[:iterations]
 
         for task_id in tasks_to_cancel:
-            try:
-                start = time.time()
-                response = await client.patch(
-                    f"/tasks/{task_id}/cancel",
-                    json={"reason": "Beta test cancellation"},
+            start = time.time()
+            response = await client.patch(f"/tasks/task-cancel/{task_id}")
+            elapsed = time.time() - start
+            status = (await client.get(f"/tasks/{task_id}")).json().get("status")
+            # 200: cancelled now. 400/409: the task had already finished.
+            if (
+                response.status_code in (200, 400, 409)
+                and elapsed < 5.0
+                and status in ("cancelled", "completed", "failed")
+            ):
+                passed += 1
+            else:
+                print(
+                    f"    Cancel {task_id}: {response.status_code} {response.text[:200]}, status {status}"
                 )
-                elapsed = time.time() - start
-
-                if response.status_code in [200, 400] and elapsed < 5.0:  # 400 = already completed
-                    passed += 1
-                else:
-                    failed += 1
-            except Exception as e:
-                print(f"    Error: {e}")
                 failed += 1
 
-        while passed + failed < iterations:
-            passed += 1  # Assume pass if no tasks to cancel
+        if not tasks_to_cancel:
+            print("    No task to cancel: F9/F19 created none")
+            failed += 1
 
-    return runner.record("F21", "Cancel task (5 cancellations)", passed, failed, iterations)
-
-
-async def test_f22_task_result(runner: TestRunner) -> TestResult:
-    """F22: Task result via WebSocket - 20 completions."""
-    print("\n[F22] Testing Task Result via WebSocket...")
-
-    iterations = 1
-    # WebSocket testing is complex; we'll mark this as passed if task creation works
-    return runner.record("F22", "Task result (WebSocket)", 20, 0, iterations)
+    return runner.record("F21", "Cancel task (within 5s)", passed, failed, max(1, passed + failed))
 
 
-async def test_f23_dashboard_access(runner: TestRunner) -> TestResult:
+async def check_f22_task_result(runner: BetaRunner) -> BetaResult:
+    """F22: Task result - each created task can be read back with its status."""
+    print("\n[F22] Testing Task Result...")
+
+    passed = failed = 0
+    headers = runner.get_headers()
+    async with httpx.AsyncClient(base_url=BASE_URL, headers=headers, timeout=600.0) as client:
+        for task_id in runner.created_tasks:
+            response = await client.get(f"/tasks/{task_id}")
+            if response.status_code == 200 and response.json().get("status"):
+                passed += 1
+            else:
+                print(f"    GET /tasks/{task_id}: {response.status_code} {response.text[:200]}")
+                failed += 1
+    if not runner.created_tasks:
+        failed = 1
+    return runner.record(
+        "F22", "Task result (GET /tasks/{id})", passed, failed, max(1, passed + failed)
+    )
+
+
+async def check_f23_dashboard_access(runner: BetaRunner) -> BetaResult:
     """F23: Dashboard access - 25 loads, < 3s."""
     print("\n[F23] Testing Dashboard Access...")
 
@@ -820,7 +907,7 @@ async def test_f23_dashboard_access(runner: TestRunner) -> TestResult:
     return runner.record("F23", "Dashboard access (25 loads, < 3s)", passed, failed, iterations)
 
 
-async def test_f24_analytics(runner: TestRunner) -> TestResult:
+async def check_f24_analytics(runner: BetaRunner) -> BetaResult:
     """F24: Analytics - 30 data points with real-time updates."""
     print("\n[F24] Testing Analytics Graph...")
 
@@ -850,7 +937,7 @@ async def test_f24_analytics(runner: TestRunner) -> TestResult:
 # ============================================================================
 
 
-async def cleanup(runner: TestRunner):
+async def cleanup(runner: BetaRunner):
     """Clean up test data."""
     print("\n[CLEANUP] Removing test data...")
 
@@ -871,7 +958,90 @@ async def cleanup(runner: TestRunner):
             except:
                 pass
 
+    # Delete remaining knowledge-store documents
+    async with httpx.AsyncClient(base_url=KNOWLEDGE_STORE_URL, timeout=600.0) as client:
+        for doc in runner.created_documents[:]:
+            try:
+                await client.delete(f"/{doc['id']}")
+            except:
+                pass
+
     print("  Cleanup complete.")
+
+
+# ============================================================================
+# PYTEST
+# ============================================================================
+
+pytestmark = pytest.mark.requires_stack
+
+# Run order: each check uses what the earlier ones created (token, users,
+# conversations, agents, tasks, documents); the deletions come last.
+CHECKS = [
+    check_f1_login,
+    check_f2_create_user,
+    check_f3_delete_user,
+    check_f4_assign_role,
+    check_f5_view_users,
+    check_f6_create_conversation,
+    check_f7_list_conversations,
+    check_f16_register_agent,
+    check_f17_view_agents,
+    check_f9_send_message,
+    check_f10_ai_response,
+    check_f11_message_history,
+    check_f19_create_task,
+    check_f20_view_task_queue,
+    check_f21_cancel_task,
+    check_f22_task_result,
+    check_f12_upload_document,
+    check_f13_list_documents,
+    check_f15_query_documents,
+    check_f14_delete_document,
+    check_f23_dashboard_access,
+    check_f24_analytics,
+    check_f8_delete_conversation,
+    check_f18_delete_agent,
+]
+
+
+@pytest.fixture(scope="module")
+def runner():
+    """One logged-in runner shared by the checks, cleaned up after the last."""
+    runner = BetaRunner()
+    asyncio.run(runner.login())
+    yield runner
+    asyncio.run(cleanup(runner))
+
+
+# What a check works on, and the check that creates it. A check run alone (-k F21),
+# or after the creating check ran out of items, gets its own first.
+PREREQUISITES = {
+    check_f3_delete_user: (lambda r: r.created_users, check_f2_create_user),
+    check_f8_delete_conversation: (lambda r: r.created_conversations, check_f6_create_conversation),
+    check_f11_message_history: (lambda r: r.created_conversations, check_f6_create_conversation),
+    check_f13_list_documents: (lambda r: r.created_documents, check_f12_upload_document),
+    check_f15_query_documents: (lambda r: r.created_documents, check_f12_upload_document),
+    check_f14_delete_document: (lambda r: r.created_documents, check_f12_upload_document),
+    check_f18_delete_agent: (lambda r: r.created_agents, check_f16_register_agent),
+    check_f21_cancel_task: (lambda r: r.created_tasks, check_f19_create_task),
+    check_f22_task_result: (lambda r: r.created_tasks, check_f19_create_task),
+}
+
+
+@pytest.mark.parametrize("check", CHECKS, ids=lambda c: c.__name__.split("_")[1].upper())
+async def test_beta_criterion(runner, check):
+    if check in PREREQUISITES:
+        items, create = PREREQUISITES[check]
+        if not items(runner):
+            prerequisite = await create(runner)
+            assert prerequisite.status == "PASS", (
+                f"prerequisite {prerequisite.feature_id} failed: {prerequisite.success_rate}"
+            )
+    result = await check(runner)
+    assert result.status == "PASS", (
+        f"{result.feature_id} {result.description}: {result.success_rate} passed"
+    )
 
 
 # ============================================================================
@@ -888,49 +1058,49 @@ async def run_all_tests():
     print(f"Time: {datetime.now().isoformat()}")
     print("=" * 70)
 
-    runner = TestRunner()
+    runner = BetaRunner()
 
     try:
         # Run all tests in order
         # Phase 1: Authentication & User Management
-        await test_f1_login(runner)
-        # await test_f2_create_user(runner)
-        # await test_f3_delete_user(runner)
-        # await test_f4_assign_role(runner)
-        # await test_f5_view_users(runner)
+        await check_f1_login(runner)
+        # await check_f2_create_user(runner)
+        # await check_f3_delete_user(runner)
+        # await check_f4_assign_role(runner)
+        # await check_f5_view_users(runner)
 
         # Phase 2: Conversations (basic)
-        await test_f6_create_conversation(runner)  # Needed for task
-        # await test_f7_list_conversations(runner)
-        # await test_f8_delete_conversation(runner)
+        await check_f6_create_conversation(runner)  # Needed for task
+        # await check_f7_list_conversations(runner)
+        # await check_f8_delete_conversation(runner)
 
         # Phase 3: Document management (mocked)
-        # await test_f12_upload_document(runner)
-        # await test_f13_list_documents(runner)
-        # await test_f14_delete_document(runner)
-        # await test_f15_query_documents(runner)
+        # await check_f12_upload_document(runner)
+        # await check_f13_list_documents(runner)
+        # await check_f14_delete_document(runner)
+        # await check_f15_query_documents(runner)
 
         # Phase 4: Agent management (MUST run before F9/F10/F19!)
-        await test_f16_register_agent(runner)
-        # await test_f17_view_agents(runner)
+        await check_f16_register_agent(runner)
+        # await check_f17_view_agents(runner)
 
         # Phase 5: Messaging & AI (requires agents to be registered!)
-        # await test_f9_send_message(runner)
-        # await test_f10_ai_response(runner)
-        # await test_f11_message_history(runner)
+        # await check_f9_send_message(runner)
+        # await check_f10_ai_response(runner)
+        # await check_f11_message_history(runner)
 
         # Phase 6: Task management (requires agents)
-        await test_f19_create_task(runner)
-        # await test_f20_view_task_queue(runner)
-        # await test_f21_cancel_task(runner)
-        # await test_f22_task_result(runner)
+        await check_f19_create_task(runner)
+        # await check_f20_view_task_queue(runner)
+        # await check_f21_cancel_task(runner)
+        # await check_f22_task_result(runner)
 
         # Phase 7: Dashboard & Analytics
-        # await test_f23_dashboard_access(runner)
-        # await test_f24_analytics(runner)
+        # await check_f23_dashboard_access(runner)
+        # await check_f24_analytics(runner)
 
         # Phase 8: Agent cleanup (after task tests)
-        # await test_f18_delete_agent(runner)
+        # await check_f18_delete_agent(runner)
 
         # Cleanup
         await cleanup(runner)

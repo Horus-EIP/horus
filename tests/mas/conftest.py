@@ -9,8 +9,8 @@ The api/ subpackage adds its own fixtures (``make_client``, ``mock_db``,
 ``tests/mas/api/conftest.py``.
 
 The live-server launcher that used to live here (subprocess + run-mas.sh)
-moved to ``scripts/integration-checks/conftest.py`` and only runs when you
-invoke pytest with ``-m requires_stack``.
+is gone. The checks against a running stack are in ``scripts/integration-checks/``
+(marked ``requires_stack`` there; see its README.md).
 """
 
 from __future__ import annotations
