@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hardware  # noqa: E402
 import horus_install  # noqa: E402
 import profiles  # noqa: E402
+import unsupported  # noqa: E402
 from common import Log, Result  # noqa: E402
 
 try:
@@ -119,6 +120,22 @@ class HostProbe(unittest.TestCase):
 
 
 class ProfileChoice(unittest.TestCase):
+    def test_a_card_older_than_turing_is_not_used(self):
+        name, reasons = profiles.select_profile(
+            gpu_probe("6.1", vram=8, name="NVIDIA GeForce GTX 1070")
+        )
+        self.assertEqual(name, "cpu-standard")
+        joined = " ".join(reasons)
+        self.assertIn("NVIDIA GeForce GTX 1070 has compute capability 6.1", joined)
+        self.assertIn("7.5 (RTX 20-series) and newer", joined)
+
+    def test_an_old_card_on_a_small_machine_takes_the_memory_path(self):
+        probe = gpu_probe("6.1", vram=6, ram=8, name="NVIDIA GeForce GTX 1060 6GB")
+        self.assertEqual(profiles.select_profile(probe)[0], profiles.NOT_SUPPORTED)
+        detail = " ".join(unsupported.refusal(probe).detail.split())
+        self.assertIn("compute capability 6.1", detail)
+        self.assertNotIn("of VRAM is under", detail)
+
     def test_turing_and_newer_cards_keep_their_gpu_profile(self):
         for capability in ("7.5", "8.6", "8.9", "12.0"):
             with self.subTest(capability):
@@ -171,6 +188,10 @@ class SimulatedMachines(unittest.TestCase):
         self.assertEqual(
             profiles.env_for(name, probe)[profiles.ATTENTION_BACKEND_KEY], "TRITON_ATTN"
         )
+
+    def test_a_gtx_1070_runs_on_the_cpu(self):
+        probe = dict(horus_install.SIMULATIONS["nvidia-pascal-8gb"])
+        self.assertEqual(profiles.select_profile(probe)[0], "cpu-standard")
 
     def test_the_rtx_40_machines_let_vllm_choose(self):
         for simulation in ("nvidia-8gb", "nvidia-16gb", "nvidia-24gb"):

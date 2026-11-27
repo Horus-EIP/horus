@@ -33,6 +33,8 @@ UNKNOWN_BASIS = "unknown"
 
 MIN_USABLE_VRAM_GIB = 6.0
 
+MIN_VLLM_COMPUTE_CAPABILITY = (7, 5)
+
 MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY = (8, 0)
 
 ATTENTION_BACKEND_KEY = "VLLM_ATTENTION_CONFIG_BACKEND"
@@ -407,6 +409,11 @@ def compute_capability(probe: dict | None) -> tuple[int, int] | None:
 
 def capability_label(capability: tuple[int, int]) -> str:
     return f"{capability[0]}.{capability[1]}"
+
+
+def gpu_too_old_for_vllm(probe: dict | None) -> bool:
+    capability = compute_capability(probe)
+    return capability is not None and capability < MIN_VLLM_COMPUTE_CAPABILITY
 
 
 def _attention_settings(probe: dict | None) -> dict[str, Setting]:
@@ -1166,6 +1173,18 @@ def select_profile(probe: dict) -> tuple[str, list[str]]:
             "and the GPUs are the same as then, so it was not run again. --profile "
             "still chooses another profile."
         )
+    capability = compute_capability(probe)
+    if capability is not None and capability < MIN_VLLM_COMPUTE_CAPABILITY:
+        oldest = capability_label(MIN_VLLM_COMPUTE_CAPABILITY)
+        reasons.append(
+            f"{name} has compute capability {capability_label(capability)}. The pinned "
+            f"vLLM image is built for {oldest} (RTX 20-series) and newer, so it has no kernels for "
+            "this card. CUDA works, but the model cannot run on it, so this card "
+            "will not be used."
+        )
+        name_cpu, why = _cpu_profile_for_memory(probe)
+        return name_cpu, reasons + why
+
     if vram_gib is None:
         reasons.append(
             f"VRAM on {name} could not be read, so the most conservative GPU "
