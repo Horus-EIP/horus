@@ -1310,12 +1310,12 @@
      "licence": "GPL-2+, GPL-3+",
      "name": "libfreetype6",
      "source": "freetype",
-     "source_version": "2.13.3+dfsg-1+deb13u1",
+     "source_version": "2.13.3+dfsg-1+deb13u2",
      "texts": [
       "GPL-2.0-or-later",
       "GPL-3.0-or-later"
      ],
-     "version": "2.13.3+dfsg-1+deb13u1"
+     "version": "2.13.3+dfsg-1+deb13u2"
     },
     {
      "licence": "LGPL-2.1+",
@@ -1420,7 +1420,7 @@
      "licence": "GPL-2+, GPL-3+, LGPL-2+, LGPL-2.1+, LGPL-3+",
      "name": "libgpgme11t64",
      "source": "gpgme1.0",
-     "source_version": "1.24.2-3",
+     "source_version": "1.24.2-3+deb13u1",
      "texts": [
       "GPL-2.0-or-later",
       "GPL-3.0-or-later",
@@ -1428,13 +1428,13 @@
       "LGPL-2.1-or-later",
       "LGPL-3.0-or-later"
      ],
-     "version": "1.24.2-3"
+     "version": "1.24.2-3+deb13u1"
     },
     {
      "licence": "GPL-2+, GPL-3+, LGPL-2+, LGPL-2.1+, LGPL-3+",
      "name": "libgpgmepp6t64",
      "source": "gpgme1.0",
-     "source_version": "1.24.2-3",
+     "source_version": "1.24.2-3+deb13u1",
      "texts": [
       "GPL-2.0-or-later",
       "GPL-3.0-or-later",
@@ -1442,7 +1442,7 @@
       "LGPL-2.1-or-later",
       "LGPL-3.0-or-later"
      ],
-     "version": "1.24.2-3"
+     "version": "1.24.2-3+deb13u1"
     },
     {
      "licence": "LGPL-2.1+",
@@ -3885,5 +3885,5 @@
    }
   }
  },
- "read_on": "2026-10-21"
+ "read_on": "2026-11-27"
 }
