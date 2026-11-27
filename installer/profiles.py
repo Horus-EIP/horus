@@ -33,6 +33,14 @@ UNKNOWN_BASIS = "unknown"
 
 MIN_USABLE_VRAM_GIB = 6.0
 
+MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY = (8, 0)
+
+ATTENTION_BACKEND_KEY = "VLLM_ATTENTION_CONFIG_BACKEND"
+
+TRITON_ATTENTION = "TRITON_ATTN"
+
+AUTOMATIC_ATTENTION = "auto"
+
 VRAM_BANDS: tuple[tuple[float, float, str], ...] = (
     (6.0, 10.0, "gpu-8g"),
     (10.0, 17.0, "gpu-16g"),
@@ -384,6 +392,47 @@ def _vllm_common() -> dict[str, Setting]:
             "default and the value the shipping stack runs with.",
         ),
         "KNOWLEDGE_STORE_N_RESULTS": _N_RESULTS,
+    }
+
+
+def compute_capability(probe: dict | None) -> tuple[int, int] | None:
+    value = ((probe or {}).get("gpu") or {}).get("compute_capability")
+    if not isinstance(value, str):
+        return None
+    major, dot, minor = value.strip().partition(".")
+    if not (dot and major.isdigit() and minor.isdigit()):
+        return None
+    return int(major), int(minor)
+
+
+def capability_label(capability: tuple[int, int]) -> str:
+    return f"{capability[0]}.{capability[1]}"
+
+
+def _attention_settings(probe: dict | None) -> dict[str, Setting]:
+    capability = compute_capability(probe)
+    if capability is not None and capability < MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY:
+        return {
+            ATTENTION_BACKEND_KEY: Setting(
+                TRITON_ATTENTION,
+                DERIVED,
+                f"The card reports compute capability {capability_label(capability)}. "
+                "FlashAttention 2 needs "
+                f"{capability_label(MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY)} or newer, "
+                "so vLLM would fall back to FlashInfer, whose prefill kernel fails on "
+                "this card: every request then gets an HTTP 500. The Triton backend "
+                "answers on an RTX 2080 Ti (7.5). Not benchmarked.",
+            )
+        }
+    unknown = " The compute capability of the card could not be read." if capability is None else ""
+    return {
+        ATTENTION_BACKEND_KEY: Setting(
+            AUTOMATIC_ATTENTION,
+            MEASURED,
+            "vLLM chooses the attention backend itself. On compute capability "
+            f"{capability_label(MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY)} or newer "
+            "it picks FlashAttention, which is what the measured gpu-8g run used." + unknown,
+        )
     }
 
 
@@ -842,7 +891,14 @@ _add(
 
 MANAGED_KEYS: tuple[str, ...] = tuple(
     sorted(
-        {"COMPOSE_FILE", *THREAD_KEYS, *SERVER_KEYS, *MODEL_ENV_KEYS, *IMAGE_ENV_KEYS}
+        {
+            "COMPOSE_FILE",
+            ATTENTION_BACKEND_KEY,
+            *THREAD_KEYS,
+            *SERVER_KEYS,
+            *MODEL_ENV_KEYS,
+            *IMAGE_ENV_KEYS,
+        }
         | {k for p in PROFILES.values() for k in p.settings}
     )
 )
@@ -1196,6 +1252,8 @@ def settings_for(profile_name: str, probe: dict | None = None) -> dict[str, Sett
     settings = dict(profile.settings)
     if is_cpu_profile(profile.name):
         settings.update(_thread_settings(probe))
+    if profile.runs_vllm:
+        settings.update(_attention_settings(probe))
     return settings
 
 

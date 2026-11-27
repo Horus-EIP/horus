@@ -127,6 +127,7 @@ def _simulated(
     gpu_vendor: str | None = None,
     gpu_name: str | None = None,
     vram_gib: float | None = None,
+    compute_capability: str | None = None,
     docker_gpu: bool = False,
     wsl: bool = False,
     avx2: bool | None = True,
@@ -169,6 +170,7 @@ def _simulated(
             "vendor": gpu_vendor,
             "name": gpu_name,
             "vram_bytes": int(vram_gib * _GIB) if vram_gib else None,
+            "compute_capability": compute_capability,
             "count": 1 if has_gpu else 0,
             "source": "simulated",
         },
@@ -194,6 +196,7 @@ SIMULATIONS = {
         32,
         gpu_vendor="nvidia",
         gpu_name="NVIDIA GeForce RTX 4060 Laptop GPU",
+        compute_capability="8.9",
         vram_gib=8,
         docker_gpu=True,
         wsl=True,
@@ -207,6 +210,7 @@ SIMULATIONS = {
         32,
         gpu_vendor="nvidia",
         gpu_name="NVIDIA GeForce RTX 4080",
+        compute_capability="8.9",
         vram_gib=16,
         docker_gpu=True,
     ),
@@ -219,8 +223,23 @@ SIMULATIONS = {
         64,
         gpu_vendor="nvidia",
         gpu_name="NVIDIA GeForce RTX 4090",
+        compute_capability="8.9",
         vram_gib=24,
         docker_gpu=True,
+    ),
+    "nvidia-turing-11gb": _simulated(
+        "Windows",
+        "AMD64",
+        "Intel Core i9-9900K",
+        8,
+        16,
+        32,
+        gpu_vendor="nvidia",
+        gpu_name="NVIDIA GeForce RTX 2080 Ti",
+        vram_gib=11,
+        compute_capability="7.5",
+        docker_gpu=True,
+        wsl=True,
     ),
     "macos-arm": _simulated(
         "Darwin",
@@ -280,6 +299,7 @@ SIMULATIONS = {
         32,
         gpu_vendor="nvidia",
         gpu_name="NVIDIA GeForce RTX 4070 Laptop GPU",
+        compute_capability="8.9",
         vram_gib=8,
         docker_gpu=False,
         wsl=False,
@@ -2359,9 +2379,11 @@ def say_detected(log: Log, probe: dict) -> None:
         )
     )
     vram = gpu.get("vram_bytes")
+    capability = gpu.get("compute_capability")
     log.say(
         f"  gpu      : {gpu.get('name') or 'none detected'}"
         + (f", {vram / 1024**3:.0f} GB VRAM" if vram else "")
+        + (f", compute capability {capability}" if capability else "")
         + ", usable by Docker: "
         + ("yes" if probe.get("cuda_usable_in_docker") else "no")
     )

@@ -394,6 +394,31 @@ def _parse_nvidia_smi(out: str) -> list[dict]:
     return gpus
 
 
+def _parse_compute_capabilities(out: str) -> list[str | None]:
+    values = []
+    for line in out.splitlines():
+        value = line.strip()
+        if not value:
+            continue
+        major, dot, minor = value.partition(".")
+        readable = dot and major.isdigit() and minor.isdigit()
+        values.append(value if readable else None)
+    return values
+
+
+def _read_compute_capabilities(log: Log, gpus: list[dict]) -> None:
+    res = run(
+        ["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"],
+        log,
+        timeout=30,
+    )
+    values = _parse_compute_capabilities(res.out) if res.ok else []
+    if len(values) != len(gpus):
+        values = [None] * len(gpus)
+    for card, value in zip(gpus, values, strict=True):
+        card["compute_capability"] = value
+
+
 def _video_adapters_windows(log: Log) -> list[str]:
     ps = run(
         [
@@ -436,6 +461,7 @@ def detect_gpu_host(log: Log, osinfo: dict) -> dict:
         "source": "none",
         "detail": "",
         "driver_version": None,
+        "compute_capability": None,
     }
 
     if osinfo.get("system") == "Darwin":
@@ -458,12 +484,14 @@ def detect_gpu_host(log: Log, osinfo: dict) -> dict:
         if res.ok and res.out.strip():
             gpus = _parse_nvidia_smi(res.out)
             if gpus:
+                _read_compute_capabilities(log, gpus)
                 largest = max(gpus, key=lambda g: g["vram_bytes"] or 0)
                 info.update(
                     {
                         "vendor": "nvidia",
                         "name": largest["name"],
                         "vram_bytes": largest["vram_bytes"],
+                        "compute_capability": largest["compute_capability"],
                         "count": len(gpus),
                         "gpus": gpus,
                         "source": "nvidia-smi",
@@ -482,6 +510,11 @@ def detect_gpu_host(log: Log, osinfo: dict) -> dict:
                 log.info(
                     f"gpu (host): {largest['name']}  {vram}"
                     + (f"  driver {info['driver_version']}" if info["driver_version"] else "")
+                    + (
+                        f"  compute capability {info['compute_capability']}"
+                        if info["compute_capability"]
+                        else ""
+                    )
                     + (f"  ({len(gpus)} devices)" if len(gpus) > 1 else "")
                 )
                 return info
@@ -692,6 +725,7 @@ def _partial_probe(reason: str) -> dict:
             "source": "none",
             "detail": reason,
             "driver_version": None,
+            "compute_capability": None,
         },
         "docker_gpu_test": {
             "attempted": False,
