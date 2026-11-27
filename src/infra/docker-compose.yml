@@ -334,10 +334,11 @@ services:
       - --gpu-memory-utilization
       - "${VLLM_GPU_MEMORY_UTILIZATION:-0.70}"
       - --enforce-eager
+      - --attention-config
+      - '{"backend": "${VLLM_ATTENTION_CONFIG_BACKEND:-auto}"}'
     environment:
-      # FlashAttention + native sampler avoid flashinfer's runtime JIT (no nvcc
-      # in the image); disable vLLM's usage telemetry for air-gap friendliness.
-      - VLLM_ATTENTION_BACKEND=FLASH_ATTN
+      # The native sampler avoids flashinfer's runtime JIT (no nvcc in the
+      # image); disable vLLM's usage telemetry for air-gap friendliness.
       - VLLM_USE_FLASHINFER_SAMPLER=0
       - VLLM_NO_USAGE_STATS=1
       - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}

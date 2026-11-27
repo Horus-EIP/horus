@@ -33,6 +33,16 @@ UNKNOWN_BASIS = "unknown"
 
 MIN_USABLE_VRAM_GIB = 6.0
 
+MIN_VLLM_COMPUTE_CAPABILITY = (7, 5)
+
+MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY = (8, 0)
+
+ATTENTION_BACKEND_KEY = "VLLM_ATTENTION_CONFIG_BACKEND"
+
+TRITON_ATTENTION = "TRITON_ATTN"
+
+AUTOMATIC_ATTENTION = "auto"
+
 VRAM_BANDS: tuple[tuple[float, float, str], ...] = (
     (6.0, 10.0, "gpu-8g"),
     (10.0, 17.0, "gpu-16g"),
@@ -384,6 +394,85 @@ def _vllm_common() -> dict[str, Setting]:
             "default and the value the shipping stack runs with.",
         ),
         "KNOWLEDGE_STORE_N_RESULTS": _N_RESULTS,
+    }
+
+
+def compute_capability(probe: dict | None) -> tuple[int, int] | None:
+    """Read the compute capability of the chosen GPU from a hardware probe.
+
+    Args:
+        probe: The hardware probe, or None when there is none.
+
+    Returns:
+        ``(major, minor)``, or None when the probe has no readable value.
+    """
+    value = ((probe or {}).get("gpu") or {}).get("compute_capability")
+    if not isinstance(value, str):
+        return None
+    major, dot, minor = value.strip().partition(".")
+    if not (dot and major.isdigit() and minor.isdigit()):
+        return None
+    return int(major), int(minor)
+
+
+def capability_label(capability: tuple[int, int]) -> str:
+    """Format a compute capability the way nvidia-smi prints it.
+
+    Args:
+        capability: ``(major, minor)``, for example ``(7, 5)``.
+
+    Returns:
+        The label, for example ``"7.5"``.
+    """
+    return f"{capability[0]}.{capability[1]}"
+
+
+def gpu_too_old_for_vllm(probe: dict | None) -> bool:
+    """Tell whether the GPU is older than the vLLM image supports.
+
+    Args:
+        probe: The hardware probe, or None when there is none.
+
+    Returns:
+        True when the compute capability is known and under 7.5.
+    """
+    capability = compute_capability(probe)
+    return capability is not None and capability < MIN_VLLM_COMPUTE_CAPABILITY
+
+
+def _attention_settings(probe: dict | None) -> dict[str, Setting]:
+    """Choose the vLLM attention backend for the GPU in the probe.
+
+    Args:
+        probe: The hardware probe, or None when there is none.
+
+    Returns:
+        The ``VLLM_ATTENTION_CONFIG_BACKEND`` setting: ``TRITON_ATTN`` under
+        compute capability 8.0, ``auto`` otherwise or when it is unknown.
+    """
+    capability = compute_capability(probe)
+    if capability is not None and capability < MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY:
+        return {
+            ATTENTION_BACKEND_KEY: Setting(
+                TRITON_ATTENTION,
+                DERIVED,
+                f"The card reports compute capability {capability_label(capability)}. "
+                "FlashAttention 2 needs "
+                f"{capability_label(MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY)} or newer, "
+                "so vLLM would fall back to FlashInfer, whose prefill kernel fails on "
+                "this card: every request then gets an HTTP 500. The Triton backend "
+                "answers on an RTX 2080 Ti (7.5). Not benchmarked.",
+            )
+        }
+    unknown = " The compute capability of the card could not be read." if capability is None else ""
+    return {
+        ATTENTION_BACKEND_KEY: Setting(
+            AUTOMATIC_ATTENTION,
+            MEASURED,
+            "vLLM chooses the attention backend itself. On compute capability "
+            f"{capability_label(MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY)} or newer "
+            "it picks FlashAttention, which is what the measured gpu-8g run used." + unknown,
+        )
     }
 
 
@@ -842,7 +931,14 @@ _add(
 
 MANAGED_KEYS: tuple[str, ...] = tuple(
     sorted(
-        {"COMPOSE_FILE", *THREAD_KEYS, *SERVER_KEYS, *MODEL_ENV_KEYS, *IMAGE_ENV_KEYS}
+        {
+            "COMPOSE_FILE",
+            ATTENTION_BACKEND_KEY,
+            *THREAD_KEYS,
+            *SERVER_KEYS,
+            *MODEL_ENV_KEYS,
+            *IMAGE_ENV_KEYS,
+        }
         | {k for p in PROFILES.values() for k in p.settings}
     )
 )
@@ -1110,6 +1206,18 @@ def select_profile(probe: dict) -> tuple[str, list[str]]:
             "and the GPUs are the same as then, so it was not run again. --profile "
             "still chooses another profile."
         )
+    capability = compute_capability(probe)
+    if capability is not None and capability < MIN_VLLM_COMPUTE_CAPABILITY:
+        oldest = capability_label(MIN_VLLM_COMPUTE_CAPABILITY)
+        reasons.append(
+            f"{name} has compute capability {capability_label(capability)}. The pinned "
+            f"vLLM image is built for {oldest} (RTX 20-series) and newer, so it has no kernels for "
+            "this card. CUDA works, but the model cannot run on it, so this card "
+            "will not be used."
+        )
+        name_cpu, why = _cpu_profile_for_memory(probe)
+        return name_cpu, reasons + why
+
     if vram_gib is None:
         reasons.append(
             f"VRAM on {name} could not be read, so the most conservative GPU "
@@ -1196,6 +1304,8 @@ def settings_for(profile_name: str, probe: dict | None = None) -> dict[str, Sett
     settings = dict(profile.settings)
     if is_cpu_profile(profile.name):
         settings.update(_thread_settings(probe))
+    if profile.runs_vllm:
+        settings.update(_attention_settings(probe))
     return settings
 
 

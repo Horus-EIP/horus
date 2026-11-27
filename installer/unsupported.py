@@ -96,6 +96,13 @@ def _gpu_line(probe: dict) -> str:
     vendor = str(gpu.get("vendor") or "").lower()
     name = gpu.get("name") or "The GPU"
     vram = _gib(gpu.get("vram_bytes"))
+    if probe.get("cuda_usable_in_docker") is True and profiles.gpu_too_old_for_vllm(probe):
+        capability = profiles.capability_label(profiles.compute_capability(probe))
+        oldest = profiles.capability_label(profiles.MIN_VLLM_COMPUTE_CAPABILITY)
+        return (
+            f"{name}: Docker can use it, but its compute capability {capability} is "
+            f"under the {oldest} the vLLM image is built for (RTX 20-series and newer)."
+        )
     if probe.get("cuda_usable_in_docker") is True:
         size = f"{vram:.1f} GiB" if vram is not None else "its"
         return (
@@ -116,7 +123,8 @@ def _gpu_alternative(probe: dict) -> str:
     vendor = str(gpu.get("vendor") or "").lower()
     if probe.get("cuda_usable_in_docker") is True:
         return (
-            f"Use an NVIDIA GPU with {profiles.MIN_USABLE_VRAM_GIB:.0f} GB of VRAM or "
+            "Use an NVIDIA GPU of the RTX 20-series or newer with "
+            f"{profiles.MIN_USABLE_VRAM_GIB:.0f} GB of VRAM or "
             "more: the model then runs on the card, and this memory check is for "
             "machines that run it on the processor."
         )
