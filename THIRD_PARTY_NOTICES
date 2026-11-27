@@ -5581,7 +5581,7 @@ scripts/licences/fetch-gpl-sources.py gathers the exact sources of the system
 packages of any of our images into one archive (docs/operations.md).
 
 The versions below were read with dpkg-query, and from the apk database, in CPU
-images built on 2026-10-21 from this repository; the GPU images install the
+images built on 2026-11-27 from this repository; the GPU images install the
 same system packages. An image built on another day can carry later Debian or
 Alpine security updates, and the script reads the exact list from the image it
 is given. The licence names are those of each package's copyright file (Debian)
@@ -5696,7 +5696,7 @@ file in /usr/share/doc/<package>/.
   Licence: GPL-3. Images: agent, knowledge-store, llm-mock, mas.
 - libffi8 3.4.8-2 (source libffi)
   Licence: GPL-2+, GPL-3+. Images: agent, knowledge-store, llm-mock, mas.
-- libfreetype6 2.13.3+dfsg-1+deb13u1 (source freetype)
+- libfreetype6 2.13.3+dfsg-1+deb13u2 (source freetype)
   Licence: GPL-2+, GPL-3+. Images: knowledge-store.
 - libfribidi0 1.0.16-1 (source fribidi)
   Licence: LGPL-2.1+. Images: knowledge-store.
@@ -5718,10 +5718,10 @@ file in /usr/share/doc/<package>/.
   Licence: GPL-3+ with GCC-exception-3.1. Images: knowledge-store.
 - libgpg-error0 1.51-4 (source libgpg-error)
   Licence: GPL-3+, LGPL-2.1+. Images: knowledge-store.
-- libgpgme11t64 1.24.2-3 (source gpgme1.0)
+- libgpgme11t64 1.24.2-3+deb13u1 (source gpgme1.0)
   Licence: GPL-2+, GPL-3+, LGPL-2+, LGPL-2.1+, LGPL-3+. Images:
   knowledge-store.
-- libgpgmepp6t64 1.24.2-3 (source gpgme1.0)
+- libgpgmepp6t64 1.24.2-3+deb13u1 (source gpgme1.0)
   Licence: GPL-2+, GPL-3+, LGPL-2+, LGPL-2.1+, LGPL-3+. Images:
   knowledge-store.
 - libgraphite2-3 1.3.14-2+deb13u1 (source graphite2)
