@@ -416,3 +416,60 @@ describe("KnowledgeStorePage delete and duplicate upload", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+describe("KnowledgeStorePage behind the gateway's token check", () => {
+  const token = "session-token";
+  let stored: StoredDocument[];
+
+  beforeAll(stubMatchMedia);
+
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem("auth_token", token);
+    stored = [...storedDocuments];
+    global.fetch = gatewayFetch() as typeof fetch;
+  });
+
+  function carriesToken(init?: RequestInit): boolean {
+    const headers = new Headers(init?.headers);
+    return headers.get("Authorization") === `Bearer ${token}`;
+  }
+
+  function gatewayFetch() {
+    return vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (!carriesToken(init)) {
+        return Promise.resolve(jsonResponse(401, { detail: "Unauthorized" }));
+      }
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      if (method === "GET" && url.endsWith("/file")) {
+        return Promise.resolve(jsonResponse(200, { documents: stored }));
+      }
+      if (method === "DELETE") {
+        stored = stored.filter((doc) => !url.endsWith(`/${doc.id}`));
+        return Promise.resolve(jsonResponse(200, { detail: "deleted" }));
+      }
+      return knowledgeStoreFetch(input, init);
+    });
+  }
+
+  it("lists the stored documents", async () => {
+    renderPage();
+
+    await waitForFullList();
+  });
+
+  it("deletes a document", async () => {
+    renderPage();
+    await waitForFullList();
+
+    const row = within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .find((candidate) => within(candidate).queryByText(handbook.title));
+    await userEvent.click(within(row!).getByRole("button", { name: "Delete file" }));
+
+    await waitFor(() =>
+      expect(listedTitles()).toEqual([expensePolicy.title, securityPolicy.title])
+    );
+  });
+});
