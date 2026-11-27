@@ -395,6 +395,14 @@ def _parse_nvidia_smi(out: str) -> list[dict]:
 
 
 def _parse_compute_capabilities(out: str) -> list[str | None]:
+    """Parse the output of ``nvidia-smi --query-gpu=compute_cap``.
+
+    Args:
+        out: The command's output, one line per GPU.
+
+    Returns:
+        One value per GPU, such as ``"7.5"``, or None for an unreadable line.
+    """
     values = []
     for line in out.splitlines():
         value = line.strip()
@@ -407,6 +415,13 @@ def _parse_compute_capabilities(out: str) -> list[str | None]:
 
 
 def _read_compute_capabilities(log: Log, gpus: list[dict]) -> None:
+    """Add ``compute_capability`` to each GPU found by nvidia-smi.
+
+    Args:
+        log: The installer log.
+        gpus: The GPUs from ``_parse_nvidia_smi``, changed in place. Each gets
+            None when the driver cannot report the value.
+    """
     res = run(
         ["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"],
         log,

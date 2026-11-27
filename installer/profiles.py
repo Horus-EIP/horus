@@ -398,6 +398,14 @@ def _vllm_common() -> dict[str, Setting]:
 
 
 def compute_capability(probe: dict | None) -> tuple[int, int] | None:
+    """Read the compute capability of the chosen GPU from a hardware probe.
+
+    Args:
+        probe: The hardware probe, or None when there is none.
+
+    Returns:
+        ``(major, minor)``, or None when the probe has no readable value.
+    """
     value = ((probe or {}).get("gpu") or {}).get("compute_capability")
     if not isinstance(value, str):
         return None
@@ -408,15 +416,40 @@ def compute_capability(probe: dict | None) -> tuple[int, int] | None:
 
 
 def capability_label(capability: tuple[int, int]) -> str:
+    """Format a compute capability the way nvidia-smi prints it.
+
+    Args:
+        capability: ``(major, minor)``, for example ``(7, 5)``.
+
+    Returns:
+        The label, for example ``"7.5"``.
+    """
     return f"{capability[0]}.{capability[1]}"
 
 
 def gpu_too_old_for_vllm(probe: dict | None) -> bool:
+    """Tell whether the GPU is older than the vLLM image supports.
+
+    Args:
+        probe: The hardware probe, or None when there is none.
+
+    Returns:
+        True when the compute capability is known and under 7.5.
+    """
     capability = compute_capability(probe)
     return capability is not None and capability < MIN_VLLM_COMPUTE_CAPABILITY
 
 
 def _attention_settings(probe: dict | None) -> dict[str, Setting]:
+    """Choose the vLLM attention backend for the GPU in the probe.
+
+    Args:
+        probe: The hardware probe, or None when there is none.
+
+    Returns:
+        The ``VLLM_ATTENTION_CONFIG_BACKEND`` setting: ``TRITON_ATTN`` under
+        compute capability 8.0, ``auto`` otherwise or when it is unknown.
+    """
     capability = compute_capability(probe)
     if capability is not None and capability < MIN_FLASH_ATTENTION_COMPUTE_CAPABILITY:
         return {

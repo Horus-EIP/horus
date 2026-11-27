@@ -64,6 +64,7 @@ function ksUrl(path: string): string {
   return `${base}${config.knowledgeStoreApiPrefix}${path}`;
 }
 
+/** Headers that carry the session token the gateway checks on /api/knowledge/. */
 export function knowledgeStoreHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const token = localStorage.getItem("auth_token");
