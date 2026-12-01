@@ -31,6 +31,21 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 - [+] Added [ADR-009](docs/adr/ADR-009-autonomous-local-agent.md), defining the scope of a future personal autonomous agent: per-user opt-in, Horus-only sources, a local briefing as a user-owned MAS task, and one catch-up run after a missed schedule. The agent is not implemented yet (`e03bbe05`).
 
 ---
+### Fixed
+
+- [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
+
+## 0.1.3 - 2026-11-27
+
+Tag `v0.1.3` (`ebac294`), a GitHub pre-release.
+
+A hotfix of the 0.1.2 pre-release for three bugs testers hit (#130): real AI on RTX 20-series GPUs, GTX 10-series GPUs given a GPU profile they cannot run, and the Knowledge Store page. Fixes only, with no manual step: running the installer again writes the new vLLM setting.
+
+### Fixed
+
+- [x] Real AI answers on RTX 20-series GPUs (compute capability 7.5). vLLM 0.23.0 ignored `VLLM_ATTENTION_BACKEND`, so it fell back to FlashInfer, whose prefill kernel fails on these cards: every request got an HTTP 500 and the smoke test stopped at 7/9. The dead variable is gone. The `vllm` command passes `--attention-config` with the backend from `VLLM_ATTENTION_CONFIG_BACKEND` (default `auto`), and the installer reads the card's compute capability with `nvidia-smi` and writes `TRITON_ATTN` below 8.0 (#130, `9e56b15`).
+- [x] GTX 10-series and older GPUs (compute capability under 7.5) run Horus on the CPU. The vLLM image has no kernels for them, but the installer gave them a GPU profile. It now says why and takes the CPU memory decision, as for a card with too little VRAM. When the compute capability cannot be read, the choice is the same as in 0.1.2 (#130, `f886647`).
+- [x] The Knowledge Store page lists the stored documents again, and its delete button works. Its list and delete calls sent no `Authorization` header, so the gateway's token check answered 401 (#130, `ed3f0fc`).
 
 ## 0.1.2 - 2026-11-21
 

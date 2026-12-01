@@ -14,6 +14,7 @@ import { namesAlreadyStored } from '@/lib/knowledge-store/stored-names';
 import { requestedDocumentId } from '@/lib/chat/answer-sources';
 import {
   knowledgeStoreApi,
+  knowledgeStoreHeaders,
   type KnowledgeStoreCategory,
   type SmartSearchHit,
   type UploadProgress as UploadProgressData,
@@ -77,7 +78,10 @@ export default function KnowledgeStorePage() {
 
   const getDocuments = useCallback(async () => {
     const request = ++latestDocumentsRequest.current;
-    const response = await fetch(ksUrl('/file'), { method: 'GET' });
+    const response = await fetch(ksUrl('/file'), {
+      method: 'GET',
+      headers: knowledgeStoreHeaders(),
+    });
     const data = await response.json();
     if (request !== latestDocumentsRequest.current) return;
     if (response.ok && Array.isArray(data.documents)) {
@@ -238,6 +242,7 @@ export default function KnowledgeStorePage() {
   const deleteDocument = async (index: number) => {
     const response = await fetch(ksUrl(`/${visibleDocuments[index].id}`), {
       method: 'DELETE',
+      headers: knowledgeStoreHeaders(),
     });
     if (response.ok || response.status === 404) {
       getDocuments();

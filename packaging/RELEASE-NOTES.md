@@ -1,5 +1,18 @@
-Horus 0.1.2, a beta build. Everything runs locally on your machine — no data
+Horus 0.1.3, a beta build. Everything runs locally on your machine — no data
 leaves it.
+
+## What's new in 0.1.3
+
+A hotfix of 0.1.2:
+
+- **Real AI works on RTX 20-series GPUs.** On these cards the model server
+  failed on the first question. The installer now picks an attention method
+  these cards can run.
+- **GTX 10-series GPUs run Horus on the CPU.** The model server cannot run on
+  them, so the installer now chooses a CPU profile and says why, instead of a
+  GPU profile that cannot work.
+- **The Knowledge Store page lists your documents again**, and its delete
+  button works. Before, the list stayed empty after an upload.
 
 ## What's new in 0.1.2
 
@@ -27,7 +40,7 @@ Everything else is in `CHANGELOG.md`.
 |---|---|
 | **Docker Desktop** | installed **and running** |
 | **Python 3.11+** | only used to run the installer |
-| **NVIDIA GPU** | strongly recommended — see Known limitations |
+| **NVIDIA GPU** | strongly recommended: an RTX 20-series card or newer — see Known limitations |
 | **Memory without a GPU** | at least 13.5 GiB for Docker (15.0 GiB for the larger CPU profile). On Windows Docker gets only half of the RAM unless you raise it, so in practice that takes a 24 GB machine. Planning figures, kept until the run on the 16 GB reference machine (a first run on a development laptop gives 10.5 GiB for the larger CPU profile, see ADR-006): the installer checks them first and stops before any download when the machine is too small |
 | **Free disk** | 150 GB while installing (125 GB with an NVIDIA GPU), settling to 130 GB / 110 GB; about 23 GiB for mock AI |
 | **Time** | 1.5 to 2 hours for the first real-AI install; about 10 minutes for mock AI |
