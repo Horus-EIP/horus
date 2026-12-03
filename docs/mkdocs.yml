@@ -68,6 +68,11 @@ nav:
       - Licence Issuer Operations: eip/licensing-issuer-operations.md
       - Performance (Point D): eip/performance.md
       - Regression Log: eip/regressions.md
+      - Static Analysis (Baseline): eip/static-analysis-baseline.md
+      - Static Analysis (Final): eip/static-analysis-final.md
+      - Failure Cases: eip/failure-cases.md
+      - Resilience Scenarios: eip/resilience.md
+      - Measuring the Opening: eip/opening-metrics.md
       - Tech Watch (Point 1): eip/tech-watch.md
       - Tech Watch — Integrated GPUs and NPUs: tech-watch/IGPU_NPU_RESEARCH.md
       - Community Contributions (Point 1): eip/community-contributions.md
