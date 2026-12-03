@@ -26,6 +26,23 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ## Unreleased
 
+### Added
+
+- [+] Automated security and quality checks in CI (`2ea144de`):
+  - Gitleaks (`gitleaks.yml`) for secret scanning on pull requests and a weekly history scan. The history scan reports 110 historical findings still to triage; no baseline is set.
+  - Trivy (`trivy.yml`, and a scan in `images.yml`) for vulnerabilities and misconfigurations. Findings are reported without blocking.
+  - Semgrep (`p/security-audit`) SAST job in `ci.yml`, with text, JSON and SARIF reports.
+  - SonarQube Community Build, self-hosted: stack in `src/infra/docker-compose.sonar.yml`, a CI job limited to pushes on `main` (needs the `SONAR_HOST_URL` variable and the `SONAR_TOKEN` secret), and `scripts/ci/run-sonar-local.sh` for local runs.
+  - Dependabot (`.github/dependabot.yml`): weekly updates for GitHub Actions, Python, npm, Cargo and Docker.
+  - Web client coverage exported as LCOV (`test:coverage`).
+  - Documentation in `docs/ci-and-branches.md`, including why CodeQL is not used on a private repository.
+
+### Changed
+
+- [~] Web client formatted with Prettier (127 files). `format` and `format:check` scripts added, and the check runs in CI.
+- [~] CI structure tests (`tests/ci`) cover the new workflows. Sonar is the only job allowed to use secrets, and only on `main`.
+- [~] The Sonar PostgreSQL image is pinned to `16.12`, with entries in `scripts/licences/components.yaml` and `THIRD_PARTY_NOTICES`.
+
 ### Fixed
 
 - [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
