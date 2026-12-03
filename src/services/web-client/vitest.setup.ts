@@ -1,8 +1,8 @@
-import '@testing-library/jest-dom';
-import { vi } from 'vitest';
+import "@testing-library/jest-dom";
+import { vi } from "vitest";
 
 const lsStore: Record<string, string> = {};
-Object.defineProperty(globalThis, 'localStorage', {
+Object.defineProperty(globalThis, "localStorage", {
   value: {
     getItem: (k: string) => (k in lsStore ? lsStore[k] : null),
     setItem: (k: string, v: string) => {

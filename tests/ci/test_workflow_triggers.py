@@ -11,7 +11,8 @@ except ImportError:
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOWS = REPO / ".github" / "workflows"
-PULL_REQUEST_WORKFLOWS = ("ci.yml", "eval-testset.yml")
+PULL_REQUEST_WORKFLOWS = ("ci.yml", "eval-testset.yml", "gitleaks.yml", "trivy.yml")
+CONCURRENT_PULL_REQUEST_WORKFLOWS = ("ci.yml", "eval-testset.yml")
 BRANCHES = ["main", "master"]
 GROUP = (
     "${{ github.workflow }}-${{ github.event_name == 'pull_request' && "
@@ -84,14 +85,14 @@ class Triggers(unittest.TestCase):
 @needs_yaml
 class Concurrency(unittest.TestCase):
     def test_a_new_commit_cancels_only_the_older_run_of_the_same_pull_request(self):
-        for name in PULL_REQUEST_WORKFLOWS:
+        for name in CONCURRENT_PULL_REQUEST_WORKFLOWS:
             with self.subTest(name):
                 self.assertEqual(
                     load(name)["concurrency"], {"group": GROUP, "cancel-in-progress": CANCEL}
                 )
 
     def test_two_commits_to_one_pull_request_share_a_group_and_cancel(self):
-        for name in PULL_REQUEST_WORKFLOWS:
+        for name in CONCURRENT_PULL_REQUEST_WORKFLOWS:
             workflow = load(name)
             group, cancel = (
                 workflow["concurrency"]["group"],
@@ -108,7 +109,7 @@ class Concurrency(unittest.TestCase):
                 )
 
     def test_pushes_and_manual_runs_never_share_a_group_or_cancel(self):
-        for name in PULL_REQUEST_WORKFLOWS:
+        for name in CONCURRENT_PULL_REQUEST_WORKFLOWS:
             workflow = load(name)
             group, cancel = (
                 workflow["concurrency"]["group"],
@@ -136,7 +137,12 @@ class ForkPullRequests(unittest.TestCase):
             with self.subTest(name):
                 self.assertIn("pull_request", triggers(workflow))
                 self.assertEqual(workflow["permissions"], {"contents": "read"})
-                self.assertIsNone(SECRETS.search((WORKFLOWS / name).read_text(encoding="utf-8")))
+                for job_name, job in workflow["jobs"].items():
+                    with self.subTest(f"{name} {job_name}"):
+                        if SECRETS.search(yaml.safe_dump(job)):
+                            self.assertEqual(job_name, "sonar")
+                            self.assertIn("github.event_name == 'push'", job["if"])
+                            self.assertIn("github.ref == 'refs/heads/main'", job["if"])
                 for job_name, job in workflow["jobs"].items():
                     with self.subTest(f"{name} {job_name}"):
                         self.assertNotIn("permissions", job)

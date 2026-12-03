@@ -1,6 +1,12 @@
 import React from "react";
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { AuthProvider, useAuth } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -53,7 +59,7 @@ const renderProtectedPageWithNavbar = () =>
           <p>Logged-in dashboard</p>
         </ProtectedRoute>
       </AuthProvider>
-    </MantineProvider>
+    </MantineProvider>,
   );
 
 const showPage = (persisted: boolean) =>
@@ -64,7 +70,9 @@ const showPage = (persisted: boolean) =>
 const logOutFromNavbar = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Logout" }));
   await waitFor(() =>
-    expect(screen.getByTestId("auth-status")).toHaveTextContent("unauthenticated")
+    expect(screen.getByTestId("auth-status")).toHaveTextContent(
+      "unauthenticated",
+    ),
   );
 };
 
@@ -82,7 +90,7 @@ beforeEach(() => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
-    }))
+    })),
   );
   vi.mocked(authApi.logout).mockResolvedValue(undefined);
   vi.mocked(userApi.getCurrentUser).mockResolvedValue(signedInUser);
@@ -107,7 +115,9 @@ describe("regression F7 navbar logout", () => {
     await logOutFromNavbar();
 
     expect(authApi.logout).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(routerReplace).toHaveBeenCalledWith("/auth/login"));
+    await waitFor(() =>
+      expect(routerReplace).toHaveBeenCalledWith("/auth/login"),
+    );
     expect(routerPush).not.toHaveBeenCalled();
     expect(screen.queryByText("Logged-in dashboard")).not.toBeInTheDocument();
   });
@@ -118,7 +128,9 @@ describe("regression F7 navbar logout", () => {
 
     await logOutFromNavbar();
 
-    await waitFor(() => expect(locationReplace).toHaveBeenCalledWith("/auth/login"));
+    await waitFor(() =>
+      expect(locationReplace).toHaveBeenCalledWith("/auth/login"),
+    );
     expect(window.location.href).not.toBe("/auth/login");
   });
 });
@@ -138,7 +150,9 @@ describe("regression F7 back-forward cache restore", () => {
     await showPage(true);
 
     await waitFor(() =>
-      expect(screen.getByTestId("auth-status")).toHaveTextContent("unauthenticated")
+      expect(screen.getByTestId("auth-status")).toHaveTextContent(
+        "unauthenticated",
+      ),
     );
     expect(userApi.getCurrentUser).toHaveBeenCalledTimes(2);
     expect(locationReplace).toHaveBeenCalledWith("/auth/login");
@@ -166,7 +180,9 @@ describe("regression F7 back-forward cache restore", () => {
 
     expect(await screen.findByText("Logged-in dashboard")).toBeInTheDocument();
     expect(userApi.getCurrentUser).toHaveBeenCalledTimes(2);
-    expect(screen.getByTestId("auth-status")).toHaveTextContent(/^authenticated$/);
+    expect(screen.getByTestId("auth-status")).toHaveTextContent(
+      /^authenticated$/,
+    );
     expect(locationReplace).not.toHaveBeenCalled();
   });
 

@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useForm } from '@tanstack/react-form';
-import { motion, AnimatePresence } from 'framer-motion';
-import { IconAlertCircle, IconLock, IconUser } from '@tabler/icons-react';
-import { AuthLayout } from '@/components/auth/auth-layout';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { PasswordStrength } from '@/components/auth/password-strength';
-import { registerField } from '@/lib/auth/schemas';
-import { useAuth } from '@/components/auth/auth-provider';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { useNotification } from '@/contexts/notification-context';
+import { useState } from "react";
+import { useForm } from "@tanstack/react-form";
+import { motion, AnimatePresence } from "framer-motion";
+import { IconAlertCircle, IconLock, IconUser } from "@tabler/icons-react";
+import { AuthLayout } from "@/components/auth/auth-layout";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { PasswordStrength } from "@/components/auth/password-strength";
+import { registerField } from "@/lib/auth/schemas";
+import { useAuth } from "@/components/auth/auth-provider";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useNotification } from "@/contexts/notification-context";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -23,9 +23,9 @@ export default function RegisterPage() {
 
   const form = useForm({
     defaultValues: {
-      username: '',
-      password: '',
-      confirmPassword: '',
+      username: "",
+      password: "",
+      confirmPassword: "",
     },
     onSubmit: async ({ value }) => {
       setIsSubmitting(true);
@@ -33,11 +33,11 @@ export default function RegisterPage() {
 
       try {
         const result = await register(value.username, value.password);
-  
+
         if (result.ok) {
-          router.push('/dashboard');
+          router.push("/dashboard");
         } else {
-          const message = result.error || 'Registration failed';
+          const message = result.error || "Registration failed";
           setAuthError(message);
           setIsSubmitting(false);
         }
@@ -52,10 +52,7 @@ export default function RegisterPage() {
   });
 
   return (
-    <AuthLayout
-      title="Welcome"
-      subtitle="Create your account"
-    >
+    <AuthLayout title="Welcome" subtitle="Create your account">
       <AnimatePresence mode="wait">
         {authError && (
           <motion.div
@@ -74,8 +71,13 @@ export default function RegisterPage() {
             role="alert"
           >
             <div className="flex items-start gap-3">
-              <IconAlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" stroke={1.25} />
-              <p className="text-sm text-red-800 dark:text-red-200">{authError}</p>
+              <IconAlertCircle
+                className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5"
+                stroke={1.25}
+              />
+              <p className="text-sm text-red-800 dark:text-red-200">
+                {authError}
+              </p>
             </div>
           </motion.div>
         )}
@@ -141,9 +143,9 @@ export default function RegisterPage() {
         <form.Field
           name="confirmPassword"
           validators={{
-            onChangeListenTo: ['password'],
+            onChangeListenTo: ["password"],
             onChange: ({ value, fieldApi }) => {
-              const password = fieldApi.form.getFieldValue('password');
+              const password = fieldApi.form.getFieldValue("password");
               if (value !== password) {
                 return "Passwords don't match";
               }
@@ -181,16 +183,13 @@ export default function RegisterPage() {
       {/* TODO: Implement oauth later, not priority */}
 
       <p className="text-center text-sm text-slate-600 dark:text-slate-400">
-        Already have an account?{' '}
-        <Link
-          href="/auth/login"
-        >
-          <span
-            className="text-white hover:text-white dark:text-white-400 dark:hover:text-white-300 font-medium transition-colors hover:underline">
+        Already have an account?{" "}
+        <Link href="/auth/login">
+          <span className="text-white hover:text-white dark:text-white-400 dark:hover:text-white-300 font-medium transition-colors hover:underline">
             Sign in
           </span>
         </Link>
       </p>
     </AuthLayout>
   );
-};
+}

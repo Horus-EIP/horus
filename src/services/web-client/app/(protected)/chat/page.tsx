@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, {
   useState,
@@ -8,29 +8,29 @@ import React, {
   useCallback,
   Suspense,
   useMemo,
-} from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { IconRobot, IconSend, IconPlayerStopFilled } from '@tabler/icons-react';
-import { Modal, Button, Group, Text, Textarea, TextInput } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
-import { config } from '@/utils/config';
+} from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { IconRobot, IconSend, IconPlayerStopFilled } from "@tabler/icons-react";
+import { Modal, Button, Group, Text, Textarea, TextInput } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { config } from "@/utils/config";
 import {
   chatApi,
   type Conversation,
   type TaskDetails,
   type TaskSummary,
-} from '@/lib/chat/api';
+} from "@/lib/chat/api";
 import {
   appendStreamChunk,
   dropStreamPreview,
   type StreamPreviews,
-} from '@/lib/chat/stream-preview';
+} from "@/lib/chat/stream-preview";
 import {
   appendAgentAnswer,
   finishedTaskAnswer,
   isFinishedTask,
   type AgentAnswer,
-} from '@/lib/chat/agent-answer';
+} from "@/lib/chat/agent-answer";
 import {
   RETRYING_STATUS,
   TaskEventLog,
@@ -40,39 +40,39 @@ import {
   taskProgressLabel,
   type TaskFrame,
   type TaskProgress,
-} from '@/lib/chat/task-events';
-import { agentApi, type Agent } from '@/lib/agents/api';
-import { ErrorBoundary } from '@/components/error-boundary';
-import { useNotification } from '@/contexts/notification-context';
-import { useWebSocket } from '@/hooks/use-web-socket';
-import { useTaskResync, type TaskResync } from '@/hooks/use-task-resync';
-import { MessageList, type Message } from '@/components/message-list';
-import type { TaskStepEvent } from '@/lib/types';
-import { ConversationSidebar } from '@/components/chat/conversation-sidebar';
-import { WorkingAgentsBar } from '@/components/chat/working-agents-bar';
-import { useAuth } from '@/components/auth/auth-provider';
+} from "@/lib/chat/task-events";
+import { agentApi, type Agent } from "@/lib/agents/api";
+import { ErrorBoundary } from "@/components/error-boundary";
+import { useNotification } from "@/contexts/notification-context";
+import { useWebSocket } from "@/hooks/use-web-socket";
+import { useTaskResync, type TaskResync } from "@/hooks/use-task-resync";
+import { MessageList, type Message } from "@/components/message-list";
+import type { TaskStepEvent } from "@/lib/types";
+import { ConversationSidebar } from "@/components/chat/conversation-sidebar";
+import { WorkingAgentsBar } from "@/components/chat/working-agents-bar";
+import { useAuth } from "@/components/auth/auth-provider";
 import {
   FileAttachments,
   type FileAttachmentsValue,
-} from '@/components/tasks/file-attachments';
+} from "@/components/tasks/file-attachments";
 
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_ROWS = 6;
 
 const getAuthToken = (): string | null => {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem('auth_token');
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("auth_token");
 };
 
 function ChatPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const conversationFromUrl = searchParams.get('conversation');
+  const conversationFromUrl = searchParams.get("conversation");
 
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState<string>('');
+  const [input, setInput] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [conversationId, setConversationId] = useState<string>('');
+  const [conversationId, setConversationId] = useState<string>("");
   const [attachments, setAttachments] = useState<FileAttachmentsValue>({
     attached: [],
     inline: [],
@@ -87,28 +87,34 @@ function ChatPageContent() {
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [conversationsLoading, setConversationsLoading] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [opened, { open, close }] = useDisclosure(false);
-  const [deletingConversation, setDeletingConversation] = useState<Conversation | null>(null);
+  const [deletingConversation, setDeletingConversation] =
+    useState<Conversation | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const [
     newChatModalOpened,
     { open: openNewChatModal, close: closeNewChatModal },
   ] = useDisclosure(false);
-  const [newConversationName, setNewConversationName] = useState('');
+  const [newConversationName, setNewConversationName] = useState("");
 
   const [agentsById, setAgentsById] = useState<Map<string, Agent>>(new Map());
   const [workingTaskId, setWorkingTaskId] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState<boolean>(false);
-  const [workingTaskDetail, setWorkingTaskDetail] = useState<TaskDetails | null>(null);
+  const [workingTaskDetail, setWorkingTaskDetail] =
+    useState<TaskDetails | null>(null);
   // Streamed "thought process" steps, keyed by task_id. Populated by the
   // task_step WS frames the agent worker emits as it runs.
-  const [stepsByTaskId, setStepsByTaskId] = useState<Record<string, TaskStepEvent[]>>({});
+  const [stepsByTaskId, setStepsByTaskId] = useState<
+    Record<string, TaskStepEvent[]>
+  >({});
   // Live answer text accumulated from reasoning.delta frames (Phase 1 token
   // streaming), keyed by the (root) task_id. Rendered as a "typing" preview in
   // the thinking slot until the authoritative task_complete answer commits.
-  const [streamingByTaskId, setStreamingByTaskId] = useState<StreamPreviews>({});
+  const [streamingByTaskId, setStreamingByTaskId] = useState<StreamPreviews>(
+    {},
+  );
   const [taskProgress, setTaskProgress] = useState<TaskProgress | null>(null);
   const eventLogRef = useRef(new TaskEventLog());
   const conversationIdRef = useRef(conversationId);
@@ -117,7 +123,11 @@ function ChatPageContent() {
   workingTaskIdRef.current = workingTaskId;
 
   const { user } = useAuth();
-  const { error: notifyError, success: notifySuccess, info: notifyInfo } = useNotification();
+  const {
+    error: notifyError,
+    success: notifySuccess,
+    info: notifyInfo,
+  } = useNotification();
   const notifyErrorRef = useRef(notifyError);
   notifyErrorRef.current = notifyError;
 
@@ -138,10 +148,10 @@ function ChatPageContent() {
       if (result.ok && result.data) {
         setConversations(result.data);
       } else {
-        notifyErrorRef.current(result.error || 'Failed to load conversations');
+        notifyErrorRef.current(result.error || "Failed to load conversations");
       }
     } catch {
-      notifyErrorRef.current('Failed to load conversations');
+      notifyErrorRef.current("Failed to load conversations");
     } finally {
       setConversationsLoading(false);
     }
@@ -177,18 +187,18 @@ function ChatPageContent() {
       }
 
       if (!result.ok || !result.data) {
-        notifyError('Could not fetch conversation history.');
+        notifyError("Could not fetch conversation history.");
         return;
       }
 
       const { items = [], nextCursor } = result.data;
 
       const historyMessages: Message[] = (items || []).map((msg, idx) => ({
-        id: `${Date.now()}-${idx}-${cursor || 'initial'}`,
+        id: `${Date.now()}-${idx}-${cursor || "initial"}`,
         text: msg.message,
-        sender: msg.role === 'user' ? 'user' : 'agent',
+        sender: msg.role === "user" ? "user" : "agent",
         timestamp: msg.timestamp ? new Date(msg.timestamp) : new Date(),
-        status: 'sent',
+        status: "sent",
         // Carry attribution from persisted rows so reload restores Manager
         // violet bubbles + per-specialist chips. User-role messages have
         // no attribution and these come through as undefined cleanly.
@@ -209,17 +219,20 @@ function ChatPageContent() {
       setHistoryCursor(nextCursor ?? null);
       setHasMoreHistory(!!nextCursor);
     },
-    [conversationId, notifyError]
+    [conversationId, notifyError],
   );
 
-  const commitAgentAnswer = useCallback((answer: AgentAnswer, endsTurn: boolean) => {
-    setMessages((prev) => appendAgentAnswer(prev, answer));
-    if (endsTurn) {
-      setIsLoading(false);
-      setStreamingByTaskId({});
-      setTaskProgress(null);
-    }
-  }, []);
+  const commitAgentAnswer = useCallback(
+    (answer: AgentAnswer, endsTurn: boolean) => {
+      setMessages((prev) => appendAgentAnswer(prev, answer));
+      if (endsTurn) {
+        setIsLoading(false);
+        setStreamingByTaskId({});
+        setTaskProgress(null);
+      }
+    },
+    [],
+  );
 
   const handleTaskFrame = useCallback(
     (frame: TaskFrame) => {
@@ -230,27 +243,34 @@ function ChatPageContent() {
             [step.taskId]: [...(prev[step.taskId] ?? []), step],
           })),
         onStreamChunk: (taskId, subtaskId, chunk, index) =>
-          setStreamingByTaskId((prev) => appendStreamChunk(prev, taskId, subtaskId, chunk, index)),
+          setStreamingByTaskId((prev) =>
+            appendStreamChunk(prev, taskId, subtaskId, chunk, index),
+          ),
         onAnswer: commitAgentAnswer,
         onProgress: (progress) => {
           setTaskProgress((prev) => mergeTaskProgress(prev, progress));
           if (progress.status === RETRYING_STATUS) {
-            setStreamingByTaskId((prev) => dropStreamPreview(prev, progress.taskId));
+            setStreamingByTaskId((prev) =>
+              dropStreamPreview(prev, progress.taskId),
+            );
           }
         },
       });
     },
-    [commitAgentAnswer]
+    [commitAgentAnswer],
   );
 
   const replayTaskEvents = useCallback(
     async (taskId: string) => {
       const replayingFor = conversationIdRef.current;
-      const frames = await fetchMissedTaskFrames(taskId, eventLogRef.current.since(taskId));
+      const frames = await fetchMissedTaskFrames(
+        taskId,
+        eventLogRef.current.since(taskId),
+      );
       if (conversationIdRef.current !== replayingFor) return;
       frames.forEach(handleTaskFrame);
     },
-    [handleTaskFrame]
+    [handleTaskFrame],
   );
 
   const adoptRunningTask = useCallback((running: TaskSummary) => {
@@ -263,7 +283,7 @@ function ChatPageContent() {
       // Walk from the end to find the latest user message without an
       // attached taskId — that's the demand that kicked off this chain.
       for (let i = prev.length - 1; i >= 0; i--) {
-        if (prev[i].sender === 'user' && !prev[i].taskId) {
+        if (prev[i].sender === "user" && !prev[i].taskId) {
           const updated = [...prev];
           updated[i] = { ...updated[i], taskId: running.id };
           return updated;
@@ -285,7 +305,7 @@ function ChatPageContent() {
             agentName: agentsById.get(answer.agentId)?.name,
             timestamp: new Date(),
           },
-          true
+          true,
         );
         return;
       }
@@ -294,7 +314,14 @@ function ChatPageContent() {
         void replayTaskEvents(runningTasks[0].id);
       }
     },
-    [adoptRunningTask, agentsById, commitAgentAnswer, handleTaskFrame, replayTaskEvents, workingTaskId]
+    [
+      adoptRunningTask,
+      agentsById,
+      commitAgentAnswer,
+      handleTaskFrame,
+      replayTaskEvents,
+      workingTaskId,
+    ],
   );
 
   const resyncTasks = useTaskResync({
@@ -308,7 +335,7 @@ function ChatPageContent() {
     ({ reconnect }: { reconnect: boolean }) => {
       if (reconnect || workingTaskIdRef.current) void resyncTasks();
     },
-    [resyncTasks]
+    [resyncTasks],
   );
 
   const wsUrl =
@@ -328,22 +355,22 @@ function ChatPageContent() {
   });
 
   const progressText = taskProgressLabel(
-    taskProgress && taskProgress.taskId === workingTaskId ? taskProgress : null
+    taskProgress && taskProgress.taskId === workingTaskId ? taskProgress : null,
   );
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
   useEffect(() => {
-    const existing = conversationFromUrl?.trim() ?? '';
+    const existing = conversationFromUrl?.trim() ?? "";
     if (existing && /^\d+$/.test(existing)) {
       setConversationId(existing);
       setHistoryLoading(true);
       return;
     }
 
-    setConversationId('');
+    setConversationId("");
     setMessages([]);
     setHistoryLoading(false);
     setHistoryCursor(null);
@@ -406,12 +433,15 @@ function ChatPageContent() {
         setWorkingTaskDetail(null);
         setStreamingByTaskId({});
         setTaskProgress(null);
-        notifyInfo('This task is no longer available.');
+        notifyInfo("This task is no longer available.");
         return;
       }
       if (!r.ok || !r.data) return;
       setWorkingTaskDetail(r.data);
-      if (isFinishedTask(r.data) && String(r.data.conversation_id) === conversationIdRef.current) {
+      if (
+        isFinishedTask(r.data) &&
+        String(r.data.conversation_id) === conversationIdRef.current
+      ) {
         void resyncTasks();
       }
     };
@@ -434,18 +464,18 @@ function ChatPageContent() {
     };
 
     handleScroll();
-    el.addEventListener('scroll', handleScroll);
-    return () => el.removeEventListener('scroll', handleScroll);
+    el.addEventListener("scroll", handleScroll);
+    return () => el.removeEventListener("scroll", handleScroll);
   }, [messages.length]);
 
   const canDelete = useCallback(
     (conversation: Conversation) => {
       if (!user) return false;
       if (conversation.owner_username === user.username) return true;
-      if (user.role === 'admin' || user.role === 'manager') return true;
+      if (user.role === "admin" || user.role === "manager") return true;
       return false;
     },
-    [user]
+    [user],
   );
 
   const handleDeleteClick = (c: Conversation) => {
@@ -465,17 +495,19 @@ function ChatPageContent() {
       const result = await chatApi.deleteConversation(deletingConversation.id);
 
       if (result.ok) {
-        setConversations((prev) => prev.filter((c) => c.id !== deletingConversation.id));
-        notifySuccess('Conversation deleted successfully');
+        setConversations((prev) =>
+          prev.filter((c) => c.id !== deletingConversation.id),
+        );
+        notifySuccess("Conversation deleted successfully");
         if (String(deletingConversation.id) === conversationId) {
-          router.replace('/chat');
+          router.replace("/chat");
         }
         close();
       } else {
-        notifyError(result.error || 'Failed to delete conversation');
+        notifyError(result.error || "Failed to delete conversation");
       }
     } catch {
-      notifyError('Failed to delete conversation');
+      notifyError("Failed to delete conversation");
     } finally {
       setIsDeleting(false);
       setDeletingConversation(null);
@@ -495,7 +527,7 @@ function ChatPageContent() {
   const confirmNewConversation = useCallback(async () => {
     const name = newConversationName.trim();
     if (!name) {
-      notifyError('Please give the conversation a name.');
+      notifyError("Please give the conversation a name.");
       return;
     }
 
@@ -504,9 +536,9 @@ function ChatPageContent() {
       const result = await chatApi.createConversation(name);
       if (!result.ok || !result.data) {
         const detail =
-          typeof result.error === 'string' && result.error.trim()
+          typeof result.error === "string" && result.error.trim()
             ? result.error
-            : 'Could not create a conversation. Please try again.';
+            : "Could not create a conversation. Please try again.";
         notifyError(detail);
         return;
       }
@@ -527,18 +559,22 @@ function ChatPageContent() {
   const mobileOptions = useMemo(() => {
     const q = searchTerm.toLowerCase();
     return conversations.filter((c) => {
-      const text = `${c.name ?? ''} ${c.id}`.toLowerCase();
+      const text = `${c.name ?? ""} ${c.id}`.toLowerCase();
       return text.includes(q);
     });
   }, [conversations, searchTerm]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>,
+  ): void => {
     const value = e.target.value;
 
     if (value.length > MAX_MESSAGE_LENGTH) return;
 
     if (value.length === MAX_MESSAGE_LENGTH && !hasShownLimitToast) {
-      notifyError(`Maximum message length of ${MAX_MESSAGE_LENGTH} characters reached.`);
+      notifyError(
+        `Maximum message length of ${MAX_MESSAGE_LENGTH} characters reached.`,
+      );
       setHasShownLimitToast(true);
     }
 
@@ -558,14 +594,14 @@ function ChatPageContent() {
     const userMessage: Message = {
       id: userMessageId,
       text: input,
-      sender: 'user',
+      sender: "user",
       timestamp: new Date(),
-      status: 'sending',
+      status: "sending",
     };
 
     const demand = input;
     setMessages((prev) => [...prev, userMessage]);
-    setInput('');
+    setInput("");
     setIsLoading(true);
     setWorkingTaskId(null);
     setWorkingTaskDetail(null);
@@ -591,12 +627,16 @@ function ChatPageContent() {
 
     const newTaskId = result.ok ? result.data?.task_id : undefined;
     if (!newTaskId) {
-      notifyError('Your message could not be sent. Please try again.');
+      notifyError("Your message could not be sent. Please try again.");
       setMessages((prev) =>
-        prev.map((msg) => (msg.id === userMessageId ? { ...msg, status: 'error' } : msg))
+        prev.map((msg) =>
+          msg.id === userMessageId ? { ...msg, status: "error" } : msg,
+        ),
       );
       setAttachments((current) =>
-        current.attached.length || current.inline.length ? current : sentAttachments
+        current.attached.length || current.inline.length
+          ? current
+          : sentAttachments,
       );
       setIsLoading(false);
       return;
@@ -608,8 +648,10 @@ function ChatPageContent() {
 
     setMessages((prev) =>
       prev.map((msg) =>
-        msg.id === userMessageId ? { ...msg, status: 'sent', taskId: newTaskId } : msg
-      )
+        msg.id === userMessageId
+          ? { ...msg, status: "sent", taskId: newTaskId }
+          : msg,
+      ),
     );
   };
 
@@ -623,11 +665,11 @@ function ChatPageContent() {
     setIsCancelling(true);
     try {
       if (taskId) {
-        const res = await chatApi.cancelTask(taskId, 'Stopped by user');
+        const res = await chatApi.cancelTask(taskId, "Stopped by user");
         if (!res.ok) {
-          notifyError(res.error || 'Could not stop the task.');
+          notifyError(res.error || "Could not stop the task.");
         } else {
-          notifySuccess('Generation stopped.');
+          notifySuccess("Generation stopped.");
         }
       }
     } finally {
@@ -646,16 +688,18 @@ function ChatPageContent() {
         opened={newChatModalOpened}
         onClose={closeNewChatModal}
         title={
-          <span className="text-lg font-semibold text-[var(--text)]">New Conversation</span>
+          <span className="text-lg font-semibold text-[var(--text)]">
+            New Conversation
+          </span>
         }
         centered
         styles={{
           content: {
-            backgroundColor: 'var(--bgSoft)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            backgroundColor: "var(--bgSoft)",
+            border: "1px solid rgba(255,255,255,0.1)",
           },
-          header: { backgroundColor: 'var(--bgSoft)' },
-          body: { backgroundColor: 'var(--bgSoft)' },
+          header: { backgroundColor: "var(--bgSoft)" },
+          body: { backgroundColor: "var(--bgSoft)" },
         }}
         overlayProps={{ backgroundOpacity: 0.55, blur: 3 }}
       >
@@ -670,14 +714,18 @@ function ChatPageContent() {
             data-autofocus
             maxLength={120}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && newConversationName.trim() && !isCreatingChat) {
+              if (
+                e.key === "Enter" &&
+                newConversationName.trim() &&
+                !isCreatingChat
+              ) {
                 e.preventDefault();
                 void confirmNewConversation();
               }
             }}
             classNames={{
               input:
-                'bg-[var(--bg)] border-white/10 text-[var(--text)] placeholder:text-[var(--textSoft)]',
+                "bg-[var(--bg)] border-white/10 text-[var(--text)] placeholder:text-[var(--textSoft)]",
             }}
           />
           <Group justify="flex-end" mt="sm">
@@ -705,28 +753,34 @@ function ChatPageContent() {
         opened={opened}
         onClose={close}
         title={
-          <span className="text-lg font-semibold text-[var(--text)]">Delete Conversation</span>
+          <span className="text-lg font-semibold text-[var(--text)]">
+            Delete Conversation
+          </span>
         }
         centered
         styles={{
           content: {
-            backgroundColor: 'var(--bgSoft)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            backgroundColor: "var(--bgSoft)",
+            border: "1px solid rgba(255,255,255,0.1)",
           },
-          header: { backgroundColor: 'var(--bgSoft)' },
-          body: { backgroundColor: 'var(--bgSoft)' },
+          header: { backgroundColor: "var(--bgSoft)" },
+          body: { backgroundColor: "var(--bgSoft)" },
         }}
         overlayProps={{ backgroundOpacity: 0.55, blur: 3 }}
       >
         <div className="flex flex-col gap-4">
           <Text size="md" className="text-[var(--textSoft)]">
-            Are you sure you want to{' '}
-            <span className="text-red-500 underline">permanently</span> delete the conversation{' '}
-            <span className="font-bold text-[var(--text)]">&quot;{deletingConversation?.name}&quot;</span>?
+            Are you sure you want to{" "}
+            <span className="text-red-500 underline">permanently</span> delete
+            the conversation{" "}
+            <span className="font-bold text-[var(--text)]">
+              &quot;{deletingConversation?.name}&quot;
+            </span>
+            ?
           </Text>
           <Text size="sm" className="text-[var(--textSoft)]">
-            This action <span className="text-red-500 underline">cannot</span> be undone. All messages in
-            this conversation will be lost.
+            This action <span className="text-red-500 underline">cannot</span>{" "}
+            be undone. All messages in this conversation will be lost.
           </Text>
 
           <Group justify="flex-end" mt="md">
@@ -775,11 +829,15 @@ function ChatPageContent() {
               disabled={isCreatingChat}
               className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
             >
-              {isCreatingChat ? '…' : 'New'}
+              {isCreatingChat ? "…" : "New"}
             </button>
             <select
               className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-[var(--bgSoft)] px-3 py-2 text-sm text-[var(--text)] dark:border-gray-700"
-              value={conversationFromUrl && /^\d+$/.test(conversationFromUrl) ? conversationFromUrl : ''}
+              value={
+                conversationFromUrl && /^\d+$/.test(conversationFromUrl)
+                  ? conversationFromUrl
+                  : ""
+              }
               onChange={(e) => {
                 const v = e.target.value;
                 if (v) handleSelectConversation(Number(v));
@@ -821,50 +879,55 @@ function ChatPageContent() {
                 <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-gray-200 bg-[var(--bg)] px-2 py-0.5 text-xs text-[var(--textSoft)] dark:border-gray-700">
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      wsStatus === 'connected'
-                        ? 'bg-green-500'
-                        : wsStatus === 'connecting' || wsStatus === 'reconnecting'
-                          ? 'bg-yellow-400'
-                          : wsStatus === 'error'
-                            ? 'bg-red-500'
-                            : 'bg-gray-400'
+                      wsStatus === "connected"
+                        ? "bg-green-500"
+                        : wsStatus === "connecting" ||
+                            wsStatus === "reconnecting"
+                          ? "bg-yellow-400"
+                          : wsStatus === "error"
+                            ? "bg-red-500"
+                            : "bg-gray-400"
                     }`}
                   />
                   <span className="hidden sm:inline">
-                    {wsStatus === 'connected' && 'Connected'}
-                    {wsStatus === 'connecting' && 'Connecting...'}
-                    {wsStatus === 'reconnecting' && 'Reconnecting...'}
-                    {wsStatus === 'disconnected' && 'Disconnected'}
-                    {wsStatus === 'error' && 'Error'}
-                    {wsStatus === 'idle' && 'Idle'}
+                    {wsStatus === "connected" && "Connected"}
+                    {wsStatus === "connecting" && "Connecting..."}
+                    {wsStatus === "reconnecting" && "Reconnecting..."}
+                    {wsStatus === "disconnected" && "Disconnected"}
+                    {wsStatus === "error" && "Error"}
+                    {wsStatus === "idle" && "Idle"}
                   </span>
                 </span>
               </h1>
             </div>
           </div>
 
-          {isLoading && wsStatus === 'reconnecting' && (
+          {isLoading && wsStatus === "reconnecting" && (
             <div
               role="status"
               className="border-b border-sky-500/20 bg-sky-500/5 px-3 py-2 text-center text-xs text-[var(--textSoft)]"
             >
-              Connection lost. Reconnecting… your request keeps running on the server.
+              Connection lost. Reconnecting… your request keeps running on the
+              server.
             </div>
           )}
 
           {isLoading &&
-            wsStatus !== 'reconnecting' &&
+            wsStatus !== "reconnecting" &&
             workingTaskId &&
             (progressText || !workingTaskDetail) && (
               <div
                 role="status"
                 className="border-b border-amber-500/20 bg-amber-500/5 px-3 py-2 text-center text-xs text-[var(--textSoft)]"
               >
-                {progressText ?? 'Dispatching task to agents…'}
+                {progressText ?? "Dispatching task to agents…"}
               </div>
             )}
 
-          <WorkingAgentsBar taskDetail={workingTaskDetail} agentsById={agentsById} />
+          <WorkingAgentsBar
+            taskDetail={workingTaskDetail}
+            agentsById={agentsById}
+          />
 
           {hasMoreHistory && (
             <button
@@ -873,7 +936,7 @@ function ChatPageContent() {
               disabled={isLoadingMore}
               className="mx-auto mb-2 mt-1 cursor-pointer rounded-lg border border-gray-200 bg-[var(--bg)] p-1 text-xs text-[var(--textSoft)] dark:border-gray-700"
             >
-              {isLoadingMore ? 'Loading more...' : 'Load older messages'}
+              {isLoadingMore ? "Loading more..." : "Load older messages"}
             </button>
           )}
 
@@ -889,15 +952,17 @@ function ChatPageContent() {
               stepsByTaskId={stepsByTaskId}
               workingTaskId={workingTaskId}
               streamingText={
-                workingTaskId ? streamingByTaskId[workingTaskId]?.text ?? '' : ''
+                workingTaskId
+                  ? (streamingByTaskId[workingTaskId]?.text ?? "")
+                  : ""
               }
               emptyStateTitle={
-                conversationId ? undefined : 'No conversation selected'
+                conversationId ? undefined : "No conversation selected"
               }
               emptyStateSubtitle={
                 conversationId
                   ? undefined
-                  : 'Choose one from the list or click New chat to start.'
+                  : "Choose one from the list or click New chat to start."
               }
             />
           </div>
@@ -906,7 +971,7 @@ function ChatPageContent() {
             <button
               onClick={() =>
                 messagesEndRef.current?.scrollIntoView({
-                  behavior: 'smooth',
+                  behavior: "smooth",
                 })
               }
               className="fixed bottom-20 left-1/2 z-20 -translate-x-1/2 cursor-pointer rounded-full bg-[var(--bgInputArea)] p-2 text-white shadow-md hover:bg-[var(--bg)] focus:ring-1 focus:ring-[var(--textSoft)] focus:outline-none"
@@ -936,12 +1001,13 @@ function ChatPageContent() {
                 onChange={handleInputChange}
                 placeholder={
                   conversationId
-                    ? 'Type a message...'
-                    : 'Select or create a conversation to start messaging…'
+                    ? "Type a message..."
+                    : "Select or create a conversation to start messaging…"
                 }
                 className="input-scroll min-h-[44px] flex-1 placeholder:text-[var(--textSoft)]"
                 classNames={{
-                  input: 'bg-transparent border-0 focus:ring-0 resize-none overflow-y-auto',
+                  input:
+                    "bg-transparent border-0 focus:ring-0 resize-none overflow-y-auto",
                 }}
                 maxLength={MAX_MESSAGE_LENGTH}
                 autosize

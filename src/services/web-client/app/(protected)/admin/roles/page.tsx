@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Badge,
@@ -10,34 +10,66 @@ import {
   Stack,
   Text,
   Title,
-} from '@mantine/core';
+} from "@mantine/core";
 
 const roles = [
   {
     id: 1,
-    title: 'Admin',
-    description: 'Full system access',
-    perms: ['Export Data', 'System Config', 'Create Users', 'Read Users', 'Edit Users', 'Delete Users', 'Create Tasks', 'Read Tasks', 'Edit Tasks', 'Delete Tasks', 'Approve Tasks', 'Create Agents', 'Read Agents', 'Edit Agents', 'Delete Agents', 'Execute Agents', 'View Analytics']
+    title: "Admin",
+    description: "Full system access",
+    perms: [
+      "Export Data",
+      "System Config",
+      "Create Users",
+      "Read Users",
+      "Edit Users",
+      "Delete Users",
+      "Create Tasks",
+      "Read Tasks",
+      "Edit Tasks",
+      "Delete Tasks",
+      "Approve Tasks",
+      "Create Agents",
+      "Read Agents",
+      "Edit Agents",
+      "Delete Agents",
+      "Execute Agents",
+      "View Analytics",
+    ],
   },
   {
     id: 2,
-    title: 'Manager',
-    description: 'Can manage content and users',
-    perms: ['Export Data', 'System Config', 'Create Tasks', 'Read Tasks', 'Edit Tasks', 'Delete Tasks', 'Approve Tasks', 'Read Users', 'View Analytics', 'Read Agents', 'Execute Agents']
+    title: "Manager",
+    description: "Can manage content and users",
+    perms: [
+      "Export Data",
+      "System Config",
+      "Create Tasks",
+      "Read Tasks",
+      "Edit Tasks",
+      "Delete Tasks",
+      "Approve Tasks",
+      "Read Users",
+      "View Analytics",
+      "Read Agents",
+      "Execute Agents",
+    ],
   },
   {
     id: 3,
-    title: 'User',
-    description: 'Basic access to own data',
-    perms: ['Create Tasks', 'Read Tasks', 'Read Agents', 'Execute Agents']
-  }
+    title: "User",
+    description: "Basic access to own data",
+    perms: ["Create Tasks", "Read Tasks", "Read Agents", "Execute Agents"],
+  },
 ];
 
 export default function RoleCards() {
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div className="rounded-2xl border border-white/10 bg-[var(--bgSoft)]/70 p-2 md:p-4 shadow-xl backdrop-blur-xl">
-        <h2 className="text-lg font-semibold text-[var(--text)] mb-3">Roles Management</h2>
+        <h2 className="text-lg font-semibold text-[var(--text)] mb-3">
+          Roles Management
+        </h2>
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
           {roles.map((role) => (
             <Card
@@ -46,9 +78,9 @@ export default function RoleCards() {
               radius="md"
               withBorder
               style={{
-                background: 'var(--bgSoft)',
+                background: "var(--bgSoft)",
                 borderTopWidth: 4,
-                borderTopColor: 'rgba(255,255,255,0.35)',
+                borderTopColor: "rgba(255,255,255,0.35)",
               }}
             >
               <Stack gap="sm">

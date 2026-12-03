@@ -28,7 +28,14 @@ TEST_JOBS = {
     "test-installer": ("Installer", "coverage-installer.xml", "junit-installer.xml"),
     "test-llm-mock": ("LLM mock", "coverage-llm-mock.xml", "junit-llm-mock.xml"),
 }
-RETENTION = {"coverage-": 3, "app-": 7, "bundle-": 14, "gpu-evaluation-": 14, "Horus-Beta-zip": 14}
+RETENTION = {
+    "coverage-": 3,
+    "semgrep-report": 7,
+    "app-": 7,
+    "bundle-": 14,
+    "gpu-evaluation-": 14,
+    "Horus-Beta-zip": 14,
+}
 RELEASE_UPLOADS = {
     ("desktop-release.yml", "build"),
     ("desktop-release.yml", "bundle"),
@@ -42,7 +49,11 @@ REPORT_UPLOADS = {
         "coverage-knowledge-store",
         ("coverage-ks.xml", "junit-ks.xml", "htmlcov-ks/"),
     ),
+    "test-installer": ("coverage-installer", ("coverage-installer.xml", "junit-installer.xml")),
+    "test-llm-mock": ("coverage-llm-mock", ("coverage-llm-mock.xml", "junit-llm-mock.xml")),
+    "web-client": ("coverage-web-client", ("src/services/web-client/coverage/lcov.info",)),
 }
+CI_REPORT_UPLOADS = {("ci.yml", job) for job in REPORT_UPLOADS} | {("ci.yml", "semgrep")}
 
 spec = importlib.util.spec_from_file_location("coverage_line", SCRIPT)
 coverage_line = importlib.util.module_from_spec(spec)
@@ -218,14 +229,15 @@ class Workflows(unittest.TestCase):
             with self.subTest(f"{name} {job}"):
                 self.assertIs(step.get("continue-on-error"), True)
 
-    def test_no_test_job_uploads_artifacts_on_a_green_run(self):
-        for name, job, step in upload_steps():
-            if (name, job) in RELEASE_UPLOADS:
-                continue
-            with self.subTest(f"{name} {job}"):
-                self.assertEqual(step.get("if"), "failure()")
+    def test_ci_report_artifacts_upload_on_green_runs(self):
+        on_success = {
+            (name, job)
+            for name, job, step in upload_steps()
+            if step.get("if") in (None, "success()", "always()")
+        }
+        self.assertEqual(on_success, RELEASE_UPLOADS | CI_REPORT_UPLOADS)
 
-    def test_a_failed_test_job_still_uploads_its_reports(self):
+    def test_each_report_job_uploads_its_reports(self):
         jobs = workflow("ci.yml")["jobs"]
         for job, (artifact, paths) in REPORT_UPLOADS.items():
             uploads = [
@@ -237,13 +249,7 @@ class Workflows(unittest.TestCase):
                 self.assertEqual(len(uploads), 1)
                 self.assertEqual(uploads[0]["with"]["name"], artifact)
                 self.assertEqual(uploads[0]["with"]["path"].split(), list(paths))
-                self.assertEqual(uploads[0]["if"], "failure()")
-
-    def test_only_the_release_workflow_uploads_on_success(self):
-        always = {
-            (name, job) for name, job, step in upload_steps() if step.get("if") != "failure()"
-        }
-        self.assertEqual(always, RELEASE_UPLOADS)
+                self.assertEqual(uploads[0]["if"], "always()")
 
     def test_uploads_are_kept_only_as_long_as_needed(self):
         for name, job, step in upload_steps():

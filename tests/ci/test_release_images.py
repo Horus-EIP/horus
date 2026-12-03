@@ -273,6 +273,30 @@ class ReleaseWorkflow(unittest.TestCase):
         self.assertGreater(report_at, push_at)
         self.assertIn("built in ${BUILD_SECONDS:-?} s", report["run"])
 
+    def test_trivy_reports_and_gates_image_vulnerabilities_before_registry_login(self):
+        report_at, report = next(
+            (index, step)
+            for index, step in enumerate(self.steps)
+            if step.get("name") == "Report high and critical image vulnerabilities"
+        )
+        scan_at, scan = next(
+            (index, step)
+            for index, step in enumerate(self.steps)
+            if step.get("name") == "Fail on fixable high and critical image vulnerabilities"
+        )
+        login_at, _ = self.step(self.job, "docker/login-action")
+        push_at, _ = self.step(self.job, "docker push")
+        self.assertEqual(report["with"]["scan-type"], "image")
+        self.assertEqual(report["with"]["exit-code"], "0")
+        self.assertEqual(scan["with"]["scan-type"], "image")
+        self.assertEqual(scan["with"]["image-ref"], "${{ steps.image.outputs.image }}")
+        self.assertEqual(scan["with"]["severity"], "HIGH,CRITICAL")
+        self.assertEqual(scan["with"]["ignore-unfixed"], "true")
+        self.assertEqual(scan["with"]["exit-code"], "1")
+        self.assertLess(report_at, scan_at)
+        self.assertLess(scan_at, login_at)
+        self.assertLess(login_at, push_at)
+
     def test_every_build_gets_a_commit_tag_and_only_a_release_moves_the_version_tag(self):
         _, plan = self.step(self.plan, "GITHUB_OUTPUT")
         self.assertIn("commit_tag=sha-${GITHUB_SHA::12}", plan["run"])

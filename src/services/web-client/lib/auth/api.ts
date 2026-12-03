@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { apiClient } from "@/lib/api-client";
 import { LoginFormData, RegisterFormData } from "./schemas";
@@ -7,7 +7,6 @@ import { userApi } from "@/lib/users/api";
 
 export const authApi = {
   async login(data: LoginFormData): Promise<AuthResponse> {
-
     const response = await apiClient.postForm<TokenResponse>(
       "/auth/token",
       {
@@ -15,7 +14,7 @@ export const authApi = {
         password: data.password,
         grant_type: "password",
       },
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok || !response.data) {
@@ -47,7 +46,7 @@ export const authApi = {
         username: data.username,
         password: data.password,
       },
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok || !response.data) {

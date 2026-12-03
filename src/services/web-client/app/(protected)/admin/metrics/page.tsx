@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { LineChart } from "@mantine/charts";
@@ -21,7 +21,15 @@ const SINCE_OPTIONS = [
   { value: "24h", label: "Last 24 hours" },
 ];
 
-const PALETTE = ["blue.5", "teal.5", "grape.5", "orange.5", "lime.5", "pink.5", "cyan.5"];
+const PALETTE = [
+  "blue.5",
+  "teal.5",
+  "grape.5",
+  "orange.5",
+  "lime.5",
+  "pink.5",
+  "cyan.5",
+];
 
 const selectClassNames = {
   input: "!bg-[var(--bg)] !text-[var(--text)] rounded-xl !border-white/10",
@@ -46,7 +54,7 @@ type WideRow = Record<string, number | string | null>;
 
 function toWideData(
   series: MetricSeries[],
-  fmt: (t: number) => string
+  fmt: (t: number) => string,
 ): { data: WideRow[]; names: string[] } {
   const rows = new Map<number, WideRow>();
   const names: string[] = [];
@@ -62,7 +70,7 @@ function toWideData(
     }
   }
   const data = Array.from(rows.values()).sort(
-    (a, b) => (a.__t as number) - (b.__t as number)
+    (a, b) => (a.__t as number) - (b.__t as number),
   );
   return { data, names };
 }
@@ -134,7 +142,9 @@ function MetricPanel({
           <h2 className="text-sm font-semibold text-[var(--text)]">{title}</h2>
           <code className="text-[10px] text-[var(--textSoft)]">{query}</code>
         </div>
-        {loading && <span className="text-xs text-[var(--textSoft)]">Loading…</span>}
+        {loading && (
+          <span className="text-xs text-[var(--textSoft)]">Loading…</span>
+        )}
       </div>
       {data.length === 0 ? (
         <div className="flex h-[220px] items-center justify-center text-sm text-[var(--textSoft)]">
@@ -185,7 +195,7 @@ const AdminMetricsPage = () => {
   // Stable error handler so panels don't refetch on every render.
   const handleError = useCallback(
     (msg: string) => notifyError(msg),
-    [notifyError]
+    [notifyError],
   );
 
   return (
@@ -203,14 +213,21 @@ const AdminMetricsPage = () => {
       {/* Controls */}
       <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-[var(--bgSoft)]/70 p-3">
         <div className="flex flex-col gap-1 min-w-[140px]">
-          <label className="text-xs font-medium text-[var(--textSoft)]">Time range</label>
+          <label className="text-xs font-medium text-[var(--textSoft)]">
+            Time range
+          </label>
           <Select
             value={since}
             data={SINCE_OPTIONS}
             onChange={(v) => v && setSince(v)}
-            rightSection={<IconChevronDown size={14} className="text-[var(--textSoft)]" />}
+            rightSection={
+              <IconChevronDown size={14} className="text-[var(--textSoft)]" />
+            }
             classNames={selectClassNames}
-            comboboxProps={{ transitionProps: { transition: "pop", duration: 150 }, offset: 8 }}
+            comboboxProps={{
+              transitionProps: { transition: "pop", duration: 150 },
+              offset: 8,
+            }}
           />
         </div>
         <button
@@ -264,21 +281,31 @@ const AdminMetricsPage = () => {
 
         {/* Custom PromQL */}
         <div className="rounded-2xl border border-white/10 bg-[var(--bgSoft)]/70 p-4">
-          <h2 className="mb-2 text-sm font-semibold text-[var(--text)]">Custom query</h2>
+          <h2 className="mb-2 text-sm font-semibold text-[var(--text)]">
+            Custom query
+          </h2>
           <div className="mb-3 flex gap-2">
             <TextInput
               className="flex-1"
               value={customQuery}
               onChange={(e) => setCustomQuery(e.currentTarget.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && customQuery.trim()) setRunCustom(customQuery.trim());
+                if (e.key === "Enter" && customQuery.trim())
+                  setRunCustom(customQuery.trim());
               }}
               placeholder="PromQL, e.g. rate(mas_task_errors_total[5m])"
-              leftSection={<IconSearch size={14} className="text-[var(--textSoft)]" />}
-              classNames={{ input: "!bg-[var(--bg)] !text-[var(--text)] rounded-xl !border-white/10" }}
+              leftSection={
+                <IconSearch size={14} className="text-[var(--textSoft)]" />
+              }
+              classNames={{
+                input:
+                  "!bg-[var(--bg)] !text-[var(--text)] rounded-xl !border-white/10",
+              }}
             />
             <button
-              onClick={() => customQuery.trim() && setRunCustom(customQuery.trim())}
+              onClick={() =>
+                customQuery.trim() && setRunCustom(customQuery.trim())
+              }
               className="rounded-xl bg-blue-600 px-3 py-2 text-sm text-white shadow hover:bg-blue-700 cursor-pointer"
             >
               Run

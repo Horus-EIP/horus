@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { IconAlertTriangle } from '@tabler/icons-react';
+import type { ReactNode } from "react";
+import { IconAlertTriangle } from "@tabler/icons-react";
 
 interface AlreadyStoredWarningProps {
   names: string[];
@@ -7,7 +7,11 @@ interface AlreadyStoredWarningProps {
   className?: string;
 }
 
-export function AlreadyStoredWarning({ names, children, className = '' }: AlreadyStoredWarningProps) {
+export function AlreadyStoredWarning({
+  names,
+  children,
+  className = "",
+}: AlreadyStoredWarningProps) {
   if (!names.length) return null;
   return (
     <div
@@ -16,7 +20,8 @@ export function AlreadyStoredWarning({ names, children, className = '' }: Alread
     >
       <IconAlertTriangle size={16} className="mt-0.5 shrink-0" />
       <p>
-        Already in the knowledge store: <strong>{names.join(', ')}</strong>. {children}
+        Already in the knowledge store: <strong>{names.join(", ")}</strong>.{" "}
+        {children}
       </p>
     </div>
   );

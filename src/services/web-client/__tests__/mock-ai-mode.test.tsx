@@ -4,7 +4,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 
 import { AiModeBanner, MOCK_BANNER_TEXT } from "@/components/ai-mode-banner";
-import { MessageList, SIMULATED_TITLE, type Message } from "@/components/message-list";
+import {
+  MessageList,
+  SIMULATED_TITLE,
+  type Message,
+} from "@/components/message-list";
 import { appendAgentAnswer, finishedTaskAnswer } from "@/lib/chat/agent-answer";
 import { chatApi, type TaskDetails } from "@/lib/chat/api";
 import { routeTaskFrame } from "@/lib/chat/task-events";
@@ -17,8 +21,18 @@ function reply(body: unknown, status = 200): Response {
   });
 }
 
-const MOCK = { mode: "mock", model: "horus-mock", server: "horus-mock", simulated: true };
-const LOCAL = { mode: "local", model: "qwen3-4b", server: "llamacpp", simulated: false };
+const MOCK = {
+  mode: "mock",
+  model: "horus-mock",
+  server: "horus-mock",
+  simulated: true,
+};
+const LOCAL = {
+  mode: "local",
+  model: "qwen3-4b",
+  server: "llamacpp",
+  simulated: false,
+};
 
 beforeAll(() => {
   Object.defineProperty(window, "matchMedia", {
@@ -48,11 +62,15 @@ describe("the AI mode", () => {
     const result = await systemApi.getAiMode();
 
     expect(result).toEqual({ ok: true, data: MOCK });
-    expect(String(vi.mocked(global.fetch).mock.calls[0][0])).toContain("/system/ai");
+    expect(String(vi.mocked(global.fetch).mock.calls[0][0])).toContain(
+      "/system/ai",
+    );
   });
 
   it("is an error, not a mode, when MAS cannot say", async () => {
-    vi.mocked(global.fetch).mockImplementation(async () => reply({ detail: "down" }, 503));
+    vi.mocked(global.fetch).mockImplementation(async () =>
+      reply({ detail: "down" }, 503),
+    );
 
     const result = await systemApi.getAiMode();
 
@@ -72,17 +90,17 @@ describe("the mock mode banner", () => {
     expect(banner).toHaveTextContent(MOCK_BANNER_TEXT);
   });
 
-  it.each([["a local model", LOCAL, 200], ["an error", {}, 500]])(
-    "is not shown with %s",
-    async (_name, body, status) => {
-      vi.mocked(global.fetch).mockImplementation(async () => reply(body, status));
+  it.each([
+    ["a local model", LOCAL, 200],
+    ["an error", {}, 500],
+  ])("is not shown with %s", async (_name, body, status) => {
+    vi.mocked(global.fetch).mockImplementation(async () => reply(body, status));
 
-      render(<AiModeBanner />);
+    render(<AiModeBanner />);
 
-      await waitFor(() => expect(global.fetch).toHaveBeenCalled());
-      expect(screen.queryByRole("status")).toBeNull();
-    }
-  );
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    expect(screen.queryByRole("status")).toBeNull();
+  });
 });
 
 function renderMessages(messages: Message[]) {
@@ -94,7 +112,7 @@ function renderMessages(messages: Message[]) {
         isLoading={false}
         messagesEndRef={React.createRef<HTMLDivElement>()}
       />
-    </MantineProvider>
+    </MantineProvider>,
   );
 }
 
@@ -122,7 +140,13 @@ describe("the Simulated badge", () => {
     renderMessages([
       { ...ANSWER, aiProvider: "local", agentName: "Finance-Analyst" },
       { ...ANSWER, id: "a-2" },
-      { ...ANSWER, id: "u-1", sender: "user", aiProvider: "mock", text: "What was Q4 revenue?" },
+      {
+        ...ANSWER,
+        id: "u-1",
+        sender: "user",
+        aiProvider: "mock",
+        text: "What was Q4 revenue?",
+      },
     ]);
 
     expect(screen.queryByText("Simulated")).toBeNull();
@@ -134,22 +158,48 @@ describe("the provider of an answer", () => {
     vi.mocked(global.fetch).mockResolvedValueOnce(
       reply([
         { id: 1, role: "user", content: "What was Q4 revenue?" },
-        { id: 2, role: "assistant", content: "Revenue was $4.2M.", ai_provider: "mock" },
-        { id: 3, role: "assistant", content: "Older answer", ai_provider: null },
-      ])
+        {
+          id: 2,
+          role: "assistant",
+          content: "Revenue was $4.2M.",
+          ai_provider: "mock",
+        },
+        {
+          id: 3,
+          role: "assistant",
+          content: "Older answer",
+          ai_provider: null,
+        },
+      ]),
     );
 
     const history = await chatApi.getHistory("42");
 
-    expect(history.data!.items.map((item) => item.aiProvider)).toEqual([undefined, "mock", undefined]);
+    expect(history.data!.items.map((item) => item.aiProvider)).toEqual([
+      undefined,
+      "mock",
+      undefined,
+    ]);
   });
 
   it("comes with the live answer frame and is kept on the message", () => {
     const onAnswer = vi.fn();
     routeTaskFrame(
-      { type: "task_complete", content: "Revenue was $4.2M.", agent_name: "Finance-Analyst",
-        task_id: "root-7", seq: 4, event: "result", ai_provider: "mock" },
-      { onStep: vi.fn(), onStreamChunk: vi.fn(), onAnswer, onProgress: vi.fn() }
+      {
+        type: "task_complete",
+        content: "Revenue was $4.2M.",
+        agent_name: "Finance-Analyst",
+        task_id: "root-7",
+        seq: 4,
+        event: "result",
+        ai_provider: "mock",
+      },
+      {
+        onStep: vi.fn(),
+        onStreamChunk: vi.fn(),
+        onAnswer,
+        onProgress: vi.fn(),
+      },
     );
 
     const answer = onAnswer.mock.calls[0][0];
@@ -158,11 +208,20 @@ describe("the provider of an answer", () => {
   });
 
   it("comes with a finished task read again after a reconnect", () => {
-    const task = { task_id: "t1", status: "completed", agent_id: "a1", conversation_id: 7,
-                   query: "q", created_at: "", result: "Revenue was $4.2M.",
-                   ai_provider: "mock" } as TaskDetails;
+    const task = {
+      task_id: "t1",
+      status: "completed",
+      agent_id: "a1",
+      conversation_id: 7,
+      query: "q",
+      created_at: "",
+      result: "Revenue was $4.2M.",
+      ai_provider: "mock",
+    } as TaskDetails;
 
     expect(finishedTaskAnswer(task).aiProvider).toBe("mock");
-    expect(finishedTaskAnswer({ ...task, ai_provider: null }).aiProvider).toBeUndefined();
+    expect(
+      finishedTaskAnswer({ ...task, ai_provider: null }).aiProvider,
+    ).toBeUndefined();
   });
 });

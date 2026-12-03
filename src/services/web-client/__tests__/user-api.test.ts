@@ -24,17 +24,17 @@ describe("userApi", () => {
 
   const mockUserAdmin: User[] = [
     {
-        id: 1,
-        username: "user1",
-        role: "user",
-        is_active: true,
+      id: 1,
+      username: "user1",
+      role: "user",
+      is_active: true,
     },
     {
-        id: 2,
-        username: "admin",
-        role: "admin",
-        is_active: true,
-    }
+      id: 2,
+      username: "admin",
+      role: "admin",
+      is_active: true,
+    },
   ];
 
   beforeEach(() => {
@@ -112,7 +112,7 @@ describe("userApi", () => {
 
     expect(apiClient.postMultipart).toHaveBeenCalledWith(
       "/license/upload",
-      expect.any(FormData)
+      expect.any(FormData),
     );
     expect(result.data?.state).toBe("valid");
   });
@@ -232,13 +232,10 @@ describe("userApi", () => {
       newRole: "admin",
     });
 
-    expect(apiClient.post).toHaveBeenCalledWith(
-      "/users/update_role",
-      {
-        user_id: "user1",
-        new_role: "admin",
-      }
-    );
+    expect(apiClient.post).toHaveBeenCalledWith("/users/update_role", {
+      user_id: "user1",
+      new_role: "admin",
+    });
     expect(result).toBe(true);
   });
 
@@ -315,7 +312,7 @@ describe("userApi", () => {
       {
         old_password: "oldpass",
         new_password: "newPass123!",
-      }
+      },
     );
     expect(result).toBe(true);
   });
@@ -345,7 +342,7 @@ describe("userApi", () => {
     const result = await userApi.changeUsername("new user");
 
     expect(apiClient.post).toHaveBeenCalledWith(
-      "/users/me/username_modification/new%20user"
+      "/users/me/username_modification/new%20user",
     );
     expect(result).toBe(true);
   });

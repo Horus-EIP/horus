@@ -31,7 +31,7 @@ describe("agentApi.regenerateApiKey", () => {
     expect(apiClient.post).toHaveBeenCalledWith(
       "/agents/regenerate-key/a-1",
       undefined,
-      { retry: 1 }
+      { retry: 1 },
     );
     expect(result.ok).toBe(true);
     expect(result.data?.api_key).toBe("fresh-key");

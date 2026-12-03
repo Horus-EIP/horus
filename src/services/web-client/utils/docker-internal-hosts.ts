@@ -12,7 +12,7 @@ export const DOCKER_INTERNAL_API_HOSTS = new Set(
     "tempo",
     "prometheus",
     "loki",
-  ].map((h) => h.toLowerCase())
+  ].map((h) => h.toLowerCase()),
 );
 
 export function isDockerInternalHostname(hostname: string): boolean {

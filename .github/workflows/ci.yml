@@ -83,7 +83,33 @@ jobs:
         run: |
           bandit -c pyproject.toml -lll -r src/ installer/ scripts/
 
-        
+  semgrep:
+    name: Semgrep · Security report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Semgrep
+        run: pip install semgrep==1.188.0
+
+      - name: Scan and write reports
+        run: bash scripts/ci/run-semgrep.sh
+
+      - name: Upload Semgrep reports
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: semgrep-report
+          path: .reports/semgrep/
+          if-no-files-found: ignore
+          retention-days: 7
+
   versions:
     name: Version numbers match VERSION
     runs-on: ubuntu-24.04
@@ -141,6 +167,10 @@ jobs:
         working-directory: src/services/web-client
         run: npm ci
 
+      - name: Check formatting with Prettier
+        working-directory: src/services/web-client
+        run: npm run format:check
+
       - name: Run ESLint
         working-directory: src/services/web-client
         run: npm run lint
@@ -149,9 +179,19 @@ jobs:
         working-directory: src/services/web-client
         run: npm run typecheck
 
-      - name: Run unit tests
+      - name: Run unit tests with coverage
         working-directory: src/services/web-client
-        run: npm test
+        run: npm run test:coverage
+
+      - name: Upload web client coverage report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: coverage-web-client
+          path: src/services/web-client/coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 3
 
   bench-kit:
     name: Bench kit (standalone, Python ${{ matrix.python }})
@@ -320,7 +360,7 @@ jobs:
         run: python scripts/ci/coverage-line.py line "MAS" coverage-mas.xml junit-mas.xml
 
       - name: Upload coverage and junit artifacts
-        if: failure()
+        if: always()
         continue-on-error: true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -379,7 +419,7 @@ jobs:
         run: python scripts/ci/coverage-line.py line "Agent" coverage-agent.xml junit-agent.xml
 
       - name: Upload coverage and junit artifacts
-        if: failure()
+        if: always()
         continue-on-error: true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -452,7 +492,7 @@ jobs:
         run: python scripts/ci/coverage-line.py line "Knowledge store" coverage-ks.xml junit-ks.xml
 
       - name: Upload coverage and junit artifacts
-        if: failure()
+        if: always()
         continue-on-error: true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -493,6 +533,18 @@ jobs:
         if: always()
         run: python scripts/ci/coverage-line.py line "Installer" coverage-installer.xml junit-installer.xml
 
+      - name: Upload coverage and junit artifacts
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: coverage-installer
+          path: |
+            coverage-installer.xml
+            junit-installer.xml
+          if-no-files-found: ignore
+          retention-days: 3
+
   test-llm-mock:
     name: Tests · LLM mock
     runs-on: ubuntu-24.04
@@ -525,6 +577,18 @@ jobs:
 
       - name: Contract tests on the mock (the real model runs them by hand, -m real_llm)
         run: pytest -c tests/contract/pytest.ini tests/contract -p no:cacheprovider -v
+
+      - name: Upload coverage and junit artifacts
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: coverage-llm-mock
+          path: |
+            coverage-llm-mock.xml
+            junit-llm-mock.xml
+          if-no-files-found: ignore
+          retention-days: 3
 
   # ----------------------------------------------------------------------- #
   # End to end on the mock model server (ADR-008, B-77): the CPU images and
@@ -701,3 +765,42 @@ jobs:
           python3 scripts/ci/coverage-line.py collect
           "MAS=$MAS" "Agent=$AGENT" "Knowledge store=$KNOWLEDGE_STORE" "Installer=$INSTALLER"
           "LLM mock=$LLM_MOCK"
+
+  sonar:
+    name: SonarQube · Quality report
+    runs-on: ubuntu-24.04
+    needs:
+      [
+        test-mas,
+        test-agent,
+        test-knowledge-store,
+        test-installer,
+        test-llm-mock,
+        web-client,
+      ]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SONAR_HOST_URL != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Download coverage reports
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: coverage-*
+          path: .sonar/coverage
+          merge-multiple: true
+
+      - name: Analyze with SonarQube Community Build
+        uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Add SonarQube report link to the job summary
+        if: success()
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        run: |
+          printf '### SonarQube quality report\n\n[Open report](%s/dashboard?id=Horus-EIP_horus)\n' \
+            "$SONAR_HOST_URL" >> "$GITHUB_STEP_SUMMARY"

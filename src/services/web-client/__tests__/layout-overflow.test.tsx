@@ -14,7 +14,9 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/components/auth/protected-route", () => ({
-  ProtectedRoute: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  ProtectedRoute: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
 }));
 
 vi.mock("@/components/auth/auth-provider", () => ({
@@ -62,7 +64,7 @@ function knowledgeStoreFetch(input: RequestInfo | URL) {
       jsonResponse(200, {
         total_documents: 1,
         categories: [{ category: "finance", count: 1 }],
-      })
+      }),
     );
   }
   return Promise.resolve(jsonResponse(404, { error: "Not found" }));
@@ -74,10 +76,15 @@ function describeElement(element: HTMLElement): string {
 
 function rowFlexItemsThatCannotShrink(element: HTMLElement): string[] {
   const blocked: string[] = [];
-  for (let node = element.parentElement; node?.parentElement; node = node.parentElement) {
+  for (
+    let node = element.parentElement;
+    node?.parentElement;
+    node = node.parentElement
+  ) {
     const container = node.parentElement;
     const isRowFlexItem =
-      container.classList.contains("flex") && !container.classList.contains("flex-col");
+      container.classList.contains("flex") &&
+      !container.classList.contains("flex-col");
     if (isRowFlexItem && !node.classList.contains("min-w-0")) {
       blocked.push(describeElement(node));
     }
@@ -89,7 +96,7 @@ function renderInLayout(page: React.ReactNode) {
   return render(
     <MantineProvider>
       <ProtectedLayout>{page}</ProtectedLayout>
-    </MantineProvider>
+    </MantineProvider>,
   );
 }
 
@@ -154,7 +161,7 @@ describe("Layout width at 1366 px and on tablets", () => {
       <Info
         header={["Document", "Summary", "Status"]}
         body={[[longFileName, longSummary, "completed"]]}
-      />
+      />,
     );
 
     const [fileCell, summaryCell] = screen.getAllByRole("cell");
@@ -167,14 +174,16 @@ describe("Layout width at 1366 px and on tablets", () => {
         "min-w-48",
         "max-w-xs",
         "line-clamp-3",
-        "wrap-anywhere"
+        "wrap-anywhere",
       );
     }
   });
 
   it("keeps short values such as categories and dates in whole words", () => {
     const indexedAt = "2026-10-01 09:00:00.000001+00:00";
-    render(<Info header={["Category", "Date"]} body={[["finance", indexedAt]]} />);
+    render(
+      <Info header={["Category", "Date"]} body={[["finance", indexedAt]]} />,
+    );
 
     for (const text of ["finance", indexedAt]) {
       const value = screen.getByTitle(text);
@@ -187,7 +196,12 @@ describe("Layout width at 1366 px and on tablets", () => {
   it("lets a long unbroken token in an agent answer wrap inside its bubble", () => {
     const longUrl = `https://intranet.example.com/finance/reports/${longFileName}`;
     const messages: Message[] = [
-      { id: "m-1", text: longUrl, sender: "agent", timestamp: new Date("2026-10-05T09:30:00Z") },
+      {
+        id: "m-1",
+        text: longUrl,
+        sender: "agent",
+        timestamp: new Date("2026-10-05T09:30:00Z"),
+      },
     ];
 
     render(
@@ -202,7 +216,7 @@ describe("Layout width at 1366 px and on tablets", () => {
             />
           </div>
         </div>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
     const answer = screen.getByText(longUrl);

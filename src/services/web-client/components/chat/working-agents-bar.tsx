@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import type { TaskDetails } from '@/lib/chat/api';
-import type { Agent } from '@/lib/agents/api';
-import { Spinner } from '@/components/ui/spinner';
-import { isTaskInProgress } from '@/lib/tasks/agent-activity';
+import type { TaskDetails } from "@/lib/chat/api";
+import type { Agent } from "@/lib/agents/api";
+import { Spinner } from "@/components/ui/spinner";
+import { isTaskInProgress } from "@/lib/tasks/agent-activity";
 
 function collectWorkingAgentIds(task: TaskDetails): string[] {
   const ids: string[] = [];
@@ -21,8 +21,8 @@ function collectWorkingAgentIds(task: TaskDetails): string[] {
 function initials(name: string, id: string): string {
   const n = name.trim();
   if (n.length >= 2) return n.slice(0, 2).toUpperCase();
-  if (id.length >= 2) return id.replace(/-/g, '').slice(0, 2).toUpperCase();
-  return '?';
+  if (id.length >= 2) return id.replace(/-/g, "").slice(0, 2).toUpperCase();
+  return "?";
 }
 
 type Props = {
@@ -44,7 +44,8 @@ export function WorkingAgentsBar({ taskDetail, agentsById }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           {ids.map((id) => {
             const agent = agentsById.get(id);
-            const label = agent?.name ?? id.slice(0, 8) + (id.length > 8 ? '…' : '');
+            const label =
+              agent?.name ?? id.slice(0, 8) + (id.length > 8 ? "…" : "");
             return (
               <div
                 key={id}
@@ -52,12 +53,18 @@ export function WorkingAgentsBar({ taskDetail, agentsById }: Props) {
                 title={id}
               >
                 <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-blue-600/90 text-[10px] font-bold text-white">
-                  {initials(agent?.name ?? '', id)}
+                  {initials(agent?.name ?? "", id)}
                   <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--bg)] ring-1 ring-blue-400/60">
-                    <Spinner size="xs" className="h-2.5 w-2.5 text-blue-400" aria-hidden />
+                    <Spinner
+                      size="xs"
+                      className="h-2.5 w-2.5 text-blue-400"
+                      aria-hidden
+                    />
                   </span>
                 </span>
-                <span className="max-w-[140px] truncate font-medium">{label}</span>
+                <span className="max-w-[140px] truncate font-medium">
+                  {label}
+                </span>
               </div>
             );
           })}

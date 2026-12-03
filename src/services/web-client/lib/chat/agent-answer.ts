@@ -16,8 +16,10 @@ export type AgentAnswer = {
 
 const FINISHED_TASK_STATUSES = ["completed", "failed", "cancelled"];
 
-export const FAILED_TASK_TEXT = "This request failed before an answer was produced.";
-export const CANCELLED_TASK_TEXT = "This request was cancelled before it finished.";
+export const FAILED_TASK_TEXT =
+  "This request failed before an answer was produced.";
+export const CANCELLED_TASK_TEXT =
+  "This request was cancelled before it finished.";
 
 let answersAppended = 0;
 
@@ -27,7 +29,8 @@ export function isFinishedTask(task: TaskDetails | null): task is TaskDetails {
 
 function finishedTaskText(task: TaskDetails): string {
   if (task.status === "completed") return task.result ?? "";
-  if (task.status === "cancelled") return task.result?.trim() || CANCELLED_TASK_TEXT;
+  if (task.status === "cancelled")
+    return task.result?.trim() || CANCELLED_TASK_TEXT;
   return FAILED_TASK_TEXT;
 }
 
@@ -39,7 +42,8 @@ export function finishedTaskAnswer(task: TaskDetails): {
   aiProvider?: string;
 } {
   const subtasks = task.subtasks ?? [];
-  const answeringAgentId = subtasks[subtasks.length - 1]?.assignedAgent || task.agent_id;
+  const answeringAgentId =
+    subtasks[subtasks.length - 1]?.assignedAgent || task.agent_id;
   return {
     content: finishedTaskText(task),
     agentId: answeringAgentId,
@@ -49,7 +53,11 @@ export function finishedTaskAnswer(task: TaskDetails): {
   };
 }
 
-function isAlreadyShown(messages: Message[], answer: AgentAnswer, text: string): boolean {
+function isAlreadyShown(
+  messages: Message[],
+  answer: AgentAnswer,
+  text: string,
+): boolean {
   if (
     answer.messageId !== undefined &&
     messages.some((message) => message.messageId === answer.messageId)
@@ -60,7 +68,10 @@ function isAlreadyShown(messages: Message[], answer: AgentAnswer, text: string):
   return last?.sender === "agent" && last.text.trim() === text;
 }
 
-export function appendAgentAnswer(messages: Message[], answer: AgentAnswer): Message[] {
+export function appendAgentAnswer(
+  messages: Message[],
+  answer: AgentAnswer,
+): Message[] {
   const text = answer.content.trim();
   if (!text || isAlreadyShown(messages, answer, text)) {
     return messages;

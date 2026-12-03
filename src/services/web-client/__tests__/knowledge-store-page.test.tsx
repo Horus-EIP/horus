@@ -66,7 +66,8 @@ function jsonResponse(status: number, body: unknown): Response {
 }
 
 function rankedMatches(request: SearchRequestBody): StoredDocument[] {
-  const ranked = request.query === "rules" ? [securityPolicy, expensePolicy] : [];
+  const ranked =
+    request.query === "rules" ? [securityPolicy, expensePolicy] : [];
   if (!request.categories) return ranked;
   return ranked.filter((doc) => request.categories!.includes(doc.category));
 }
@@ -105,7 +106,7 @@ function knowledgeStoreFetch(input: RequestInfo | URL, init?: RequestInit) {
           { category: "technical", count: 1 },
           { category: "general", count: 1 },
         ],
-      })
+      }),
     );
   }
   if (method === "POST" && url.endsWith("/smart-search")) {
@@ -136,13 +137,13 @@ function renderPage() {
   render(
     <MantineProvider>
       <KnowledgeStorePage />
-    </MantineProvider>
+    </MantineProvider>,
   );
 }
 
 async function waitForFullList() {
   await waitFor(() =>
-    expect(listedTitles()).toEqual(storedDocuments.map((doc) => doc.title))
+    expect(listedTitles()).toEqual(storedDocuments.map((doc) => doc.title)),
   );
 }
 
@@ -183,7 +184,9 @@ describe("KnowledgeStorePage search and category filter", () => {
       renderPage();
 
       const dialog = await screen.findByRole("dialog");
-      expect(within(dialog).getByText("2_Employee_Handbook.md")).toBeInTheDocument();
+      expect(
+        within(dialog).getByText("2_Employee_Handbook.md"),
+      ).toBeInTheDocument();
       expect(within(dialog).getByText("Handbook")).toBeInTheDocument();
     } finally {
       window.history.replaceState({}, "", "/");
@@ -212,8 +215,13 @@ describe("KnowledgeStorePage search and category filter", () => {
     expect(
       within(select)
         .getAllByRole("option")
-        .map((option) => option.textContent)
-    ).toEqual(["All categories", "finance (1)", "technical (1)", "general (1)"]);
+        .map((option) => option.textContent),
+    ).toEqual([
+      "All categories",
+      "finance (1)",
+      "technical (1)",
+      "general (1)",
+    ]);
   });
 
   it("filters the list by category without a search term", async () => {
@@ -230,10 +238,16 @@ describe("KnowledgeStorePage search and category filter", () => {
     renderPage();
     await waitForFullList();
 
-    await userEvent.type(screen.getByPlaceholderText("Search documents..."), "rules");
+    await userEvent.type(
+      screen.getByPlaceholderText("Search documents..."),
+      "rules",
+    );
 
     await waitFor(() =>
-      expect(listedTitles()).toEqual([securityPolicy.title, expensePolicy.title])
+      expect(listedTitles()).toEqual([
+        securityPolicy.title,
+        expensePolicy.title,
+      ]),
     );
     expect(smartSearchBodies()).toEqual([{ query: "rules", n_results: 10 }]);
   });
@@ -243,12 +257,15 @@ describe("KnowledgeStorePage search and category filter", () => {
     await waitForFullList();
 
     await chooseCategory("finance");
-    await userEvent.type(screen.getByPlaceholderText("Search documents..."), "rules");
+    await userEvent.type(
+      screen.getByPlaceholderText("Search documents..."),
+      "rules",
+    );
 
     await waitFor(() =>
       expect(smartSearchBodies()).toEqual([
         { query: "rules", n_results: 10, categories: ["finance"] },
-      ])
+      ]),
     );
     await waitFor(() => expect(listedTitles()).toEqual([expensePolicy.title]));
   });
@@ -257,7 +274,10 @@ describe("KnowledgeStorePage search and category filter", () => {
     renderPage();
     await waitForFullList();
 
-    await userEvent.type(screen.getByPlaceholderText("Search documents..."), "zebra");
+    await userEvent.type(
+      screen.getByPlaceholderText("Search documents..."),
+      "zebra",
+    );
 
     await waitFor(() => expect(listedTitles()).toEqual([]));
   });
@@ -281,7 +301,9 @@ describe("KnowledgeStorePage search and category filter", () => {
       const method = init?.method ?? "GET";
       if (method === "GET" && url.endsWith("/file")) {
         return Promise.resolve(
-          jsonResponse(200, { documents: [expensePolicy, securityPolicy, undated] })
+          jsonResponse(200, {
+            documents: [expensePolicy, securityPolicy, undated],
+          }),
         );
       }
       if (method === "POST" && url.endsWith("/smart-search")) {
@@ -293,7 +315,7 @@ describe("KnowledgeStorePage search and category filter", () => {
               metadatas: [{ title: undated.title }],
               distances: [0.1],
             },
-          })
+          }),
         );
       }
       return knowledgeStoreFetch(input, init);
@@ -301,7 +323,10 @@ describe("KnowledgeStorePage search and category filter", () => {
     renderPage();
     await waitFor(() => expect(listedTitles()).toHaveLength(3));
 
-    await userEvent.type(screen.getByPlaceholderText("Search documents..."), "handbook");
+    await userEvent.type(
+      screen.getByPlaceholderText("Search documents..."),
+      "handbook",
+    );
 
     await waitFor(() => expect(listedTitles()).toEqual([handbook.title]));
   });
@@ -317,8 +342,8 @@ describe("KnowledgeStorePage search and category filter", () => {
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringMatching(/\/doc-security$/),
-        expect.objectContaining({ method: "DELETE" })
-      )
+        expect.objectContaining({ method: "DELETE" }),
+      ),
     );
   });
 });
@@ -349,7 +374,9 @@ describe("KnowledgeStorePage delete and duplicate upload", () => {
       }
       if (method === "DELETE") {
         stored = stored.filter((doc) => !url.endsWith(`/${doc.id}`));
-        return Promise.resolve(jsonResponse(deleteStatus, { detail: "deleted" }));
+        return Promise.resolve(
+          jsonResponse(deleteStatus, { detail: "deleted" }),
+        );
       }
       return knowledgeStoreFetch(input, init);
     }) as typeof fetch;
@@ -359,14 +386,20 @@ describe("KnowledgeStorePage delete and duplicate upload", () => {
     const row = within(screen.getByRole("table"))
       .getAllByRole("row")
       .find((candidate) => within(candidate).queryByText(title));
-    await userEvent.click(within(row!).getByRole("button", { name: "Delete file" }));
+    await userEvent.click(
+      within(row!).getByRole("button", { name: "Delete file" }),
+    );
   }
 
   async function queueUpload(name: string) {
     await userEvent.click(screen.getByRole("button", { name: "Add files" }));
     await screen.findByText("Files to Upload");
-    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
-    await userEvent.upload(input!, new File(["body"], name, { type: "text/markdown" }));
+    const input =
+      document.querySelector<HTMLInputElement>('input[type="file"]');
+    await userEvent.upload(
+      input!,
+      new File(["body"], name, { type: "text/markdown" }),
+    );
     await screen.findAllByText(name);
   }
 
@@ -378,7 +411,7 @@ describe("KnowledgeStorePage delete and duplicate upload", () => {
     await deleteRow(securityPolicy.title);
 
     await waitFor(() =>
-      expect(listedTitles()).toEqual([expensePolicy.title, handbook.title])
+      expect(listedTitles()).toEqual([expensePolicy.title, handbook.title]),
     );
   });
 
@@ -390,7 +423,7 @@ describe("KnowledgeStorePage delete and duplicate upload", () => {
     await deleteRow(securityPolicy.title);
 
     await waitFor(() =>
-      expect(listedTitles()).toEqual([expensePolicy.title, handbook.title])
+      expect(listedTitles()).toEqual([expensePolicy.title, handbook.title]),
     );
   });
 
@@ -466,10 +499,15 @@ describe("KnowledgeStorePage behind the gateway's token check", () => {
     const row = within(screen.getByRole("table"))
       .getAllByRole("row")
       .find((candidate) => within(candidate).queryByText(handbook.title));
-    await userEvent.click(within(row!).getByRole("button", { name: "Delete file" }));
+    await userEvent.click(
+      within(row!).getByRole("button", { name: "Delete file" }),
+    );
 
     await waitFor(() =>
-      expect(listedTitles()).toEqual([expensePolicy.title, securityPolicy.title])
+      expect(listedTitles()).toEqual([
+        expensePolicy.title,
+        securityPolicy.title,
+      ]),
     );
   });
 });

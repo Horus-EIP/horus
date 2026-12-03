@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, {
   createContext,
@@ -26,7 +26,7 @@ interface NotificationContextValue {
 }
 
 const NotificationContext = createContext<NotificationContextValue | undefined>(
-  undefined
+  undefined,
 );
 
 const AUTO_DISMISS_MS = 4000;
@@ -49,7 +49,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
 
       setNotifications((prev) => {
         const isDuplicate = prev.some(
-          (n) => n.message === message && n.variant === variant
+          (n) => n.message === message && n.variant === variant,
         );
 
         if (isDuplicate) {
@@ -61,24 +61,24 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
 
       setTimeout(() => removeNotification(id), AUTO_DISMISS_MS);
     },
-    [removeNotification]
+    [removeNotification],
   );
 
   const success = useCallback(
     (message: string) => createNotification(message, "success"),
-    [createNotification]
+    [createNotification],
   );
   const error = useCallback(
     (message: string) => createNotification(message, "error"),
-    [createNotification]
+    [createNotification],
   );
   const warning = useCallback(
     (message: string) => createNotification(message, "warning"),
-    [createNotification]
+    [createNotification],
   );
   const info = useCallback(
     (message: string) => createNotification(message, "info"),
-    [createNotification]
+    [createNotification],
   );
 
   const value = useMemo<NotificationContextValue>(
@@ -89,7 +89,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       warning,
       info,
     }),
-    [createNotification, success, error, warning, info]
+    [createNotification, success, error, warning, info],
   );
 
   return (
@@ -120,7 +120,7 @@ export const useNotification = (): NotificationContextValue => {
   const ctx = useContext(NotificationContext);
   if (!ctx) {
     throw new Error(
-      "useNotification must be used within a NotificationProvider"
+      "useNotification must be used within a NotificationProvider",
     );
   }
   return ctx;

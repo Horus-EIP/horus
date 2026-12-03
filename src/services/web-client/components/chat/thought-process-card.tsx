@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from "react";
 import {
   IconAlertCircle,
   IconBolt,
@@ -9,9 +9,9 @@ import {
   IconChevronRight,
   IconDatabase,
   IconTool,
-} from '@tabler/icons-react';
-import type { TaskStepEvent, TaskStepType } from '@/lib/types';
-import { formatTimestamp } from '@/utils/format';
+} from "@tabler/icons-react";
+import type { TaskStepEvent, TaskStepType } from "@/lib/types";
+import { formatTimestamp } from "@/utils/format";
 
 export interface ThoughtProcessCardProps {
   /** Task this card belongs to. Used purely as a key/label hint. */
@@ -22,12 +22,15 @@ export interface ThoughtProcessCardProps {
   isRunning: boolean;
 }
 
-const STEP_ICON: Record<string, React.ComponentType<{ className?: string; stroke?: number }>> = {
-  'retrieval.start': IconDatabase,
-  'retrieval.results': IconDatabase,
-  'reasoning.start': IconBrain,
-  'reasoning.done': IconBrain,
-  'tool.invoke': IconTool,
+const STEP_ICON: Record<
+  string,
+  React.ComponentType<{ className?: string; stroke?: number }>
+> = {
+  "retrieval.start": IconDatabase,
+  "retrieval.results": IconDatabase,
+  "reasoning.start": IconBrain,
+  "reasoning.done": IconBrain,
+  "tool.invoke": IconTool,
   error: IconAlertCircle,
 };
 
@@ -36,11 +39,14 @@ function iconFor(stepType: TaskStepType) {
 }
 
 function isErrorStep(stepType: TaskStepType): boolean {
-  return stepType === 'error';
+  return stepType === "error";
 }
 
 /** Read a positive integer from a step's free-form metadata, else 0. */
-function metaNum(metadata: Record<string, unknown> | undefined, key: string): number {
+function metaNum(
+  metadata: Record<string, unknown> | undefined,
+  key: string,
+): number {
   if (!metadata) return 0;
   const v = Number(metadata[key]);
   return Number.isFinite(v) && v > 0 ? v : 0;
@@ -64,8 +70,14 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({
     let prompt = 0;
     let seen = false;
     for (const s of steps) {
-      const g = metaNum(s.metadata as Record<string, unknown> | undefined, 'generated_tokens');
-      const p = metaNum(s.metadata as Record<string, unknown> | undefined, 'prompt_tokens');
+      const g = metaNum(
+        s.metadata as Record<string, unknown> | undefined,
+        "generated_tokens",
+      );
+      const p = metaNum(
+        s.metadata as Record<string, unknown> | undefined,
+        "prompt_tokens",
+      );
       if (g || p) seen = true;
       gen += g;
       prompt += p;
@@ -96,15 +108,16 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({
   }, [steps]);
 
   const headerLabel = useMemo(() => {
-    if (steps.length === 0) return isRunning ? 'Thinking…' : 'No thought process';
+    if (steps.length === 0)
+      return isRunning ? "Thinking…" : "No thought process";
     const last = steps[steps.length - 1];
     if (isRunning) {
       // Live "agent working" view: who is active and on what.
       return activeAgent ? `${activeAgent} · ${last.title}` : last.title;
     }
     const hasError = steps.some((s) => isErrorStep(s.stepType));
-    if (hasError) return 'Thought process (failed)';
-    return `Thought process (${steps.length} step${steps.length === 1 ? '' : 's'})`;
+    if (hasError) return "Thought process (failed)";
+    return `Thought process (${steps.length} step${steps.length === 1 ? "" : "s"})`;
   }, [steps, isRunning, activeAgent]);
 
   if (steps.length === 0 && !isRunning) {
@@ -131,7 +144,10 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({
           <IconChevronRight className="h-4 w-4 shrink-0" stroke={1.5} />
         )}
         {isRunning ? (
-          <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-blue-500" aria-hidden />
+          <span
+            className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-blue-500"
+            aria-hidden
+          />
         ) : (
           <IconBrain className="h-4 w-4 shrink-0" stroke={1.5} />
         )}
@@ -140,7 +156,7 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({
           {agents.length > 0 && (
             <span
               className="rounded-full bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium"
-              title={agents.join(' → ')}
+              title={agents.join(" → ")}
             >
               {agents.length === 1 ? agents[0] : `${agents.length} agents`}
             </span>
@@ -164,10 +180,11 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({
             const isOpen = openIndex === idx;
             const stepTokens = metaNum(
               step.metadata as Record<string, unknown> | undefined,
-              'generated_tokens',
+              "generated_tokens",
             );
             const hasMore =
-              Boolean(step.detail) || Boolean(step.metadata && Object.keys(step.metadata).length);
+              Boolean(step.detail) ||
+              Boolean(step.metadata && Object.keys(step.metadata).length);
             return (
               <li key={`${step.timestamp}-${idx}`} className="text-xs">
                 <button
@@ -175,8 +192,10 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   disabled={!hasMore}
                   className={`flex w-full items-center gap-2 rounded px-1 py-0.5 text-left ${
-                    hasMore ? 'cursor-pointer hover:bg-blue-500/10' : 'cursor-default'
-                  } ${isErr ? 'text-red-600 dark:text-red-400' : 'text-[var(--text)]'}`}
+                    hasMore
+                      ? "cursor-pointer hover:bg-blue-500/10"
+                      : "cursor-default"
+                  } ${isErr ? "text-red-600 dark:text-red-400" : "text-[var(--text)]"}`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" stroke={1.5} />
                   {step.agentName && (
@@ -184,7 +203,9 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({
                       {step.agentName}
                     </span>
                   )}
-                  <span className="min-w-0 truncate font-medium">{step.title}</span>
+                  <span className="min-w-0 truncate font-medium">
+                    {step.title}
+                  </span>
                   {stepTokens > 0 && (
                     <span className="shrink-0 text-[9px] text-emerald-600 dark:text-emerald-400">
                       {stepTokens.toLocaleString()} tok
@@ -196,7 +217,9 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({
                 </button>
                 {isOpen && hasMore && (
                   <div className="mt-1 ml-5 space-y-1 rounded bg-black/5 p-2 text-[11px] text-[var(--textSoft)] dark:bg-white/5">
-                    {step.detail && <p className="whitespace-pre-wrap">{step.detail}</p>}
+                    {step.detail && (
+                      <p className="whitespace-pre-wrap">{step.detail}</p>
+                    )}
                     {step.metadata && Object.keys(step.metadata).length > 0 && (
                       <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-[10px]">
                         {JSON.stringify(step.metadata, null, 2)}

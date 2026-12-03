@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { Progress, Text } from '@mantine/core';
-import { IconCheck, IconAlertTriangle, IconLoader2 } from '@tabler/icons-react';
+import { Progress, Text } from "@mantine/core";
+import { IconCheck, IconAlertTriangle, IconLoader2 } from "@tabler/icons-react";
 import {
   formatBytes,
   formatEta,
   type UploadProgress as UploadProgressData,
-} from '@/lib/knowledge-store/api';
+} from "@/lib/knowledge-store/api";
 
 interface UploadProgressProps {
   progress: UploadProgressData;
@@ -31,7 +31,7 @@ export function UploadProgress({ progress, errorDetail }: UploadProgressProps) {
   const pct =
     totalBytes > 0 ? Math.min(100, (loadedBytes / totalBytes) * 100) : 0;
 
-  if (phase === 'error') {
+  if (phase === "error") {
     return (
       <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
         <IconAlertTriangle size={16} className="mt-0.5 shrink-0" />
@@ -48,18 +48,16 @@ export function UploadProgress({ progress, errorDetail }: UploadProgressProps) {
     );
   }
 
-  if (phase === 'done') {
+  if (phase === "done") {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
         <IconCheck size={16} />
-        <span>
-          Uploaded and indexed ({formatBytes(totalBytes)}).
-        </span>
+        <span>Uploaded and indexed ({formatBytes(totalBytes)}).</span>
       </div>
     );
   }
 
-  if (phase === 'processing') {
+  if (phase === "processing") {
     return (
       <div className="space-y-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
         <div className="flex items-center justify-between gap-2 text-sm">
@@ -73,8 +71,8 @@ export function UploadProgress({ progress, errorDetail }: UploadProgressProps) {
         </div>
         <Progress value={100} animated striped size="sm" color="cyan" />
         <Text size="xs" c="dimmed">
-          The store is extracting text and running analysis. Large PDFs can
-          take a moment.
+          The store is extracting text and running analysis. Large PDFs can take
+          a moment.
         </Text>
       </div>
     );
@@ -95,9 +93,7 @@ export function UploadProgress({ progress, errorDetail }: UploadProgressProps) {
       <Progress value={pct} size="sm" color="blue" />
       <div className="flex justify-between text-xs text-[var(--textSoft)]">
         <span>{formatEta(etaSeconds)}</span>
-        {bytesPerSecond > 0 && (
-          <span>{formatBytes(bytesPerSecond)}/s</span>
-        )}
+        {bytesPerSecond > 0 && <span>{formatBytes(bytesPerSecond)}/s</span>}
       </div>
     </div>
   );

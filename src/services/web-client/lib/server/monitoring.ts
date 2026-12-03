@@ -18,7 +18,10 @@ export function monitoringIsOff(): boolean {
 
 export function monitoringOff(): NextResponse {
   return NextResponse.json(
-    { error: `${MONITORING_OFF_TITLE}. ${MONITORING_OFF_HELP}`, monitoring: "off" },
-    { status: 503 }
+    {
+      error: `${MONITORING_OFF_TITLE}. ${MONITORING_OFF_HELP}`,
+      monitoring: "off",
+    },
+    { status: 503 },
   );
 }

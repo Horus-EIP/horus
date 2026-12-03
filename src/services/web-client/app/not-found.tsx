@@ -1,9 +1,8 @@
-'use client';
+"use client";
 
 import Link from "next/link";
-    
-export default function NotFoundPage() {
 
+export default function NotFoundPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg)] text-[var(--text)] px-4">
       <h1 className="text-4xl font-bold mb-2">404</h1>
@@ -21,4 +20,4 @@ export default function NotFoundPage() {
       </div>
     </div>
   );
-};
+}

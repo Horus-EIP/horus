@@ -29,8 +29,10 @@ ROOT_WORKFLOWS = [
     "ci.yml",
     "desktop-release.yml",
     "eval-testset.yml",
+    "gitleaks.yml",
     "images.yml",
     "sync-bench-kit.yml",
+    "trivy.yml",
 ]
 KIT_WORKFLOWS = ["ci.yml", "claims.yml", "dco.yml", "stale-claims.yml", "welcome.yml"]
 
@@ -38,7 +40,11 @@ KIT_WORKFLOWS = ["ci.yml", "claims.yml", "dco.yml", "stale-claims.yml", "welcome
 def workflow_files() -> list[Path]:
     found = []
     for folder, children, files in os.walk(REPO):
-        children[:] = [child for child in children if child not in NOT_OURS]
+        children[:] = [
+            child
+            for child in children
+            if child not in NOT_OURS and not (Path(folder) == REPO and child == "horus-bench-kit")
+        ]
         here = Path(folder)
         if here.name == "workflows" and here.parent.name == ".github":
             found += [here / name for name in files if name.endswith((".yml", ".yaml"))]

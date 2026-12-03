@@ -1,5 +1,13 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NotificationProvider } from "@/contexts/notification-context";
@@ -62,7 +70,7 @@ describe("AdminAgentsPage regenerate API key", () => {
         <NotificationProvider>
           <AdminAgentsPage />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
   it("resets regeneratedApiKey when opening regenerate modal", async () => {
@@ -77,7 +85,9 @@ describe("AdminAgentsPage regenerate API key", () => {
 
     // Modal opens asking for confirmation, and old key is NOT displayed
     await waitFor(() => {
-      expect(screen.getByText(/Generate a new API key for/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Generate a new API key for/i),
+      ).toBeInTheDocument();
       expect(screen.getByText(/stop working immediately/i)).toBeInTheDocument();
     });
   });

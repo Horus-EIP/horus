@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { userApi } from "@/lib/users/api";
@@ -6,9 +6,17 @@ import { registerField } from "@/lib/auth/schemas";
 import type { User, UserRole } from "@/lib/types";
 import Info from "@/components/ui/info";
 import { IconEdit, IconLock, IconPlus, IconTrash } from "@tabler/icons-react";
-import { Modal, Button, Group, Text, Select, TextInput, PasswordInput } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
-import { modals } from '@mantine/modals';
+import {
+  Modal,
+  Button,
+  Group,
+  Text,
+  Select,
+  TextInput,
+  PasswordInput,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { modals } from "@mantine/modals";
 import { useNotification } from "@/contexts/notification-context";
 import { IconChevronDown } from "@tabler/icons-react";
 
@@ -34,14 +42,15 @@ const AdminUsersPage = () => {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [selectedRole, setSelectedRole] = useState<string>("user");
   const [isSaving, setIsSaving] = useState(false);
-  
+
   // Create user modal
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false);
+  const [createOpened, { open: openCreate, close: closeCreate }] =
+    useDisclosure(false);
   const [newUsername, setNewUsername] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newUserRole, setNewUserRole] = useState<string>("user");
   const [isCreating, setIsCreating] = useState(false);
-  
+
   const { error: notifyError, success: notifySuccess } = useNotification();
 
   const assignableRoles = useMemo(() => {
@@ -125,7 +134,7 @@ const AdminUsersPage = () => {
           notifyError(
             nextIsActive
               ? "Failed to reactivate user. Check license status and available seats."
-              : "Failed to suspend user."
+              : "Failed to suspend user.",
           );
           return;
         }
@@ -134,11 +143,13 @@ const AdminUsersPage = () => {
           current.map((item) =>
             item.id === targetUser.id
               ? { ...item, is_active: nextIsActive }
-              : item
-          )
+              : item,
+          ),
         );
         notifySuccess(
-          nextIsActive ? "User reactivated successfully." : "User suspended successfully."
+          nextIsActive
+            ? "User reactivated successfully."
+            : "User suspended successfully.",
         );
       },
     });
@@ -149,29 +160,49 @@ const AdminUsersPage = () => {
     if (!userToDelete) return;
 
     modals.openConfirmModal({
-      title: <span className="font-semibold text-[var(--text)] text-lg">Delete User</span>,
+      title: (
+        <span className="font-semibold text-[var(--text)] text-lg">
+          Delete User
+        </span>
+      ),
       centered: true,
       children: (
         <Text size="md" p={6}>
           <p className="text-[var(--textSoft)] mb-4">
-            Are you sure you want to <span className="text-red-500 underline">permanently</span> delete the user{' '}<span className="text-[var(--text)] font-bold">{userToDelete.username}</span>?
+            Are you sure you want to{" "}
+            <span className="text-red-500 underline">permanently</span> delete
+            the user{" "}
+            <span className="text-[var(--text)] font-bold">
+              {userToDelete.username}
+            </span>
+            ?
           </p>
-          <p className="text-[var(--textSoft)]">This action <span className="text-red-500 underline">cannot</span> be undone.</p>
+          <p className="text-[var(--textSoft)]">
+            This action <span className="text-red-500 underline">cannot</span>{" "}
+            be undone.
+          </p>
         </Text>
       ),
-      labels: { confirm: 'Delete User', cancel: 'Cancel' },
-      confirmProps: { color: 'red' },
-      cancelProps: { variant: 'default', className: 'text-[var(--text)] bg-white/5 border-white/10 hover:bg-white/10' },
+      labels: { confirm: "Delete User", cancel: "Cancel" },
+      confirmProps: { color: "red" },
+      cancelProps: {
+        variant: "default",
+        className:
+          "text-[var(--text)] bg-white/5 border-white/10 hover:bg-white/10",
+      },
 
       overlayProps: {
         backgroundOpacity: 0.55,
         blur: 3,
       },
       styles: {
-        content: { backgroundColor: 'var(--bgSoft)', border: '1px solid rgba(255,255,255,0.1)' },
-        header: { backgroundColor: 'var(--bgSoft)' },
-        body: { backgroundColor: 'var(--bgSoft)' },
-        title: { color: 'var(--text)' },
+        content: {
+          backgroundColor: "var(--bgSoft)",
+          border: "1px solid rgba(255,255,255,0.1)",
+        },
+        header: { backgroundColor: "var(--bgSoft)" },
+        body: { backgroundColor: "var(--bgSoft)" },
+        title: { color: "var(--text)" },
       },
 
       onConfirm: async () => {
@@ -195,7 +226,7 @@ const AdminUsersPage = () => {
     const user = filteredUsers[rowIndex];
     if (!user) return;
     setEditingUser(user);
-    setSelectedRole(user.role || 'user');
+    setSelectedRole(user.role || "user");
     open();
   };
 
@@ -205,7 +236,7 @@ const AdminUsersPage = () => {
       setIsSaving(true);
       const ok = await userApi.updateRole({
         username: editingUser.username,
-        newRole: selectedRole as UserRole
+        newRole: selectedRole as UserRole,
       });
       if (ok) {
         notifySuccess("User role updated successfully.");
@@ -290,30 +321,43 @@ const AdminUsersPage = () => {
       <Modal
         opened={opened}
         onClose={close}
-        title={<span className="font-semibold text-[var(--text)] text-lg">Edit User Role</span>}
+        title={
+          <span className="font-semibold text-[var(--text)] text-lg">
+            Edit User Role
+          </span>
+        }
         centered
         styles={{
-          content: { backgroundColor: 'var(--bgSoft)', border: '1px solid rgba(255,255,255,0.1)' },
-          header: { backgroundColor: 'var(--bgSoft)' },
-          body: { backgroundColor: 'var(--bgSoft)' },
+          content: {
+            backgroundColor: "var(--bgSoft)",
+            border: "1px solid rgba(255,255,255,0.1)",
+          },
+          header: { backgroundColor: "var(--bgSoft)" },
+          body: { backgroundColor: "var(--bgSoft)" },
         }}
         overlayProps={{ backgroundOpacity: 0.55, blur: 3 }}
       >
         <div className="flex flex-col gap-4">
           <p className="text-md text-[var(--textSoft)]">
-            Changing role for user: <strong className="text-[var(--text)]">{editingUser?.username}</strong>
+            Changing role for user:{" "}
+            <strong className="text-[var(--text)]">
+              {editingUser?.username}
+            </strong>
           </p>
 
           <div className="flex flex-col gap-2">
-            <label className="text-md font-medium text-[var(--text)]">Select Role</label>
+            <label className="text-md font-medium text-[var(--text)]">
+              Select Role
+            </label>
 
             <Select
               className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-[var(--text)] outline-none"
               value={selectedRole}
               data={assignableRoles}
               onChange={(value) => value && setSelectedRole(value)}
-              rightSection={<IconChevronDown size={14} className="text-[var(--textSoft)]" />}
-
+              rightSection={
+                <IconChevronDown size={14} className="text-[var(--textSoft)]" />
+              }
               classNames={{
                 input: `
                   !bg-[var(--bg)] 
@@ -337,11 +381,11 @@ const AdminUsersPage = () => {
                   !data-[checked]:bg-blue-600 /* Item selecionado */
                   !data-[checked]:text-white
                   mb-1             /* Espacinho entre opções */
-                `
+                `,
               }}
               comboboxProps={{
-                transitionProps: { transition: 'pop', duration: 200 },
-                offset: 8
+                transitionProps: { transition: "pop", duration: 200 },
+                offset: 8,
               }}
             />
           </div>
@@ -370,13 +414,20 @@ const AdminUsersPage = () => {
       <Modal
         opened={createOpened}
         onClose={handleCloseCreate}
-        title={<span className="font-semibold text-[var(--text)] text-lg">Create New User</span>}
+        title={
+          <span className="font-semibold text-[var(--text)] text-lg">
+            Create New User
+          </span>
+        }
         centered
         size="md"
         styles={{
-          content: { backgroundColor: 'var(--bgSoft)', border: '1px solid rgba(255,255,255,0.1)' },
-          header: { backgroundColor: 'var(--bgSoft)' },
-          body: { backgroundColor: 'var(--bgSoft)' },
+          content: {
+            backgroundColor: "var(--bgSoft)",
+            border: "1px solid rgba(255,255,255,0.1)",
+          },
+          header: { backgroundColor: "var(--bgSoft)" },
+          body: { backgroundColor: "var(--bgSoft)" },
         }}
         overlayProps={{ backgroundOpacity: 0.55, blur: 3 }}
       >
@@ -392,7 +443,7 @@ const AdminUsersPage = () => {
               label: "text-[var(--text)]",
             }}
           />
-          
+
           <PasswordInput
             label="Password"
             placeholder="At least 10 characters: uppercase, lowercase, number, special character"
@@ -407,20 +458,27 @@ const AdminUsersPage = () => {
           />
 
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-[var(--text)]">Role</label>
+            <label className="text-sm font-medium text-[var(--text)]">
+              Role
+            </label>
             <Select
               value={newUserRole}
               data={assignableRoles}
               onChange={(value) => value && setNewUserRole(value)}
-              rightSection={<IconChevronDown size={14} className="text-[var(--textSoft)]" />}
+              rightSection={
+                <IconChevronDown size={14} className="text-[var(--textSoft)]" />
+              }
               classNames={{
-                input: "!bg-[var(--bg)] !text-[var(--text)] rounded-xl !border-none",
-                dropdown: "!bg-[var(--bgSoft)] !backdrop-blur-xl !border-white/10 !rounded-xl !shadow-2xl p-1",
-                option: "!rounded-lg !text-[var(--textSoft)] !hover:bg-white/10 !hover:text-white !data-[checked]:bg-blue-600 !data-[checked]:text-white mb-1"
+                input:
+                  "!bg-[var(--bg)] !text-[var(--text)] rounded-xl !border-none",
+                dropdown:
+                  "!bg-[var(--bgSoft)] !backdrop-blur-xl !border-white/10 !rounded-xl !shadow-2xl p-1",
+                option:
+                  "!rounded-lg !text-[var(--textSoft)] !hover:bg-white/10 !hover:text-white !data-[checked]:bg-blue-600 !data-[checked]:text-white mb-1",
               }}
               comboboxProps={{
-                transitionProps: { transition: 'pop', duration: 200 },
-                offset: 8
+                transitionProps: { transition: "pop", duration: 200 },
+                offset: 8,
               }}
             />
           </div>
@@ -460,19 +518,19 @@ const AdminUsersPage = () => {
               Create User
             </button>
             <button
-              onClick={() => window.location.href = '/admin/agents'}
+              onClick={() => (window.location.href = "/admin/agents")}
               className="rounded-xl bg-blue-600 px-3 py-2 text-sm text-white shadow hover:bg-blue-700 cursor-pointer"
             >
               Manage Agents
             </button>
             <button
-              onClick={() => window.location.href = '/admin/roles'}
+              onClick={() => (window.location.href = "/admin/roles")}
               className="rounded-xl bg-white/5 px-3 py-2 text-sm text-white shadow hover:bg-white/10 cursor-pointer"
             >
               Manage Roles
             </button>
             <button
-              onClick={() => window.location.href = '/admin/logs'}
+              onClick={() => (window.location.href = "/admin/logs")}
               className="rounded-xl bg-white/5 px-3 py-2 text-sm text-white shadow hover:bg-white/10 cursor-pointer"
             >
               View Logs

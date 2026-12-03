@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Badge,
   Button,
@@ -15,16 +15,16 @@ import {
   Text,
   Textarea,
   Tooltip,
-} from '@mantine/core';
-import { IconRobot, IconArrowLeft, IconSparkles } from '@tabler/icons-react';
-import { agentApi, type Agent } from '@/lib/agents/api';
-import { chatApi, type SuggestedSkill } from '@/lib/chat/api';
-import { useNotification } from '@/contexts/notification-context';
-import type { TaskMode } from '@/lib/types';
+} from "@mantine/core";
+import { IconRobot, IconArrowLeft, IconSparkles } from "@tabler/icons-react";
+import { agentApi, type Agent } from "@/lib/agents/api";
+import { chatApi, type SuggestedSkill } from "@/lib/chat/api";
+import { useNotification } from "@/contexts/notification-context";
+import type { TaskMode } from "@/lib/types";
 import {
   FileAttachments,
   type FileAttachmentsValue,
-} from '@/components/tasks/file-attachments';
+} from "@/components/tasks/file-attachments";
 
 type SkillOption = { value: string; label: string };
 
@@ -33,11 +33,11 @@ function uniqueSkills(agents: Agent[]): SkillOption[] {
   agents.forEach((a) => (a.skills || []).forEach((s) => seen.add(s)));
   return Array.from(seen)
     .sort((a, b) => a.localeCompare(b))
-    .map((s) => ({ value: s, label: s.replace(/_/g, ' ') }));
+    .map((s) => ({ value: s, label: s.replace(/_/g, " ") }));
 }
 
 function formatAgentLabel(a: Agent): string {
-  const status = a.status === 'active' ? '🟢' : '⚪';
+  const status = a.status === "active" ? "🟢" : "⚪";
   return `${status} ${a.name}`;
 }
 
@@ -50,8 +50,8 @@ export default function NewTaskPage() {
 
   const MAX_SKILLS = 5;
 
-  const [demand, setDemand] = useState('');
-  const [mode, setMode] = useState<TaskMode>('auto');
+  const [demand, setDemand] = useState("");
+  const [mode, setMode] = useState<TaskMode>("auto");
   const [autoDetectSkills, setAutoDetectSkills] = useState(true);
   const [skills, setSkills] = useState<string[]>([]);
   const [agentId, setAgentId] = useState<string | null>(null);
@@ -75,7 +75,7 @@ export default function NewTaskPage() {
       const a = await agentApi.getAgents();
       if (cancelled) return;
       if (a.ok && a.data) setAgents(a.data);
-      else notifyError(a.error || 'Failed to load agents');
+      else notifyError(a.error || "Failed to load agents");
       setLoading(false);
     })();
     return () => {
@@ -96,7 +96,7 @@ export default function NewTaskPage() {
         value: a.id,
         label: formatAgentLabel(a),
       })),
-    [filteredAgents]
+    [filteredAgents],
   );
 
   // If the user changes the skill filter, drop a now-invalid agent selection.
@@ -129,11 +129,11 @@ export default function NewTaskPage() {
   }, [demand]);
 
   const validate = (): string | null => {
-    if (!demand.trim()) return 'Please describe the task.';
-    if (mode === 'specific_agent' && !agentId)
-      return 'Specific-agent mode requires you to pick an agent.';
-    if (mode === 'any_with_skill' && !autoDetectSkills && skills.length === 0)
-      return 'Skill-based mode requires at least one skill (or enable auto-detect).';
+    if (!demand.trim()) return "Please describe the task.";
+    if (mode === "specific_agent" && !agentId)
+      return "Specific-agent mode requires you to pick an agent.";
+    if (mode === "any_with_skill" && !autoDetectSkills && skills.length === 0)
+      return "Skill-based mode requires at least one skill (or enable auto-detect).";
     if (skills.length > MAX_SKILLS)
       return `Pick at most ${MAX_SKILLS} skills — more than that just noises up the router.`;
     return null;
@@ -155,19 +155,19 @@ export default function NewTaskPage() {
         demand: demand.trim(),
         skills_required: skillsRequired,
         mode,
-        agent_id: mode === 'specific_agent' ? agentId! : undefined,
+        agent_id: mode === "specific_agent" ? agentId! : undefined,
         attached_files: attachments.attached,
         inline_files: attachments.inline,
       });
 
       const taskId = result.ok ? result.data?.task_id : undefined;
       if (!taskId) {
-        notifyError(result.error || 'Failed to dispatch task');
-        router.push('/tasks');
+        notifyError(result.error || "Failed to dispatch task");
+        router.push("/tasks");
         return;
       }
 
-      notifySuccess('Task queued. Routing runs in the background.');
+      notifySuccess("Task queued. Routing runs in the background.");
       router.push(`/tasks/${taskId}`);
     } finally {
       setSubmitting(false);
@@ -258,16 +258,14 @@ export default function NewTaskPage() {
               label="Skills"
               placeholder={
                 autoDetectSkills
-                  ? 'Auto-detect is on — orchestrator picks'
+                  ? "Auto-detect is on — orchestrator picks"
                   : skillOptions.length
-                    ? 'Pick up to 5 skills…'
-                    : 'No skills advertised yet'
+                    ? "Pick up to 5 skills…"
+                    : "No skills advertised yet"
               }
               data={skillOptions}
               value={skills}
-              onChange={(next) =>
-                setSkills(next.slice(0, MAX_SKILLS))
-              }
+              onChange={(next) => setSkills(next.slice(0, MAX_SKILLS))}
               searchable
               clearable
               disabled={autoDetectSkills || !skillOptions.length}
@@ -275,67 +273,68 @@ export default function NewTaskPage() {
               nothingFoundMessage="No matching skills"
               description={
                 autoDetectSkills
-                  ? 'Auto-detect is on. Disable it above to pick skills manually.'
-                  : mode === 'auto'
-                    ? 'Optional in Auto mode — forwarded to the router as hints.'
-                    : 'Required for Skill / Specific-agent modes.'
+                  ? "Auto-detect is on. Disable it above to pick skills manually."
+                  : mode === "auto"
+                    ? "Optional in Auto mode — forwarded to the router as hints."
+                    : "Required for Skill / Specific-agent modes."
               }
             />
           </Tooltip>
 
-          {!autoDetectSkills && (suggestionsLoading || suggestions.length > 0) && (
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <Group gap={4} align="center">
-                <IconSparkles className="h-3.5 w-3.5 text-violet-400" />
-                <Text size="xs" c="dimmed">
-                  {suggestionsLoading ? 'Suggesting…' : 'Suggested:'}
-                </Text>
-              </Group>
-              {suggestions.map((s) => {
-                const active = skills.includes(s.skill);
-                const onClick = () => {
-                  if (active) {
-                    setSkills(skills.filter((x) => x !== s.skill));
-                  } else if (skills.length < MAX_SKILLS) {
-                    setSkills([...skills, s.skill]);
-                  }
-                };
-                return (
-                  <Badge
-                    key={`${s.skill}-${s.agent_id}`}
-                    component="button"
-                    type="button"
-                    variant={active ? 'filled' : 'light'}
-                    color={active ? 'violet' : 'gray'}
-                    onClick={onClick}
-                    style={{ cursor: 'pointer' }}
-                    title={`Best match: ${s.agent_name} (score ${s.score.toFixed(2)})`}
-                  >
-                    {s.skill.replace(/_/g, ' ')}
-                  </Badge>
-                );
-              })}
-            </div>
-          )}
+          {!autoDetectSkills &&
+            (suggestionsLoading || suggestions.length > 0) && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Group gap={4} align="center">
+                  <IconSparkles className="h-3.5 w-3.5 text-violet-400" />
+                  <Text size="xs" c="dimmed">
+                    {suggestionsLoading ? "Suggesting…" : "Suggested:"}
+                  </Text>
+                </Group>
+                {suggestions.map((s) => {
+                  const active = skills.includes(s.skill);
+                  const onClick = () => {
+                    if (active) {
+                      setSkills(skills.filter((x) => x !== s.skill));
+                    } else if (skills.length < MAX_SKILLS) {
+                      setSkills([...skills, s.skill]);
+                    }
+                  };
+                  return (
+                    <Badge
+                      key={`${s.skill}-${s.agent_id}`}
+                      component="button"
+                      type="button"
+                      variant={active ? "filled" : "light"}
+                      color={active ? "violet" : "gray"}
+                      onClick={onClick}
+                      style={{ cursor: "pointer" }}
+                      title={`Best match: ${s.agent_name} (score ${s.score.toFixed(2)})`}
+                    >
+                      {s.skill.replace(/_/g, " ")}
+                    </Badge>
+                  );
+                })}
+              </div>
+            )}
         </div>
 
         <Select
           label="Agent"
           placeholder={
-            mode === 'specific_agent'
-              ? 'Pick the agent to assign...'
-              : 'Auto-selected'
+            mode === "specific_agent"
+              ? "Pick the agent to assign..."
+              : "Auto-selected"
           }
           data={agentOptions}
           value={agentId}
           onChange={setAgentId}
           searchable
           clearable
-          disabled={mode !== 'specific_agent'}
+          disabled={mode !== "specific_agent"}
           description={
             skill
               ? `Filtered by skill: ${skill}`
-              : 'Showing every registered agent.'
+              : "Showing every registered agent."
           }
         />
 

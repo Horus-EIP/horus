@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
 import { useEffect, useState, useCallback } from "react";
 import { chatApi, TaskQueueStats, type TaskSummary } from "@/lib/chat/api";
 import { useNotification } from "@/contexts/notification-context";
 import { useAuth } from "@/components/auth/auth-provider";
 import { isTaskInProgress } from "@/lib/tasks/agent-activity";
-import Link from 'next/link';
+import Link from "next/link";
 import {
   IconClock,
   IconPlayerPlay,
@@ -15,7 +15,7 @@ import {
   IconPlus,
   IconRefresh,
   IconChevronRight,
-} from '@tabler/icons-react';
+} from "@tabler/icons-react";
 
 interface StatCardProps {
   title: string;
@@ -27,10 +27,10 @@ interface StatCardProps {
 
 function StatCard({ title, value, icon, color, bgColor }: StatCardProps) {
   return (
-    <div className={`rounded-2xl border border-white/10 ${bgColor} p-4 flex items-center gap-4`}>
-      <div className={`p-3 rounded-xl ${color}`}>
-        {icon}
-      </div>
+    <div
+      className={`rounded-2xl border border-white/10 ${bgColor} p-4 flex items-center gap-4`}
+    >
+      <div className={`p-3 rounded-xl ${color}`}>{icon}</div>
       <div>
         <p className="text-[var(--textSoft)] text-sm">{title}</p>
         <p className="text-[var(--text)] text-2xl font-bold">{value}</p>
@@ -40,13 +40,13 @@ function StatCard({ title, value, icon, color, bgColor }: StatCardProps) {
 }
 
 const STATUS_PILL: Record<string, string> = {
-  completed: 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30',
-  running: 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/30',
-  pending: 'bg-white/10 text-[var(--textSoft)] ring-1 ring-white/10',
-  queued: 'bg-white/10 text-[var(--textSoft)] ring-1 ring-white/10',
-  failed: 'bg-red-500/20 text-red-300 ring-1 ring-red-500/30',
-  cancelled: 'bg-gray-500/20 text-gray-300 ring-1 ring-gray-500/30',
-  canceled: 'bg-gray-500/20 text-gray-300 ring-1 ring-gray-500/30',
+  completed: "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30",
+  running: "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/30",
+  pending: "bg-white/10 text-[var(--textSoft)] ring-1 ring-white/10",
+  queued: "bg-white/10 text-[var(--textSoft)] ring-1 ring-white/10",
+  failed: "bg-red-500/20 text-red-300 ring-1 ring-red-500/30",
+  cancelled: "bg-gray-500/20 text-gray-300 ring-1 ring-gray-500/30",
+  canceled: "bg-gray-500/20 text-gray-300 ring-1 ring-gray-500/30",
 };
 
 function formatRelative(iso: string): string {
@@ -73,44 +73,48 @@ export default function TasksPage() {
   const { error: notifyError } = useNotification();
   const { user } = useAuth();
 
-  const loadAll = useCallback(async (signal?: AbortSignal) => {
-    try {
-      setIsLoading(true);
-      // Sequential (not Promise.all) so the stats grid can paint as soon as
-      // stats resolve, without waiting on the (larger) task list.
-      const statsRes = await chatApi.getTaskQueueStats({ signal });
-      if (signal?.aborted) return;
-      if (statsRes.ok && statsRes.data) {
-        setStats(statsRes.data);
-      } else if (!statsRes.aborted) {
-        notifyError(statsRes.error || "Failed to load task queue stats");
-      }
+  const loadAll = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        setIsLoading(true);
+        // Sequential (not Promise.all) so the stats grid can paint as soon as
+        // stats resolve, without waiting on the (larger) task list.
+        const statsRes = await chatApi.getTaskQueueStats({ signal });
+        if (signal?.aborted) return;
+        if (statsRes.ok && statsRes.data) {
+          setStats(statsRes.data);
+        } else if (!statsRes.aborted) {
+          notifyError(statsRes.error || "Failed to load task queue stats");
+        }
 
-      const listRes = await chatApi.listTasks({ signal });
-      if (signal?.aborted) return;
-      if (listRes.ok && listRes.data) {
-        // Newest first.
-        const sorted = [...listRes.data].sort(
-          (a, b) =>
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        );
-        setTasks(sorted);
+        const listRes = await chatApi.listTasks({ signal });
+        if (signal?.aborted) return;
+        if (listRes.ok && listRes.data) {
+          // Newest first.
+          const sorted = [...listRes.data].sort(
+            (a, b) =>
+              new Date(b.created_at).getTime() -
+              new Date(a.created_at).getTime(),
+          );
+          setTasks(sorted);
+        }
+        setLastUpdated(new Date());
+      } catch {
+        notifyError("Failed to load task queue stats");
+      } finally {
+        if (!signal?.aborted) setIsLoading(false);
       }
-      setLastUpdated(new Date());
-    } catch {
-      notifyError("Failed to load task queue stats");
-    } finally {
-      if (!signal?.aborted) setIsLoading(false);
-    }
-  }, [notifyError]);
+    },
+    [notifyError],
+  );
 
   const handleCancelRow = async (id: string) => {
     if (cancellingId) return;
     setCancellingId(id);
-    const res = await chatApi.cancelTask(id, 'Cancelled from task queue');
+    const res = await chatApi.cancelTask(id, "Cancelled from task queue");
     setCancellingId(null);
     if (!res.ok) {
-      notifyError(res.error || 'Failed to cancel task');
+      notifyError(res.error || "Failed to cancel task");
       return;
     }
     void loadAll();
@@ -128,7 +132,7 @@ export default function TasksPage() {
   }, [loadAll]);
 
   const canViewTasks = () => {
-    return user?.role === 'admin' || user?.role === 'manager';
+    return user?.role === "admin" || user?.role === "manager";
   };
 
   if (!canViewTasks()) {
@@ -169,7 +173,9 @@ export default function TasksPage() {
             disabled={isLoading}
             className="rounded-xl bg-white/5 px-4 py-2 text-sm text-white shadow hover:bg-white/10 cursor-pointer flex items-center gap-2 disabled:opacity-50"
           >
-            <IconRefresh className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            <IconRefresh
+              className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`}
+            />
             Refresh
           </button>
         </div>
@@ -225,15 +231,18 @@ export default function TasksPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-[var(--textSoft)] text-sm">Total Tasks</p>
-                <p className="text-[var(--text)] text-3xl font-bold">{stats.total}</p>
+                <p className="text-[var(--text)] text-3xl font-bold">
+                  {stats.total}
+                </p>
               </div>
               <div className="flex gap-4">
                 <div className="text-center">
                   <p className="text-[var(--textSoft)] text-xs">Success Rate</p>
                   <p className="text-green-400 text-xl font-bold">
-                    {stats.total > 0 
-                      ? Math.round((stats.completed / stats.total) * 100) 
-                      : 0}%
+                    {stats.total > 0
+                      ? Math.round((stats.completed / stats.total) * 100)
+                      : 0}
+                    %
                   </p>
                 </div>
                 <div className="text-center">
@@ -249,37 +258,41 @@ export default function TasksPage() {
             <div className="mt-4">
               <div className="flex h-4 rounded-full overflow-hidden bg-white/5">
                 {stats.completed > 0 && (
-                  <div 
+                  <div
                     className="bg-green-500 transition-all duration-500"
-                    style={{ width: `${(stats.completed / stats.total) * 100}%` }}
+                    style={{
+                      width: `${(stats.completed / stats.total) * 100}%`,
+                    }}
                     title={`Completed: ${stats.completed}`}
                   />
                 )}
                 {stats.running > 0 && (
-                  <div 
+                  <div
                     className="bg-blue-500 transition-all duration-500"
                     style={{ width: `${(stats.running / stats.total) * 100}%` }}
                     title={`Running: ${stats.running}`}
                   />
                 )}
                 {stats.pending > 0 && (
-                  <div 
+                  <div
                     className="bg-yellow-500 transition-all duration-500"
                     style={{ width: `${(stats.pending / stats.total) * 100}%` }}
                     title={`Pending: ${stats.pending}`}
                   />
                 )}
                 {stats.failed > 0 && (
-                  <div 
+                  <div
                     className="bg-red-500 transition-all duration-500"
                     style={{ width: `${(stats.failed / stats.total) * 100}%` }}
                     title={`Failed: ${stats.failed}`}
                   />
                 )}
                 {stats.cancelled > 0 && (
-                  <div 
+                  <div
                     className="bg-gray-500 transition-all duration-500"
-                    style={{ width: `${(stats.cancelled / stats.total) * 100}%` }}
+                    style={{
+                      width: `${(stats.cancelled / stats.total) * 100}%`,
+                    }}
                     title={`Cancelled: ${stats.cancelled}`}
                   />
                 )}
@@ -287,21 +300,26 @@ export default function TasksPage() {
               <div className="flex justify-between mt-2 text-xs text-[var(--textSoft)]">
                 <div className="flex gap-4">
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-green-500"></span> Completed
+                    <span className="w-2 h-2 rounded-full bg-green-500"></span>{" "}
+                    Completed
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-blue-500"></span> Running
+                    <span className="w-2 h-2 rounded-full bg-blue-500"></span>{" "}
+                    Running
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-yellow-500"></span> Pending
+                    <span className="w-2 h-2 rounded-full bg-yellow-500"></span>{" "}
+                    Pending
                   </span>
                 </div>
                 <div className="flex gap-4">
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-red-500"></span> Failed
+                    <span className="w-2 h-2 rounded-full bg-red-500"></span>{" "}
+                    Failed
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-gray-500"></span> Cancelled
+                    <span className="w-2 h-2 rounded-full bg-gray-500"></span>{" "}
+                    Cancelled
                   </span>
                 </div>
               </div>
@@ -317,14 +335,16 @@ export default function TasksPage() {
       {/* Recent tasks — click any row to jump to its detail page. */}
       <div className="rounded-2xl border border-white/10 bg-[var(--bgSoft)]/70 p-4 md:p-6">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-[var(--text)]">Recent tasks</h2>
+          <h2 className="text-lg font-semibold text-[var(--text)]">
+            Recent tasks
+          </h2>
           <span className="text-xs text-[var(--textSoft)]">
             {tasks.length} total
           </span>
         </div>
         {tasks.length === 0 ? (
           <p className="text-sm text-[var(--textSoft)]">
-            No tasks yet. Dispatch one from{' '}
+            No tasks yet. Dispatch one from{" "}
             <Link href="/tasks/new" className="underline">
               /tasks/new
             </Link>
@@ -335,9 +355,7 @@ export default function TasksPage() {
             {tasks.slice(0, 50).map((t) => {
               const pill = STATUS_PILL[t.status] ?? STATUS_PILL.pending;
               const title =
-                t.query.length > 110
-                  ? `${t.query.slice(0, 110)}…`
-                  : t.query;
+                t.query.length > 110 ? `${t.query.slice(0, 110)}…` : t.query;
               return (
                 <li key={t.id}>
                   <Link
@@ -351,10 +369,11 @@ export default function TasksPage() {
                     </span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-[var(--text)] truncate">
-                        {title || '(empty demand)'}
+                        {title || "(empty demand)"}
                       </p>
                       <p className="text-xs text-[var(--textSoft)] mt-0.5">
-                        {formatRelative(t.created_at)} · agent {t.agent_id.slice(0, 8)}…
+                        {formatRelative(t.created_at)} · agent{" "}
+                        {t.agent_id.slice(0, 8)}…
                       </p>
                     </div>
                     {isTaskInProgress(t.status) && (
@@ -368,7 +387,7 @@ export default function TasksPage() {
                         disabled={cancellingId === t.id}
                         className="shrink-0 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full font-medium bg-red-500/20 text-red-300 ring-1 ring-red-500/30 hover:bg-red-500/30 disabled:opacity-50 cursor-pointer transition"
                       >
-                        {cancellingId === t.id ? '…' : 'Cancel'}
+                        {cancellingId === t.id ? "…" : "Cancel"}
                       </button>
                     )}
                     <IconChevronRight className="h-4 w-4 text-[var(--textSoft)] group-hover:text-[var(--text)] shrink-0" />

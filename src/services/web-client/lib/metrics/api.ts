@@ -37,7 +37,7 @@ export interface MetricQuery {
 
 export const metricsApi = {
   async query(
-    params: MetricQuery
+    params: MetricQuery,
   ): Promise<{ ok: boolean; series: MetricSeries[]; error?: string }> {
     const qs = new URLSearchParams({ query: params.query });
     if (params.since) qs.set("since", params.since);
@@ -50,7 +50,11 @@ export const metricsApi = {
         credentials: "include",
       });
     } catch {
-      return { ok: false, series: [], error: "Network error. Please check your connection." };
+      return {
+        ok: false,
+        series: [],
+        error: "Network error. Please check your connection.",
+      };
     }
     if (!res.ok) {
       return { ok: false, series: [], error: await readApiError(res) };

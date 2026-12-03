@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Badge,
   Button,
@@ -10,29 +10,26 @@ import {
   Stack,
   Tabs,
   Text,
-} from '@mantine/core';
+} from "@mantine/core";
 import {
   IconCloudUpload,
   IconDatabase,
   IconPaperclip,
   IconUpload,
   IconX,
-} from '@tabler/icons-react';
-import { useDropzone } from 'react-dropzone';
+} from "@tabler/icons-react";
+import { useDropzone } from "react-dropzone";
 import {
   fileToBase64,
   formatBytes,
   knowledgeStoreApi,
   type KnowledgeStoreDocument,
   type UploadProgress as UploadProgressData,
-} from '@/lib/knowledge-store/api';
-import { UploadProgress } from '@/components/knowledge-store/upload-progress';
-import { AlreadyStoredWarning } from '@/components/knowledge-store/already-stored-warning';
-import { namesAlreadyStored } from '@/lib/knowledge-store/stored-names';
-import type {
-  InlineTaskFile,
-  KnowledgeStoreFileRef,
-} from '@/lib/types';
+} from "@/lib/knowledge-store/api";
+import { UploadProgress } from "@/components/knowledge-store/upload-progress";
+import { AlreadyStoredWarning } from "@/components/knowledge-store/already-stored-warning";
+import { namesAlreadyStored } from "@/lib/knowledge-store/stored-names";
+import type { InlineTaskFile, KnowledgeStoreFileRef } from "@/lib/types";
 
 const MAX_INLINE_FILE_BYTES = 2 * 1024 * 1024;
 
@@ -70,13 +67,13 @@ function describeCopy(doc: KnowledgeStoreDocument): string {
     doc.size ? formatBytes(doc.size) : null,
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join(" · ");
 }
 
 function buildDocumentOptions(docs: KnowledgeStoreDocument[]) {
   const titleCounts = countBy(docs.map((d) => d.title));
   const labels = docs.map((d) =>
-    (titleCounts.get(d.title) ?? 0) > 1 ? describeCopy(d) : d.title
+    (titleCounts.get(d.title) ?? 0) > 1 ? describeCopy(d) : d.title,
   );
   const labelCounts = countBy(labels);
   return docs.map((d, i) => ({
@@ -117,7 +114,8 @@ export function FileAttachments({
     const result = await knowledgeStoreApi.listDocuments();
     setDocsLoading(false);
     if (result.ok && result.data) setDocs(result.data);
-    else reportError.current?.(result.error || 'Failed to load knowledge store');
+    else
+      reportError.current?.(result.error || "Failed to load knowledge store");
   }, []);
 
   useEffect(() => {
@@ -126,27 +124,24 @@ export function FileAttachments({
 
   const ksOptions = useMemo(() => buildDocumentOptions(docs), [docs]);
 
-  const docsById = useMemo(
-    () => new Map(docs.map((d) => [d.id, d])),
-    [docs]
-  );
+  const docsById = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs]);
 
   const optionValueOf = useCallback(
     (ref: KnowledgeStoreFileRef) =>
       ref.doc_id ??
       docs.find((d) => d.title === ref.filename)?.id ??
       ref.filename,
-    [docs]
+    [docs],
   );
 
   const selectedValues = useMemo(
     () => value.attached.map(optionValueOf),
-    [value.attached, optionValueOf]
+    [value.attached, optionValueOf],
   );
 
   const setSelected = (optionValues: string[]) => {
     const attachedByValue = new Map(
-      value.attached.map((ref) => [optionValueOf(ref), ref])
+      value.attached.map((ref) => [optionValueOf(ref), ref]),
     );
     onChange({
       ...value,
@@ -162,9 +157,9 @@ export function FileAttachments({
     () =>
       namesAlreadyStored(
         pendingUploads.map((p) => p.file.name),
-        docs.map((d) => d.title)
+        docs.map((d) => d.title),
       ),
-    [pendingUploads, docs]
+    [pendingUploads, docs],
   );
 
   const removeInline = (filename: string) => {
@@ -180,7 +175,7 @@ export function FileAttachments({
       reportError.current?.(
         `These files are too large for inline upload (>2 MB): ${oversize
           .map((f) => f.name)
-          .join(', ')}. Save them to the knowledge store instead.`
+          .join(", ")}. Save them to the knowledge store instead.`,
       );
     }
     const ok = accepted.filter((f) => f.size <= MAX_INLINE_FILE_BYTES);
@@ -221,7 +216,7 @@ export function FileAttachments({
     setUploadError(null);
     const files = pendingUploads.map((p) => p.file);
     setUploadProgress({
-      phase: 'uploading',
+      phase: "uploading",
       loadedBytes: 0,
       totalBytes: files.reduce((sum, f) => sum + f.size, 0),
       bytesPerSecond: 0,
@@ -230,11 +225,11 @@ export function FileAttachments({
     try {
       const result = await knowledgeStoreApi.uploadDocumentsWithProgress(
         files,
-        (snapshot) => setUploadProgress(snapshot)
+        (snapshot) => setUploadProgress(snapshot),
       );
       if (!result.ok || !result.data) {
-        setUploadError(result.error || 'Upload failed');
-        reportError.current?.(result.error || 'Upload failed');
+        setUploadError(result.error || "Upload failed");
+        reportError.current?.(result.error || "Upload failed");
         return;
       }
       const newAttached = [...value.attached];
@@ -271,9 +266,7 @@ export function FileAttachments({
           leftSection={<IconPaperclip size={14} />}
           onClick={() => setPicker(true)}
         >
-          {attachedCount
-            ? `Attached (${attachedCount})`
-            : 'Attach files'}
+          {attachedCount ? `Attached (${attachedCount})` : "Attach files"}
         </Button>
         <SaveToKsModal
           open={saveModalOpen}
@@ -296,15 +289,11 @@ export function FileAttachments({
         <Group gap={6}>
           <IconPaperclip size={16} className="text-[var(--textSoft)]" />
           <Text size="sm" fw={500}>
-            Attachments {attachedCount ? `(${attachedCount})` : ''}
+            Attachments {attachedCount ? `(${attachedCount})` : ""}
           </Text>
         </Group>
         {compact && (
-          <Button
-            variant="subtle"
-            size="xs"
-            onClick={() => setPicker(false)}
-          >
+          <Button variant="subtle" size="xs" onClick={() => setPicker(false)}>
             Close
           </Button>
         )}
@@ -327,10 +316,10 @@ export function FileAttachments({
           <MultiSelect
             placeholder={
               docsLoading
-                ? 'Loading…'
+                ? "Loading…"
                 : ksOptions.length
-                  ? 'Pick one or more files…'
-                  : 'No files in the knowledge store yet'
+                  ? "Pick one or more files…"
+                  : "No files in the knowledge store yet"
             }
             data={ksOptions}
             value={selectedValues}
@@ -346,15 +335,15 @@ export function FileAttachments({
           <div
             {...dropzone.getRootProps()}
             className={`cursor-pointer rounded-xl border border-dashed border-white/15 p-4 text-center transition ${
-              dropzone.isDragActive ? 'bg-white/10' : 'hover:bg-white/5'
+              dropzone.isDragActive ? "bg-white/10" : "hover:bg-white/5"
             }`}
           >
             <input {...dropzone.getInputProps()} />
             <IconUpload className="mx-auto h-6 w-6 opacity-70" stroke={1.25} />
             <p className="mt-1 text-xs text-[var(--textSoft)]">
               {dropzone.isDragActive
-                ? 'Drop the files here…'
-                : 'Drag & drop or click to select (up to 2 MB each)'}
+                ? "Drop the files here…"
+                : "Drag & drop or click to select (up to 2 MB each)"}
             </p>
           </div>
         </Tabs.Panel>
@@ -370,7 +359,7 @@ export function FileAttachments({
               rightSection={
                 <IconX
                   size={12}
-                  style={{ cursor: 'pointer' }}
+                  style={{ cursor: "pointer" }}
                   onClick={() => removeInline(f.filename)}
                 />
               }
@@ -438,7 +427,7 @@ function SaveToKsModal({
         <ul className="list-disc pl-5 text-sm text-[var(--textSoft)]">
           {files.map((f) => (
             <li key={f.file.name}>
-              {f.file.name}{' '}
+              {f.file.name}{" "}
               <span className="opacity-60">
                 ({(f.size / 1024).toFixed(1)} KB)
               </span>
@@ -446,19 +435,17 @@ function SaveToKsModal({
           ))}
         </ul>
         <AlreadyStoredWarning names={alreadyStoredNames}>
-          Saving adds another copy with the same name; pick the copy you need
-          by its upload date.
+          Saving adds another copy with the same name; pick the copy you need by
+          its upload date.
         </AlreadyStoredWarning>
-        {progress && <UploadProgress progress={progress} errorDetail={errorDetail} />}
+        {progress && (
+          <UploadProgress progress={progress} errorDetail={errorDetail} />
+        )}
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel} disabled={uploading}>
             Cancel
           </Button>
-          <Button
-            variant="light"
-            onClick={onAttachOnly}
-            disabled={uploading}
-          >
+          <Button variant="light" onClick={onAttachOnly} disabled={uploading}>
             One-shot (don&apos;t save)
           </Button>
           <Button

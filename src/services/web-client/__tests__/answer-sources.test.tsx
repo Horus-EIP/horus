@@ -25,7 +25,12 @@ const EXPENSES: AnswerSource = {
   title: "4_Expense_Policy.md",
   page: null,
 };
-const INLINE: AnswerSource = { doc_id: null, chunk_id: null, title: "notes.txt", page: null };
+const INLINE: AnswerSource = {
+  doc_id: null,
+  chunk_id: null,
+  title: "notes.txt",
+  page: null,
+};
 
 beforeAll(() => {
   Object.defineProperty(window, "matchMedia", {
@@ -48,11 +53,16 @@ describe("answer sources", () => {
   it("reads the sources of a frame and drops what is not a source", () => {
     expect(
       answerSourcesOf([
-        { doc_id: "doc-q4", chunk_id: "doc-q4:3", title: "1_Q4_2025_Financial_Report.md", page: 2 },
+        {
+          doc_id: "doc-q4",
+          chunk_id: "doc-q4:3",
+          title: "1_Q4_2025_Financial_Report.md",
+          page: 2,
+        },
         "doc-q4",
         null,
         { title: "notes.txt", page: "2" },
-      ])
+      ]),
     ).toEqual([Q4, INLINE]);
     expect(answerSourcesOf(undefined)).toBeUndefined();
   });
@@ -65,13 +75,15 @@ describe("answer sources", () => {
 
   it("links a stored document to its view in the knowledge store", () => {
     expect(knowledgeStoreDocumentHref({ ...Q4, doc_id: "doc q4/1" })).toBe(
-      "/knowledge-store?doc=doc%20q4%2F1"
+      "/knowledge-store?doc=doc%20q4%2F1",
     );
     expect(knowledgeStoreDocumentHref(INLINE)).toBeNull();
   });
 
   it("shows two passages of one page once", () => {
-    expect(distinctSources([Q4, { ...Q4, chunk_id: "doc-q4:4" }, EXPENSES])).toEqual([Q4, EXPENSES]);
+    expect(
+      distinctSources([Q4, { ...Q4, chunk_id: "doc-q4:4" }, EXPENSES]),
+    ).toEqual([Q4, EXPENSES]);
   });
 
   it("reads the requested document from the address", () => {
@@ -86,7 +98,7 @@ describe("AnswerSources", () => {
     return render(
       <MantineProvider env="test">
         <AnswerSources sources={sources} />
-      </MantineProvider>
+      </MantineProvider>,
     );
   }
 
@@ -122,7 +134,7 @@ describe("MessageList sources", () => {
           isLoading={false}
           messagesEndRef={React.createRef<HTMLDivElement>()}
         />
-      </MantineProvider>
+      </MantineProvider>,
     );
   }
 
@@ -138,7 +150,9 @@ describe("MessageList sources", () => {
       },
     ]);
 
-    const link = screen.getByRole("link", { name: /1_Q4_2025_Financial_Report\.md, page 2/ });
+    const link = screen.getByRole("link", {
+      name: /1_Q4_2025_Financial_Report\.md, page 2/,
+    });
     expect(link).toHaveAttribute("href", "/knowledge-store?doc=doc-q4");
     expect(screen.getByText("$4.2M").tagName).toBe("STRONG");
   });

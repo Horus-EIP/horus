@@ -5,7 +5,7 @@ import { GET } from "@/app/api/health/route";
 
 const releaseVersion = readFileSync(
   path.resolve(__dirname, "../../../../VERSION"),
-  "utf-8"
+  "utf-8",
 ).trim();
 
 describe("GET /api/health", () => {

@@ -63,10 +63,7 @@ async function openPicker(user: ReturnType<typeof userEvent.setup>) {
   return screen.findAllByRole("option");
 }
 
-async function dropFile(
-  user: ReturnType<typeof userEvent.setup>,
-  file: File
-) {
+async function dropFile(user: ReturnType<typeof userEvent.setup>, file: File) {
   await user.click(screen.getByRole("tab", { name: /upload new/i }));
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   expect(input).not.toBeNull();
@@ -122,7 +119,7 @@ describe("regression F25 duplicate knowledge-store file names", () => {
 
     expect(options).toHaveLength(2);
     options.forEach((option) =>
-      expect(option).toHaveTextContent(DUPLICATE_TITLE)
+      expect(option).toHaveTextContent(DUPLICATE_TITLE),
     );
     expect(new Set(options.map((option) => option.textContent)).size).toBe(2);
   });
@@ -148,7 +145,7 @@ describe("regression F25 duplicate knowledge-store file names", () => {
     const options = await openPicker(user);
 
     expect(options.map((option) => option.textContent)).toContain(
-      "Employee_Handbook.md"
+      "Employee_Handbook.md",
     );
   });
 
@@ -173,7 +170,7 @@ describe("regression F25 duplicate knowledge-store file names", () => {
 
     const options = await openPicker(user);
     const newer = options.find((option) =>
-      option.textContent?.includes("2026-10-01")
+      option.textContent?.includes("2026-10-01"),
     );
     await user.click(newer!);
 
@@ -191,7 +188,7 @@ describe("regression F25 duplicate knowledge-store file names", () => {
 
     const options = await openPicker(user);
     const selected = options.filter(
-      (option) => option.getAttribute("aria-selected") === "true"
+      (option) => option.getAttribute("aria-selected") === "true",
     );
     expect(selected).toHaveLength(1);
 
@@ -213,11 +210,13 @@ describe("regression F25 duplicate knowledge-store file names", () => {
 
     await dropFile(
       user,
-      new File(["q4 numbers"], DUPLICATE_TITLE, { type: "text/markdown" })
+      new File(["q4 numbers"], DUPLICATE_TITLE, { type: "text/markdown" }),
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent(DUPLICATE_TITLE);
-    expect(screen.getByRole("alert")).toHaveTextContent(/already in the knowledge store/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /already in the knowledge store/i,
+    );
   });
 
   it("f25 does not warn when the uploaded name is new", async () => {
@@ -226,16 +225,24 @@ describe("regression F25 duplicate knowledge-store file names", () => {
 
     await dropFile(
       user,
-      new File(["fresh"], "Board_Minutes.md", { type: "text/markdown" })
+      new File(["fresh"], "Board_Minutes.md", { type: "text/markdown" }),
     );
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("f25 attaches a freshly uploaded copy next to an attached copy with the same name", async () => {
-    vi.spyOn(knowledgeStoreApi, "uploadDocumentsWithProgress").mockResolvedValue({
+    vi.spyOn(
+      knowledgeStoreApi,
+      "uploadDocumentsWithProgress",
+    ).mockResolvedValue({
       ok: true,
-      data: [{ filename: DUPLICATE_TITLE, doc_id: "d1e2f3a4b5c64d7e8f9a0b1c2d3e4f5a" }],
+      data: [
+        {
+          filename: DUPLICATE_TITLE,
+          doc_id: "d1e2f3a4b5c64d7e8f9a0b1c2d3e4f5a",
+        },
+      ],
     });
     const { user, onChange } = renderPicker({
       attached: [{ doc_id: olderCopy.id, filename: DUPLICATE_TITLE }],
@@ -245,7 +252,7 @@ describe("regression F25 duplicate knowledge-store file names", () => {
 
     await dropFile(
       user,
-      new File(["q4 numbers"], DUPLICATE_TITLE, { type: "text/markdown" })
+      new File(["q4 numbers"], DUPLICATE_TITLE, { type: "text/markdown" }),
     );
     await user.click(screen.getByRole("button", { name: /save to ks/i }));
 
@@ -253,10 +260,13 @@ describe("regression F25 duplicate knowledge-store file names", () => {
       expect(onChange).toHaveBeenCalledWith({
         attached: [
           { doc_id: olderCopy.id, filename: DUPLICATE_TITLE },
-          { doc_id: "d1e2f3a4b5c64d7e8f9a0b1c2d3e4f5a", filename: DUPLICATE_TITLE },
+          {
+            doc_id: "d1e2f3a4b5c64d7e8f9a0b1c2d3e4f5a",
+            filename: DUPLICATE_TITLE,
+          },
         ],
         inline: [],
-      })
+      }),
     );
   });
 });

@@ -41,7 +41,7 @@ describe("new task submission", () => {
 
   it("answers with the queued task id", async () => {
     vi.mocked(global.fetch).mockResolvedValueOnce(
-      reply(202, { task_id: "root-7", status: "queued", conversation_id: 42 })
+      reply(202, { task_id: "root-7", status: "queued", conversation_id: 42 }),
     );
 
     const result = await chatApi.createTask(QUESTION);
@@ -56,7 +56,9 @@ describe("new task submission", () => {
     vi.mocked(global.fetch)
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
       .mockResolvedValueOnce(reply(503, { detail: "busy" }))
-      .mockResolvedValueOnce(reply(202, { task_id: "root-7", status: "queued" }));
+      .mockResolvedValueOnce(
+        reply(202, { task_id: "root-7", status: "queued" }),
+      );
 
     const submitted = chatApi.createTask(QUESTION);
     await vi.runAllTimersAsync();
@@ -71,7 +73,7 @@ describe("new task submission", () => {
 
   it("uses a new key for every submit", async () => {
     vi.mocked(global.fetch).mockImplementation(async () =>
-      reply(202, { task_id: "root-7", status: "queued" })
+      reply(202, { task_id: "root-7", status: "queued" }),
     );
 
     await chatApi.createTask(QUESTION);
@@ -84,7 +86,9 @@ describe("new task submission", () => {
   });
 
   it("sends a key the caller chose", async () => {
-    vi.mocked(global.fetch).mockResolvedValueOnce(reply(202, { task_id: "root-7", status: "queued" }));
+    vi.mocked(global.fetch).mockResolvedValueOnce(
+      reply(202, { task_id: "root-7", status: "queued" }),
+    );
 
     await chatApi.createTask(QUESTION, "submit-1");
 

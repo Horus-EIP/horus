@@ -127,6 +127,18 @@ images:
     spdx: PostgreSQL
     source: project page
     url: https://www.postgresql.org/about/licence/
+  sonarqube:
+    licence: LGPL-3.0-only
+    spdx: LGPL-3.0-only
+    source: project page, LICENSE.txt
+    url: https://github.com/SonarSource/sonarqube
+    note: SonarQube Community Build for code analysis, run as a separate process
+  sonarsource/sonar-scanner-cli:
+    licence: LGPL-3.0-only
+    spdx: LGPL-3.0-only
+    source: Docker image project page, LICENSE
+    url: https://github.com/SonarSource/sonar-scanner-cli-docker
+    note: scanner utility used only by the local SonarQube analysis
   valkey/valkey:
     licence: BSD-3-Clause
     spdx: BSD-3-Clause

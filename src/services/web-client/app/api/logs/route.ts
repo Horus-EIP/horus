@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const lokiBase = (process.env.LOKI_URL ?? "http://127.0.0.1:3100").replace(
   /\/$/,
-  ""
+  "",
 );
 
 /** Compose service / container label values are restricted to a safe charset. */
@@ -39,7 +39,7 @@ async function listServices(): Promise<string[]> {
   try {
     const res = await fetch(
       `${lokiBase}/loki/api/v1/label/compose_service/values`,
-      { redirect: "follow" }
+      { redirect: "follow" },
     );
     if (!res.ok) return [];
     const body = (await res.json().catch(() => null)) as {
@@ -72,14 +72,18 @@ export async function GET(request: NextRequest): Promise<Response> {
   // --- Query log lines ---
   const service = (searchParams.get("service") ?? "").trim();
   const search = (searchParams.get("search") ?? "").trim();
-  const since = SINCE_PRESETS[searchParams.get("since") ?? "1h"] ?? SINCE_PRESETS["1h"];
+  const since =
+    SINCE_PRESETS[searchParams.get("since") ?? "1h"] ?? SINCE_PRESETS["1h"];
   const limitRaw = Number.parseInt(searchParams.get("limit") ?? "300", 10);
   const limit = Number.isFinite(limitRaw)
     ? Math.min(Math.max(limitRaw, 1), 1000)
     : 300;
 
   if (service && !LABEL_VALUE_RE.test(service)) {
-    return NextResponse.json({ error: "Invalid service filter." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid service filter." },
+      { status: 400 },
+    );
   }
 
   const selector = service
@@ -101,14 +105,17 @@ export async function GET(request: NextRequest): Promise<Response> {
   try {
     res = await fetch(url.toString(), { redirect: "follow" });
   } catch {
-    return NextResponse.json({ error: "Log store unreachable." }, { status: 502 });
+    return NextResponse.json(
+      { error: "Log store unreachable." },
+      { status: 502 },
+    );
   }
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     return NextResponse.json(
       { error: text.slice(0, 300) || `Log query failed (${res.status}).` },
-      { status: res.status === 400 ? 400 : 502 }
+      { status: res.status === 400 ? 400 : 502 },
     );
   }
 

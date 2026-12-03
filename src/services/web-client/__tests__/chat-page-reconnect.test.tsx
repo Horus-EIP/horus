@@ -1,6 +1,20 @@
 import React from "react";
-import { vi, describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  vi,
+  describe,
+  it,
+  expect,
+  beforeAll,
+  beforeEach,
+  afterEach,
+} from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import ChatPage from "@/app/(protected)/chat/page";
 import {
@@ -10,33 +24,36 @@ import {
   waitForOpenSockets,
 } from "./support/mock-web-socket";
 
-const { notification, chatApiMock, agentApiMock, navigation } = vi.hoisted(() => ({
-  navigation: { conversation: "42" },
-  notification: {
-    success: vi.fn(),
-    error: vi.fn(),
-    info: vi.fn(),
-    warning: vi.fn(),
-  },
-  chatApiMock: {
-    getConversations: vi.fn(),
-    getHistory: vi.fn(),
-    getRunningTasksForConversation: vi.fn(),
-    getTask: vi.fn(),
-    getTaskEvents: vi.fn(),
-    createTask: vi.fn(),
-    cancelTask: vi.fn(),
-    createConversation: vi.fn(),
-    deleteConversation: vi.fn(),
-  },
-  agentApiMock: {
-    getAgents: vi.fn(),
-  },
-}));
+const { notification, chatApiMock, agentApiMock, navigation } = vi.hoisted(
+  () => ({
+    navigation: { conversation: "42" },
+    notification: {
+      success: vi.fn(),
+      error: vi.fn(),
+      info: vi.fn(),
+      warning: vi.fn(),
+    },
+    chatApiMock: {
+      getConversations: vi.fn(),
+      getHistory: vi.fn(),
+      getRunningTasksForConversation: vi.fn(),
+      getTask: vi.fn(),
+      getTaskEvents: vi.fn(),
+      createTask: vi.fn(),
+      cancelTask: vi.fn(),
+      createConversation: vi.fn(),
+      deleteConversation: vi.fn(),
+    },
+    agentApiMock: {
+      getAgents: vi.fn(),
+    },
+  }),
+);
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => ({
-    get: (key: string) => (key === "conversation" ? navigation.conversation : null),
+    get: (key: string) =>
+      key === "conversation" ? navigation.conversation : null,
   }),
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
@@ -54,15 +71,29 @@ vi.mock("@/components/tasks/file-attachments", () => ({
     value,
     onChange,
   }: {
-    value: { attached: Array<{ filename: string; doc_id?: string }>; inline: unknown[] };
-    onChange: (next: { attached: Array<{ filename: string; doc_id?: string }>; inline: unknown[] }) => void;
+    value: {
+      attached: Array<{ filename: string; doc_id?: string }>;
+      inline: unknown[];
+    };
+    onChange: (next: {
+      attached: Array<{ filename: string; doc_id?: string }>;
+      inline: unknown[];
+    }) => void;
   }) => (
     <div>
-      <span data-testid="attachment-count">{value.attached.length + value.inline.length}</span>
+      <span data-testid="attachment-count">
+        {value.attached.length + value.inline.length}
+      </span>
       <button
         type="button"
         onClick={() =>
-          onChange({ attached: [...value.attached, { filename: "q4.pdf", doc_id: "doc-q4" }], inline: value.inline })
+          onChange({
+            attached: [
+              ...value.attached,
+              { filename: "q4.pdf", doc_id: "doc-q4" },
+            ],
+            inline: value.inline,
+          })
         }
       >
         Attach the Q4 report
@@ -89,7 +120,10 @@ const Q4_SOURCE = {
 const TIMEOUT_NOTICE =
   "This request exceeded the maximum processing time (1800s) and was stopped.";
 
-function storedEvents(events: Array<Record<string, unknown>>, taskId = "root-7") {
+function storedEvents(
+  events: Array<Record<string, unknown>>,
+  taskId = "root-7",
+) {
   return {
     ok: true,
     data: {
@@ -129,7 +163,12 @@ function rootDetail(status: string, result?: string) {
     created_at: "2026-10-05T09:30:00",
     result,
     subtasks: [
-      { id: "sub-1", title: "summarise", status, assignedAgent: "agent-finance" },
+      {
+        id: "sub-1",
+        title: "summarise",
+        status,
+        assignedAgent: "agent-finance",
+      },
     ],
   };
 }
@@ -181,7 +220,10 @@ describe("chat page after a WebSocket reconnect", () => {
       ok: true,
       data: [runningRoot],
     });
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("running") });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: true,
+      data: rootDetail("running"),
+    });
     chatApiMock.getTaskEvents.mockResolvedValue(storedEvents([]));
     agentApiMock.getAgents.mockResolvedValue({
       ok: true,
@@ -193,7 +235,7 @@ describe("chat page after a WebSocket reconnect", () => {
     render(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
     await waitForOpenSockets(1);
     await screen.findByLabelText("Stop generating");
@@ -201,7 +243,10 @@ describe("chat page after a WebSocket reconnect", () => {
 
   it("shows a result that finished while the socket was down, once", async () => {
     await renderWaitingChat();
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
     chatApiMock.getTask.mockResolvedValue({
       ok: true,
       data: rootDetail("completed", ANSWER),
@@ -212,7 +257,9 @@ describe("chat page after a WebSocket reconnect", () => {
     await screen.findByText(ANSWER, {}, { timeout: 3000 });
     expect(screen.getByLabelText("Send message")).toBeInTheDocument();
     expect(screen.queryByLabelText("Stop generating")).not.toBeInTheDocument();
-    expect(screen.getByTitle("Agent ID: agent-finance")).toHaveTextContent("Finance-Analyst");
+    expect(screen.getByTitle("Agent ID: agent-finance")).toHaveTextContent(
+      "Finance-Analyst",
+    );
 
     latestSocket().deliver({
       type: "task_complete",
@@ -228,14 +275,17 @@ describe("chat page after a WebSocket reconnect", () => {
 
   it("keeps waiting when the task is still running after the reconnect", async () => {
     await renderWaitingChat();
-    const beforeTheDrop = chatApiMock.getRunningTasksForConversation.mock.calls.length;
+    const beforeTheDrop =
+      chatApiMock.getRunningTasksForConversation.mock.calls.length;
     expect([1, 2]).toContain(beforeTheDrop);
 
     latestSocket().dropFromServer();
 
     await waitForOpenSockets(2, 3000);
     await waitFor(() =>
-      expect(chatApiMock.getRunningTasksForConversation).toHaveBeenCalledTimes(beforeTheDrop + 1)
+      expect(chatApiMock.getRunningTasksForConversation).toHaveBeenCalledTimes(
+        beforeTheDrop + 1,
+      ),
     );
     expect(screen.getByLabelText("Stop generating")).toBeInTheDocument();
     expect(screen.queryByText(ANSWER)).not.toBeInTheDocument();
@@ -243,8 +293,14 @@ describe("chat page after a WebSocket reconnect", () => {
 
   it("replays the events missed while the socket was down and shows the answer once", async () => {
     await renderWaitingChat();
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("completed", ANSWER) });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: true,
+      data: rootDetail("completed", ANSWER),
+    });
     chatApiMock.getTaskEvents.mockResolvedValue(
       storedEvents([
         { type: "task_status", status: "running", stage: "retrieval" },
@@ -258,7 +314,7 @@ describe("chat page after a WebSocket reconnect", () => {
           skill_used: "analysis",
           message_id: 90,
         },
-      ])
+      ]),
     );
 
     latestSocket().dropFromServer();
@@ -283,30 +339,42 @@ describe("chat page after a WebSocket reconnect", () => {
 
   it("explains a task that was cancelled while the socket was down", async () => {
     await renderWaitingChat();
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("cancelled") });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: true,
+      data: rootDetail("cancelled"),
+    });
 
     latestSocket().dropFromServer();
 
     await screen.findByText(
       "This request was cancelled before it finished.",
       {},
-      { timeout: 3000 }
+      { timeout: 3000 },
     );
     expect(screen.getByLabelText("Send message")).toBeInTheDocument();
   });
 
   it("explains a failed task found on reconnect", async () => {
     await renderWaitingChat();
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("failed", "Traceback") });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: true,
+      data: rootDetail("failed", "Traceback"),
+    });
 
     latestSocket().dropFromServer();
 
     await screen.findByText(
       "This request failed before an answer was produced.",
       {},
-      { timeout: 3000 }
+      { timeout: 3000 },
     );
     expect(screen.queryByText("Traceback")).not.toBeInTheDocument();
     expect(screen.getByText("Failed")).toBeInTheDocument();
@@ -314,7 +382,10 @@ describe("chat page after a WebSocket reconnect", () => {
 
   it("shows the timeout notice replayed from the task's events, once", async () => {
     await renderWaitingChat();
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
     chatApiMock.getTask.mockResolvedValue({
       ok: true,
       data: rootDetail("cancelled", TIMEOUT_NOTICE),
@@ -329,7 +400,7 @@ describe("chat page after a WebSocket reconnect", () => {
           reason: "timeout",
           timestamp: "2026-10-05T10:00:00",
         },
-      ])
+      ]),
     );
 
     latestSocket().dropFromServer();
@@ -346,10 +417,12 @@ describe("chat page after a WebSocket reconnect", () => {
     latestSocket().dropFromServer();
 
     await screen.findByText(
-      "Connection lost. Reconnecting… your request keeps running on the server."
+      "Connection lost. Reconnecting… your request keeps running on the server.",
     );
     expect(screen.getByLabelText("Stop generating")).toBeInTheDocument();
-    expect(notification.error).not.toHaveBeenCalledWith("Connection lost. Please refresh the page.");
+    expect(notification.error).not.toHaveBeenCalledWith(
+      "Connection lost. Please refresh the page.",
+    );
   });
 
   it("shows the sources of a live answer under it", async () => {
@@ -369,13 +442,18 @@ describe("chat page after a WebSocket reconnect", () => {
 
     await screen.findByText(ANSWER);
     expect(
-      screen.getByRole("link", { name: /1_Q4_2025_Financial_Report\.md, page 2/ })
+      screen.getByRole("link", {
+        name: /1_Q4_2025_Financial_Report\.md, page 2/,
+      }),
     ).toHaveAttribute("href", "/knowledge-store?doc=doc-q4");
   });
 
   it("shows the sources of an answer found on reconnect", async () => {
     await renderWaitingChat();
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
     chatApiMock.getTask.mockResolvedValue({
       ok: true,
       data: { ...rootDetail("completed", ANSWER), sources: [Q4_SOURCE] },
@@ -385,7 +463,9 @@ describe("chat page after a WebSocket reconnect", () => {
 
     await screen.findByText(ANSWER, {}, { timeout: 3000 });
     expect(
-      screen.getByRole("link", { name: /1_Q4_2025_Financial_Report\.md, page 2/ })
+      screen.getByRole("link", {
+        name: /1_Q4_2025_Financial_Report\.md, page 2/,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -407,7 +487,8 @@ describe("chat page after a WebSocket reconnect", () => {
     latestSocket().deliver({
       type: "task_status",
       status: "retrying",
-      detail: "The documents found did not answer it; searching again with another query.",
+      detail:
+        "The documents found did not answer it; searching again with another query.",
       attempt: 2,
       task_id: "root-7",
       seq: 4,
@@ -416,12 +497,14 @@ describe("chat page after a WebSocket reconnect", () => {
     });
 
     await waitFor(() =>
-      expect(screen.queryByText("The documents do not say.")).not.toBeInTheDocument()
+      expect(
+        screen.queryByText("The documents do not say."),
+      ).not.toBeInTheDocument(),
     );
     expect(
       screen.getByText(
-        "The documents found did not answer it; searching again with another query."
-      )
+        "The documents found did not answer it; searching again with another query.",
+      ),
     ).toBeInTheDocument();
 
     latestSocket().deliver(delta("Revenue grew 12%.", 0, 5));
@@ -435,8 +518,14 @@ describe("chat page sending a question", () => {
     localStorage.setItem("auth_token", "token");
     Object.values(chatApiMock).forEach((fn) => fn.mockReset());
     chatApiMock.getConversations.mockResolvedValue({ ok: true, data: [] });
-    chatApiMock.getHistory.mockResolvedValue({ ok: true, data: { items: [], nextCursor: null } });
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
+    chatApiMock.getHistory.mockResolvedValue({
+      ok: true,
+      data: { items: [], nextCursor: null },
+    });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
     chatApiMock.getTask.mockResolvedValue({ ok: false, error: "not yet" });
     chatApiMock.getTaskEvents.mockResolvedValue(storedEvents([], "root-9"));
     chatApiMock.createTask.mockResolvedValue({
@@ -450,7 +539,7 @@ describe("chat page sending a question", () => {
     render(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
     await waitForOpenSockets(1);
     fireEvent.change(screen.getByPlaceholderText("Type a message..."), {
@@ -503,7 +592,9 @@ describe("chat page sending a question", () => {
 
     await screen.findByText(ANSWER);
     expect(screen.getByLabelText("Send message")).toBeInTheDocument();
-    expect(screen.queryByText("Choosing the right agents · 1m 05s")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Choosing the right agents · 1m 05s"),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the place in line, then marks a timed-out answer as failed", async () => {
@@ -523,7 +614,8 @@ describe("chat page sending a question", () => {
 
     latestSocket().deliver({
       type: "task_complete",
-      content: "The model did not finish its answer within 900s, so this request was stopped.",
+      content:
+        "The model did not finish its answer within 900s, so this request was stopped.",
       agent_id: "agent-finance",
       agent_name: "Finance-Analyst",
       status: "failed",
@@ -535,7 +627,7 @@ describe("chat page sending a question", () => {
     });
 
     await screen.findByText(
-      "The model did not finish its answer within 900s, so this request was stopped."
+      "The model did not finish its answer within 900s, so this request was stopped.",
     );
     expect(screen.getByText("Failed")).toBeInTheDocument();
     expect(screen.queryByText("Busy, position 11")).not.toBeInTheDocument();
@@ -555,16 +647,21 @@ describe("chat page sending a question", () => {
       event: "error",
     });
 
-    await screen.findByText("No agents are currently registered with the orchestrator.");
+    await screen.findByText(
+      "No agents are currently registered with the orchestrator.",
+    );
     expect(screen.getByLabelText("Send message")).toBeInTheDocument();
   });
 
   it("marks the question unsent when the task cannot be queued", async () => {
-    chatApiMock.createTask.mockResolvedValue({ ok: false, error: "Failed to create task" });
+    chatApiMock.createTask.mockResolvedValue({
+      ok: false,
+      error: "Failed to create task",
+    });
     render(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
     await waitForOpenSockets(1);
     fireEvent.change(screen.getByPlaceholderText("Type a message..."), {
@@ -574,8 +671,8 @@ describe("chat page sending a question", () => {
 
     await waitFor(() =>
       expect(notification.error).toHaveBeenCalledWith(
-        "Your message could not be sent. Please try again."
-      )
+        "Your message could not be sent. Please try again.",
+      ),
     );
     expect(screen.getByLabelText("Send message")).toBeInTheDocument();
   });
@@ -597,7 +694,7 @@ describe("chat page following a task it adopted on load", () => {
     return render(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
   }
 
@@ -611,13 +708,23 @@ describe("chat page following a task it adopted on load", () => {
       ok: true,
       data: {
         items: [
-          { role: "user", message: "Summarise the Q4 report", timestamp: "2026-10-05T09:30:00" },
+          {
+            role: "user",
+            message: "Summarise the Q4 report",
+            timestamp: "2026-10-05T09:30:00",
+          },
         ],
         nextCursor: null,
       },
     });
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [runningRoot] });
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("running") });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [runningRoot],
+    });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: true,
+      data: rootDetail("running"),
+    });
     chatApiMock.getTaskEvents.mockResolvedValue(storedEvents([]));
     agentApiMock.getAgents.mockResolvedValue({
       ok: true,
@@ -633,9 +740,15 @@ describe("chat page following a task it adopted on load", () => {
     MockWebSocket.holdOpen = true;
     renderChat();
     await screen.findByLabelText("Stop generating");
-    await waitFor(() => expect(chatApiMock.getTaskEvents).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(MockWebSocket.instances.length).toBeGreaterThan(0));
-    chatApiMock.getTaskEvents.mockResolvedValue(storedEvents([finalAnswerEvent]));
+    await waitFor(() =>
+      expect(chatApiMock.getTaskEvents).toHaveBeenCalledTimes(1),
+    );
+    await waitFor(() =>
+      expect(MockWebSocket.instances.length).toBeGreaterThan(0),
+    );
+    chatApiMock.getTaskEvents.mockResolvedValue(
+      storedEvents([finalAnswerEvent]),
+    );
 
     latestSocket().openFromServer();
 
@@ -649,14 +762,28 @@ describe("chat page following a task it adopted on load", () => {
     renderChat();
     await waitForOpenSockets(1);
     await screen.findByLabelText("Stop generating");
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("completed", ANSWER) });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: true,
+      data: rootDetail("completed", ANSWER),
+    });
 
     await screen.findByText(ANSWER, {}, { timeout: 4000 });
     expect(screen.queryByLabelText("Stop generating")).not.toBeInTheDocument();
-    expect(screen.getByTitle("Agent ID: agent-finance")).toHaveTextContent("Finance-Analyst");
+    expect(screen.getByTitle("Agent ID: agent-finance")).toHaveTextContent(
+      "Finance-Analyst",
+    );
 
-    latestSocket().deliver({ ...finalAnswerEvent, type: "task_complete", task_id: "root-7", seq: 4, event: "result" });
+    latestSocket().deliver({
+      ...finalAnswerEvent,
+      type: "task_complete",
+      task_id: "root-7",
+      seq: 4,
+      event: "result",
+    });
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 1800));
     });
@@ -667,27 +794,39 @@ describe("chat page following a task it adopted on load", () => {
     MockWebSocket.holdOpen = true;
     let finishReplay: (page: unknown) => void = () => {};
     chatApiMock.getTaskEvents.mockImplementationOnce(
-      () => new Promise((resolve) => {
-        finishReplay = resolve;
-      })
+      () =>
+        new Promise((resolve) => {
+          finishReplay = resolve;
+        }),
     );
     const view = renderChat();
     await screen.findByLabelText("Stop generating");
-    await waitFor(() => expect(chatApiMock.getTaskEvents).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(chatApiMock.getTaskEvents).toHaveBeenCalledTimes(1),
+    );
 
     chatApiMock.getHistory.mockResolvedValue({
       ok: true,
       data: {
-        items: [{ role: "user", message: "What is the travel policy?", timestamp: "2026-10-05T10:00:00" }],
+        items: [
+          {
+            role: "user",
+            message: "What is the travel policy?",
+            timestamp: "2026-10-05T10:00:00",
+          },
+        ],
         nextCursor: null,
       },
     });
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
     navigation.conversation = "43";
     view.rerender(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
     await screen.findByText("What is the travel policy?");
 
@@ -705,7 +844,13 @@ describe("chat page switching conversation while a task runs", () => {
   const otherHistory = {
     ok: true,
     data: {
-      items: [{ role: "user", message: "What is the travel policy?", timestamp: "2026-10-05T10:00:00" }],
+      items: [
+        {
+          role: "user",
+          message: "What is the travel policy?",
+          timestamp: "2026-10-05T10:00:00",
+        },
+      ],
       nextCursor: null,
     },
   };
@@ -714,21 +859,25 @@ describe("chat page switching conversation while a task runs", () => {
     return render(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
   }
 
-  async function switchTo(view: ReturnType<typeof renderChat>, conversation: string) {
+  async function switchTo(
+    view: ReturnType<typeof renderChat>,
+    conversation: string,
+  ) {
     navigation.conversation = conversation;
     view.rerender(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
   }
 
   function pollsOf(taskId: string) {
-    return chatApiMock.getTask.mock.calls.filter(([id]) => id === taskId).length;
+    return chatApiMock.getTask.mock.calls.filter(([id]) => id === taskId)
+      .length;
   }
 
   beforeEach(() => {
@@ -744,17 +893,26 @@ describe("chat page switching conversation while a task runs", () => {
             ok: true,
             data: {
               items: [
-                { role: "user", message: "Summarise the Q4 report", timestamp: "2026-10-05T09:30:00" },
+                {
+                  role: "user",
+                  message: "Summarise the Q4 report",
+                  timestamp: "2026-10-05T09:30:00",
+                },
               ],
               nextCursor: null,
             },
-          }
+          },
     );
-    chatApiMock.getRunningTasksForConversation.mockImplementation(async (conversationId: string) => ({
+    chatApiMock.getRunningTasksForConversation.mockImplementation(
+      async (conversationId: string) => ({
+        ok: true,
+        data: conversationId === "42" ? [runningRoot] : [],
+      }),
+    );
+    chatApiMock.getTask.mockResolvedValue({
       ok: true,
-      data: conversationId === "42" ? [runningRoot] : [],
-    }));
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("running") });
+      data: rootDetail("running"),
+    });
     chatApiMock.getTaskEvents.mockResolvedValue(storedEvents([]));
     agentApiMock.getAgents.mockResolvedValue({
       ok: true,
@@ -774,7 +932,11 @@ describe("chat page switching conversation while a task runs", () => {
     await switchTo(view, "43");
     await screen.findByText("What is the travel policy?");
 
-    await waitFor(() => expect(screen.queryByLabelText("Stop generating")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.queryByLabelText("Stop generating"),
+      ).not.toBeInTheDocument(),
+    );
     expect(screen.getByLabelText("Send message")).toBeInTheDocument();
     const pollsAfterSwitch = pollsOf("root-7");
     await act(async () => {
@@ -788,13 +950,21 @@ describe("chat page switching conversation while a task runs", () => {
     await screen.findByLabelText("Stop generating");
     await switchTo(view, "43");
     await screen.findByText("What is the travel policy?");
-    await waitFor(() => expect(screen.queryByLabelText("Stop generating")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.queryByLabelText("Stop generating"),
+      ).not.toBeInTheDocument(),
+    );
     const replaysBefore = chatApiMock.getTaskEvents.mock.calls.length;
 
     await switchTo(view, "42");
 
     await screen.findByLabelText("Stop generating");
-    await waitFor(() => expect(chatApiMock.getTaskEvents.mock.calls.length).toBeGreaterThan(replaysBefore));
+    await waitFor(() =>
+      expect(chatApiMock.getTaskEvents.mock.calls.length).toBeGreaterThan(
+        replaysBefore,
+      ),
+    );
     expect(chatApiMock.getTaskEvents).toHaveBeenLastCalledWith("root-7", 0);
   });
 
@@ -804,8 +974,14 @@ describe("chat page switching conversation while a task runs", () => {
     await switchTo(view, "43");
     await screen.findByText("What is the travel policy?");
 
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("completed", ANSWER) });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: true,
+      data: rootDetail("completed", ANSWER),
+    });
     chatApiMock.getHistory.mockImplementation(async (conversationId: string) =>
       conversationId === "43"
         ? otherHistory
@@ -813,7 +989,11 @@ describe("chat page switching conversation while a task runs", () => {
             ok: true,
             data: {
               items: [
-                { role: "user", message: "Summarise the Q4 report", timestamp: "2026-10-05T09:30:00" },
+                {
+                  role: "user",
+                  message: "Summarise the Q4 report",
+                  timestamp: "2026-10-05T09:30:00",
+                },
                 {
                   role: "agent",
                   message: ANSWER,
@@ -825,7 +1005,7 @@ describe("chat page switching conversation while a task runs", () => {
               ],
               nextCursor: null,
             },
-          }
+          },
     );
 
     await switchTo(view, "42");
@@ -839,20 +1019,31 @@ describe("chat page switching conversation while a task runs", () => {
   });
 
   it("does not follow a task sent from the conversation the user has left", async () => {
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
     chatApiMock.getTaskEvents.mockImplementation(async (taskId: string) =>
       storedEvents(
         taskId === "root-9"
-          ? [{ type: "task_complete", event_type: "result", content: ANSWER, agent_id: "agent-finance" }]
+          ? [
+              {
+                type: "task_complete",
+                event_type: "result",
+                content: ANSWER,
+                agent_id: "agent-finance",
+              },
+            ]
           : [],
-        taskId
-      )
+        taskId,
+      ),
     );
     let answerCreate: (value: unknown) => void = () => {};
     chatApiMock.createTask.mockImplementation(
-      () => new Promise((resolve) => {
-        answerCreate = resolve;
-      })
+      () =>
+        new Promise((resolve) => {
+          answerCreate = resolve;
+        }),
     );
     const view = renderChat();
     await waitForOpenSockets(1);
@@ -865,10 +1056,15 @@ describe("chat page switching conversation while a task runs", () => {
     await switchTo(view, "43");
     await screen.findByText("What is the travel policy?");
     await act(async () => {
-      answerCreate({ ok: true, data: { task_id: "root-9", status: "queued", conversation_id: 42 } });
+      answerCreate({
+        ok: true,
+        data: { task_id: "root-9", status: "queued", conversation_id: 42 },
+      });
     });
     latestSocket().dropFromServer();
-    await waitFor(() => expect(MockWebSocket.instances.length).toBeGreaterThan(1));
+    await waitFor(() =>
+      expect(MockWebSocket.instances.length).toBeGreaterThan(1),
+    );
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
     });
@@ -882,7 +1078,13 @@ describe("chat page attachments", () => {
   const travelHistory = {
     ok: true,
     data: {
-      items: [{ role: "user", message: "What is the travel policy?", timestamp: "2026-10-05T10:00:00" }],
+      items: [
+        {
+          role: "user",
+          message: "What is the travel policy?",
+          timestamp: "2026-10-05T10:00:00",
+        },
+      ],
       nextCursor: null,
     },
   };
@@ -891,18 +1093,22 @@ describe("chat page attachments", () => {
     return render(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
   }
 
-  async function switchTo(view: ReturnType<typeof renderChat>, conversation: string) {
+  async function switchTo(
+    view: ReturnType<typeof renderChat>,
+    conversation: string,
+  ) {
     navigation.conversation = conversation;
     view.rerender(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
-    if (conversation === "43") await screen.findByText("What is the travel policy?");
+    if (conversation === "43")
+      await screen.findByText("What is the travel policy?");
   }
 
   function attachmentCount() {
@@ -910,16 +1116,19 @@ describe("chat page attachments", () => {
   }
 
   function typeAndSend(text: string) {
-    fireEvent.change(screen.getByPlaceholderText("Type a message..."), { target: { value: text } });
+    fireEvent.change(screen.getByPlaceholderText("Type a message..."), {
+      target: { value: text },
+    });
     fireEvent.click(screen.getByLabelText("Send message"));
   }
 
   function heldCreate() {
     let answer: (value: unknown) => void = () => {};
     chatApiMock.createTask.mockImplementationOnce(
-      () => new Promise((resolve) => {
-        answer = resolve;
-      })
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
     );
     return (value: unknown) => answer(value);
   }
@@ -932,9 +1141,14 @@ describe("chat page attachments", () => {
     notification.error.mockReset();
     chatApiMock.getConversations.mockResolvedValue({ ok: true, data: [] });
     chatApiMock.getHistory.mockImplementation(async (conversationId: string) =>
-      conversationId === "43" ? travelHistory : { ok: true, data: { items: [], nextCursor: null } }
+      conversationId === "43"
+        ? travelHistory
+        : { ok: true, data: { items: [], nextCursor: null } },
     );
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
     chatApiMock.getTask.mockResolvedValue({ ok: false, error: "not yet" });
     chatApiMock.getTaskEvents.mockResolvedValue(storedEvents([], "root-9"));
     chatApiMock.createTask.mockResolvedValue({
@@ -959,11 +1173,16 @@ describe("chat page attachments", () => {
     await switchTo(view, "43");
     expect(attachmentCount()).toBe("0");
     await act(async () => {
-      answerFirst({ ok: true, data: { task_id: "root-8", status: "queued", conversation_id: 42 } });
+      answerFirst({
+        ok: true,
+        data: { task_id: "root-8", status: "queued", conversation_id: 42 },
+      });
     });
     typeAndSend("What is the hotel limit?");
 
-    await waitFor(() => expect(chatApiMock.createTask).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(chatApiMock.createTask).toHaveBeenCalledTimes(2),
+    );
     expect(chatApiMock.createTask.mock.calls[0][0].attached_files).toEqual([
       { filename: "q4.pdf", doc_id: "doc-q4" },
     ]);
@@ -987,7 +1206,9 @@ describe("chat page attachments", () => {
     });
 
     expect(attachmentCount()).toBe("1");
-    expect(notification.error).toHaveBeenCalledWith("Your message could not be sent. Please try again.");
+    expect(notification.error).toHaveBeenCalledWith(
+      "Your message could not be sent. Please try again.",
+    );
   });
 
   it("empties the picker when the user switches conversation", async () => {
@@ -1021,14 +1242,15 @@ describe("chat page attachments", () => {
 
 describe("chat page polling a task the server refuses", () => {
   function pollsOf(taskId: string) {
-    return chatApiMock.getTask.mock.calls.filter(([id]) => id === taskId).length;
+    return chatApiMock.getTask.mock.calls.filter(([id]) => id === taskId)
+      .length;
   }
 
   async function renderWaitingChat() {
     render(
       <MantineProvider>
         <ChatPage />
-      </MantineProvider>
+      </MantineProvider>,
     );
     await waitForOpenSockets(1);
     await screen.findByLabelText("Stop generating");
@@ -1051,34 +1273,64 @@ describe("chat page polling a task the server refuses", () => {
     chatApiMock.getHistory.mockResolvedValue({
       ok: true,
       data: {
-        items: [{ role: "user", message: "Summarise the Q4 report", timestamp: "2026-10-05T09:30:00" }],
+        items: [
+          {
+            role: "user",
+            message: "Summarise the Q4 report",
+            timestamp: "2026-10-05T09:30:00",
+          },
+        ],
         nextCursor: null,
       },
     });
-    chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [runningRoot] });
-    chatApiMock.getTask.mockResolvedValue({ ok: true, data: rootDetail("running") });
+    chatApiMock.getRunningTasksForConversation.mockResolvedValue({
+      ok: true,
+      data: [runningRoot],
+    });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: true,
+      data: rootDetail("running"),
+    });
     chatApiMock.getTaskEvents.mockResolvedValue(storedEvents([]));
     agentApiMock.getAgents.mockResolvedValue({ ok: true, data: [] });
   });
 
-  it.each([403, 404])("stops polling and drops the spinner when the poll answers %i", async (status) => {
-    await renderWaitingChat();
-    chatApiMock.getTask.mockResolvedValue({ ok: false, error: "refused", status });
+  it.each([403, 404])(
+    "stops polling and drops the spinner when the poll answers %i",
+    async (status) => {
+      await renderWaitingChat();
+      chatApiMock.getTask.mockResolvedValue({
+        ok: false,
+        error: "refused",
+        status,
+      });
 
-    await waitFor(() => expect(screen.queryByLabelText("Stop generating")).not.toBeInTheDocument(), {
-      timeout: 3000,
-    });
-    const pollsWhenDropped = pollsOf("root-7");
-    await waitPolls(1);
+      await waitFor(
+        () =>
+          expect(
+            screen.queryByLabelText("Stop generating"),
+          ).not.toBeInTheDocument(),
+        {
+          timeout: 3000,
+        },
+      );
+      const pollsWhenDropped = pollsOf("root-7");
+      await waitPolls(1);
 
-    expect(pollsOf("root-7")).toBe(pollsWhenDropped);
-    expect(notification.info).toHaveBeenCalledTimes(1);
-    expect(notification.info).toHaveBeenCalledWith("This task is no longer available.");
-  });
+      expect(pollsOf("root-7")).toBe(pollsWhenDropped);
+      expect(notification.info).toHaveBeenCalledTimes(1);
+      expect(notification.info).toHaveBeenCalledWith(
+        "This task is no longer available.",
+      );
+    },
+  );
 
   it("keeps polling through a network error", async () => {
     await renderWaitingChat();
-    chatApiMock.getTask.mockResolvedValue({ ok: false, error: "Network error" });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: false,
+      error: "Network error",
+    });
     const pollsBefore = pollsOf("root-7");
 
     await waitPolls(2);

@@ -43,12 +43,12 @@ export class MockWebSocket {
 
   removeEventListener(type: string, listener: (...args: []) => void) {
     this.listeners[type] = (this.listeners[type] || []).filter(
-      (fn) => fn !== listener
+      (fn) => fn !== listener,
     );
   }
 
   // eslint-disable-next-line
-  send(_data: string) { }
+  send(_data: string) {}
 
   close() {
     this.readyState = 3;
@@ -81,7 +81,7 @@ export function installMockWebSocket() {
   MockWebSocket.instances = [];
   MockWebSocket.refuseConnections = false;
   MockWebSocket.holdOpen = false;
-  (global).WebSocket = MockWebSocket as unknown as typeof WebSocket;
+  global.WebSocket = MockWebSocket as unknown as typeof WebSocket;
 }
 
 export function latestSocket(): MockWebSocket {
@@ -94,6 +94,6 @@ export async function waitForOpenSockets(created: number, timeout = 1000) {
       expect(MockWebSocket.instances).toHaveLength(created);
       expect(latestSocket().readyState).toBe(1);
     },
-    { timeout }
+    { timeout },
   );
 }

@@ -1,7 +1,16 @@
-'use client';
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Badge, Button, Card, FileInput, Group, SimpleGrid, Text } from "@mantine/core";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  FileInput,
+  Group,
+  SimpleGrid,
+  Text,
+} from "@mantine/core";
 import {
   IconAlertCircle,
   IconCheck,
@@ -14,13 +23,18 @@ import type { LicenseInfo, LicenseUploadResponse } from "@/lib/license/api";
 
 const MAX_LICENSE_BYTES = 16 * 1024;
 
-export const DEVELOPMENT_BADGE_TEXT = "Development / demo mode, not for production";
+export const DEVELOPMENT_BADGE_TEXT =
+  "Development / demo mode, not for production";
 
 function LicenseFact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <Text size="xs" c="dimmed">{label}</Text>
-      <Text size="sm" className="break-words">{value}</Text>
+      <Text size="xs" c="dimmed">
+        {label}
+      </Text>
+      <Text size="sm" className="break-words">
+        {value}
+      </Text>
     </div>
   );
 }
@@ -98,7 +112,8 @@ export default function AdminLicensePage() {
           )}
         </Group>
         <p className="mt-1 text-sm text-[var(--textSoft)]">
-          Install a signed Horus license file to test the license verification backend.
+          Install a signed Horus license file to test the license verification
+          backend.
         </p>
       </div>
 
@@ -109,11 +124,11 @@ export default function AdminLicensePage() {
           title="Development licence active"
           className="max-w-2xl"
         >
-          This installation runs with the built-in Development licence: chat, tasks,
-          agents, sign-up and user reactivation are not limited and no licence file is
-          needed. It is meant for development, testing and demos, not for production.
-          To enforce a signed licence, set HORUS_LICENSE_MODE=production for MAS and
-          restart it.
+          This installation runs with the built-in Development licence: chat,
+          tasks, agents, sign-up and user reactivation are not limited and no
+          licence file is needed. It is meant for development, testing and
+          demos, not for production. To enforce a signed licence, set
+          HORUS_LICENSE_MODE=production for MAS and restart it.
         </Alert>
       )}
 
@@ -124,11 +139,14 @@ export default function AdminLicensePage() {
       >
         <div className="space-y-4">
           <Text size="sm" c="dimmed">
-            Choose a compact signed license file (.jws). The server accepts files up to 16 KiB.
+            Choose a compact signed license file (.jws). The server accepts
+            files up to 16 KiB.
           </Text>
           <div className="space-y-1 rounded-md border border-white/10 p-3">
             <Group justify="space-between">
-              <Text size="sm" fw={600}>Current license state</Text>
+              <Text size="sm" fw={600}>
+                Current license state
+              </Text>
               <Button
                 variant="subtle"
                 size="xs"
@@ -139,28 +157,40 @@ export default function AdminLicensePage() {
                 Refresh
               </Button>
             </Group>
-            {infoError && <Text size="sm" c="red">{infoError}</Text>}
+            {infoError && (
+              <Text size="sm" c="red">
+                {infoError}
+              </Text>
+            )}
             {licenseInfo && (
               <>
                 <Text size="sm">State: {licenseInfo.state}</Text>
                 {licenseInfo.active_user_count !== undefined && (
-                  <Text size="sm" c={licenseInfo.is_capped ? "orange" : undefined}>
+                  <Text
+                    size="sm"
+                    c={licenseInfo.is_capped ? "orange" : undefined}
+                  >
                     Active users: {licenseInfo.active_user_count}
                     {licenseInfo.license?.user_cap !== null &&
-                      licenseInfo.license?.user_cap !== undefined
+                    licenseInfo.license?.user_cap !== undefined
                       ? ` / ${licenseInfo.license.user_cap}`
                       : ""}
-                    {licenseInfo.is_capped ? " — license seat limit reached" : ""}
+                    {licenseInfo.is_capped
+                      ? " — license seat limit reached"
+                      : ""}
                   </Text>
                 )}
                 {licenseInfo.reason && (
-                  <Text size="sm" c="dimmed">{licenseInfo.reason}</Text>
+                  <Text size="sm" c="dimmed">
+                    {licenseInfo.reason}
+                  </Text>
                 )}
                 <Text size="xs" c="dimmed" className="break-all">
                   Installation site ID: {licenseInfo.site_id}
                 </Text>
                 <Text size="xs" c="dimmed">
-                  The license issuer must include this site ID in the signed license.
+                  The license issuer must include this site ID in the signed
+                  license.
                 </Text>
                 {licenseInfo.license ? (
                   <div className="space-y-3 border-t border-white/10 pt-3">
@@ -246,33 +276,35 @@ export default function AdminLicensePage() {
               HORUS_LICENSE_MODE=production to install a signed licence.
             </Text>
           ) : (
-          <>
-          <FileInput
-            label="License file"
-            placeholder="Choose a .jws file"
-            accept=".jws,application/jose"
-            value={file}
-            onChange={(nextFile) => {
-              setFile(nextFile);
-              setError(null);
-              setResult(null);
-            }}
-            clearable
-          />
-          <Group justify="space-between" align="center">
-            <Text size="sm" c="dimmed">
-              {file ? `${(file.size / 1024).toFixed(1)} KiB` : "No file selected"}
-            </Text>
-            <Button
-              leftSection={<IconKey size={16} />}
-              onClick={() => void installLicense()}
-              loading={isUploading}
-              disabled={!file || isUploading}
-            >
-              Install license
-            </Button>
-          </Group>
-          </>
+            <>
+              <FileInput
+                label="License file"
+                placeholder="Choose a .jws file"
+                accept=".jws,application/jose"
+                value={file}
+                onChange={(nextFile) => {
+                  setFile(nextFile);
+                  setError(null);
+                  setResult(null);
+                }}
+                clearable
+              />
+              <Group justify="space-between" align="center">
+                <Text size="sm" c="dimmed">
+                  {file
+                    ? `${(file.size / 1024).toFixed(1)} KiB`
+                    : "No file selected"}
+                </Text>
+                <Button
+                  leftSection={<IconKey size={16} />}
+                  onClick={() => void installLicense()}
+                  loading={isUploading}
+                  disabled={!file || isUploading}
+                >
+                  Install license
+                </Button>
+              </Group>
+            </>
           )}
           {error && (
             <Alert

@@ -1,5 +1,13 @@
 import React from "react";
-import { vi, describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
+import {
+  vi,
+  describe,
+  it,
+  expect,
+  beforeAll,
+  beforeEach,
+  afterEach,
+} from "vitest";
 import { render, screen, waitFor, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MantineProvider } from "@mantine/core";
@@ -53,7 +61,9 @@ function knowledgeStoreFetch(input: RequestInfo | URL, init?: RequestInit) {
   const method = init?.method ?? "GET";
   if (method === "GET" && url.endsWith("/file")) return listDocuments();
   if (method === "GET" && url.endsWith("/categories")) {
-    return Promise.resolve(jsonResponse(200, { total_documents: 0, categories: [] }));
+    return Promise.resolve(
+      jsonResponse(200, { total_documents: 0, categories: [] }),
+    );
   }
   return Promise.resolve(jsonResponse(404, { error: "Not found" }));
 }
@@ -62,19 +72,22 @@ function documentListRequests(): number {
   return vi
     .mocked(global.fetch)
     .mock.calls.filter(
-      ([url, init]) => String(url).endsWith("/file") && (init?.method ?? "GET") === "GET"
+      ([url, init]) =>
+        String(url).endsWith("/file") && (init?.method ?? "GET") === "GET",
     ).length;
 }
 
 function documentsTile(): HTMLElement {
-  return screen.getByText("Total Documents").closest("div.relative") as HTMLElement;
+  return screen
+    .getByText("Total Documents")
+    .closest("div.relative") as HTMLElement;
 }
 
 function renderPage() {
   render(
     <MantineProvider env="test">
       <KnowledgeStorePage />
-    </MantineProvider>
+    </MantineProvider>,
   );
 }
 
@@ -84,10 +97,14 @@ function listing(documents: StoredDocument[]): Promise<Response> {
 
 async function uploadOneFile() {
   await userEvent.click(screen.getByRole("button", { name: "Add files" }));
-  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+  const input = document.querySelector(
+    'input[type="file"]',
+  ) as HTMLInputElement;
   await userEvent.upload(
     input,
-    new File(["Travel rules"], uploadedDocument.title, { type: "text/markdown" })
+    new File(["Travel rules"], uploadedDocument.title, {
+      type: "text/markdown",
+    }),
   );
   await screen.findByText(uploadedDocument.title);
   await userEvent.click(screen.getByRole("button", { name: "Upload" }));
@@ -115,9 +132,17 @@ describe("KnowledgeStorePage documents tile", () => {
     localStorage.clear();
     listDocuments = () => listing(documentsBeforeUpload);
     global.fetch = vi.fn(knowledgeStoreFetch) as typeof fetch;
-    vi.spyOn(knowledgeStoreApi, "uploadDocumentsWithProgress").mockImplementation(async () => {
+    vi.spyOn(
+      knowledgeStoreApi,
+      "uploadDocumentsWithProgress",
+    ).mockImplementation(async () => {
       listDocuments = () => listing(documentsAfterUpload);
-      return { ok: true, data: [{ filename: uploadedDocument.title, doc_id: uploadedDocument.id }] };
+      return {
+        ok: true,
+        data: [
+          { filename: uploadedDocument.title, doc_id: uploadedDocument.id },
+        ],
+      };
     });
   });
 
@@ -128,18 +153,24 @@ describe("KnowledgeStorePage documents tile", () => {
   it("loads the document list once when the page opens", async () => {
     renderPage();
 
-    await waitFor(() => expect(within(documentsTile()).getByText("3")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(within(documentsTile()).getByText("3")).toBeInTheDocument(),
+    );
     expect(documentListRequests()).toBe(1);
   });
 
   it("refreshes the document list once after an upload and counts the new file", async () => {
     renderPage();
-    await waitFor(() => expect(within(documentsTile()).getByText("3")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(within(documentsTile()).getByText("3")).toBeInTheDocument(),
+    );
     const requestsBeforeUpload = documentListRequests();
 
     await uploadOneFile();
 
-    await waitFor(() => expect(within(documentsTile()).getByText("4")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(within(documentsTile()).getByText("4")).toBeInTheDocument(),
+    );
     expect(documentListRequests() - requestsBeforeUpload).toBe(1);
   });
 
@@ -153,10 +184,12 @@ describe("KnowledgeStorePage documents tile", () => {
     await waitFor(() => expect(documentListRequests()).toBeGreaterThan(0));
 
     await uploadOneFile();
-    await waitFor(() => expect(within(documentsTile()).getByText("4")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(within(documentsTile()).getByText("4")).toBeInTheDocument(),
+    );
     await act(async () => {
       answerOlderListings.forEach((answer) =>
-        answer(jsonResponse(200, { documents: documentsBeforeUpload }))
+        answer(jsonResponse(200, { documents: documentsBeforeUpload })),
       );
     });
 

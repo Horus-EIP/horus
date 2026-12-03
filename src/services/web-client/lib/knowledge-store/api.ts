@@ -81,7 +81,9 @@ export const knowledgeStoreApi = {
       if (!res.ok) {
         return { ok: false, error: `Knowledge store responded ${res.status}` };
       }
-      const json = (await res.json()) as { documents?: KnowledgeStoreDocument[] };
+      const json = (await res.json()) as {
+        documents?: KnowledgeStoreDocument[];
+      };
       return { ok: true, data: json.documents ?? [] };
     } catch (err) {
       return {
@@ -92,7 +94,7 @@ export const knowledgeStoreApi = {
   },
 
   async smartSearch(
-    request: SmartSearchRequest
+    request: SmartSearchRequest,
   ): Promise<KSResponse<SmartSearchHit[]>> {
     try {
       const res = await fetch(ksUrl("/smart-search"), {
@@ -139,7 +141,9 @@ export const knowledgeStoreApi = {
       if (!res.ok) {
         return { ok: false, error: `Knowledge store responded ${res.status}` };
       }
-      const json = (await res.json()) as { categories?: KnowledgeStoreCategory[] };
+      const json = (await res.json()) as {
+        categories?: KnowledgeStoreCategory[];
+      };
       return { ok: true, data: json.categories ?? [] };
     } catch (err) {
       return {
@@ -151,7 +155,7 @@ export const knowledgeStoreApi = {
 
   /** Upload one or more files. Returns the per-file results from the KS. */
   async uploadDocuments(
-    files: File[]
+    files: File[],
   ): Promise<
     KSResponse<{ filename: string; doc_id?: string; error?: string }[]>
   > {
@@ -169,7 +173,7 @@ export const knowledgeStoreApi = {
    */
   uploadDocumentsWithProgress(
     files: File[],
-    onProgress?: (snapshot: UploadProgress) => void
+    onProgress?: (snapshot: UploadProgress) => void,
   ): Promise<
     KSResponse<{ filename: string; doc_id?: string; error?: string }[]>
   > {
@@ -188,7 +192,10 @@ export const knowledgeStoreApi = {
     return new Promise((resolve) => {
       const xhr = new XMLHttpRequest();
       xhr.open("POST", targetUrl);
-      const token = typeof window === "undefined" ? null : localStorage.getItem("auth_token");
+      const token =
+        typeof window === "undefined"
+          ? null
+          : localStorage.getItem("auth_token");
       if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
       // Don't set responseType to "json" — when the server returns a body
       // the browser can't parse for any reason (e.g. server error page,
@@ -228,10 +235,11 @@ export const knowledgeStoreApi = {
           // Log to the browser console so the dev tools show the full URL +
           // server reply that actually came back. The toast only gets a
           // short summary.
-          console.error(
-            "[knowledge-store] upload failed",
-            { url: targetUrl, status: xhr.status, body: rawBody }
-          );
+          console.error("[knowledge-store] upload failed", {
+            url: targetUrl,
+            status: xhr.status,
+            body: rawBody,
+          });
           emit({
             phase: "error",
             loadedBytes: totalBytes,
@@ -250,7 +258,7 @@ export const knowledgeStoreApi = {
         } catch (parseErr) {
           console.error(
             "[knowledge-store] upload succeeded but response wasn't JSON",
-            { url: targetUrl, body: rawBody, parseErr }
+            { url: targetUrl, body: rawBody, parseErr },
           );
         }
         emit({

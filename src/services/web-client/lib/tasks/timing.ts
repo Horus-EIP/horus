@@ -4,14 +4,16 @@ function parseMoment(iso: string | null | undefined): number | null {
   return Number.isNaN(moment) ? null : moment;
 }
 
-export function formatTaskMoment(iso: string | null | undefined): string | null {
+export function formatTaskMoment(
+  iso: string | null | undefined,
+): string | null {
   const moment = parseMoment(iso);
   return moment === null ? null : new Date(moment).toLocaleString();
 }
 
 export function formatTaskDuration(
   startIso: string | null | undefined,
-  endIso: string | null | undefined
+  endIso: string | null | undefined,
 ): string | null {
   const start = parseMoment(startIso);
   const end = parseMoment(endIso);

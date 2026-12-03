@@ -62,11 +62,34 @@ The workflows are in `.github/workflows/`; each sync pull request brings the sam
 
 | Workflow | Runs on | What for |
 |---|---|---|
-| `ci.yml` | Every push to `main` or `master`, every pull request, and by hand | The jobs below |
+| `ci.yml` | Every push to `main` or `master`, every pull request, and by hand | The jobs below, including Semgrep's security report; SonarQube analysis runs on `main` pushes when configured. |
+| `gitleaks.yml` | Every push to `main` or `master`, every pull request, weekly, and by hand | Gitleaks scans commits introduced by pushes and pull requests, scans the complete Git history weekly, and scans current files on a manual run. |
+| `trivy.yml` | Every push to `main` or `master`, every pull request, weekly, and by hand | Reports high/critical infrastructure misconfigurations and dependency vulnerabilities; blocks fixable high/critical dependency vulnerabilities. |
 | `eval-testset.yml` | The same, but only when the evaluation files change: `demo_assets/`, `tests/eval/`, `scripts/eval/`, `scripts/benchmarks/`, the two benchmark scripts in `scripts/perf/`, the bench kit or the workflow itself | **Tests · Eval test set:** the test set, its runner and the bench kit's tests |
-| `images.yml`, `desktop-release.yml` | A `v*` tag, and by hand | The release: service images, source bundles and the desktop app ([VERSIONING.md](../VERSIONING.md)); RC tags also run the full GPU evaluation on a `horus-gpu-8gb` self-hosted runner when one is registered |
+| `images.yml`, `desktop-release.yml` | A `v*` tag, and by hand | The release: Trivy reports high/critical vulnerabilities and blocks images with fixable ones before push; then service images, source bundles and the desktop app are released ([VERSIONING.md](../VERSIONING.md)); RC tags also run the full GPU evaluation on a `horus-gpu-8gb` self-hosted runner when one is registered |
 
 On a pull request, a new push cancels the run still going for that pull request; runs on `main` and `master` are never cancelled. A pull request from a fork waits until a maintainer clicks **Approve workflows to run**, at every push.
+
+### Dependency update PRs
+
+Dependabot is configured in `.github/dependabot.yml` and checks weekly for updates to GitHub Actions, Python packages, npm packages, Cargo crates and Docker base images. Minor and patch updates are grouped; major updates remain separate. Enable **Dependabot alerts** and **Dependabot security updates** in the repository's **Settings → Code security and analysis** to receive security alerts and automatic security-fix PRs.
+
+### Code-analysis reports
+
+- **Semgrep · Security report** runs in `ci.yml` on pushes and pull requests. It writes text, JSON and SARIF reports, shows the text report in the job summary, and uploads all three for seven days. The local equivalent is `pip install semgrep==1.188.0`, then `bash scripts/ci/run-semgrep.sh`; registry telemetry is disabled.
+- **SonarQube · Quality report** analyzes the `main` branch and imports Python and web-client coverage. SonarQube Community Build does not analyze pull requests or multiple branches, so it runs only after a push to `main`. For PRs, Ruff, ESLint, TypeScript, unit tests and Semgrep still run in CI.
+
+To run SonarQube locally, copy `src/infra/.env.sonar.example` to `src/infra/.env.sonar`, set a long database password, and start the server:
+
+```bash
+docker compose --env-file src/infra/.env.sonar -f src/infra/docker-compose.sonar.yml up -d sonarqube
+```
+
+Wait for `http://localhost:9000`, create the project with key `Horus-EIP_horus`, generate a project analysis token, and put it in `SONAR_TOKEN` in `src/infra/.env.sonar`. Then run `bash scripts/ci/run-sonar-local.sh`. The script starts the local server if needed, imports any coverage reports already present, and scans the repository. `src/infra/.env.sonar` is ignored by Git; do not commit it.
+
+For CI, set the GitHub Actions variable `SONAR_HOST_URL` and secret `SONAR_TOKEN`. The server must be reachable over HTTPS from GitHub-hosted runners; the Compose file in `src/infra` binds port 9000 to localhost, so put a TLS reverse proxy in front rather than exposing port 9000 directly. The Sonar job is skipped until `SONAR_HOST_URL` is set. SonarQube needs at least 4 GB of RAM to start and 8 GB is recommended for production; check the existing VM's available resources before deploying it. This repository change does not install or start anything on that VM.
+
+CodeQL is not configured. GitHub's [code-scanning alerts for private repositories](https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-code-scanning) require GitHub Code Security; Semgrep is used here to provide a downloadable SAST report without that prerequisite.
 
 ### The jobs of `ci.yml`
 
@@ -74,15 +97,17 @@ On a pull request, a new push cancels the run still going for that pull request;
 |---|---|
 | Lint (ruff) | `ruff check` (ruff 0.16.6) on `src`, `tests`, `scripts`, `installer`, `packaging` and `opensource`. |
 | Security (bandit) | bandit 1.9.4 on `src/`, `installer/` and `scripts/`, without the tests and `scripts/integration-checks/`. Every finding goes to the job summary; the job fails on a high-severity one. |
+| Semgrep · Security report | Semgrep 1.188.0 scans applicable languages with the `p/security-audit` ruleset and metrics disabled. The report is visible in the job summary and downloadable as text, JSON and SARIF artifacts. Findings are reported but do not fail the job. |
 | Version numbers match VERSION | The `tests/ci` suite, then every version number in the repository against `VERSION`. |
 | Licences | `THIRD_PARTY_NOTICES` is up to date, and there is no GPL, AGPL or SSPL licence among the Python packages, the web client and the desktop app. |
-| Web client quality | In `src/services/web-client`, on Ubuntu 24.04 with Node.js 20: `npm ci`, then `npm run lint` (ESLint), `npm run typecheck` (`tsc --noEmit`) and `npm test` (vitest). It keeps lint errors, type errors and failing unit tests out of the web client. |
+| Web client quality | In `src/services/web-client`, on Ubuntu 24.04 with Node.js 20: `npm ci`, then `npm run format:check` (Prettier), `npm run lint` (ESLint), `npm run typecheck` (`tsc --noEmit`) and `npm run test:coverage` (vitest). It keeps formatting issues, lint errors, type errors and failing unit tests out of the web client, and uploads LCOV coverage for SonarQube. |
 | Bench kit (standalone, Python 3.10 and 3.13) | The kit installed on its own, its tests, its zip, and no Horus content in it. |
 | CPU build wiring | The torch pin, the Dockerfiles, the CPU overlay and the image job. |
 | CPU image · mas, agent, knowledge_store | Each image builds through the CPU overlay, with no CUDA package and no torch; its size and build time go to the job summary. |
-| Tests · MAS, Agent, Knowledge Store, Installer, LLM mock | Each part's tests with coverage, on the images' Python (`src/services/PYTHON_VERSION`). Minimum coverage, lines and branches: 85 %, 90 %, 85 %, none and 90 % ([TESTING.md](../TESTING.md)). LLM mock also runs the contract tests. When MAS, Agent or Knowledge Store fails, the job uploads its coverage and test reports, kept 3 days; Installer and LLM mock upload nothing. |
+| Tests · MAS, Agent, Knowledge Store, Installer, LLM mock | Each part's tests with coverage, on the images' Python (`src/services/PYTHON_VERSION`). Minimum coverage, lines and branches: 85 %, 90 %, 85 %, none and 90 % ([TESTING.md](../TESTING.md)). LLM mock also runs the contract tests. All five upload coverage XML and JUnit reports for SonarQube, kept 3 days; MAS, Agent and Knowledge Store also upload HTML coverage reports. |
 | End to end · mock AI | The whole stack in mock AI mode, with no model: the demo documents uploaded and `installer/smoke.py` run ([docs/mock-ai.md](mock-ai.md)). It took 7 to 10 minutes in our runs; the job is stopped after 40 (`timeout-minutes`). |
 | Coverage summary | One table with the coverage of the five test suites, in the run's summary. |
+| SonarQube · Quality report | On pushes to `main` only, when `SONAR_HOST_URL` and `SONAR_TOKEN` are configured: analyzes Python and TypeScript and imports the coverage reports from the test jobs. The report link is added to the job summary. |
 
 ### Not in CI yet
 
@@ -101,7 +126,11 @@ Since 11 November 2026 a ruleset on `main` of `Horus-EIP/horus`, "Main: pull req
 - the change comes through a pull request with **1 approval**, and
 - these 17 jobs of `ci.yml` have passed: Lint (ruff), Security (bandit), Version numbers match VERSION, Licences, Bench kit (standalone, Python 3.10), Bench kit (standalone, Python 3.13), CPU build wiring, CPU image · mas, CPU image · agent, CPU image · knowledge_store, Tests · MAS, Tests · Agent, Tests · Knowledge Store, Tests · Installer, Tests · LLM mock, End to end · mock AI, Coverage summary.
 
-Only jobs that run on every pull request are required. `Eval test set` runs only when the evaluation files change, so it is not required: a pull request that doesn't touch them would wait for it forever. A job added to `ci.yml` is not required until someone adds it to the ruleset (Settings, Rules, Rulesets), so a pull request that adds a job also adds it there and says so on this page. Nobody can bypass the ruleset. A second ruleset, "Block Force Push Everywhere", refuses force pushes on every branch.
+Only jobs that run on every pull request are required. `Eval test set` runs only when the evaluation files change, so it is not required: a pull request that doesn't touch them would wait for it forever. A job added to `ci.yml` is not required until someone adds it to the ruleset (Settings, Rules, Rulesets). Add a new all-PR job to the ruleset when it should gate merges and ruleset enforcement is available. Nobody can bypass the ruleset. A second ruleset, "Block Force Push Everywhere", refuses force pushes on every branch.
+
+The standalone `Gitleaks · secret scan` and `Trivy · source` checks are not part of those 17 `ci.yml` jobs. Add them as required status checks in the ruleset when the repository plan enforces rulesets for private repositories.
+
+`Semgrep · Security report` runs as a `ci.yml` job but is not currently a required status check. Add it to the ruleset if the team wants the report job itself to block merges when ruleset enforcement becomes available.
 
 What the ruleset does not enforce: the second approval for changes to authentication, permissions or the installer's security checks, and review by the owners named in `.github/CODEOWNERS`. Those two stay our own rule ([How we merge](../CONTRIBUTING.md#how-we-merge)). On the public bench kit, its own ruleset enforces one approval and green CI.
 

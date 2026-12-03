@@ -131,6 +131,7 @@ jobs:
         run: cp src/infra/.env.example src/infra/.env
 
       - name: Read the image name from the profile's compose files
+        id: image
         working-directory: src/infra
         run: |
           image="$(docker compose config --format json | python -c 'import json, os, sys; print(json.load(sys.stdin)["services"][os.environ["SERVICE"]]["image"])')"
@@ -145,6 +146,7 @@ jobs:
             echo "IMAGE=$image"
             echo "REPOSITORY=${image%:*}"
           } >> "$GITHUB_ENV"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
 
       - name: Build the image through the profile's compose files
         working-directory: src/infra
@@ -167,6 +169,27 @@ jobs:
         run: |
           docker run --rm --entrypoint python "$IMAGE" -m pip list --format=freeze > packages.txt
           python scripts/ci/check-cpu-image.py packages.txt --requirements "${{ matrix.requirements }}"
+
+      - name: Report high and critical image vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ steps.image.outputs.image }}
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+          version: v0.77.0
+
+      - name: Fail on fixable high and critical image vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ steps.image.outputs.image }}
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'true'
+          exit-code: '1'
+          version: v0.77.0
 
       - name: Sign in to the registry
         uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0

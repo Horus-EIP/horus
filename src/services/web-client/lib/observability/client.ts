@@ -18,7 +18,9 @@ export function authHeaders(): HeadersInit {
 }
 
 export async function readApiError(res: Response): Promise<string> {
-  const body = (await res.json().catch(() => null)) as { error?: string } | null;
+  const body = (await res.json().catch(() => null)) as {
+    error?: string;
+  } | null;
   if (body && typeof body.error === "string" && body.error.trim()) {
     return body.error;
   }
@@ -30,7 +32,7 @@ export async function readApiError(res: Response): Promise<string> {
 export const MONITORING_CHECK_MS = 5000;
 
 export async function readMonitoringState(
-  timeoutMs: number = MONITORING_CHECK_MS
+  timeoutMs: number = MONITORING_CHECK_MS,
 ): Promise<MonitoringState> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -40,7 +42,9 @@ export async function readMonitoringState(
       credentials: "include",
       signal: controller.signal,
     });
-    const body = (await res.json().catch(() => null)) as { monitoring?: string } | null;
+    const body = (await res.json().catch(() => null)) as {
+      monitoring?: string;
+    } | null;
     return body?.monitoring === "off" ? "off" : "on";
   } catch {
     return "on";

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { IconMessagePlus, IconTrash } from '@tabler/icons-react';
-import type { Conversation } from '@/lib/chat/api';
+import { IconMessagePlus, IconTrash } from "@tabler/icons-react";
+import type { Conversation } from "@/lib/chat/api";
 
 export type ConversationSidebarProps = {
   conversations: Conversation[];
@@ -31,7 +31,7 @@ export function ConversationSidebar({
   newChatPending = false,
 }: ConversationSidebarProps) {
   const filtered = conversations.filter((c) => {
-    const text = `${c.name ?? ''} ${c.id}`.toLowerCase();
+    const text = `${c.name ?? ""} ${c.id}`.toLowerCase();
     return text.includes(searchTerm.toLowerCase());
   });
 
@@ -45,7 +45,7 @@ export function ConversationSidebar({
           className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <IconMessagePlus className="h-4 w-4" stroke={1.5} />
-          {newChatPending ? 'Creating…' : 'New chat'}
+          {newChatPending ? "Creating…" : "New chat"}
         </button>
         <button
           type="button"
@@ -69,7 +69,9 @@ export function ConversationSidebar({
         {isLoading && filtered.length === 0 ? (
           <p className="px-2 py-4 text-sm text-[var(--textSoft)]">Loading…</p>
         ) : filtered.length === 0 ? (
-          <p className="px-2 py-4 text-sm text-[var(--textSoft)]">No conversations yet.</p>
+          <p className="px-2 py-4 text-sm text-[var(--textSoft)]">
+            No conversations yet.
+          </p>
         ) : (
           <ul className="flex flex-col gap-1">
             {filtered.map((c) => {
@@ -81,12 +83,16 @@ export function ConversationSidebar({
                     onClick={() => onSelect(c.id)}
                     className={`min-w-0 flex-1 rounded-lg px-3 py-2 text-left text-sm transition ${
                       active
-                        ? 'bg-blue-600/20 font-medium text-[var(--text)] ring-1 ring-blue-500/40'
-                        : 'text-[var(--text)] hover:bg-black/5 dark:hover:bg-white/5'
+                        ? "bg-blue-600/20 font-medium text-[var(--text)] ring-1 ring-blue-500/40"
+                        : "text-[var(--text)] hover:bg-black/5 dark:hover:bg-white/5"
                     }`}
                   >
-                    <span className="line-clamp-2">{c.name || `Conversation ${c.id}`}</span>
-                    <span className="mt-0.5 block text-[10px] text-[var(--textSoft)]">#{c.id}</span>
+                    <span className="line-clamp-2">
+                      {c.name || `Conversation ${c.id}`}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-[var(--textSoft)]">
+                      #{c.id}
+                    </span>
                   </button>
                   {canDelete(c) && (
                     <button

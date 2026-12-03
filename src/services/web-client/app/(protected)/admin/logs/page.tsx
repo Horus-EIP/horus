@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Select, Switch, TextInput } from "@mantine/core";
@@ -71,7 +71,9 @@ const AdminLogsPage = () => {
   }, [search]);
 
   const currentQueryKey = `${service}|${since}|${limit}|${refreshTrigger}`;
-  const [completedQueryKey, setCompletedQueryKey] = useState<string | null>(null);
+  const [completedQueryKey, setCompletedQueryKey] = useState<string | null>(
+    null,
+  );
 
   const isLoading = currentQueryKey !== completedQueryKey;
 
@@ -152,7 +154,9 @@ const AdminLogsPage = () => {
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-[var(--text)]">System Logs</h1>
+          <h1 className="text-xl font-semibold text-[var(--text)]">
+            System Logs
+          </h1>
           <p className="text-sm text-[var(--textSoft)]">
             Live container logs from the Horus stack (via Loki).
           </p>
@@ -163,19 +167,28 @@ const AdminLogsPage = () => {
       {/* Controls */}
       <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-[var(--bgSoft)]/70 p-3">
         <div className="flex flex-col gap-1 min-w-[160px]">
-          <label className="text-xs font-medium text-[var(--textSoft)]">Service</label>
+          <label className="text-xs font-medium text-[var(--textSoft)]">
+            Service
+          </label>
           <Select
             value={service}
             data={serviceOptions}
             onChange={(v) => v && setService(v)}
-            rightSection={<IconChevronDown size={14} className="text-[var(--textSoft)]" />}
+            rightSection={
+              <IconChevronDown size={14} className="text-[var(--textSoft)]" />
+            }
             classNames={selectClassNames}
-            comboboxProps={{ transitionProps: { transition: "pop", duration: 150 }, offset: 8 }}
+            comboboxProps={{
+              transitionProps: { transition: "pop", duration: 150 },
+              offset: 8,
+            }}
           />
         </div>
 
         <div className="flex flex-1 flex-col gap-1 min-w-[200px]">
-          <label className="text-xs font-medium text-[var(--textSoft)]">Search</label>
+          <label className="text-xs font-medium text-[var(--textSoft)]">
+            Search
+          </label>
           <TextInput
             value={search}
             onChange={(e) => {
@@ -187,32 +200,51 @@ const AdminLogsPage = () => {
               if (e.key === "Enter") handleRefresh();
             }}
             placeholder="Filter lines (case-insensitive)…"
-            leftSection={<IconSearch size={14} className="text-[var(--textSoft)]" />}
-            classNames={{ input: "!bg-[var(--bg)] !text-[var(--text)] rounded-xl !border-white/10" }}
+            leftSection={
+              <IconSearch size={14} className="text-[var(--textSoft)]" />
+            }
+            classNames={{
+              input:
+                "!bg-[var(--bg)] !text-[var(--text)] rounded-xl !border-white/10",
+            }}
           />
         </div>
 
         <div className="flex flex-col gap-1 min-w-[140px]">
-          <label className="text-xs font-medium text-[var(--textSoft)]">Time range</label>
+          <label className="text-xs font-medium text-[var(--textSoft)]">
+            Time range
+          </label>
           <Select
             value={since}
             data={SINCE_OPTIONS}
             onChange={(v) => v && setSince(v)}
-            rightSection={<IconChevronDown size={14} className="text-[var(--textSoft)]" />}
+            rightSection={
+              <IconChevronDown size={14} className="text-[var(--textSoft)]" />
+            }
             classNames={selectClassNames}
-            comboboxProps={{ transitionProps: { transition: "pop", duration: 150 }, offset: 8 }}
+            comboboxProps={{
+              transitionProps: { transition: "pop", duration: 150 },
+              offset: 8,
+            }}
           />
         </div>
 
         <div className="flex flex-col gap-1 min-w-[120px]">
-          <label className="text-xs font-medium text-[var(--textSoft)]">Lines</label>
+          <label className="text-xs font-medium text-[var(--textSoft)]">
+            Lines
+          </label>
           <Select
             value={limit}
             data={LIMIT_OPTIONS}
             onChange={(v) => v && setLimit(v)}
-            rightSection={<IconChevronDown size={14} className="text-[var(--textSoft)]" />}
+            rightSection={
+              <IconChevronDown size={14} className="text-[var(--textSoft)]" />
+            }
             classNames={selectClassNames}
-            comboboxProps={{ transitionProps: { transition: "pop", duration: 150 }, offset: 8 }}
+            comboboxProps={{
+              transitionProps: { transition: "pop", duration: 150 },
+              offset: 8,
+            }}
           />
         </div>
 
@@ -274,7 +306,9 @@ const AdminLogsPage = () => {
                 >
                   {e.service}
                 </span>
-                <span className={`whitespace-pre-wrap break-all ${levelClass(e.line)}`}>
+                <span
+                  className={`whitespace-pre-wrap break-all ${levelClass(e.line)}`}
+                >
                   {e.line}
                 </span>
               </div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   createContext,
@@ -7,19 +7,19 @@ import {
   useEffect,
   useState,
   type ReactNode,
-} from 'react';
-import { authApi } from '@/lib/auth/api';
-import { userApi } from '@/lib/users/api';
-import type { User } from '@/lib/types';
+} from "react";
+import { authApi } from "@/lib/auth/api";
+import { userApi } from "@/lib/users/api";
+import type { User } from "@/lib/types";
 
-export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
+export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 
 interface AuthContextType {
   user: User | null;
   status: AuthStatus;
   login: (
     username: string,
-    password: string
+    password: string,
   ) => Promise<{ ok: boolean; error?: string }>;
   register: (
     username: string,
@@ -33,19 +33,19 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [status, setStatus] = useState<AuthStatus>('loading');
+  const [status, setStatus] = useState<AuthStatus>("loading");
 
   const refresh = useCallback(async () => {
-    setStatus('loading');
+    setStatus("loading");
 
     const currentUser = await userApi.getCurrentUser();
 
     if (currentUser) {
       setUser(currentUser);
-      setStatus('authenticated');
+      setStatus("authenticated");
     } else {
       setUser(null);
-      setStatus('unauthenticated');
+      setStatus("unauthenticated");
     }
   }, []);
 
@@ -55,10 +55,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (ignore) return;
       if (currentUser) {
         setUser(currentUser);
-        setStatus('authenticated');
+        setStatus("authenticated");
       } else {
         setUser(null);
-        setStatus('unauthenticated');
+        setStatus("unauthenticated");
       }
     });
     return () => {
@@ -73,9 +73,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     };
 
-    window.addEventListener('pageshow', recheckSessionOnBackForwardRestore);
+    window.addEventListener("pageshow", recheckSessionOnBackForwardRestore);
     return () => {
-      window.removeEventListener('pageshow', recheckSessionOnBackForwardRestore);
+      window.removeEventListener(
+        "pageshow",
+        recheckSessionOnBackForwardRestore,
+      );
     };
   }, [refresh]);
 
@@ -84,19 +87,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (result.ok && result.user) {
       setUser(result.user);
-      setStatus('authenticated');
+      setStatus("authenticated");
     } else if (!result.ok) {
       setUser(null);
-      setStatus('unauthenticated');
+      setStatus("unauthenticated");
     }
 
     return { ok: result.ok, error: result.error };
   };
 
-  const register = async (
-    username: string,
-    password: string
-  ) => {
+  const register = async (username: string, password: string) => {
     const result = await authApi.register({
       username,
       password,
@@ -105,10 +105,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (result.ok && result.user) {
       setUser(result.user);
-      setStatus('authenticated');
+      setStatus("authenticated");
     } else if (!result.ok) {
       setUser(null);
-      setStatus('unauthenticated');
+      setStatus("unauthenticated");
     }
 
     return { ok: result.ok, error: result.error };
@@ -117,7 +117,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = async () => {
     await authApi.logout();
     setUser(null);
-    setStatus('unauthenticated');
+    setStatus("unauthenticated");
   };
 
   return (
@@ -139,7 +139,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };

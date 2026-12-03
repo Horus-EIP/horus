@@ -68,7 +68,7 @@ describe("authApi", () => {
         password: "Password123!",
         grant_type: "password",
       },
-      { retry: 1 }
+      { retry: 1 },
     );
 
     expect(setItemSpy).toHaveBeenCalledWith("auth_token", "jwt-token-123");
@@ -105,14 +105,12 @@ describe("authApi", () => {
       data: mockUser,
     });
 
-    const loginSpy = vi
-      .spyOn(authApi, "login")
-      .mockResolvedValueOnce({
-        ok: true,
-        user: mockUser,
-        token: "jwt-token-123",
-        status: 200,
-      });
+    const loginSpy = vi.spyOn(authApi, "login").mockResolvedValueOnce({
+      ok: true,
+      user: mockUser,
+      token: "jwt-token-123",
+      status: 200,
+    });
 
     const result = await authApi.register({
       username: "test@example.com",
@@ -126,7 +124,7 @@ describe("authApi", () => {
         username: "test@example.com",
         password: "Password123!",
       },
-      { retry: 1 }
+      { retry: 1 },
     );
 
     expect(loginSpy).toHaveBeenCalledWith({
@@ -158,7 +156,7 @@ describe("authApi", () => {
         username: "test@example.com",
         password: "Password123!",
       },
-      { retry: 1 }
+      { retry: 1 },
     );
 
     expect(result.ok).toBe(false);

@@ -77,9 +77,19 @@ export interface NewTaskResponse {
   conversation_id?: number | string | null;
 }
 
-export type TaskEventType = "progress" | "token" | "heartbeat" | "result" | "error";
+export type TaskEventType =
+  | "progress"
+  | "token"
+  | "heartbeat"
+  | "result"
+  | "error";
 
-export type TaskStage = "queued" | "routing" | "retrieval" | "generation" | "aggregation";
+export type TaskStage =
+  | "queued"
+  | "routing"
+  | "retrieval"
+  | "generation"
+  | "aggregation";
 
 export interface TaskEvent {
   task_id: string;

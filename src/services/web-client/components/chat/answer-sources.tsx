@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { IconExternalLink, IconFileText } from "@tabler/icons-react";
@@ -36,13 +36,25 @@ export function AnswerSources({ sources }: { sources?: AnswerSource[] }) {
                   title={`Open ${label} in the knowledge store`}
                   className={`${SOURCE_CHIP} hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-300`}
                 >
-                  <IconFileText className="h-3 w-3 flex-none" stroke={1.5} aria-hidden />
+                  <IconFileText
+                    className="h-3 w-3 flex-none"
+                    stroke={1.5}
+                    aria-hidden
+                  />
                   <span className="truncate">{label}</span>
-                  <IconExternalLink className="h-3 w-3 flex-none opacity-60" stroke={1.5} aria-hidden />
+                  <IconExternalLink
+                    className="h-3 w-3 flex-none opacity-60"
+                    stroke={1.5}
+                    aria-hidden
+                  />
                 </a>
               ) : (
                 <span className={SOURCE_CHIP}>
-                  <IconFileText className="h-3 w-3 flex-none" stroke={1.5} aria-hidden />
+                  <IconFileText
+                    className="h-3 w-3 flex-none"
+                    stroke={1.5}
+                    aria-hidden
+                  />
                   <span className="truncate">{label}</span>
                 </span>
               )}

@@ -1,35 +1,30 @@
-'use client';
+"use client";
 
-import { z } from 'zod';
+import { z } from "zod";
 
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
+const passwordRegex =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{10,}$/;
 
 export const loginSchema = z.object({
-  username: z
-    .string()
-    .min(1, 'Username is required'),
-  password: z
-    .string()
+  username: z.string().min(1, "Username is required"),
+  password: z.string(),
 });
 
-export const baseRegisterSchema = z
-  .object({
-    username: z
-      .string()
-      .min(1, 'Username is required'),
-    password: z
-      .string()
-      .min(10, 'Password must be at least 10 characters')
-      .regex(
-        passwordRegex,
-        'Password must include uppercase, lowercase, number, and special character'
-      ),
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
-  });
+export const baseRegisterSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z
+    .string()
+    .min(10, "Password must be at least 10 characters")
+    .regex(
+      passwordRegex,
+      "Password must include uppercase, lowercase, number, and special character",
+    ),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
+});
 
 export const registerSchema = baseRegisterSchema.refine(
   (data) => data.password === data.confirmPassword,
-  { message: "Passwords don't match", path: ['confirmPassword'] }
+  { message: "Passwords don't match", path: ["confirmPassword"] },
 );
 
 export const registerField = baseRegisterSchema.shape;

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 interface SearchConfig {
   placeholder?: string;
@@ -40,31 +40,31 @@ interface Props {
 }
 
 const statusClass = (val: string) => {
-  const v = (val || '').toLowerCase();
-  if (['online', 'completed', 'active'].includes(v)) {
-    return 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30';
+  const v = (val || "").toLowerCase();
+  if (["online", "completed", "active"].includes(v)) {
+    return "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30";
   }
-  if (['idle', 'running'].includes(v)) {
-    return 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/30';
+  if (["idle", "running"].includes(v)) {
+    return "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/30";
   }
-  if (['busy', 'processing'].includes(v)) {
-    return 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/30';
+  if (["busy", "processing"].includes(v)) {
+    return "bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/30";
   }
-  if (v === 'pending' || v === 'queued') {
-    return 'bg-gray-500/20 text-gray-300 ring-1 ring-gray-500/30';
+  if (v === "pending" || v === "queued") {
+    return "bg-gray-500/20 text-gray-300 ring-1 ring-gray-500/30";
   }
-  if (['offline', 'suspended'].includes(v)){
-    return 'bg-red-500/20 text-red-400 ring-1 ring-red-500/30';
+  if (["offline", "suspended"].includes(v)) {
+    return "bg-red-500/20 text-red-400 ring-1 ring-red-500/30";
   }
-  return '';
+  return "";
 };
 
 const LONG_TEXT_MIN_LENGTH = 40;
 
 const textCellClass = (text: string) =>
   text.length >= LONG_TEXT_MIN_LENGTH
-    ? 'min-w-48 max-w-xs line-clamp-3 wrap-anywhere'
-    : 'block max-w-xs wrap-break-word';
+    ? "min-w-48 max-w-xs line-clamp-3 wrap-anywhere"
+    : "block max-w-xs wrap-break-word";
 
 export default function Info({
   title,
@@ -93,7 +93,7 @@ export default function Info({
             {searchConfig && (
               <input
                 type="text"
-                placeholder={searchConfig.placeholder ?? 'Search...'}
+                placeholder={searchConfig.placeholder ?? "Search..."}
                 className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-[var(--text)] outline-none placeholder:text-[var(--textSoft)] sm:w-56"
                 value={searchConfig.value}
                 onChange={(e) => searchConfig.onChange(e.target.value)}
@@ -147,16 +147,13 @@ export default function Info({
           </thead>
           <tbody>
             {body?.map((row, rIndex) => (
-              <tr
-                key={rIndex}
-                className="odd:bg-white/0 even:bg-white/[0.03]"
-              >
+              <tr key={rIndex} className="odd:bg-white/0 even:bg-white/[0.03]">
                 {row.map((data, cIndex) => (
                   <td
                     key={cIndex}
                     className="px-3 py-2 align-middle text-[var(--text)]"
                   >
-                    {typeof data === 'string' && statusClass(data) ? (
+                    {typeof data === "string" && statusClass(data) ? (
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${statusClass(
                           data,
@@ -167,18 +164,23 @@ export default function Info({
                     ) : link && cIndex === indexLink ? (
                       <a
                         className="text-sky-300 underline-offset-2 hover:underline"
-                        href={link.concat(String(row[5] ?? ''))}
+                        href={link.concat(String(row[5] ?? ""))}
                         target="_blank"
                         rel="noreferrer"
                       >
                         {String(data)}
                       </a>
-                    ) : (
-                      typeof data === 'object' && data !== null && !Array.isArray(data) ? (
+                    ) : typeof data === "object" &&
+                      data !== null &&
+                      !Array.isArray(data) ? (
                       <span>{data as ReactNode}</span>
                     ) : (
-                      <span title={String(data)} className={textCellClass(String(data))}>{String(data)}</span>
-                    )
+                      <span
+                        title={String(data)}
+                        className={textCellClass(String(data))}
+                      >
+                        {String(data)}
+                      </span>
                     )}
                   </td>
                 ))}
@@ -190,7 +192,7 @@ export default function Info({
                         <button
                           key={actionIndex}
                           type="button"
-                          aria-label={action.ariaLabel ?? 'Row action'}
+                          aria-label={action.ariaLabel ?? "Row action"}
                           onClick={() => action.onClick(rIndex)}
                           className="rounded-lg p-2 text-[var(--textSoft)] hover:bg-white/10"
                         >

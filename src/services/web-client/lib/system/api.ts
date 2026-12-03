@@ -18,7 +18,9 @@ export interface SystemResponse<T> {
 }
 
 export const systemApi = {
-  async getAiMode(options?: { signal?: AbortSignal }): Promise<SystemResponse<AiMode>> {
+  async getAiMode(options?: {
+    signal?: AbortSignal;
+  }): Promise<SystemResponse<AiMode>> {
     const response = await apiClient.get<AiMode>("/system/ai", {
       retry: 1,
       signal: options?.signal,

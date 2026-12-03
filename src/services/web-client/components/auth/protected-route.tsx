@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { ReactNode, useEffect } from 'react';
-import { useAuth } from './auth-provider';
-import { Spinner } from '@/components/ui/spinner';
-import type { UserRole } from '@/lib/types';
+import { ReactNode, useEffect } from "react";
+import { useAuth } from "./auth-provider";
+import { Spinner } from "@/components/ui/spinner";
+import type { UserRole } from "@/lib/types";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -13,28 +13,28 @@ interface ProtectedRouteProps {
 
 export const ProtectedRoute = ({
   children,
-  redirectTo = '/auth/login',
+  redirectTo = "/auth/login",
   allowedRoles,
 }: ProtectedRouteProps) => {
   const { status, user } = useAuth();
 
   useEffect(() => {
-    if (status === 'unauthenticated') {
+    if (status === "unauthenticated") {
       window.location.replace(redirectTo);
       return;
     }
 
     if (
-      status === 'authenticated' &&
+      status === "authenticated" &&
       allowedRoles &&
       (!user || !allowedRoles.includes(user.role as UserRole))
     ) {
-      window.location.href = '/dashboard';
+      window.location.href = "/dashboard";
     }
   }, [status, redirectTo, allowedRoles, user]);
 
   useEffect(() => {
-    if (status !== 'unauthenticated') {
+    if (status !== "unauthenticated") {
       return;
     }
 
@@ -44,13 +44,13 @@ export const ProtectedRoute = ({
       }
     };
 
-    window.addEventListener('pageshow', redirectRestoredLoggedOutPage);
+    window.addEventListener("pageshow", redirectRestoredLoggedOutPage);
     return () => {
-      window.removeEventListener('pageshow', redirectRestoredLoggedOutPage);
+      window.removeEventListener("pageshow", redirectRestoredLoggedOutPage);
     };
   }, [status, redirectTo]);
 
-  if (status === 'loading') {
+  if (status === "loading") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
         <div className="text-center space-y-4">
@@ -62,9 +62,8 @@ export const ProtectedRoute = ({
   }
 
   if (
-    status === 'unauthenticated' ||
-    (allowedRoles &&
-      (!user || !allowedRoles.includes(user.role as UserRole)))
+    status === "unauthenticated" ||
+    (allowedRoles && (!user || !allowedRoles.includes(user.role as UserRole)))
   ) {
     return null;
   }

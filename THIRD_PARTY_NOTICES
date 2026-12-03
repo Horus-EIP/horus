@@ -5339,6 +5339,11 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/nodejs/node/blob/main/LICENSE
   base image of the web-client image; used by src/services/web-client/Dockerfile
   Licence text (MIT): LICENSES/MIT.txt
+- postgres 16.12
+  Licence: PostgreSQL (source: project page)
+  https://www.postgresql.org/about/licence/
+  used by src/infra/docker-compose.sonar.yml
+  Licence text (PostgreSQL): LICENSES/PostgreSQL.txt
 - postgres 18.6
   Licence: PostgreSQL (source: project page)
   https://www.postgresql.org/about/licence/
@@ -5359,6 +5364,16 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/rabbitmq/rabbitmq-server
   separate process, unmodified; Horus talks to it over AMQP; used by src/infra/docker-compose.yml
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
+- sonarqube 26.11.0.134175-community
+  Licence: LGPL-3.0-only (source: project page, LICENSE.txt)
+  https://github.com/SonarSource/sonarqube
+  SonarQube Community Build for code analysis, run as a separate process; used by src/infra/docker-compose.sonar.yml
+  Licence text (LGPL-3.0-only): LICENSES/LGPL-3.0-only.txt
+- sonarsource/sonar-scanner-cli 8.3.1.16491
+  Licence: LGPL-3.0-only (source: Docker image project page, LICENSE)
+  https://github.com/SonarSource/sonar-scanner-cli-docker
+  scanner utility used only by the local SonarQube analysis; used by src/infra/docker-compose.sonar.yml
+  Licence text (LGPL-3.0-only): LICENSES/LGPL-3.0-only.txt
 - valkey/valkey 9.1.2
   Licence: BSD-3-Clause (source: project page, COPYING at 9.1.2)
   https://github.com/valkey-io/valkey

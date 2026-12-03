@@ -17,7 +17,9 @@ describe("knowledgeStoreApi.smartSearch", () => {
 
   it("posts the query and category filter as JSON to /smart-search", async () => {
     vi.mocked(global.fetch).mockResolvedValueOnce(
-      jsonResponse(200, { results: { documents: [], metadatas: [], distances: [] } })
+      jsonResponse(200, {
+        results: { documents: [], metadatas: [], distances: [] },
+      }),
     );
 
     await knowledgeStoreApi.smartSearch({
@@ -36,14 +38,16 @@ describe("knowledgeStoreApi.smartSearch", () => {
           n_results: 10,
           categories: ["finance"],
         }),
-      })
+      }),
     );
   });
 
   it("sends the signed-in user's bearer token to the gateway", async () => {
     localStorage.setItem("auth_token", "signed-in-jwt");
     vi.mocked(global.fetch).mockResolvedValueOnce(
-      jsonResponse(200, { results: { documents: [], metadatas: [], distances: [] } })
+      jsonResponse(200, {
+        results: { documents: [], metadatas: [], distances: [] },
+      }),
     );
 
     await knowledgeStoreApi.smartSearch({ query: "policy" });
@@ -55,7 +59,7 @@ describe("knowledgeStoreApi.smartSearch", () => {
           "Content-Type": "application/json",
           Authorization: "Bearer signed-in-jwt",
         },
-      })
+      }),
     );
   });
 
@@ -68,12 +72,20 @@ describe("knowledgeStoreApi.smartSearch", () => {
         results: {
           documents: ["Expense body", "Security body"],
           metadatas: [
-            { title: "4_Expense_Policy.md", date: "d1", auto_category: "finance" },
-            { title: "5_IT_Security_Policy.md", date: "d2", auto_category: "technical" },
+            {
+              title: "4_Expense_Policy.md",
+              date: "d1",
+              auto_category: "finance",
+            },
+            {
+              title: "5_IT_Security_Policy.md",
+              date: "d2",
+              auto_category: "technical",
+            },
           ],
           distances: [0.21, 0.48],
         },
-      })
+      }),
     );
 
     const result = await knowledgeStoreApi.smartSearch({ query: "policy" });
@@ -83,12 +95,20 @@ describe("knowledgeStoreApi.smartSearch", () => {
       data: [
         {
           content: "Expense body",
-          metadata: { title: "4_Expense_Policy.md", date: "d1", auto_category: "finance" },
+          metadata: {
+            title: "4_Expense_Policy.md",
+            date: "d1",
+            auto_category: "finance",
+          },
           distance: 0.21,
         },
         {
           content: "Security body",
-          metadata: { title: "5_IT_Security_Policy.md", date: "d2", auto_category: "technical" },
+          metadata: {
+            title: "5_IT_Security_Policy.md",
+            date: "d2",
+            auto_category: "technical",
+          },
           distance: 0.48,
         },
       ],
@@ -101,22 +121,32 @@ describe("knowledgeStoreApi.smartSearch", () => {
         results: {
           ids: ["doc-expense", "doc-security"],
           documents: ["Expense body", "Security body"],
-          metadatas: [{ title: "4_Expense_Policy.md" }, { title: "5_IT_Security_Policy.md" }],
+          metadatas: [
+            { title: "4_Expense_Policy.md" },
+            { title: "5_IT_Security_Policy.md" },
+          ],
           distances: [0.21, 0.48],
         },
-      })
+      }),
     );
 
     const result = await knowledgeStoreApi.smartSearch({ query: "policy" });
 
-    expect(result.data?.map((hit) => hit.id)).toEqual(["doc-expense", "doc-security"]);
+    expect(result.data?.map((hit) => hit.id)).toEqual([
+      "doc-expense",
+      "doc-security",
+    ]);
   });
 
   it("leaves the id unset when the store sends none", async () => {
     vi.mocked(global.fetch).mockResolvedValueOnce(
       jsonResponse(200, {
-        results: { documents: ["Body"], metadatas: [{ title: "a.md" }], distances: [0.1] },
-      })
+        results: {
+          documents: ["Body"],
+          metadatas: [{ title: "a.md" }],
+          distances: [0.1],
+        },
+      }),
     );
 
     const result = await knowledgeStoreApi.smartSearch({ query: "policy" });
@@ -126,7 +156,7 @@ describe("knowledgeStoreApi.smartSearch", () => {
 
   it("treats the store's 404 for no match as an empty result list", async () => {
     vi.mocked(global.fetch).mockResolvedValueOnce(
-      jsonResponse(404, { error: "No results found" })
+      jsonResponse(404, { error: "No results found" }),
     );
 
     const result = await knowledgeStoreApi.smartSearch({ query: "nothing" });
@@ -136,7 +166,7 @@ describe("knowledgeStoreApi.smartSearch", () => {
 
   it("returns an error when the store fails the search", async () => {
     vi.mocked(global.fetch).mockResolvedValueOnce(
-      jsonResponse(500, { error: "Error performing smart search" })
+      jsonResponse(500, { error: "Error performing smart search" }),
     );
 
     const result = await knowledgeStoreApi.smartSearch({ query: "policy" });
@@ -146,7 +176,9 @@ describe("knowledgeStoreApi.smartSearch", () => {
   });
 
   it("returns an error when the store is unreachable", async () => {
-    vi.mocked(global.fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    vi.mocked(global.fetch).mockRejectedValueOnce(
+      new TypeError("Failed to fetch"),
+    );
 
     const result = await knowledgeStoreApi.smartSearch({ query: "policy" });
 
@@ -168,14 +200,14 @@ describe("knowledgeStoreApi.getCategories", () => {
           { category: "finance", count: 2 },
           { category: "general", count: 1 },
         ],
-      })
+      }),
     );
 
     const result = await knowledgeStoreApi.getCategories();
 
     expect(global.fetch).toHaveBeenCalledWith(
       expect.stringMatching(/\/categories$/),
-      expect.objectContaining({ method: "GET" })
+      expect.objectContaining({ method: "GET" }),
     );
     expect(result).toEqual({
       ok: true,
@@ -188,11 +220,14 @@ describe("knowledgeStoreApi.getCategories", () => {
 
   it("returns an error when the store responds with a failure", async () => {
     vi.mocked(global.fetch).mockResolvedValueOnce(
-      jsonResponse(500, { error: "Error retrieving categories" })
+      jsonResponse(500, { error: "Error retrieving categories" }),
     );
 
     const result = await knowledgeStoreApi.getCategories();
 
-    expect(result).toEqual({ ok: false, error: "Knowledge store responded 500" });
+    expect(result).toEqual({
+      ok: false,
+      error: "Knowledge store responded 500",
+    });
   });
 });

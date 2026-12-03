@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { apiClient } from "@/lib/api-client";
 import type { ApiResponse } from "@/lib/api-client";
@@ -37,9 +37,13 @@ export interface LicenseSummary {
 }
 
 /** True when MAS runs the built-in Development licence (nothing is enforced). */
-export function isDevelopmentLicense(info: LicenseInfo | null | undefined): boolean {
+export function isDevelopmentLicense(
+  info: LicenseInfo | null | undefined,
+): boolean {
   if (!info) return false;
-  return info.mode === "development" || info.license?.license_type === "development";
+  return (
+    info.mode === "development" || info.license?.license_type === "development"
+  );
 }
 
 export const licenseApi = {
@@ -52,7 +56,7 @@ export const licenseApi = {
     formData.append("file", file);
     return apiClient.postMultipart<LicenseUploadResponse>(
       "/license/upload",
-      formData
+      formData,
     );
   },
 };

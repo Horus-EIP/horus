@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -29,21 +29,28 @@ export default function Navbar({ onToggleSidebar, sidebarOpen }: NavbarProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const title = (pathname?.startsWith('/404') || pathname?.startsWith('/500')) ? "" : pathname?.split("/").filter(Boolean).pop() ?? "";
+  const title =
+    pathname?.startsWith("/404") || pathname?.startsWith("/500")
+      ? ""
+      : (pathname?.split("/").filter(Boolean).pop() ?? "");
 
   return (
     <>
       <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[var(--bgSoft)]/80 p-3 shadow-xl backdrop-blur-xl">
         <div className="flex items-center gap-3 text-[var(--textSoft)] font-semibold capitalize">
-            <button
-                type="button"
-                onClick={onToggleSidebar}
-                aria-pressed={sidebarOpen}
-                className="rounded-lg p-1.5 hover:bg-white/10 text-[var(--text)]"
-            >
-            <IconLayoutSidebar size={20} className="text-[var(--text)] my-auto rotate-y-180" stroke={1.25} />
-            </button>
-            <span>{title}</span>
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            aria-pressed={sidebarOpen}
+            className="rounded-lg p-1.5 hover:bg-white/10 text-[var(--text)]"
+          >
+            <IconLayoutSidebar
+              size={20}
+              className="text-[var(--text)] my-auto rotate-y-180"
+              stroke={1.25}
+            />
+          </button>
+          <span>{title}</span>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -57,15 +64,29 @@ export default function Navbar({ onToggleSidebar, sidebarOpen }: NavbarProps) {
             {/* <kbd className="ml-2 rounded bg-black/30 px-1.5 py-0.5 text-xs">Ctrl/⌘ K</kbd> */}
           </button>
           <div className="flex items-center gap-4 text-[var(--text)]">
-            <IconSun size={18} className="opacity-80 hover:opacity-100 transition" stroke={1.25} />
-            <IconBell size={18} className="opacity-80 hover:opacity-100 transition" stroke={1.25} />
+            <IconSun
+              size={18}
+              className="opacity-80 hover:opacity-100 transition"
+              stroke={1.25}
+            />
+            <IconBell
+              size={18}
+              className="opacity-80 hover:opacity-100 transition"
+              stroke={1.25}
+            />
           </div>
         </div>
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 grid place-items-start bg-black/40 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
-          <div className="mx-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-[var(--bgSoft)] p-2 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 z-50 grid place-items-start bg-black/40 p-4 backdrop-blur-sm"
+          onClick={() => setOpen(false)}
+        >
+          <div
+            className="mx-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-[var(--bgSoft)] p-2 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 px-3 py-2">
               <IconSearch size={18} stroke={1.25} />
               <input

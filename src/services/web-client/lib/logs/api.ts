@@ -52,7 +52,7 @@ export const logsApi = {
 
   /** Fetch log lines matching the given filters (newest first). */
   async query(
-    params: LogQueryParams
+    params: LogQueryParams,
   ): Promise<{ ok: boolean; entries: LogEntry[]; error?: string }> {
     const qs = new URLSearchParams();
     if (params.service) qs.set("service", params.service);

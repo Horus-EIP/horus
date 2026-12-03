@@ -63,10 +63,12 @@ describe("AdminLicensePage", () => {
     render(
       <MantineProvider>
         <AdminLicensePage />
-      </MantineProvider>
+      </MantineProvider>,
     );
 
-    expect(await screen.findByText("Installation site ID: site-123")).toBeTruthy();
+    expect(
+      await screen.findByText("Installation site ID: site-123"),
+    ).toBeTruthy();
     expect(screen.getByText("Verified license details")).toBeTruthy();
     expect(screen.getByText("Example Customer")).toBeTruthy();
     expect(screen.getByText("license-123")).toBeTruthy();
@@ -90,13 +92,15 @@ describe("AdminLicensePage", () => {
     render(
       <MantineProvider>
         <AdminLicensePage />
-      </MantineProvider>
+      </MantineProvider>,
     );
 
-    expect(await screen.findByText("Installation site ID: site-123")).toBeTruthy();
+    expect(
+      await screen.findByText("Installation site ID: site-123"),
+    ).toBeTruthy();
     expect(screen.queryByText("Verified license details")).toBeNull();
     expect(
-      screen.getByText("No verified license claims are currently available.")
+      screen.getByText("No verified license claims are currently available."),
     ).toBeTruthy();
   });
 
@@ -132,18 +136,24 @@ describe("AdminLicensePage", () => {
     render(
       <MantineProvider>
         <AdminLicensePage />
-      </MantineProvider>
+      </MantineProvider>,
     );
 
     const badge = await screen.findByTestId("license-development-badge");
-    expect(badge.textContent).toContain("Development / demo mode, not for production");
+    expect(badge.textContent).toContain(
+      "Development / demo mode, not for production",
+    );
     expect(screen.getByText("Development licence")).toBeTruthy();
     expect(screen.getByText("dev")).toBeTruthy();
     expect(screen.getByText("Unlimited")).toBeTruthy();
     expect(screen.getByText("No expiry")).toBeTruthy();
-    expect(screen.getByText("Built-in development licence details")).toBeTruthy();
+    expect(
+      screen.getByText("Built-in development licence details"),
+    ).toBeTruthy();
     expect(screen.getByTestId("license-upload-disabled")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Install license/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /Install license/ }),
+    ).toBeNull();
   });
 
   it("does not show the development badge for a signed licence", async () => {
@@ -162,11 +172,15 @@ describe("AdminLicensePage", () => {
     render(
       <MantineProvider>
         <AdminLicensePage />
-      </MantineProvider>
+      </MantineProvider>,
     );
 
-    expect(await screen.findByText("Installation site ID: site-123")).toBeTruthy();
+    expect(
+      await screen.findByText("Installation site ID: site-123"),
+    ).toBeTruthy();
     expect(screen.queryByTestId("license-development-badge")).toBeNull();
-    expect(screen.getByRole("button", { name: /Install license/ })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Install license/ }),
+    ).toBeTruthy();
   });
 });

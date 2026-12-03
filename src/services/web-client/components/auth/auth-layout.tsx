@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { ReactNode } from 'react';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
+import { ReactNode } from "react";
+import { motion } from "framer-motion";
+import Image from "next/image";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -25,7 +25,13 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
           >
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                <Image className="w-10 h-10" src='/logo.png' alt='' width={500} height={500} />
+                <Image
+                  className="w-10 h-10"
+                  src="/logo.png"
+                  alt=""
+                  width={500}
+                  height={500}
+                />
               </div>
               <h1 className="text-3xl font-bold">Horus Project</h1>
             </div>
@@ -35,7 +41,8 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
                 The AI Infrastructure for Multi-Agent Collaboration
               </h2>
               <p className="text-lg text-blue-100">
-                A system where AI isn&apos;t just automation, but a network of intelligent agent the learn, collaborate, and evolve.
+                A system where AI isn&apos;t just automation, but a network of
+                intelligent agent the learn, collaborate, and evolve.
               </p>
             </div>
 
@@ -44,28 +51,39 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
                 <div className="w-2 h-2 rounded-full bg-blue-300 mt-2" />
                 <div>
                   <h3 className="font-semibold">AI Multi-Agent</h3>
-                  <p className="text-blue-100 text-sm">Multiple AI agents collaborate, each with a specific role, just like a well-structured company</p>
+                  <p className="text-blue-100 text-sm">
+                    Multiple AI agents collaborate, each with a specific role,
+                    just like a well-structured company
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <div className="w-2 h-2 rounded-full bg-blue-300 mt-2" />
                 <div>
                   <h3 className="font-semibold">Real Time Decisions</h3>
-                  <p className="text-blue-100 text-sm">Uses RAG to gather data and an agentic AI approach to apply intelligent decisions instantly</p>
+                  <p className="text-blue-100 text-sm">
+                    Uses RAG to gather data and an agentic AI approach to apply
+                    intelligent decisions instantly
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <div className="w-2 h-2 rounded-full bg-blue-300 mt-2" />
                 <div>
                   <h3 className="font-semibold">Machine Learning</h3>
-                  <p className="text-blue-100 text-sm">Self-improving AI through ongoing Machine Learning pipelines</p>
+                  <p className="text-blue-100 text-sm">
+                    Self-improving AI through ongoing Machine Learning pipelines
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <div className="w-2 h-2 rounded-full bg-blue-300 mt-2" />
                 <div>
                   <h3 className="font-semibold">Safety & Flexibility</h3>
-                  <p className="text-blue-100 text-sm">Fully self-hosted by default, ensuring complete data protection and privacy</p>
+                  <p className="text-blue-100 text-sm">
+                    Fully self-hosted by default, ensuring complete data
+                    protection and privacy
+                  </p>
                 </div>
               </div>
             </div>
@@ -89,9 +107,7 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
                 {title}
               </h2>
               {subtitle && (
-                <p className="text-slate-600 dark:text-slate-400">
-                  {subtitle}
-                </p>
+                <p className="text-slate-600 dark:text-slate-400">{subtitle}</p>
               )}
             </div>
 

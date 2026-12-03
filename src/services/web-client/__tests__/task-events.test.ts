@@ -19,7 +19,9 @@ import {
   type TaskFrameHandlers,
 } from "@/lib/chat/task-events";
 
-function handlers(): TaskFrameHandlers & { [K in keyof TaskFrameHandlers]: ReturnType<typeof vi.fn> } {
+function handlers(): TaskFrameHandlers & {
+  [K in keyof TaskFrameHandlers]: ReturnType<typeof vi.fn>;
+} {
   return {
     onStep: vi.fn(),
     onStreamChunk: vi.fn(),
@@ -28,8 +30,19 @@ function handlers(): TaskFrameHandlers & { [K in keyof TaskFrameHandlers]: Retur
   };
 }
 
-function event(seq: number, type: TaskEvent["type"], data: Record<string, unknown>): TaskEvent {
-  return { task_id: "root-7", seq, type, stage: "generation", data, ts: "2026-10-05T09:30:12Z" };
+function event(
+  seq: number,
+  type: TaskEvent["type"],
+  data: Record<string, unknown>,
+): TaskEvent {
+  return {
+    task_id: "root-7",
+    seq,
+    type,
+    stage: "generation",
+    data,
+    ts: "2026-10-05T09:30:12Z",
+  };
 }
 
 const STEP = event(1, "progress", {
@@ -93,29 +106,47 @@ describe("replaying task events", () => {
     const log = new TaskEventLog();
     const live = handlers();
 
-    [STEP, TOKEN, RESULT].map(frameFromTaskEvent).forEach((frame) => applyTaskFrame(log, frame, live));
+    [STEP, TOKEN, RESULT]
+      .map(frameFromTaskEvent)
+      .forEach((frame) => applyTaskFrame(log, frame, live));
 
     expect(live.onStep).toHaveBeenCalledWith(
-      expect.objectContaining({ taskId: "root-7", stepType: "retrieval.start", title: "Searching" })
+      expect.objectContaining({
+        taskId: "root-7",
+        stepType: "retrieval.start",
+        title: "Searching",
+      }),
     );
-    expect(live.onStreamChunk).toHaveBeenCalledWith("root-7", "sub-1", "Revenue ", undefined);
+    expect(live.onStreamChunk).toHaveBeenCalledWith(
+      "root-7",
+      "sub-1",
+      "Revenue ",
+      undefined,
+    );
     expect(live.onAnswer).toHaveBeenCalledWith(
       expect.objectContaining({
         content: "Revenue grew 12%.",
         agentName: "Finance-Analyst",
         messageId: 77,
       }),
-      true
+      true,
     );
   });
 
   it("drops replayed events the socket already delivered", () => {
     const log = new TaskEventLog();
     const sink = handlers();
-    const liveResult: TaskFrame = { ...RESULT.data, task_id: "root-7", seq: 3, event: "result" };
+    const liveResult: TaskFrame = {
+      ...RESULT.data,
+      task_id: "root-7",
+      seq: 3,
+      event: "result",
+    };
     applyTaskFrame(log, liveResult, sink);
 
-    [STEP, TOKEN, RESULT].map(frameFromTaskEvent).forEach((frame) => applyTaskFrame(log, frame, sink));
+    [STEP, TOKEN, RESULT]
+      .map(frameFromTaskEvent)
+      .forEach((frame) => applyTaskFrame(log, frame, sink));
 
     expect(sink.onAnswer).toHaveBeenCalledTimes(1);
     expect(sink.onStep).toHaveBeenCalledTimes(1);
@@ -130,8 +161,14 @@ describe("replaying task events", () => {
 
     const applied = applyTaskFrame(
       log,
-      { type: "heartbeat", task_id: "root-7", seq: 4, event: "heartbeat", elapsed_s: 185 },
-      sink
+      {
+        type: "heartbeat",
+        task_id: "root-7",
+        seq: 4,
+        event: "heartbeat",
+        elapsed_s: 185,
+      },
+      sink,
     );
 
     expect(applied).toBe(false);
@@ -142,11 +179,25 @@ describe("replaying task events", () => {
     chatApiMock.getTaskEvents
       .mockResolvedValueOnce({
         ok: true,
-        data: { task_id: "root-7", status: "running", since: 0, events: [STEP, TOKEN], last_seq: 2, has_more: true },
+        data: {
+          task_id: "root-7",
+          status: "running",
+          since: 0,
+          events: [STEP, TOKEN],
+          last_seq: 2,
+          has_more: true,
+        },
       })
       .mockResolvedValueOnce({
         ok: true,
-        data: { task_id: "root-7", status: "completed", since: 2, events: [RESULT], last_seq: 3, has_more: false },
+        data: {
+          task_id: "root-7",
+          status: "completed",
+          since: 2,
+          events: [RESULT],
+          last_seq: 3,
+          has_more: false,
+        },
       });
 
     const frames = await fetchMissedTaskFrames("root-7", 0);
@@ -156,12 +207,19 @@ describe("replaying task events", () => {
       ["root-7", 2],
     ]);
     expect(frames.map((frame) => frame.seq)).toEqual([1, 2, 3]);
-    expect(frames[2]).toMatchObject({ type: "task_complete", event: "result", task_id: "root-7" });
+    expect(frames[2]).toMatchObject({
+      type: "task_complete",
+      event: "result",
+      task_id: "root-7",
+    });
   });
 
   it("replays nothing when the event store cannot be read", async () => {
     chatApiMock.getTaskEvents.mockReset();
-    chatApiMock.getTaskEvents.mockResolvedValue({ ok: false, error: "The task event store is unavailable" });
+    chatApiMock.getTaskEvents.mockResolvedValue({
+      ok: false,
+      error: "The task event store is unavailable",
+    });
 
     expect(await fetchMissedTaskFrames("root-7", 4)).toEqual([]);
   });
@@ -176,8 +234,15 @@ describe("routing task frames", () => {
     const sink = handlers();
 
     routeTaskFrame(
-      { type: "task_complete", content: "Routing to Writer", agent_name: "Manager", task_id: "root-7", seq: 5, event: "progress" },
-      sink
+      {
+        type: "task_complete",
+        content: "Routing to Writer",
+        agent_name: "Manager",
+        task_id: "root-7",
+        seq: 5,
+        event: "progress",
+      },
+      sink,
     );
 
     expect(sink.onAnswer).toHaveBeenCalledWith(expect.anything(), false);
@@ -195,71 +260,136 @@ describe("routing task frames", () => {
         seq: 6,
         event: "error",
       },
-      sink
+      sink,
     );
 
     expect(sink.onAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({ content: "This request was cancelled before it finished." }),
-      true
+      expect.objectContaining({
+        content: "This request was cancelled before it finished.",
+      }),
+      true,
     );
   });
 
   it("keeps the legacy rule for frames without an event type", () => {
     const sink = handlers();
 
-    routeTaskFrame({ type: "task_complete", content: "Plan", agent_name: "Manager" }, sink);
+    routeTaskFrame(
+      { type: "task_complete", content: "Plan", agent_name: "Manager" },
+      sink,
+    );
     routeTaskFrame({ type: "agent", content: "Hello!" }, sink);
 
-    expect(sink.onAnswer.mock.calls.map((call) => call[1])).toEqual([false, true]);
+    expect(sink.onAnswer.mock.calls.map((call) => call[1])).toEqual([
+      false,
+      true,
+    ]);
   });
 
   it("explains a direct answer in the thought-process card", () => {
     const sink = handlers();
 
     routeTaskFrame(
-      { type: "agent", content: "4", route: "direct_answer", task_id: "root-7", seq: 3, event: "result" },
-      sink
+      {
+        type: "agent",
+        content: "4",
+        route: "direct_answer",
+        task_id: "root-7",
+        seq: 3,
+        event: "result",
+      },
+      sink,
     );
 
     expect(sink.onStep).toHaveBeenCalledWith(
-      expect.objectContaining({ taskId: "root-7", title: "Orchestrator answered directly" })
+      expect.objectContaining({
+        taskId: "root-7",
+        title: "Orchestrator answered directly",
+      }),
     );
   });
 
   it("reports queue, stage and heartbeat progress", () => {
     const sink = handlers();
 
-    routeTaskFrame({ type: "task_status", status: "queued", stage: "queued", task_id: "root-7", seq: 1 }, sink);
-    routeTaskFrame({ type: "heartbeat", stage: "retrieval", elapsed_s: 65, task_id: "root-7", seq: 4 }, sink);
+    routeTaskFrame(
+      {
+        type: "task_status",
+        status: "queued",
+        stage: "queued",
+        task_id: "root-7",
+        seq: 1,
+      },
+      sink,
+    );
+    routeTaskFrame(
+      {
+        type: "heartbeat",
+        stage: "retrieval",
+        elapsed_s: 65,
+        task_id: "root-7",
+        seq: 4,
+      },
+      sink,
+    );
 
     expect(sink.onProgress.mock.calls.map((call) => call[0])).toEqual([
-      { taskId: "root-7", status: "queued", stage: "queued", detail: undefined, elapsedS: undefined },
-      { taskId: "root-7", status: undefined, stage: "retrieval", detail: undefined, elapsedS: 65 },
+      {
+        taskId: "root-7",
+        status: "queued",
+        stage: "queued",
+        detail: undefined,
+        elapsedS: undefined,
+      },
+      {
+        taskId: "root-7",
+        status: undefined,
+        stage: "retrieval",
+        detail: undefined,
+        elapsedS: 65,
+      },
     ]);
   });
 });
 
 describe("answer contract frames", () => {
-  const source = { doc_id: "doc-q4", chunk_id: "doc-q4:3", title: "q4.md", page: 2 };
+  const source = {
+    doc_id: "doc-q4",
+    chunk_id: "doc-q4:3",
+    title: "q4.md",
+    page: 2,
+  };
 
   it("passes the sources of the final answer on", () => {
     const sink = handlers();
 
     routeTaskFrame(
-      { ...RESULT.data, sources: [source, "not a source"], task_id: "root-7", seq: 3, event: "result" },
-      sink
+      {
+        ...RESULT.data,
+        sources: [source, "not a source"],
+        task_id: "root-7",
+        seq: 3,
+        event: "result",
+      },
+      sink,
     );
 
     expect(sink.onAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({ content: "Revenue grew 12%.", sources: [source] }),
-      true
+      expect.objectContaining({
+        content: "Revenue grew 12%.",
+        sources: [source],
+      }),
+      true,
     );
   });
 
   it("leaves the sources out when the agent sent none", () => {
     const sink = handlers();
 
-    routeTaskFrame({ ...RESULT.data, task_id: "root-7", seq: 3, event: "result" }, sink);
+    routeTaskFrame(
+      { ...RESULT.data, task_id: "root-7", seq: 3, event: "result" },
+      sink,
+    );
 
     expect(sink.onAnswer.mock.calls[0][0].sources).toBeUndefined();
   });
@@ -275,10 +405,15 @@ describe("answer contract frames", () => {
         subtask_id: "sub-1",
         metadata: { chunk: "Revenue ", index: 0 },
       },
-      sink
+      sink,
     );
 
-    expect(sink.onStreamChunk).toHaveBeenCalledWith("root-7", "sub-1", "Revenue ", 0);
+    expect(sink.onStreamChunk).toHaveBeenCalledWith(
+      "root-7",
+      "sub-1",
+      "Revenue ",
+      0,
+    );
   });
 
   it("explains a second attempt in the progress line", () => {
@@ -288,38 +423,53 @@ describe("answer contract frames", () => {
       {
         type: "task_status",
         status: "retrying",
-        detail: "The documents found did not answer it; searching again with another query.",
+        detail:
+          "The documents found did not answer it; searching again with another query.",
         attempt: 2,
         task_id: "root-7",
         stage: "retrieval",
       },
-      sink
+      sink,
     );
 
     const progress = sink.onProgress.mock.calls[0][0];
     expect(progress.status).toBe("retrying");
     expect(taskProgressLabel(progress)).toBe(
-      "The documents found did not answer it; searching again with another query."
+      "The documents found did not answer it; searching again with another query.",
     );
   });
 });
 
 describe("task progress label", () => {
   it("describes the stage and the time spent", () => {
-    const queued = mergeTaskProgress(null, { taskId: "root-7", status: "queued", stage: "queued" });
+    const queued = mergeTaskProgress(null, {
+      taskId: "root-7",
+      status: "queued",
+      stage: "queued",
+    });
     const working = mergeTaskProgress(
-      mergeTaskProgress(queued, { taskId: "root-7", status: "running", stage: "retrieval" }),
-      { taskId: "root-7", stage: "generation", elapsedS: 65 }
+      mergeTaskProgress(queued, {
+        taskId: "root-7",
+        status: "running",
+        stage: "retrieval",
+      }),
+      { taskId: "root-7", stage: "generation", elapsedS: 65 },
     );
 
-    expect(taskProgressLabel(queued)).toBe("Queued, waiting for the orchestrator");
+    expect(taskProgressLabel(queued)).toBe(
+      "Queued, waiting for the orchestrator",
+    );
     expect(taskProgressLabel(working)).toBe("Writing the answer · 1m 05s");
     expect(taskProgressLabel(null)).toBeNull();
   });
 
   it("shows the server's own words for a status it does not know", () => {
     expect(
-      taskProgressLabel({ taskId: "root-7", status: "busy", detail: "Busy, position 3" })
+      taskProgressLabel({
+        taskId: "root-7",
+        status: "busy",
+        detail: "Busy, position 3",
+      }),
     ).toBe("Busy, position 3");
   });
 
@@ -331,7 +481,11 @@ describe("task progress label", () => {
       detail: "Busy, position 11",
       position: 11,
     });
-    const waiting = mergeTaskProgress(busy, { taskId: "root-7", stage: "queued", elapsedS: 25 });
+    const waiting = mergeTaskProgress(busy, {
+      taskId: "root-7",
+      stage: "queued",
+      elapsedS: 25,
+    });
     const moved = mergeTaskProgress(waiting, {
       taskId: "root-7",
       status: "busy",
@@ -368,11 +522,15 @@ describe("failed and busy frames", () => {
         seq: 2,
         event: "progress",
       },
-      sink
+      sink,
     );
 
     expect(sink.onProgress).toHaveBeenCalledWith(
-      expect.objectContaining({ taskId: "root-7", status: "busy", position: 11 })
+      expect.objectContaining({
+        taskId: "root-7",
+        status: "busy",
+        position: 11,
+      }),
     );
   });
 
@@ -390,10 +548,13 @@ describe("failed and busy frames", () => {
         seq: 9,
         event: "error",
       },
-      sink
+      sink,
     );
 
-    expect(sink.onAnswer).toHaveBeenCalledWith(expect.objectContaining({ failed: true }), true);
+    expect(sink.onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ failed: true }),
+      true,
+    );
   });
 
   it("does not mark a cancelled task as failed", () => {
@@ -408,9 +569,12 @@ describe("failed and busy frames", () => {
         seq: 6,
         event: "error",
       },
-      sink
+      sink,
     );
 
-    expect(sink.onAnswer).toHaveBeenCalledWith(expect.objectContaining({ failed: false }), true);
+    expect(sink.onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ failed: false }),
+      true,
+    );
   });
 });

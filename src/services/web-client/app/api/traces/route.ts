@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 const tempoBase = (process.env.TEMPO_URL ?? "http://127.0.0.1:3200").replace(
   /\/$/,
-  ""
+  "",
 );
 
 const SERVICE_RE = /^[a-zA-Z0-9_.\-/]+$/;
@@ -51,7 +51,9 @@ interface OtlpBatch {
 }
 
 function serviceNameOf(batch: OtlpBatch): string {
-  const attr = batch.resource?.attributes?.find((a) => a.key === "service.name");
+  const attr = batch.resource?.attributes?.find(
+    (a) => a.key === "service.name",
+  );
   return attr?.value?.stringValue ?? "unknown";
 }
 
@@ -59,11 +61,17 @@ function serviceNameOf(batch: OtlpBatch): string {
 async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
   const service = (searchParams.get("service") ?? "").trim();
   if (service && !SERVICE_RE.test(service)) {
-    return NextResponse.json({ error: "Invalid service filter." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid service filter." },
+      { status: 400 },
+    );
   }
-  const since = SINCE_PRESETS[searchParams.get("since") ?? "1h"] ?? SINCE_PRESETS["1h"];
+  const since =
+    SINCE_PRESETS[searchParams.get("since") ?? "1h"] ?? SINCE_PRESETS["1h"];
   const limitRaw = Number.parseInt(searchParams.get("limit") ?? "20", 10);
-  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 100) : 20;
+  const limit = Number.isFinite(limitRaw)
+    ? Math.min(Math.max(limitRaw, 1), 100)
+    : 20;
 
   const traceql = service ? `{ resource.service.name = "${service}" }` : "{}";
   const end = Math.floor(Date.now() / 1000);
@@ -79,13 +87,16 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
   try {
     res = await fetch(url.toString(), { redirect: "follow" });
   } catch {
-    return NextResponse.json({ error: "Trace store unreachable." }, { status: 502 });
+    return NextResponse.json(
+      { error: "Trace store unreachable." },
+      { status: 502 },
+    );
   }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     return NextResponse.json(
       { error: text.slice(0, 300) || `Trace search failed (${res.status}).` },
-      { status: res.status === 400 ? 400 : 502 }
+      { status: res.status === 400 ? 400 : 502 },
     );
   }
 
@@ -127,16 +138,24 @@ async function getTrace(id: string): Promise<Response> {
       redirect: "follow",
     });
   } catch {
-    return NextResponse.json({ error: "Trace store unreachable." }, { status: 502 });
+    return NextResponse.json(
+      { error: "Trace store unreachable." },
+      { status: 502 },
+    );
   }
   if (res.status === 404) {
     return NextResponse.json({ error: "Trace not found." }, { status: 404 });
   }
   if (!res.ok) {
-    return NextResponse.json({ error: `Trace fetch failed (${res.status}).` }, { status: 502 });
+    return NextResponse.json(
+      { error: `Trace fetch failed (${res.status}).` },
+      { status: 502 },
+    );
   }
 
-  const body = (await res.json().catch(() => null)) as { batches?: OtlpBatch[] } | null;
+  const body = (await res.json().catch(() => null)) as {
+    batches?: OtlpBatch[];
+  } | null;
   const batches = body?.batches ?? [];
 
   type Raw = {
@@ -219,7 +238,8 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   if (resource === "trace") {
     const id = (searchParams.get("id") ?? "").trim();
-    if (!id) return NextResponse.json({ error: "Missing trace id." }, { status: 400 });
+    if (!id)
+      return NextResponse.json({ error: "Missing trace id." }, { status: 400 });
     return getTrace(id);
   }
 

@@ -24,12 +24,17 @@ const declaredHistograms = [
   "agent/app/core/metrics.py",
   "knowledge-store/app/core/metrics.py",
 ].flatMap((file) =>
-  Array.from(read(file).matchAll(/Histogram\(\s*"([a-z_]+)"/g), (match) => match[1])
+  Array.from(
+    read(file).matchAll(/Histogram\(\s*"([a-z_]+)"/g),
+    (match) => match[1],
+  ),
 );
 
 const scrapedHosts = Array.from(
-  read("../infra/observability/prometheus.yaml").matchAll(/targets: \['([\w-]+):\d+'\]/g),
-  (match) => match[1]
+  read("../infra/observability/prometheus.yaml").matchAll(
+    /targets: \['([\w-]+):\d+'\]/g,
+  ),
+  (match) => match[1],
 );
 
 const HOST_BY_METRIC_PREFIX: Record<string, string> = {
@@ -39,7 +44,9 @@ const HOST_BY_METRIC_PREFIX: Record<string, string> = {
 };
 
 function scrapeHostOf(histogram: string): string | undefined {
-  const prefix = Object.keys(HOST_BY_METRIC_PREFIX).find((p) => histogram.startsWith(p));
+  const prefix = Object.keys(HOST_BY_METRIC_PREFIX).find((p) =>
+    histogram.startsWith(p),
+  );
   return prefix ? HOST_BY_METRIC_PREFIX[prefix] : undefined;
 }
 
@@ -65,11 +72,17 @@ describe("metrics latency panels", () => {
   });
 
   it("name the two series p50 and p95 so the legend tells them apart", () => {
-    const parts = latencyQuantilesQuery("mas_task_processing_seconds").split(" or ");
+    const parts = latencyQuantilesQuery("mas_task_processing_seconds").split(
+      " or ",
+    );
 
     expect(parts).toHaveLength(2);
-    expect(parts[0]).toMatch(/^label_replace\(histogram_quantile\(0\.5, .*"quantile", "p50", "", ""\)$/);
-    expect(parts[1]).toMatch(/^label_replace\(histogram_quantile\(0\.95, .*"quantile", "p95", "", ""\)$/);
+    expect(parts[0]).toMatch(
+      /^label_replace\(histogram_quantile\(0\.5, .*"quantile", "p50", "", ""\)$/,
+    );
+    expect(parts[1]).toMatch(
+      /^label_replace\(histogram_quantile\(0\.95, .*"quantile", "p95", "", ""\)$/,
+    );
   });
 
   it("only chart histograms a service declares", () => {
@@ -106,7 +119,7 @@ describe("prompt token panels", () => {
 
   it("divide the summed tokens by the number of calls, one series per call", () => {
     expect(averagePerCallQuery("mas_llm_prompt_tokens")).toBe(
-      "sum by (call) (rate(mas_llm_prompt_tokens_sum[5m])) / sum by (call) (rate(mas_llm_prompt_tokens_count[5m]))"
+      "sum by (call) (rate(mas_llm_prompt_tokens_sum[5m])) / sum by (call) (rate(mas_llm_prompt_tokens_count[5m]))",
     );
     for (const panel of PROMPT_TOKEN_PANELS) {
       expect(panel.query).toBe(averagePerCallQuery(panel.histogram));
@@ -130,11 +143,11 @@ describe("routing panels", () => {
     const [decisions, latency] = ROUTING_PANELS;
 
     expect(decisions.query).toBe(
-      `sum by (method) (rate(${ROUTING_DECISIONS_COUNTER}[5m]))`
+      `sum by (method) (rate(${ROUTING_DECISIONS_COUNTER}[5m]))`,
     );
     expect(decisions.unit).toBe("/s");
     expect(latency.query).toBe(
-      `histogram_quantile(0.95, sum by (le, method) (rate(${ROUTING_DECISION_HISTOGRAM}_bucket[5m])))`
+      `histogram_quantile(0.95, sum by (le, method) (rate(${ROUTING_DECISION_HISTOGRAM}_bucket[5m])))`,
     );
     expect(latency.unit).toBe(" s");
     for (const panel of ROUTING_PANELS) {
@@ -143,7 +156,11 @@ describe("routing panels", () => {
   });
 
   it("only chart routing metrics MAS declares", () => {
-    expect(masMetrics).toMatch(new RegExp(`Counter\\(\\s*"${ROUTING_DECISIONS_COUNTER.replace("_total", "")}`));
+    expect(masMetrics).toMatch(
+      new RegExp(
+        `Counter\\(\\s*"${ROUTING_DECISIONS_COUNTER.replace("_total", "")}`,
+      ),
+    );
     expect(declaredHistograms).toContain(ROUTING_DECISION_HISTOGRAM);
     expect(scrapedHosts).toContain("mas");
   });
@@ -153,14 +170,19 @@ describe("traces service filter", () => {
   it("offers exactly the service names the compose stack reports", () => {
     const compose = read("../infra/docker-compose.yml");
     const reported = new Set(
-      Array.from(compose.matchAll(/OTEL_SERVICE_NAME=([\w-]+)/g), (match) => match[1])
+      Array.from(
+        compose.matchAll(/OTEL_SERVICE_NAME=([\w-]+)/g),
+        (match) => match[1],
+      ),
     );
 
     expect([...TRACED_SERVICES].sort()).toEqual([...reported].sort());
   });
 
   it("includes the name MAS reports when OTEL_SERVICE_NAME is unset", () => {
-    const defaultName = read("mas/core/tracing.py").match(/DEFAULT_SERVICE_NAME = "([\w-]+)"/);
+    const defaultName = read("mas/core/tracing.py").match(
+      /DEFAULT_SERVICE_NAME = "([\w-]+)"/,
+    );
 
     expect(TRACED_SERVICES).toContain(defaultName?.[1]);
   });
