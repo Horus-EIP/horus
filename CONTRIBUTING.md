@@ -76,13 +76,17 @@ with the request id, and the client gets a fixed message.
 3. If an AI assistant wrote a large part of the change, say so (see section 5).
 4. Run the tests locally first (section 4).
 
+### How fast we reply
+
+We aim to answer a new issue or pull request within **3 to 7 days**: a first reply, a review, or a question back. We are three students, so it can take longer during exams; if a week has passed with no answer, mention a maintainer in the issue or pull request. Security reports follow section 6.
+
 ### How we merge
 
 - **CI is green.**
 - **One approval** from a maintainer who did not write the change. Changes to authentication, permissions or the installer's security checks need **two**. So will the licence-key check, once it is written ([ADR-004](docs/adr/ADR-004-closed-source-licence.md)).
 - **A merge commit, never squash:** the changelog cites commit ids. The reviewer who approves merges the pull request. GitHub then deletes the branch if it is in `Horus-EIP/horus`; delete a branch in your fork yourself.
 
-Since 11 November 2026 GitHub enforces the first two points on `main` with a ruleset: a merge is refused without a pull request, without 1 approval, or while one of the 17 required CI jobs is red or missing. The list of jobs and what the ruleset does not cover are in [docs/ci-and-branches.md](docs/ci-and-branches.md#what-github-enforces). It does not enforce the second approval for authentication, permissions and the installer's security checks, nor `.github/CODEOWNERS` (the `maintainers` team owns every file, and the file records who reviews): those two we hold ourselves to.
+Since 11 November 2026 GitHub enforces the first two points on `main` with a ruleset: a merge is refused without a pull request, without 1 approval, or while one of the 17 required CI jobs is red or missing. The list of jobs and what the ruleset does not cover are in [docs/ci-and-branches.md](docs/ci-and-branches.md#what-github-enforces). It does not enforce the second approval for authentication, permissions and the installer's security checks, nor `.github/CODEOWNERS` (the `maintainers` team owns every file, and the file records who reviews): those two we hold ourselves to. While the repository is private, GitHub's free plan does not enforce the ruleset, so we hold ourselves to all of these rules by hand until it is public again.
 
 ### The benchmark kit
 

@@ -130,6 +130,10 @@ Six commits on 2026-04-24 (Git): the adoption, upgrade and rejection log, the re
 
 ## External contributors
 
-People outside the team who contributed under the Horus Contributor Agreement, under the name they chose, with the first version that includes their work.
+People outside the team who contributed under the Horus Contributor Agreement, under the name they chose, with the first version that includes their work. Contributions to the open-source benchmark kit are made under its Apache-2.0 licence and the Developer Certificate of Origin, and are credited here too.
 
-None yet.
+| Who | What | Where | Version |
+|---|---|---|---|
+| @grovlet | The evaluation flags answers cut by the token limit (streamed or not), records the finish reason and the thinking text of reasoning models, adds `--reasoning-effort` and `--extra-body`, and reports the correct-answer rate without the cut answers. 560 lines added in 14 files, with tests, tested against a real model server. Fixes [horus-bench-kit#4](https://github.com/Horus-EIP/horus-bench-kit/issues/4). | [horus-bench-kit#6](https://github.com/Horus-EIP/horus-bench-kit/pull/6), merged 24/11/2026 after two maintainer reviews | Bench kit, `Unreleased`; reaches Horus with the next bench kit sync |
+
+Thank you.

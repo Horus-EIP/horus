@@ -145,3 +145,65 @@ This is the first run. It was not a full timed run of the form above: the tester
 - The new readme steps have **not been run on a Mac**: the commands were checked against the installer and the START-HERE scripts in the repository, not on macOS. A second run with the mock-only option, on a Mac, with the full timed form above, is still to do.
 - The tester's `install-log.txt` and `horus-profile.json`, if they exist: not kept.
 - Crediting the tester in [CONTRIBUTORS.md](../../CONTRIBUTORS.md) (step 4 of "After the test"): no; the tester is not named in CONTRIBUTORS.md.
+
+---
+
+## 6. Run 2: the ATP v8 peer testers, 23 to 29/11/2026
+
+During the peer testing week of the acceptance test plan (ATP v8), four groups from other Epitech projects tested Horus. Their test TC-INFRA-001 is this test: install Horus from the downloaded ZIP, using only `README-FIRST.txt` and the "Start here" tab of the ATP, and reach the login screen. They wrote the start and end times, the profile, the disk used and what blocked them in their ATP file. This section is taken from those four files.
+
+How this run differs from the rules in section 1:
+
+- The testers are Epitech students, not people outside Epitech, but outside the Horus team, and none had installed Horus before.
+- Nobody from the team watched: each group tested alone and wrote its own times. Whether anyone asked us for help is not recorded in the files.
+- Steps 7 to 9 of the form were done in other ATP tests (upload, a question with its sources, stop and start), so they are reported from those.
+
+The testers are named by their report number; their names are in the ATP files, kept outside this repository.
+
+### Who, when, what
+
+| Report | Date | Version | Machine | Profile | Result |
+|---|---|---|---|---|---|
+| 517 | 26/11/2026 | 0.1.2 ZIP | Windows laptop, Intel Core Ultra 9 275HX, NVIDIA RTX 5070 Laptop (8 GB) | `gpu-8g` | Installed, after a workaround |
+| 525 | 27/11/2026 | 0.1.3 ZIP | Windows, NVIDIA GPU (model not written), Docker's disk image moved to drive E: | `gpu-8g` | Installed, after a workaround |
+| 932 | 27/11/2026 | not recorded | not recorded | not recorded | Installed (TC-INFRA-001 "Pass"); no times or details written |
+| 952 | 29/11/2026 | 0.1.2 link (served 0.1.3) | A cloud Linux container, 15 GB RAM, no GPU, about 60 GB of disk | none | Not installed: the machine is under the requirements. Only the download and the Docker-stopped error (TC-INFRA-002) were checked |
+
+### Steps and times
+
+| Step | 517 | 525 |
+|---|---|---|
+| 3, preflight | Four runs refused at the disk check, at 11:19, 11:30, 11:34 and 11:37 (blocker 1) | One run refused at the disk check, at 17:25 (blocker 1) |
+| 3 to 5, from the run with `--skip-disk-check` to "Horus is running." | 11:37 to 12:07, **about 30 minutes**: model server image pull about 11 min, image build about 11 min, start about 4 min | 17:33:15 to 18:12:44, **about 40 minutes**; the 8 services were healthy 6 min 40 s after the start |
+| Total, from the first try | about 48 minutes | about 48 minutes |
+| Self-check | 9 of 9 steps in 1 min 23 s; the first answer, on a cold model, took 1 min 19 s | 9 of 9 |
+| 6, sign in | Login screen at http://localhost:3000 and in the desktop app, with the password printed once | Login screen at http://localhost:3000 |
+| 7, upload | Upload worked, but the knowledge-store page listed nothing (blocker 2) | Worked |
+| 8, a question with its source | The financial question answered with the right figure and source in under 2 s (TC-AI-003) | About 5 s, right figure and source (TC-AI-003) |
+| 9, stop and start | `--stop` kept the documents; `--uninstall` asked first (TC-INFRA-004) | `--uninstall` worked, but left about 90 GB in Docker's disk image (blocker 3) |
+| Disk used once installed | about 60 GB (`docker system df`: 56.3 GB of images, 3.5 GB of volumes); the installer reclaimed 14.8 GB of build cache | not written; the installer reclaimed 19.7 GB of build cache |
+
+### Blockers
+
+| # | Step | What happened | How it was solved | Did we help? | Issue |
+|---|---|---|---|---|---|
+| 1 | 3, preflight (517 and 525) | On Windows, the disk check measured `%LOCALAPPDATA%\Docker\wsl\disk` on C: (99.8 GB free for 517, 47.8 GB for 525) although Docker's disk image was on another drive with enough space. The install stopped with exit 14 (`EXIT_DISK_SPACE`). | Both testers re-ran with `--skip-disk-check`, which the installer's message offers. The fix, the check measuring Docker's real disk, is to do. | Not recorded | [#138](https://github.com/Horus-EIP/horus/issues/138) |
+| 2 | 7, upload (517, 0.1.2) | The knowledge-store page stayed empty after the upload (`GET /api/knowledge/file` answered 401), although the documents were indexed and the chat used them. | Fixed in 0.1.3 | No | [#130](https://github.com/Horus-EIP/horus/issues/130) |
+| 3 | 9, uninstall (525) | Docker's virtual disk stayed at about 90 GB after `--uninstall`: WSL does not shrink it, and the installer does not say how to get the space back. | Not solved | No | [#149](https://github.com/Horus-EIP/horus/issues/149) |
+
+### Result
+
+- **Did they get a correct answer with its source without our help?** Yes, 517 and 525, on `gpu-8g`, once past the disk check.
+- **Total time**, and the slowest step: about 48 minutes from the first try for both, 30 and 40 minutes of it for the install itself. The slowest step was pulling and building the images. This is much shorter than the 1.5 to 2 hours the ATP and the readme announced.
+- **What we changed afterwards:**
+  - `README.md`, "Requirements": the install time and the disk used are now the measured ones (30 and 40 minutes with `gpu-8g`; about 60 GB used), instead of the 1.5 to 2 hours and 110 GB of an older build.
+  - The disk check (blocker 1) and the uninstall message (blocker 3): [#138](https://github.com/Horus-EIP/horus/issues/138) and [#149](https://github.com/Horus-EIP/horus/issues/149). Every other bug of the ATP v8 reports is an issue too, #136 to #157.
+  - The empty knowledge-store page (blocker 2): fixed in 0.1.3, [#130](https://github.com/Horus-EIP/horus/issues/130).
+- **What the testers said:** "Install was much faster than the announced 1.5-2 h (about 30 min). Real footprint about 60 GB, well below the 110 GB 'settled' figure in the docs." (517); "Clear, actionable message with a distinct exit code; stops immediately at the right step." (517, Docker stopped); "Desktop app works well." (517). Quoted from their ATP files, without names; we have not asked them yet whether they agree to be quoted by name.
+
+### What is still open
+
+- A run with nobody from Epitech, watched with a timer, as section 1 asks: still to do.
+- No CPU install and no Mac install was timed: 952's machine was under the requirements, and 932 wrote no details.
+- 525's machine (CPU and GPU model) and disk used were not written.
+- The testers' `install-log.txt` and `horus-profile.json`: not sent to us.
