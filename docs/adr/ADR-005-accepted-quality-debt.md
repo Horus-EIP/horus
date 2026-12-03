@@ -1,8 +1,8 @@
 # ADR-005: Quality debt we accept (for now), and when we repay it
 
 **Date:** 2026-09-24
-**Status:** Accepted (24/09/2026). Reviewed at every MINOR release (see `VERSIONING.md`). The 07/10/2026, 09/10/2026 and 23/10/2026 updates, which mark what was repaid since, are not reviewed by the team yet.
-**Last updated:** 2026-10-23
+**Status:** Accepted (24/09/2026). Reviewed at every MINOR release (see `VERSIONING.md`). The 07/10/2026, 09/10/2026, 23/10/2026 and 03/12/2026 updates, which mark what was repaid since, are not reviewed by the team yet.
+**Last updated:** 2026-12-03
 **Deciders:** Loup Marquez-Luttringer, Noah Gibelli, Matheus Lopez
 **Related:**
 
@@ -53,11 +53,11 @@ The debt as recorded on 24/09/2026. The Decision column says where each item sta
 
 | # | Debt | Better way | Why we didn't | Cost | Risk if we leave it | Decision |
 |---|---|---|---|---|---|---|
-| A1 | The **web client is not in CI**. It has `lint`, `typecheck` and `test` (Vitest) scripts, but nothing runs them, and two did not work: `typecheck` pointed at a missing `tsconfig.app.json`, and `lint` ran `next lint`, which Next.js 16 removed. | A CI job running `npm ci`, `npm run typecheck`, `npm test` and `npm run lint` in `src/services/web-client` | CI was built service by service, Python first; the frontend was moving fast | S | Front-end bugs reach testers. The ATP crash F25 and the layout overflow F37 went through. | **Open.** Repay by 0.1.2 |
+| A1 | The **web client is not in CI**. It has `lint`, `typecheck` and `test` (Vitest) scripts, but nothing runs them, and two did not work: `typecheck` pointed at a missing `tsconfig.app.json`, and `lint` ran `next lint`, which Next.js 16 removed. | A CI job running `npm ci`, `npm run typecheck`, `npm test` and `npm run lint` in `src/services/web-client` | CI was built service by service, Python first; the frontend was moving fast | S | Front-end bugs reach testers. The ATP crash F25 and the layout overflow F37 went through. | **Repaid** on 21/11/2026 (#68): the `Web client quality` job of `ci.yml` runs `npm run lint`, `npm run typecheck` and `npm test` on every push and pull request |
 | A2 | **No static type checking** on Python: no mypy or pyright. The pre-commit config points to a mypy configuration that does not exist. | mypy on new code and `src/services/mas/auth`, then extend gradually | A large codebase with many untyped ML libraries: turning it on everywhere means hundreds of errors | M to start, then ongoing | Type bugs only found at runtime | **Open.** Repay by 0.2.0 (start); full coverage: accept |
-| A3 | `ruff format` runs only in pre-commit, which is optional; CI runs only `ruff check` | `ruff format --check` in CI | Nobody made the one big formatting commit | XS | Noisy diffs, style arguments in review | **Open.** Repay by 0.1.2 |
+| A3 | `ruff format` runs only in pre-commit, which is optional; CI runs only `ruff check` | `ruff format --check` in CI | Nobody made the one big formatting commit | XS | Noisy diffs, style arguments in review | **Repaid** on 21/11/2026 (#67): the `lint` job of `ci.yml` runs `ruff format --check` |
 | A4 | **Narrow ruff rule set**: bug-catching rules only; style, docstring and annotation rules off; several bugbear rules ignored (e.g. B904) | A wider rule set | Deliberate: we want lint failures to mean real bugs, not style noise | — | Some real issues (e.g. exception chaining) not flagged | **Accept** |
-| A5 | **bandit** (security scan) was run once for the greenlight, not in CI | A bandit job that fails on MEDIUM and above | Done by hand for the jury, never automated | XS | A new security smell goes unnoticed | **Open.** Repay by 0.2.0 |
+| A5 | **bandit** (security scan) was run once for the greenlight, not in CI | A bandit job that fails on MEDIUM and above | Done by hand for the jury, never automated | XS | A new security smell goes unnoticed | **Partly repaid** on 14/10/2026 (#47): the `security` job of `ci.yml` reports every finding and fails on high severity. Failing on medium is still open |
 | A6 | **Installer tests run only on release tags** (`desktop-release.yml`, or by hand) | Run them on every push and PR | The installer was added late, in its own workflow | XS | An installer regression is found only when tagging | **Repaid** on 09/10/2026: the `test-installer` job of `ci.yml` runs them on every push and pull request |
 | A7 | **Coverage is per service with fixed thresholds** (MAS 85 %, agent 90 %, knowledge store 85 %), and some tests were written to raise the number (e.g. `tests/mas/unit/test_registry_tool_functions_coverage.py`) | Coverage as a floor, plus behaviour-focused tests on the critical path | Coverage gates were a fast way to force testing; the greenlight looked at the number | M (gradual) | High percentage, weak assertions; the ATP still found 2 features that nobody could use (F13/F14) | **Accept the gates; repay the naming and assertions gradually** (`TESTING.md` §4) |
 
@@ -156,6 +156,19 @@ The accepted items still hold: B904 is still ignored (`pyproject.toml`, line 51)
 ## Status on 23/10/2026
 
 C4 is repaid for the next release: the MAS and agent lock files now resolve bcrypt 5.0.0 with no Passlib, generated licence records are refreshed, and legacy raw-bcrypt passwords/API keys remain usable without being rewritten.
+
+## Status on 03/12/2026
+
+Checked on `main` at `d86f303`, with the final static-analysis run ([`docs/eip/static-analysis-final.md`](../eip/static-analysis-final.md)):
+
+| # | Status | Evidence |
+|---|---|---|
+| A1 | **Repaid** on 21/11/2026 (#68) | The `Web client quality` job of `ci.yml` runs `npm run lint`, `npm run typecheck` and `npm test` on every push and pull request. ESLint went from 30 problems to 1 warning. |
+| A3 | **Repaid** on 21/11/2026 (#67) | The `lint` job of `ci.yml` runs `ruff format --check`; 0 files left to reformat. |
+| A5 | **Part repaid** on 14/10/2026 (#47) | The `security` job of `ci.yml` writes every bandit finding to the run summary and fails on high severity. Failing on medium (32 findings) is still open. |
+| A2 | Still open | mypy runs on `src/services/mas/auth` only, with `continue-on-error`; it now reports 1 error there (`core/config.py`, line 68), and 167 on the whole MAS. |
+
+The summary below is the one of 23/10/2026; it is not re-planned here.
 
 ## Summary: what is left and when we pay
 
