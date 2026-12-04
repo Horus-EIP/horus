@@ -28,6 +28,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] `POST /auth/register` and `GET /users/users_list` no longer send back the bcrypt hash of the accounts. Both routes returned the `Users` row itself, so the 201 held `hashed_password` and the admin's list held the hash of every account, which anyone could then try to crack offline. They now answer with a `UserPublic` model (`id`, `username`, `role`, `is_active`), as do `/users/user_details/{user_id}` and `/users/me`. API tests check that no `hashed_password` key and no `$2b$` value is in these four responses (ATP v8, BUG-010, #136, `f762ef2`).
 - [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
 
 ## 0.1.3 - 2026-11-27
