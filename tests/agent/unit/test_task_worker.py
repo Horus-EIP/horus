@@ -6,6 +6,12 @@ import time
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from opentelemetry import trace
+from opentelemetry.propagate import inject
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
 from agent_server import consumers
 
 
@@ -14,6 +20,77 @@ def _wait_until(condition, seconds=5.0):
     while not condition() and time.monotonic() < deadline:
         time.sleep(0.01)
     return condition()
+
+
+def test_worker_continues_the_rabbitmq_trace_in_its_own_thread():
+    provider = TracerProvider()
+    exporter = InMemorySpanExporter()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    tracer = provider.get_tracer("test")
+    server = MagicMock()
+    seen = {}
+
+    def claim(*_args):
+        seen["claim"] = trace.get_current_span().get_span_context()
+        return consumers.TaskClaim.CLAIMED
+
+    server.claim_task.side_effect = claim
+
+    async def run(_task):
+        seen["context"] = trace.get_current_span().get_span_context()
+        return {"response": "ANSWER"}
+
+    server.get_pipeline_for_type.return_value = SimpleNamespace(process_task=run)
+    workers = consumers.TaskWorkerPool(1)
+    with tracer.start_as_current_span("mas") as parent:
+        headers = {}
+        inject(headers)
+        parent_context = parent.get_span_context()
+        with (
+            patch("agent_server.server", server, create=True),
+            patch.object(
+                consumers,
+                "trace",
+                SimpleNamespace(get_tracer=provider.get_tracer, SpanKind=trace.SpanKind),
+            ),
+        ):
+            consumers._handle_delivery(
+                MagicMock(),
+                SimpleNamespace(delivery_tag=1),
+                SimpleNamespace(headers=headers),
+                json.dumps({"demand": "q", "task_id": "t1"}).encode(),
+                "general",
+                workers,
+            )
+            assert _wait_until(workers.has_free_slot)
+
+    child = next(
+        span for span in exporter.get_finished_spans() if span.name == "general task process"
+    )
+    assert child.context.trace_id == parent_context.trace_id
+    assert child.parent.span_id == parent_context.span_id
+    assert seen["context"].span_id == child.context.span_id
+    assert seen["claim"].trace_id == parent_context.trace_id
+    provider.shutdown()
+
+
+def test_step_sender_carries_each_event_trace_to_its_thread():
+    provider = TracerProvider()
+    tracer = provider.get_tracer("test")
+    done = threading.Event()
+    seen = []
+
+    def post(_event):
+        seen.append(trace.get_current_span().get_span_context().trace_id)
+        done.set()
+
+    sender = consumers._OrderedStepSender(post)
+    with tracer.start_as_current_span("task") as span:
+        expected = span.get_span_context().trace_id
+        sender({"stage": "test"})
+    assert done.wait(5)
+    assert seen == [expected]
+    provider.shutdown()
 
 
 def test_the_message_is_acknowledged_before_the_task_runs_off_the_consumer_thread():

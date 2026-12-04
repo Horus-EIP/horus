@@ -28,9 +28,14 @@ import uuid
 from collections import OrderedDict, deque
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import Context as VarsContext
+from contextvars import copy_context
 from enum import Enum
 
 import pika
+from opentelemetry import trace
+from opentelemetry.context import Context
+from opentelemetry.propagate import extract
 from pika.exceptions import AMQPError, ChannelClosedByBroker
 
 from ai_agents.answer_contract import AgentAnswer, AnswerStatus, answer_of, source_label
@@ -128,13 +133,13 @@ _MAX_TOTAL_CONTEXT_CHARS = 200_000
 class _OrderedStepSender:
     def __init__(self, post: Callable[[dict], None]) -> None:
         self._post = post
-        self._pending: deque[dict] = deque()
+        self._pending: deque[tuple[dict, VarsContext]] = deque()
         self._lock = threading.Lock()
         self._draining = False
 
     def __call__(self, event: dict) -> None:
         with self._lock:
-            self._pending.append(event)
+            self._pending.append((event, copy_context()))
             if self._draining:
                 return
             self._draining = True
@@ -151,9 +156,9 @@ class _OrderedStepSender:
                 if not self._pending:
                     self._draining = False
                     return
-                event = self._pending.popleft()
+                event, context = self._pending.popleft()
             try:
-                self._post(event)
+                context.run(self._post, event)
             except Exception:
                 logger.debug("Step POST raised", exc_info=True)
 
@@ -436,6 +441,8 @@ def _handle_delivery(channel, method, properties, body, queue_type: str, workers
         channel.basic_ack(delivery_tag=method.delivery_tag)
         return 0.0
 
+    headers = getattr(properties, "headers", None) or {}
+    trace_context = extract(headers)
     _adopt_assigned_profile(payload, queue_type)
     delivery = _delivery_key(task_id, payload.get("attempt")) if task_id else None
     if task_id:
@@ -446,7 +453,10 @@ def _handle_delivery(channel, method, properties, body, queue_type: str, workers
             )
             channel.basic_ack(delivery_tag=method.delivery_tag)
             return 0.0
-        claim = server.claim_task(task_id, payload.get("assigned_agent_id"))
+        with trace.get_tracer("agent.consumer").start_as_current_span(
+            f"{queue_type} task claim", context=trace_context, kind=trace.SpanKind.CONSUMER
+        ):
+            claim = server.claim_task(task_id, payload.get("assigned_agent_id"))
         if claim is TaskClaim.UNAVAILABLE:
             logger.warning(
                 "MAS did not confirm the claim of task %s; its message goes back to the queue",
@@ -462,12 +472,13 @@ def _handle_delivery(channel, method, properties, body, queue_type: str, workers
             channel.basic_ack(delivery_tag=method.delivery_tag)
             return 0.0
 
-    headers = getattr(properties, "headers", None) or {}
     correlation_id = headers.get("X-Request-ID")
     try:
         channel.basic_ack(delivery_tag=method.delivery_tag)
     finally:
-        workers.submit(lambda: _run_task(payload, queue_type, correlation_id), delivery)
+        workers.submit(
+            lambda: _run_task(payload, queue_type, correlation_id, trace_context), delivery
+        )
     return 0.0
 
 
@@ -570,7 +581,21 @@ def _send_failed_result(
         logger.error("Failed to send error result to MAS: %s", send_exc)
 
 
-def _run_task(payload: dict, queue_type: str, correlation_id: str | None) -> None:
+def _run_task(
+    payload: dict,
+    queue_type: str,
+    correlation_id: str | None,
+    trace_context: Context | None = None,
+) -> None:
+    # The worker thread has no active span: continue the trace the MAS injected
+    # into the message headers so the agent's spans join the chat request's trace.
+    with trace.get_tracer("agent.consumer").start_as_current_span(
+        f"{queue_type} task process", context=trace_context, kind=trace.SpanKind.CONSUMER
+    ):
+        _run_task_body(payload, queue_type, correlation_id)
+
+
+def _run_task_body(payload: dict, queue_type: str, correlation_id: str | None) -> None:
     from agent_server import server
     from agent_server.profiles import (
         current_agent_name,

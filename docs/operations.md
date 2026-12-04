@@ -250,6 +250,11 @@ Logs, metrics, and traces are viewed in the Next.js web client's admin pages. Th
 
 The **Metrics** page replicates the former "MAS Overview" dashboard: Task Queue Depth, Task Errors Rate, and Active Agents. The **Traces** page offers trace search and a span waterfall.
 
+Trace search returns the newest matching traces first. When a Tempo search reaches its
+result limit, the web client searches smaller time windows, newest first. If a
+single second still reaches that limit, search reports an error instead of showing
+an arbitrary selection; narrow the filters or investigate the trace volume.
+
 #### Backend datasources
 
 The backends run **inside** the Docker network and are **not** published to the host by default:
