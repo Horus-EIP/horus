@@ -62,7 +62,11 @@ def test_worker_continues_the_rabbitmq_trace_in_its_own_thread():
                 "general",
                 workers,
             )
-            assert _wait_until(workers.has_free_slot)
+            assert _wait_until(
+                lambda: any(
+                    span.name == "general task process" for span in exporter.get_finished_spans()
+                )
+            )
 
     child = next(
         span for span in exporter.get_finished_spans() if span.name == "general task process"
