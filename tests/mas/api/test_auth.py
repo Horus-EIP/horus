@@ -64,6 +64,17 @@ class TestLogin:
 
 
 class TestRegister:
+    def test_register_response_has_no_password_hash(self, make_client):
+        client = make_client(auth_router)
+        r = client.post(
+            "/auth/register",
+            json={"username": "fresh", "password": "Strongp@ss1!"},
+        )
+        assert r.status_code == 201
+        assert r.json() == {"id": 7, "username": "fresh", "role": "user", "is_active": True}
+        assert "hashed_password" not in r.text
+        assert "$2b$" not in r.text
+
     def test_register_returns_409_on_duplicate_username(self, make_client, mock_db):
         # The handler relies on db.commit() raising IntegrityError, then maps it to 409.
         mock_db.commit.side_effect = IntegrityError("dup", {}, Exception("already exists"))

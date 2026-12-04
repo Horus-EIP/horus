@@ -28,6 +28,51 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from users.routes import router
 
+HASH = "$2b$12$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345"
+
+
+def _assert_no_hash(response):
+    assert "hashed_password" not in response.text
+    assert "$2b$" not in response.text
+
+
+class TestNoPasswordHashLeak:
+    def test_users_list_exposes_public_fields_only(self, make_client, mock_db, as_admin):
+        rows = [
+            SimpleNamespace(
+                id=1, username="admin", role="admin", is_active=True, hashed_password=HASH
+            ),
+            SimpleNamespace(
+                id=2, username="bob", role="user", is_active=False, hashed_password=HASH
+            ),
+        ]
+        mock_db.query.return_value.all.return_value = rows
+        client = make_client(router, current_user=as_admin)
+
+        r = client.get("/users/users_list")
+
+        assert r.status_code == 200
+        assert [set(u) for u in r.json()] == [{"id", "username", "role", "is_active"}] * 2
+        _assert_no_hash(r)
+
+    def test_user_details_exposes_public_fields_only(self, make_client, as_admin):
+        client = make_client(router, current_user=as_admin)
+        with patch("users.routes.get_user_details", return_value=(2, "bob", "user", True)):
+            r = client.get("/users/user_details/2")
+
+        assert r.status_code == 200
+        assert set(r.json()) == {"id", "username", "role", "is_active"}
+        _assert_no_hash(r)
+
+    def test_me_exposes_public_fields_only(self, make_client, as_user):
+        client = make_client(router, current_user={**as_user, "hashed_password": HASH})
+
+        r = client.get("/users/me")
+
+        assert r.status_code == 200
+        assert set(r.json()) == {"id", "username", "role", "is_active"}
+        _assert_no_hash(r)
+
 
 class TestUsersList:
     def test_admin_can_list_users(self, make_client, mock_db, as_admin):

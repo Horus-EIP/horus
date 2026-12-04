@@ -22,7 +22,7 @@ from core.config import settings
 from core.logger import get_logger
 from db.database import get_db
 from db.models import Users
-from schemas.schemas import UpdateRole, UserActiveStatusUpdate, UserPasswordModification
+from schemas.schemas import UpdateRole, UserActiveStatusUpdate, UserPasswordModification, UserPublic
 from users.openapi_docs import (
     CHANGE_PASSWORD_OPENAPI_EXTRA,
     CHANGE_PASSWORD_RESPONSES,
@@ -121,6 +121,7 @@ async def update_roles(
     status_code=200,
     tags=["Users"],
     responses=USERS_LIST_RESPONSES,
+    response_model=list[UserPublic],
 )
 def obtain_users_details(
     user: Annotated[dict, Depends(PermissionChecker(Permission.USER_READ))],
@@ -141,6 +142,7 @@ def obtain_users_details(
     status_code=200,
     tags=["Users"],
     responses=USER_DETAILS_RESPONSES,
+    response_model=UserPublic,
 )
 def user_details(
     user_id: int,
@@ -175,6 +177,7 @@ def user_details(
     status_code=200,
     tags=["Users"],
     responses=ME_RESPONSES,
+    response_model=UserPublic,
 )
 def get_current_user_info(user: user_dependency, db: Session = Depends(get_db)):
     """Return the current authenticated user's identity and active status."""
