@@ -28,6 +28,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] On Windows, the disk check measures the drive that holds Docker's data. It always measured `%LOCALAPPDATA%\Docker\wsl\disk` on C:, so the install stopped with exit 14 when C: was short even though the disk image was on another drive with room (ATP v8, BUG-001 and BUG-009), and testers could only go on with `--skip-disk-check`. `installer/preflight.py` now reads `DataFolder` (the "Disk image location") from Docker Desktop's `settings-store.json` or `settings.json` under `%APPDATA%\Docker`, and uses the default folder only when no other location is set. The message names the folder it measured (#138, `3313d07`).
 - [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
 
 ## 0.1.3 - 2026-11-27
