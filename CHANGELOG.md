@@ -32,6 +32,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] `/admin/traces` lists the newest traces first, and a chat request is one trace across MAS, RabbitMQ, the agent and the knowledge store (ATP v8 BUG-013 and BUG-017, TC-INFRA-007). Tempo applies its `limit` before sorting, so the oldest traces of the range came back and a request just made never appeared; the web client now searches the range in time windows, splits full windows, and sorts by start time. The agent also did not read the `traceparent` header of the RabbitMQ message, so its spans started a separate trace; the consumer now continues the trace for the claim, the task run and its step events (`efa30f50`).
 - [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
 
 ## 0.1.3 - 2026-11-27
