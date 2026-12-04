@@ -32,6 +32,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] Users can open **My Tasks**, create tasks and see their own tasks and results; managers and administrators retain their global queue view. Previously, `/tasks` refused users even though they could create tasks directly (ATP v8, 517 BUG-005, TC-AUTH-013; `120c9b75`).
 - [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
 
 ## 0.1.3 - 2026-11-27
