@@ -307,7 +307,7 @@ class TestUploadToText:
 
 
 class TestUploadMoreFormats:
-    """docx / txt / unknown-extension branches of the multi-file upload."""
+    """Supported and unsupported formats of the multi-file upload."""
 
     def _patch_common(self, monkeypatch):
         monkeypatch.setattr(file_mod._content_analyzer, "analyze", MagicMock(return_value={}))
@@ -330,13 +330,13 @@ class TestUploadMoreFormats:
         r = client.post("/file", files=[("files", ("x.txt", b"plain text body", "text/plain"))])
         assert r.status_code == 200
 
-    def test_unknown_extension_branch(self, client, monkeypatch, tmp_path):
+    def test_unknown_extension_is_refused(self, client, monkeypatch):
         self._patch_common(monkeypatch)
-        p = tmp_path / "x.bin"
-        p.write_text("some bytes as text")
-        monkeypatch.setattr(file_mod, "save_file", AsyncMock(return_value=str(p)))
+        save = AsyncMock()
+        monkeypatch.setattr(file_mod, "save_file", save)
         r = client.post("/file", files=[("files", ("x.bin", b"x", "application/octet-stream"))])
-        assert r.status_code == 200
+        assert r.status_code == 415
+        save.assert_not_awaited()
 
 
 class TestListEdges:

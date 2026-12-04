@@ -32,6 +32,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] The knowledge store rejects uploads with unsupported extensions, including `.exe` and `.zip`, with HTTP 415 and the allowed types. The entire batch is rejected before any file is stored; the upload dialog filters supported types and warns about rejected files (ATP v8: 517 BUG-007, 525 BUG-003, 932 TC-DOC-002, 952 BUG-001; `914b8cad`).
 - [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
 
 ## 0.1.3 - 2026-11-27

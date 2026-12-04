@@ -19,7 +19,7 @@ The principles we apply:
 | --- | --- | --- | --- |
 | **UI** | required fields, password strength, matching fields | Zod | client-side only |
 | **API** | request body, auth, path params, IDs | Pydantic / FastAPI | 400 / 401 / 404 / 422 |
-| **File upload** | file type on `POST /file/{type}`; size limit per file on `POST /file` (no type check) | route code | 400; 413 from the gateway (see [File upload](#file-upload)) |
+| **File upload** | file type on `POST /file` and `POST /file/{type}`; size limit per file on `POST /file` | route code | 400 / 415; 413 from the gateway (see [File upload](#file-upload)) |
 | **Queue / services** | agent payloads, message structure | Pydantic models | internal validation |
 | **Installer** | Python version, Docker, ports, disk | preflight checks | clear install error |
 
@@ -79,7 +79,9 @@ The `field_validator` checks the password before the request goes any further. I
 
 The knowledge store has two upload routes, both in `src/services/knowledge-store/app/api/routes/file.py`. The web client uses the first one (`uploadDocumentsWithProgress` in `src/services/web-client/lib/knowledge-store/api.ts` posts to `/file`).
 
-**`POST /file` (`upload_file`)** takes several files. For each file, in this order:
+**`POST /file` (`upload_file`)** takes several files. Before processing any of them, it checks their filename extensions against `.pdf`, `.docx`, `.txt`, `.md`, `.csv`, `.json` and `.log` (case-insensitive). If any extension is unsupported or missing, it returns HTTP 415 with the allowed types and stores none of the files in the request. This checks extensions, not file contents.
+
+For each file in an accepted request, in this order:
 
 1. It takes the extension from the file name (`file.filename.split(".")[-1].lower()`).
 2. It saves the file under `documents/<extension>/` (`save_file` in `app/api/utils.py`).
@@ -103,7 +105,7 @@ The knowledge store has two upload routes, both in `src/services/knowledge-store
     return responses
 ```
 
-This route rejects no file type. Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If one file is refused or fails, the answer is still HTTP 200, and the other files are processed and stored. The answer is 200 and not 413 on purpose: the web client treats any non-2xx answer as the failure of the whole batch. For any other failure the `error` field still holds the exception text.
+Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If a file exceeds the limit or fails during processing, the answer is still HTTP 200, and the other files are processed and stored. For any other processing failure the `error` field still holds the exception text.
 
 **`POST /file/{type}` (`upload_file_to_text`)** takes one file and a `type` in the path. It saves the file first, then checks the type: `pdf`, `docx` and `image` are accepted, anything else gets 400 with the message `Invalid file type`.
 
