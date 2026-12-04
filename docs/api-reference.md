@@ -1923,7 +1923,7 @@ Upload multiple files to the knowledge store. Each file is saved to disk, text i
 
 | Field | Type   | Required | Description                                    |
 |-------|--------|----------|------------------------------------------------|
-| files | file[] | Yes      | One or more files (PDF, DOCX, TXT supported)  |
+| files | file[] | Yes      | One or more files: PDF, DOCX, TXT, MD, CSV, JSON or LOG |
 
 **Response:** `200 OK`
 
@@ -1947,6 +1947,9 @@ Returns a list of results, one per file. Failed files include an `error` field i
   }
 ]
 ```
+
+**Errors:** `415 Unsupported Media Type` if any filename has an unsupported extension.
+The response lists the allowed extensions and none of the files in the request is stored.
 
 ---
 
