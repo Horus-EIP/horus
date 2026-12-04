@@ -102,6 +102,25 @@ class TestStrictParsing:
 
         assert answer.sources == [EXPENSE_SOURCE]
 
+    @pytest.mark.parametrize("strict", [True, False])
+    @pytest.mark.parametrize("sources", [[], ["S999"]], ids=["empty", "unknown"])
+    def test_an_answer_without_valid_sources_is_not_found(self, strict, sources):
+        answer = parse_answer(_contract(sources=sources), _catalog(Q4_PASSAGE), strict=strict)
+
+        assert answer.status is AnswerStatus.NOT_FOUND
+        assert answer.answer == NOT_IN_DOCUMENTS_ANSWER
+        assert answer.sources == []
+        assert answer.reason == REASON_NOT_IN_DOCUMENTS
+
+    @pytest.mark.parametrize("strict", [True, False])
+    def test_an_answer_without_passages_remains_ok(self, strict):
+        answer = parse_answer(_contract(), _catalog(), strict=strict)
+
+        assert answer.status is AnswerStatus.OK
+        assert answer.answer == "Q4 2025 revenue was $4.2M."
+        assert answer.sources == []
+        assert answer.reason is None
+
     @pytest.mark.parametrize(
         "raw",
         [
@@ -149,7 +168,8 @@ class TestStrictParsing:
 
         assert parse_answer(raw, _catalog(), strict=True).answer == NOT_IN_DOCUMENTS_ANSWER
 
-    def test_a_refusal_that_cites_nothing_is_an_answer_not_found(self):
+    @pytest.mark.parametrize("strict", [True, False])
+    def test_a_refusal_that_cites_nothing_is_an_answer_not_found(self, strict):
         raw = json.dumps(
             {
                 "status": "ok",
@@ -158,7 +178,7 @@ class TestStrictParsing:
             }
         )
 
-        answer = parse_answer(raw, _catalog(Q4_PASSAGE), strict=True)
+        answer = parse_answer(raw, _catalog(Q4_PASSAGE), strict=strict)
 
         assert (answer.status, answer.reason) == (AnswerStatus.NOT_FOUND, REASON_NOT_IN_DOCUMENTS)
         assert answer.answer == "The retrieved content does not contain this information."
@@ -214,12 +234,16 @@ class TestLenientParsing:
         assert answer.answer == "Revenue was $4.2M."
         assert answer.sources == [Q4_SOURCE]
 
-    def test_a_missing_sources_field_is_an_answer_without_sources(self):
+    @pytest.mark.parametrize("strict", [True, False])
+    def test_a_missing_sources_field_with_passages_is_not_found(self, strict):
         answer = parse_answer(
-            '{"status": "ok", "answer": "Yes."}', _catalog(Q4_PASSAGE), strict=False
+            '{"status": "ok", "answer": "Yes."}', _catalog(Q4_PASSAGE), strict=strict
         )
 
-        assert (answer.status, answer.sources) == (AnswerStatus.OK, [])
+        assert answer.status is AnswerStatus.NOT_FOUND
+        assert answer.answer == NOT_IN_DOCUMENTS_ANSWER
+        assert answer.sources == []
+        assert answer.reason == REASON_NOT_IN_DOCUMENTS
 
     def test_a_raw_newline_inside_the_answer_is_accepted(self):
         answer = parse_answer(
