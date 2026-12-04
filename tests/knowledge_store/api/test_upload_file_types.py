@@ -18,6 +18,15 @@ def client():
     return TestClient(app)
 
 
+def test_upload_openapi_documents_unsupported_type(client):
+    response = client.get("/openapi.json")
+
+    assert response.status_code == 200
+    responses = response.json()["paths"]["/file"]["post"]["responses"]
+    assert "415" in responses
+    assert "application/json" in responses["200"]["content"]
+
+
 @pytest.mark.parametrize("filename", ["test.exe", "test.zip", "no-extension"])
 def test_unsupported_upload_is_refused_without_storing(client, fake_collection, tmp_path, filename):
     before_documents = client.get("/file").json()

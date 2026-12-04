@@ -249,10 +249,10 @@ async def get_document_text(doc_id: str):
                     "example": [
                         {"filename": "doc.pdf", "doc_id": "123", "stored_at": "/path/to/doc.pdf"}
                     ]
-                },
-                415: {"description": "Unsupported file extension; no files were stored"},
+                }
             },
-        }
+        },
+        415: {"description": "Unsupported file extension; no files were stored"},
     },
 )
 async def upload_file(files: list[UploadFile] = File(...)):
