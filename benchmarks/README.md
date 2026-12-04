@@ -185,7 +185,7 @@ The table is the kit's `hbk-compare` with the Horus rows, the `horus-eval` and `
 ```json
 {
   "kind": "horus-eval",
-  "schema_version": 2,
+  "schema_version": 3,
   "label": "eval-cpu16-standard",
   "run": {},
   "testset": {},
@@ -198,9 +198,9 @@ The table is the kit's `hbk-compare` with the Horus rows, the `horus-eval` and `
 }
 ```
 
-Schema version 2 added `llama_cpp.server`, `model.sha256_source`, the detected `machine` fields, the per-question `dispatch_s`, `routing_decision`, `llm` and `resources`, the cgroup, page cache, llama-server, restart, start-of-questions, ADR-006 `P` and Docker-host swap fields of `resources`, and `summary.dispatch_s`, `summary.routing` and `summary.llm`. Version 1 files still compare.
+Schema version 2 added `llama_cpp.server`, `model.sha256_source`, the detected `machine` fields, the per-question `dispatch_s`, `routing_decision`, `llm` and `resources`, the cgroup, page cache, llama-server, restart, start-of-questions, ADR-006 `P` and Docker-host swap fields of `resources`, and `summary.dispatch_s`, `summary.routing` and `summary.llm`. Version 3 adds the per-question `finish_reason`, `truncated` and `reasoning_chars` fields, and `summary.truncated` and `summary.answer_correct_completed`. Versions 1 and 2 still compare.
 
-`horus-eval` is the kit's evaluation report extended through a profile ([Extending the evaluation report](../opensource/horus-bench-kit/docs/FORMATS.md#extending-the-evaluation-report)): the kit's core keys keep their places, and Horus adds the four stack sections above, 17 outcome fields per question, three summary sections, the agent's fallback texts and the MAS watchdog rule. `run-eval.py --resummarize` refuses another kind, and a `schema_version` newer than 2.
+`horus-eval` is the kit's evaluation report extended through a profile ([Extending the evaluation report](../opensource/horus-bench-kit/docs/FORMATS.md#extending-the-evaluation-report)): the kit's core keys keep their places, and Horus adds the four stack sections above, 17 outcome fields per question, three summary sections, the agent's fallback texts and the MAS watchdog rule. `run-eval.py --resummarize` refuses another kind, and a `schema_version` newer than 3.
 
 `llama_cpp.build` and every `model` field are `null` when neither the options nor a running `llm` container gave them (for example on the vLLM GPU path).
 
