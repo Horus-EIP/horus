@@ -22,7 +22,8 @@ def _wait_until(condition, seconds=5.0):
     return condition()
 
 
-def test_worker_continues_the_rabbitmq_trace_in_its_own_thread():
+def test_worker_continues_the_rabbitmq_trace_in_its_own_thread(monkeypatch):
+    monkeypatch.setenv("OTEL_SDK_DISABLED", "false")
     provider = TracerProvider()
     exporter = InMemorySpanExporter()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
@@ -46,6 +47,7 @@ def test_worker_continues_the_rabbitmq_trace_in_its_own_thread():
         headers = {}
         inject(headers)
         parent_context = parent.get_span_context()
+        assert parent_context.is_valid
         with (
             patch("agent_server.server", server, create=True),
             patch.object(
@@ -78,7 +80,8 @@ def test_worker_continues_the_rabbitmq_trace_in_its_own_thread():
     provider.shutdown()
 
 
-def test_step_sender_carries_each_event_trace_to_its_thread():
+def test_step_sender_carries_each_event_trace_to_its_thread(monkeypatch):
+    monkeypatch.setenv("OTEL_SDK_DISABLED", "false")
     provider = TracerProvider()
     tracer = provider.get_tracer("test")
     done = threading.Event()
@@ -90,7 +93,9 @@ def test_step_sender_carries_each_event_trace_to_its_thread():
 
     sender = consumers._OrderedStepSender(post)
     with tracer.start_as_current_span("task") as span:
-        expected = span.get_span_context().trace_id
+        span_context = span.get_span_context()
+        assert span_context.is_valid
+        expected = span_context.trace_id
         sender({"stage": "test"})
     assert done.wait(5)
     assert seen == [expected]
