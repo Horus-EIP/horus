@@ -26,6 +26,7 @@ import pytest
 from fastapi import HTTPException
 
 from core import embedding_setup
+from core.structured_logging import clear_correlation_id, set_correlation_id
 from tasks import task_crud
 from tasks.collaborative_task import CollaborativeTask, SubTask, TaskStatus
 from tasks.status import TaskStatus as TaskRunStatus
@@ -158,6 +159,7 @@ class TestValidatingTaskResults:
         with pytest.raises(HTTPException) as exc:
             task_crud.validating_task_results("task-1", "r", db)
         assert exc.value.status_code == 500
+        assert "boom" not in exc.value.detail
         db.rollback.assert_called_once()
 
 
@@ -225,6 +227,7 @@ class TestInterruptTask:
             with pytest.raises(HTTPException) as exc:
                 await task_crud.interrupt_task("task-3", db)
         assert exc.value.status_code == 500
+        assert "commit fail" not in exc.value.detail
         db.rollback.assert_called_once()
 
     async def test_the_cancel_signal_waits_for_the_broker_off_the_event_loop(self):
@@ -278,9 +281,16 @@ class TestGetAllTasksInternal:
     def test_error_raises_500(self):
         db = MagicMock()
         db.query.side_effect = RuntimeError("db gone")
-        with pytest.raises(HTTPException) as exc:
-            task_crud._get_all_tasks_internal(db)
+        set_correlation_id("test-correlation")
+        try:
+            with patch.object(task_crud.logger, "exception") as log:
+                with pytest.raises(HTTPException) as exc:
+                    task_crud._get_all_tasks_internal(db)
+        finally:
+            clear_correlation_id()
         assert exc.value.status_code == 500
+        assert "db gone" not in exc.value.detail
+        assert log.call_args.kwargs["correlation_id"] == "test-correlation"
 
 
 class TestGetTasksInProgress:
@@ -306,6 +316,7 @@ class TestGetTasksInProgress:
                 task_crud.get_tasks_in_progress(MagicMock())
         assert exc.value.status_code == 500
         assert "Error retrieving tasks in progress" in exc.value.detail
+        assert "inner" not in exc.value.detail
 
 
 # =========================================================================== #
@@ -396,6 +407,7 @@ class TestDeleteUser:
         with pytest.raises(HTTPException) as exc:
             user_tool_functions.delete_user(5, db)
         assert exc.value.status_code == 500
+        assert "commit fail" not in exc.value.detail
         db.rollback.assert_called_once()
 
 
@@ -438,6 +450,7 @@ class TestModifyUserUsername:
         with pytest.raises(HTTPException) as exc:
             user_tool_functions.modify_user_username(5, "newname", db)
         assert exc.value.status_code == 500
+        assert "commit fail" not in exc.value.detail
         db.rollback.assert_called_once()
 
 

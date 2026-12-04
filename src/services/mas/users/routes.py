@@ -20,6 +20,7 @@ from auth.auth_tool_functions import (
 from auth.permissions import Permission, Role
 from core.config import settings
 from core.logger import get_logger
+from core.structured_logging import get_correlation_id
 from db.database import get_db
 from db.models import Users
 from schemas.schemas import UpdateRole, UserActiveStatusUpdate, UserPasswordModification
@@ -108,10 +109,12 @@ async def update_roles(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Error updating role for {user_info.user_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+        logger.exception(
+            "Error updating role", user_id=user_info.user_id, correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error: Could not update the role.")
 
 
 @router.get(

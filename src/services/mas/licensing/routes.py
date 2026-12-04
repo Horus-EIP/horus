@@ -13,6 +13,7 @@ from auth.auth_tool_functions import PermissionChecker
 from auth.permissions import Permission
 from core.config import settings
 from core.logger import get_logger
+from core.structured_logging import get_correlation_id
 from db.database import get_db
 from licensing.access import ACTIVE_LICENSE_STATES, get_active_user_count
 from licensing.clock import (
@@ -184,10 +185,10 @@ async def upload_license(
     try:
         license_mode = resolve_license_mode(getattr(settings, "license_mode", None))
     except ValueError as exc:
-        logger.error(f"Invalid license mode configuration: {exc}")
+        logger.exception("Invalid license mode configuration", correlation_id=get_correlation_id())
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="Invalid HORUS_LICENSE_MODE configuration.",
         ) from exc
     if license_mode == DEVELOPMENT_MODE:
         raise HTTPException(
@@ -208,10 +209,10 @@ async def upload_license(
     try:
         trusted_keys = settings.trusted_license_keys
     except ValueError as exc:
-        logger.error(f"Invalid license key configuration: {exc}")
+        logger.exception("Invalid license key configuration", correlation_id=get_correlation_id())
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="Invalid HORUS_LICENSE_PUBKEY_HEX configuration.",
         ) from exc
 
     if not trusted_keys:

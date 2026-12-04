@@ -524,7 +524,7 @@ class TestCreateNewTaskSingleAgent:
 
         task = _stored(routing_db, submitted.response.json()["task_id"])
         assert task.status == TaskStatus.FAILED.value
-        assert "Could not resolve RabbitMQ work queue" in task.result.result_data
+        assert task.result.result_data == "The orchestrator could not route this request."
 
     @patch("tasks.routes.manager_announce_plan", return_value="Here's the plan")
     @patch("tasks.routes.route_task")
@@ -864,6 +864,7 @@ class TestInlineFileValidation:
 
         assert submitted.response.status_code == 400
         assert "Invalid base64" in submitted.response.json()["detail"]
+        assert "Only base64 data is allowed" not in submitted.response.text
 
     async def test_oversize_inline_file_returns_413(
         self, _by_mode, _for_task, dispatch, submit_task, as_user
@@ -1106,6 +1107,7 @@ class TestTaskResultCompletion:
         r = client.post("/tasks/task-result/", json=_result_body())
         assert r.status_code == 500
         assert "Error processing task result" in r.json()["detail"]
+        assert "db blew up" not in r.text
         fake.rollback.assert_called_once()
 
 
@@ -1595,6 +1597,7 @@ class TestCancelTask:
             r = client.patch("/tasks/task-cancel/t1")
         assert r.status_code == 500
         assert "Error Canceling task" in r.json()["detail"]
+        assert "rmq down" not in r.text
         fake.rollback.assert_called_once()
 
     def test_cancel_requires_authentication(self, make_fake_client):

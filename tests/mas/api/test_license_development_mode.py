@@ -210,6 +210,7 @@ def test_upload_with_an_unknown_mode_is_a_configuration_error(
 
     assert response.status_code == 500
     assert "HORUS_LICENSE_MODE" in response.json()["detail"]
+    assert "prodution" not in response.text
 
 
 def test_status_mode_is_none_when_the_setting_is_invalid(

@@ -96,14 +96,16 @@ The knowledge store has two upload routes, both in `src/services/knowledge-store
 
             extracted = await extract_document(doc_path, file_ext)
             ...
-        except Exception as e:
-            logger.error(f"Error processing file {file.filename}: {str(e)}")
-            responses.append({"filename": file.filename, "error": str(e)})
+        except Exception:
+            logger.exception("Error processing file %s", file.filename)
+            responses.append(
+                {"filename": file.filename, "error": "Could not process the uploaded file."}
+            )
 
     return responses
 ```
 
-This route rejects no file type. Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If one file is refused or fails, the answer is still HTTP 200, and the other files are processed and stored. The answer is 200 and not 413 on purpose: the web client treats any non-2xx answer as the failure of the whole batch. For any other failure the `error` field still holds the exception text.
+This route rejects no file type. Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If one file is refused or fails, the answer is still HTTP 200, and the other files are processed and stored. The answer is 200 and not 413 on purpose: the web client treats any non-2xx answer as the failure of the whole batch. Other failures return a fixed per-file message; exception details go to the log.
 
 **`POST /file/{type}` (`upload_file_to_text`)** takes one file and a `type` in the path. It saves the file first, then checks the type: `pdf`, `docx` and `image` are accepted, anything else gets 400 with the message `Invalid file type`.
 
@@ -249,11 +251,9 @@ The rule: the user gets a short message that we wrote, which explains the proble
 str(e)
 ```
 
-**Not fully applied today.** 25 places in MAS and the knowledge store still send the exception text to the client:
-
-- 21 `HTTPException(..., detail=...)` lines built from the exception, in `knowledge-store/app/api/routes/file.py` and `store.py`, and in MAS `conversations/routes.py`, `tasks/routes.py`, `tasks/task_crud.py`, `users/routes.py` and `users/user_tool_functions.py`;
-- 3 task failure messages in MAS `tasks/routes.py` that add the exception text to the sentence the user sees ("The orchestrator could not route this request: ..." and "... could not hand this request to an agent: ...");
-- the `error` field of `POST /file` in the knowledge store (see [File upload](#file-upload)).
+The HTTP exception details covered by issue #3, the orchestrator's task failure
+messages, and per-file upload errors now use fixed messages; details are logged
+instead.
 
 Issue [#3](https://github.com/Horus-EIP/horus/issues/3) tracks the fix.
 

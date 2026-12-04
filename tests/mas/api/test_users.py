@@ -66,6 +66,14 @@ class TestUserUpdateRole:
         )
         assert r.status_code == 404
 
+    def test_update_role_hides_unexpected_database_error(self, make_client, mock_db, as_admin):
+        mock_db.query.return_value.filter.return_value.first.side_effect = [None, MagicMock()]
+        mock_db.commit.side_effect = RuntimeError("private database detail")
+        client = make_client(router, current_user=as_admin)
+        r = client.post("/users/update_role", json={"user_id": "target-id", "new_role": "admin"})
+        assert r.status_code == 500
+        assert "private database detail" not in r.text
+
     def test_admin_cannot_change_the_agent_account_role(
         self, make_client, mock_db, as_admin, monkeypatch
     ):
@@ -357,6 +365,7 @@ class TestLicenseUpload:
 
         assert response.status_code == 500
         assert "HORUS_LICENSE_PUBKEY_HEX" in response.json()["detail"]
+        assert "hexadecimal Ed25519 public key" not in response.text
         assert not license_path.exists()
         verify.assert_not_called()
 

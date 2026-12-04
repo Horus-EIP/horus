@@ -357,6 +357,9 @@ class TestNotFound:
         assert _stored(routing_db, "t1").status == "failed"
         (error,) = _events("t1", "error")
         assert error["data"]["reason"] == "dispatch_failed"
+        assert (
+            error["data"]["content"] == "The orchestrator could not hand this request to an agent."
+        )
 
 
 class TestFailedAnswer:

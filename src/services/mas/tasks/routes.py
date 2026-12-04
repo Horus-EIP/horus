@@ -31,6 +31,7 @@ from core.metrics import TASK_ERRORS, TASK_QUEUE_DEPTH, observe_task_processing_
 from core.rabbitmq_manager import WorkQueueFull
 from core.rabbitmq_tool import rabbitmq_instance
 from core.skill_cache import rank_skills
+from core.structured_logging import get_correlation_id
 from core.task_events import (
     TaskEventType,
     TaskStage,
@@ -273,15 +274,19 @@ async def _wait_for_room_job(dispatch: _WorkDispatch) -> bool:
             _set_waiting_status(db, dispatch, waiting=False)
             await _announce_dispatch(db, dispatch)
         return handed
-    except Exception as exc:
-        logger.exception("Could not hand task %s to an agent", dispatch.task_id)
+    except Exception:
+        logger.exception(
+            "Could not hand task %s to an agent",
+            dispatch.task_id,
+            correlation_id=get_correlation_id(),
+        )
         db.rollback()
         task = db.query(Task).filter(Task.id == dispatch.task_id).first()
         if task is not None:
             await _fail_task_tree(
                 db,
                 task,
-                f"The orchestrator could not hand this request to an agent: {exc}",
+                "The orchestrator could not hand this request to an agent.",
                 reason="dispatch_failed",
             )
         return False
@@ -530,10 +535,11 @@ def _build_files_payload(task: "TaskForm") -> list[dict]:
             continue
         try:
             raw = base64.b64decode(inl.content_b64, validate=True)
-        except Exception as exc:
+        except Exception:
+            logger.warning("Invalid base64 for inline file", filename=name)
             raise HTTPException(
                 status_code=400,
-                detail=f"Invalid base64 for inline file '{name}': {exc}",
+                detail=f"Invalid base64 for inline file '{name}'.",
             )
         if len(raw) > _MAX_INLINE_FILE_BYTES:
             raise HTTPException(
@@ -938,14 +944,13 @@ async def run_routing_job(task_id: str, task: TaskForm, files_payload: list[dict
     db = SessionLocal()
     try:
         return await _route_queued_task(task_id, task, files_payload, db)
-    except Exception as exc:
-        logger.exception("Routing failed for task %s", task_id)
+    except Exception:
+        logger.exception("Routing failed for task %s", task_id, correlation_id=get_correlation_id())
         db.rollback()
-        detail = exc.detail if isinstance(exc, HTTPException) else str(exc)
         return await _fail_unrouted_task(
             task_id,
             task,
-            f"The orchestrator could not route this request: {detail}",
+            "The orchestrator could not route this request.",
             db,
         )
     finally:
@@ -1969,10 +1974,11 @@ async def sharing_agent_result(
         return {"message": f"Result received from agent {task_result.agent_id}"}
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         TASK_ERRORS.labels(agent_id=task_result.agent_id, error_type="processing_error").inc()
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Error processing task result: {str(e)}")
+        logger.exception("Error processing task result", correlation_id=get_correlation_id())
+        raise HTTPException(status_code=500, detail="Error processing task result.")
 
 
 def _sources_of(task_result: TaskResultForm) -> list[dict] | None:
@@ -2046,14 +2052,17 @@ async def _answer_again(task: Task, task_result: TaskResultForm, db: Session) ->
     try:
         if not await _publish_unless_full(db, dispatch):
             task_jobs.submit(task.id, _wait_for_room_job(dispatch))
-    except Exception as exc:
-        logger.exception("Could not hand task %s to an agent once more", task.id)
+    except Exception:
+        logger.exception(
+            "Could not hand task %s to an agent once more",
+            task.id,
+            correlation_id=get_correlation_id(),
+        )
         db.rollback()
-        detail = exc.detail if isinstance(exc, HTTPException) else str(exc)
         await _fail_task_tree(
             db,
             task,
-            f"The orchestrator could not hand this request to an agent: {detail}",
+            "The orchestrator could not hand this request to an agent.",
             reason="dispatch_failed",
             agent_id=task.agent_id,
             agent_name=task_result.agent_name,
@@ -2412,7 +2421,10 @@ async def cancel_task(
             return {"message": f"Task {task_id} has been canceled successfully."}
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         TASK_ERRORS.labels(agent_id="system", error_type="cancellation_error").inc()
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Error Canceling task: {str(e)}")
+        logger.exception(
+            "Error canceling task", task_id=task_id, correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error Canceling task.")
