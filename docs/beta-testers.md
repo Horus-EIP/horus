@@ -284,7 +284,9 @@ prevent Horus from reading, storing or quoting their contents. Uploaded and
 indexed documents are stored separately by Horus.
 
 Other sidebar destinations: **Dashboard** shows activity and agents;
-**Tasks** shows task progress and details to administrators and managers.
+**Tasks** lets users create tasks and see the progress and details of their
+own tasks and tasks in their conversations. Administrators and managers see
+all tasks.
 Administrators also see user, license and monitoring pages. Regular users may
 not see those controls.
 

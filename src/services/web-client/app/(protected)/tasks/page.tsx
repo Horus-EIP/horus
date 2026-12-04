@@ -128,7 +128,7 @@ export default function TasksPage() {
   }, [loadAll]);
 
   const canViewTasks = () => {
-    return user?.role === 'admin' || user?.role === 'manager';
+    return user?.role === 'admin' || user?.role === 'manager' || user?.role === 'user';
   };
 
   if (!canViewTasks()) {
@@ -149,7 +149,9 @@ export default function TasksPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text)]">Task Queue</h1>
+          <h1 className="text-2xl font-bold text-[var(--text)]">
+            {user?.role === 'user' ? 'My Tasks' : 'Task Queue'}
+          </h1>
           {lastUpdated && (
             <p className="text-sm text-[var(--textSoft)]">
               Last updated: {lastUpdated.toLocaleTimeString()}
