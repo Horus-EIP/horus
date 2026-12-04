@@ -49,6 +49,9 @@ RECORD_KEYS = [
     "llm",
     "resources",
     "answer",
+    "finish_reason",
+    "truncated",
+    "reasoning_chars",
     "retrieval_steps",
     "retrieved_sources",
     "cited_sources",
@@ -70,6 +73,8 @@ SUMMARY_KEYS = [
     "total_s",
     "status",
     "fallbacks",
+    "truncated",
+    "answer_correct_completed",
     "source_basis",
     "ttft_s",
     "dispatch_s",
@@ -199,7 +204,7 @@ class TestBuildReport:
             machine={"reference": "cpu16"},
         )
         assert report["kind"] == REPORT_KIND
-        assert report["schema_version"] == 2
+        assert report["schema_version"] == 3
         assert report["llama_cpp"] == {"build": "b6500", "server": None}
         assert report["model"] == {"name": "qwen3-4b", "file": None, "sha256": "ab" * 32}
         assert report["machine"] == {"reference": "cpu16"}
