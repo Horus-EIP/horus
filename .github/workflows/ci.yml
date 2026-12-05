@@ -201,6 +201,19 @@ jobs:
       - name: Check the torch pin, the Dockerfiles, the CPU overlay and the image job
         run: python -m unittest discover -s tests/ci -p "test_cpu_torch_build.py" -v
 
+  gpu-smoke:
+    name: GPU runner smoke
+    if: github.repository == 'Horus-EIP/horus' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on:
+      group: horus-gpu-trusted
+      labels: [self-hosted, linux, x64, horus-gpu-8gb]
+    timeout-minutes: 10
+    steps:
+      - name: Check NVIDIA access on the host and in Docker
+        run: |
+          nvidia-smi
+          docker run --rm --gpus all nvidia/cuda:12.4.0-base-ubuntu22.04@sha256:80d4d9ac041242f6ae5d05f9be262b3374e0e0b8bb5a49c6c3e94e192cde4a44 nvidia-smi
+
   cpu-images:
     name: CPU image · ${{ matrix.service }}
     runs-on: ubuntu-24.04
