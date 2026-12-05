@@ -257,6 +257,14 @@
       "notices": [],
       "spdx": "BSD-3-Clause"
     },
+    "asgiref 3.13.0": {
+      "copies": [
+        "LICENSES/components/python/asgiref-3.13.0.txt"
+      ],
+      "from": "asgiref-3.13.0-py3-none-any.whl",
+      "notices": [],
+      "spdx": "BSD-3-Clause"
+    },
     "async-timeout 5.0.1": {
       "copies": [],
       "from": "async_timeout-5.0.1-py3-none-any.whl",
@@ -1127,9 +1135,47 @@
       "notices": [],
       "spdx": "Apache-2.0"
     },
+    "opentelemetry-instrumentation-aiohttp-client 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_aiohttp_client-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-aiohttp-server 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_aiohttp_server-0.66b1-py3-none-any.whl, licence from opentelemetry_instrumentation_aiohttp_server-0.66b1.tar.gz",
+      "no_licence_file": true,
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
     "opentelemetry-instrumentation-asgi 0.66b1": {
       "copies": [],
       "from": "opentelemetry_instrumentation_asgi-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-asyncio 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_asyncio-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-click 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_click-0.66b1-py3-none-any.whl, licence from opentelemetry_instrumentation_click-0.66b1.tar.gz",
+      "no_licence_file": true,
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-dbapi 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_dbapi-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-exceptions 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_exceptions-0.66b1-py3-none-any.whl",
       "notices": [],
       "spdx": "Apache-2.0"
     },
@@ -1139,9 +1185,105 @@
       "notices": [],
       "spdx": "Apache-2.0"
     },
+    "opentelemetry-instrumentation-grpc 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_grpc-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-httpx 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_httpx-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-jinja2 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_jinja2-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
     "opentelemetry-instrumentation-logging 0.66b1": {
       "copies": [],
       "from": "opentelemetry_instrumentation_logging-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-pika 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_pika-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-psycopg2 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_psycopg2-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-redis 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_redis-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-requests 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_requests-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-sqlalchemy 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_sqlalchemy-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-sqlite3 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_sqlite3-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-starlette 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_starlette-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-structlog 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_structlog-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-threading 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_threading-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-tortoiseorm 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_tortoiseorm-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-urllib 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_urllib-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-urllib3 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_urllib3-0.66b1-py3-none-any.whl",
+      "notices": [],
+      "spdx": "Apache-2.0"
+    },
+    "opentelemetry-instrumentation-wsgi 0.66b1": {
+      "copies": [],
+      "from": "opentelemetry_instrumentation_wsgi-0.66b1-py3-none-any.whl",
       "notices": [],
       "spdx": "Apache-2.0"
     },
@@ -1238,6 +1380,14 @@
       "from": "pillow-12.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
       "notices": [],
       "spdx": "MIT-CMU"
+    },
+    "pip 24.0": {
+      "copies": [
+        "LICENSES/components/python/pip-24.0.txt"
+      ],
+      "from": "pip-24.0-py3-none-any.whl",
+      "notices": [],
+      "spdx": "MIT"
     },
     "posthog 5.4.0": {
       "copies": [
@@ -1488,12 +1638,6 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "regex 2026.9.29": {
-      "copies": [],
-      "from": "regex-2026.9.29-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
-      "notices": [],
-      "spdx": "Apache-2.0 AND CNRI-Python"
-    },
     "regex 2026.11.19": {
       "copies": [
         "LICENSES/components/python/regex-2026.11.19.txt"
@@ -1501,6 +1645,12 @@
       "from": "regex-2026.11.19-cp311-cp311-manylinux2014_x86_64.whl",
       "notices": [],
       "spdx": "Apache-2.0 OR ISC"
+    },
+    "regex 2026.9.29": {
+      "copies": [],
+      "from": "regex-2026.9.29-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "notices": [],
+      "spdx": "Apache-2.0 AND CNRI-Python"
     },
     "requests 2.34.2": {
       "copies": [],
@@ -1946,6 +2096,14 @@
       "from": "websockets-17.2-py3-none-any.whl",
       "notices": [],
       "spdx": "BSD-3-Clause"
+    },
+    "wheel 0.46.3": {
+      "copies": [
+        "LICENSES/components/python/wheel-0.46.3.txt"
+      ],
+      "from": "wheel-0.46.3-py3-none-any.whl",
+      "notices": [],
+      "spdx": "MIT"
     },
     "wrapt 2.5.0": {
       "copies": [

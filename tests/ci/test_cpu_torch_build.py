@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import io
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 try:
@@ -65,6 +68,30 @@ NEEDS_TORCH = {
 }
 
 FASTEMBED_SERVICES = ("mas", "knowledge_store")
+
+COMMON_INSTRUMENTATIONS = {
+    "asgi",
+    "asyncio",
+    "click",
+    "dbapi",
+    "exceptions",
+    "fastapi",
+    "grpc",
+    "logging",
+    "requests",
+    "sqlite3",
+    "starlette",
+    "threading",
+    "tortoiseorm",
+    "urllib",
+    "urllib3",
+    "wsgi",
+}
+SERVICE_INSTRUMENTATIONS = {
+    "agent": {"httpx", "jinja2", "pika", "redis"},
+    "mas": {"pika", "psycopg2", "redis", "sqlalchemy", "structlog"},
+    "knowledge_store": {"aiohttp-client", "aiohttp-server", "httpx", "jinja2"},
+}
 
 TEST_JOBS = {
     "test-mas": ("src/services/mas/requirements.txt", 85, None),
@@ -175,7 +202,7 @@ def pip_installs(steps: list[tuple[int, str, str]]) -> list[tuple[int, int, str]
 
 def requirements_install(steps) -> tuple[int, int, str]:
     for index, stage, rest in pip_installs(steps):
-        if re.search(r"\s-r\s", rest):
+        if re.search(r"\s-r\s+\S*requirements-image\.txt", rest):
             return index, stage, rest
     raise AssertionError("no `pip install -r` step")
 
@@ -490,7 +517,8 @@ class DockerfileRequirementSets(unittest.TestCase):
                 reqs_at, reqs_stage, reqs_run = requirements_install(steps)
                 self.assertEqual(cpu_target, gpu_target)
                 self.assertEqual(requirements_path(reqs_run), cpu_target)
-                self.assertIn(f"grep -oE '^torch==[0-9.]+' {cpu_target}", torch_run)
+                self.assertIn(f"grep -q '^torch==' {cpu_target}", torch_run)
+                self.assertIn(f" {cpu_target} > /tmp/torch.lock", torch_run)
                 self.assertEqual({choice_stage, torch_stage, reqs_stage}, {torch_stage})
                 self.assertLess(choice_at, torch_at)
                 self.assertLess(torch_at, reqs_at)
@@ -499,8 +527,104 @@ class DockerfileRequirementSets(unittest.TestCase):
         for name, context in TORCH_SERVICES.items():
             with self.subTest(name):
                 torch_run = torch_install(instructions(context / "Dockerfile"))[2]
-                self.assertIn('if [ -n "$torch_pin" ]', torch_run)
-                self.assertRegex(torch_run, r'--index-url\s+"\$TORCH_INDEX_URL"\s+"\$torch_pin"')
+                self.assertIn("--no-deps", torch_run)
+                self.assertIn("--require-hashes", torch_run)
+                self.assertRegex(
+                    torch_run, r'--index-url\s+"\$TORCH_INDEX_URL"\s+-r\s+/tmp/torch.lock'
+                )
+
+    def test_torch_extraction_keeps_only_the_locked_hashes(self):
+        for name, context in TORCH_SERVICES.items():
+            with self.subTest(name):
+                run = torch_install(instructions(context / "Dockerfile"))[2]
+                command = re.search(r"(sed -n .+?) > /tmp/torch\.lock", run).group(1)
+                lock = context / GPU_LOCK
+                command = command.replace("/app/requirements-image.txt", str(lock))
+                command = command.replace("requirements-image.txt", str(lock))
+                extracted = subprocess.run(
+                    command, shell=True, check=True, capture_output=True, text=True
+                ).stdout
+                with tempfile.TemporaryDirectory() as folder:
+                    extracted_lock = Path(folder) / "torch.lock"
+                    extracted_lock.write_text(extracted, encoding="utf-8")
+                    entries = lock_entries(extracted_lock)
+                expected = lock_entries(lock)
+                self.assertEqual(
+                    entries, {"torch": expected["torch"]} if "torch" in expected else {}
+                )
+
+    def test_torch_install_rejects_an_unmatched_hash(self):
+        run = torch_install(instructions(TORCH_SERVICES["agent"] / "Dockerfile"))[2]
+        command = re.search(r"(sed -n .+?) > /tmp/torch\.lock", run).group(1)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            wheel = path / "torch-1.0-py3-none-any.whl"
+            with zipfile.ZipFile(wheel, "w") as archive:
+                archive.writestr("torch/__init__.py", "")
+                archive.writestr("torch-1.0.dist-info/METADATA", "Name: torch\nVersion: 1.0\n")
+                archive.writestr(
+                    "torch-1.0.dist-info/WHEEL",
+                    "Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
+                )
+                archive.writestr("torch-1.0.dist-info/RECORD", "")
+            digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+            source = path / "requirements-image.txt"
+            extracted = path / "torch.lock"
+            for hash_value, expected_returncode in ((digest, 0), ("0" * 64, 1)):
+                source.write_text(
+                    f"torch==1.0 \\\n    --hash=sha256:{hash_value}\n", encoding="utf-8"
+                )
+                result = subprocess.run(
+                    command.replace("/app/requirements-image.txt", str(source)),
+                    shell=True,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                extracted.write_text(result.stdout, encoding="utf-8")
+                install = subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "pip",
+                        "install",
+                        "--no-index",
+                        "--find-links",
+                        folder,
+                        "--no-deps",
+                        "--require-hashes",
+                        "--target",
+                        str(path / "installed"),
+                        "-r",
+                        str(extracted),
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(install.returncode, expected_returncode, install.stderr)
+                if expected_returncode:
+                    self.assertIn("THESE PACKAGES DO NOT MATCH THE HASHES", install.stderr)
+
+    def test_instrumentation_is_not_installed_dynamically(self):
+        for name, context in TORCH_SERVICES.items():
+            with self.subTest(name):
+                dockerfile = (context / "Dockerfile").read_text(encoding="utf-8")
+                self.assertNotIn("opentelemetry-bootstrap", dockerfile)
+                expected = {
+                    f"opentelemetry-instrumentation-{instrumentation}"
+                    for instrumentation in COMMON_INSTRUMENTATIONS | SERVICE_INSTRUMENTATIONS[name]
+                }
+                for lock in (CPU_LOCK, GPU_LOCK):
+                    self.assertLessEqual(expected, lock_entries(context / lock).keys())
+
+    def test_base_python_tools_are_locked(self):
+        for name, context in TORCH_SERVICES.items():
+            with self.subTest(name):
+                for lock in (CPU_LOCK, GPU_LOCK):
+                    entries = lock_entries(context / lock)
+                    for package in ("pip", "setuptools", "wheel"):
+                        self.assertIn(package, entries)
+                        self.assertGreater(entries[package]["hashes"], 0)
 
     def test_the_requirements_install_keeps_the_torch_already_installed(self):
         for name, context in TORCH_SERVICES.items():
