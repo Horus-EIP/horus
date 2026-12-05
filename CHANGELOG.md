@@ -26,12 +26,20 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ## Unreleased
 
+### Added
+
+- [+] A main-branch GPU smoke job checks NVIDIA access on the host and in
+  Docker using a restricted self-hosted runner group. Pull requests remain on
+  GitHub-hosted runners; the GPU runner pauses vLLM during a job and restores
+  it afterward (`f4386060`).
+
 ### Changed
 
 - [~] Beta releases use platform-specific ZIPs without service source. They pull
   prebuilt GHCR images and verify Horus image signatures and release commits
   with bundled Cosign before starting; testers need private package access
-  (B-66). The release workflows must still be validated on a new release.
+  (B-66, `1d326bb5`, `b1900edf`, `cd63e384`). A full ZIP installation
+  remains to be validated.
 - [~] Horus evaluation reports use schema version 3 for the additional answer completion and reasoning fields from horus-bench-kit. The historical evaluation reports were regenerated without changing existing measurements (`2f36f09a`).
 
 ### Fixed
