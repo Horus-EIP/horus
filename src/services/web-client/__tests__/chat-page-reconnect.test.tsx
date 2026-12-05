@@ -1,6 +1,7 @@
 import React from "react";
 import { vi, describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MantineProvider } from "@mantine/core";
 import ChatPage from "@/app/(protected)/chat/page";
 import {
@@ -460,6 +461,58 @@ describe("chat page sending a question", () => {
     await screen.findByLabelText("Stop generating");
   }
 
+  it("inserts a newline with Shift+Enter and sends the message with Enter", async () => {
+    const user = userEvent.setup();
+    render(
+      <MantineProvider>
+        <ChatPage />
+      </MantineProvider>
+    );
+    await waitForOpenSockets(1);
+
+    const textarea = screen.getByPlaceholderText("Type a message...");
+    await user.type(textarea, "First line{Shift>}{Enter}{/Shift}Second line");
+
+    expect(textarea).toHaveValue("First line\nSecond line");
+    expect(chatApiMock.createTask).not.toHaveBeenCalled();
+
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(chatApiMock.createTask).toHaveBeenCalledTimes(1));
+    expect(chatApiMock.createTask.mock.calls[0][0]).toMatchObject({
+      demand: "First line\nSecond line",
+      conversation_id: "42",
+    });
+    expect(textarea).toHaveValue("");
+  });
+
+  it("does not send on Enter for empty input, IME composition, or during generation", async () => {
+    const user = userEvent.setup();
+    render(
+      <MantineProvider>
+        <ChatPage />
+      </MantineProvider>
+    );
+    await waitForOpenSockets(1);
+
+    const textarea = screen.getByPlaceholderText("Type a message...");
+    await user.type(textarea, "   {Enter}");
+    expect(chatApiMock.createTask).not.toHaveBeenCalled();
+
+    await user.clear(textarea);
+    await user.type(textarea, "Question");
+    fireEvent.keyDown(textarea, { key: "Enter", code: "Enter", isComposing: true });
+    expect(chatApiMock.createTask).not.toHaveBeenCalled();
+    expect(textarea).toHaveValue("Question");
+
+    await user.keyboard("{Enter}");
+    await screen.findByLabelText("Stop generating");
+    expect(chatApiMock.createTask).toHaveBeenCalledTimes(1);
+
+    await user.type(textarea, "Another question{Enter}");
+    expect(chatApiMock.createTask).toHaveBeenCalledTimes(1);
+    expect(textarea).toHaveValue("Another question");
+  });
+
   it("follows the queued task's progress and answer over the socket", async () => {
     await ask("What was Q4 2025 revenue?");
 
@@ -719,12 +772,14 @@ describe("chat page switching conversation while a task runs", () => {
   }
 
   async function switchTo(view: ReturnType<typeof renderChat>, conversation: string) {
-    navigation.conversation = conversation;
-    view.rerender(
-      <MantineProvider>
-        <ChatPage />
-      </MantineProvider>
-    );
+    await act(async () => {
+      navigation.conversation = conversation;
+      view.rerender(
+        <MantineProvider>
+          <ChatPage />
+        </MantineProvider>
+      );
+    });
   }
 
   function pollsOf(taskId: string) {
