@@ -586,3 +586,61 @@ CANCEL_TASK_RESPONSES = {
         },
     },
 }
+
+
+# --- POST /tasks/{task_id}/approve -----------------------------------------
+
+APPROVE_TASK_RESPONSES = {
+    200: {
+        "description": "The task's answer is approved (or already was)",
+        "content": {
+            "application/json": {
+                "examples": {
+                    "approved": {
+                        "summary": "Approved now",
+                        "value": {
+                            "task_id": "task-uuid-1234",
+                            "approved_by": "manager",
+                            "approved_at": "2026-12-05T18:00:00+00:00",
+                            "message": "Task approved.",
+                        },
+                    },
+                    "already_approved": {
+                        "summary": "Approved before: nothing changes",
+                        "value": {
+                            "task_id": "task-uuid-1234",
+                            "approved_by": "admin",
+                            "approved_at": "2026-12-04T09:30:00+00:00",
+                            "message": "Task was already approved.",
+                        },
+                    },
+                }
+            }
+        },
+    },
+    403: {
+        "description": "The caller's role may not approve, or may not see this task",
+        "content": {
+            "application/json": {
+                "examples": {"forbidden": {"value": {"detail": "Insufficient permissions"}}}
+            }
+        },
+    },
+    404: {
+        "description": "Task not found",
+        "content": {
+            "application/json": {"examples": {"missing": {"value": {"detail": "Task not found"}}}}
+        },
+    },
+    409: {
+        "description": "Only a completed top-level task can be approved",
+        "content": {
+            "application/json": {
+                "examples": {
+                    "not_completed": {"value": {"detail": "Only a completed task can be approved"}},
+                    "subtask": {"value": {"detail": "Approve the task the subtask belongs to"}},
+                }
+            }
+        },
+    },
+}

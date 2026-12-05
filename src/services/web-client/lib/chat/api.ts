@@ -108,6 +108,16 @@ export interface TaskDetails {
   history?: unknown[];
   future_actions?: unknown[];
   subtasks?: TaskSubtaskRow[];
+  approved_by?: string | null;
+  approved_at?: string | null;
+}
+
+/** Reply of POST /tasks/{id}/approve. */
+export interface TaskApproval {
+  task_id: string;
+  approved_by: string;
+  approved_at: string;
+  message: string;
 }
 
 /** Row shape returned by GET /tasks/list. Mirrors the SQLAlchemy ``Task`` model. */
@@ -393,6 +403,15 @@ export const chatApi = {
         error: response.error || "Failed to fetch task events",
         aborted: response.aborted,
       };
+    }
+    return { ok: true, data: response.data };
+  },
+
+  /** Sign off a completed task's answer (managers and admins; issue #142). */
+  async approveTask(taskId: string): Promise<ChatResponse<TaskApproval>> {
+    const response = await apiClient.post<TaskApproval>(`/tasks/${taskId}/approve`, {});
+    if (!response.ok || !response.data) {
+      return { ok: false, error: response.error || "Failed to approve task" };
     }
     return { ok: true, data: response.data };
   },
