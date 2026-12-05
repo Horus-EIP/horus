@@ -888,7 +888,10 @@ Retrieve the complete message history for a conversation. Only the owner or an a
 
 #### GET /conversations/get-conversations/
 
-Retrieve all conversations owned by the authenticated user.
+Admins and managers see every conversation; users see only their own. Results
+are ordered by most recently modified and include `owner_username`, which is
+`null` if the owner was deleted. Listing does not grant managers access to
+another user's history.
 
 **Auth:** JWT Bearer (requires `user:read` permission)
 
@@ -915,7 +918,7 @@ Retrieve all conversations owned by the authenticated user.
 ]
 ```
 
-Returns an empty array `[]` if the user has no conversations.
+Returns an empty array `[]` if there are no visible conversations.
 
 **Errors:**
 
@@ -929,7 +932,7 @@ Returns an empty array `[]` if the user has no conversations.
 
 #### DELETE /conversations/delete-conversation/{chat_id}
 
-Permanently delete a conversation and all associated messages (cascade). Closes any active WebSocket connections for the conversation. Only the owner or an admin can delete.
+Permanently delete a conversation and all associated messages and tasks (cascade). Closes any active WebSocket connections for the conversation. The owner, an admin or a manager can delete it.
 
 **Auth:** JWT Bearer (requires `task:delete` permission)
 
@@ -955,7 +958,7 @@ Permanently delete a conversation and all associated messages (cascade). Closes 
 |------|--------|
 | `401` | `Authentication failed` |
 | `403` | Insufficient permissions. |
-| `404` | `Conversation not found` -- the conversation does not exist or belongs to someone else. |
+| `404` | `Conversation not found` -- the conversation does not exist or the caller is neither its owner nor an admin or manager. |
 | `409` | `Conversation has dependent records` -- foreign key constraint. |
 | `500` | Database or WebSocket error. |
 

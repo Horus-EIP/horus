@@ -31,7 +31,7 @@ export interface ChatResponse<T = void> {
 export interface Conversation {
   id: number;
   name: string;
-  owner_username: string;
+  owner_username: string | null;
   created_at: string;
   modified_at: string;
 }

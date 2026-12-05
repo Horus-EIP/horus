@@ -527,7 +527,7 @@ function ChatPageContent() {
   const mobileOptions = useMemo(() => {
     const q = searchTerm.toLowerCase();
     return conversations.filter((c) => {
-      const text = `${c.name ?? ''} ${c.id}`.toLowerCase();
+      const text = `${c.name ?? ''} ${c.id} ${c.owner_username ?? ''}`.toLowerCase();
       return text.includes(q);
     });
   }, [conversations, searchTerm]);
@@ -790,7 +790,7 @@ function ChatPageContent() {
               </option>
               {mobileOptions.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name || `Conversation ${c.id}`}
+                  {c.name || `Conversation ${c.id}`} — Owner: {c.owner_username ?? 'Unknown'}
                 </option>
               ))}
             </select>
