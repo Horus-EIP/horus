@@ -1356,7 +1356,7 @@ class TestProcessTask:
                 ],
             }
         )
-        _answers(decision, "4.2M")
+        _answers(decision, "4.2M", ["S1"])
         block = "[S1] [file: q4.md (source=knowledge_store)]\nQ4 REVENUE 4.2M"
         result = await pipe.process_task(
             {
@@ -1402,7 +1402,7 @@ class TestProcessTask:
         reg.has.return_value = False
         pipe, retrieval, decision = _pipeline(tool_registry=reg)
         retrieval.fetch = AsyncMock(side_effect=RuntimeError("knowledge store down"))
-        _answers(decision, "4.2M")
+        _answers(decision, "4.2M", ["S1"])
         block = "[file: q4.md (source=knowledge_store)]\nQ4 REVENUE 4.2M"
         result = await pipe.process_task(
             {
