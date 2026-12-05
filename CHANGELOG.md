@@ -26,6 +26,10 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ## Unreleased
 
+### Added
+
+- [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
+
 ### Changed
 
 - [~] Horus evaluation reports use schema version 3 for the additional answer completion and reasoning fields from horus-bench-kit. The historical evaluation reports were regenerated without changing existing measurements (`2f36f09a`).
