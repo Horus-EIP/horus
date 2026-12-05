@@ -6,8 +6,11 @@ import React, {
   useState,
   useCallback,
   useMemo,
+  useSyncExternalStore,
   ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
+import { getDefaultZIndex } from "@mantine/core";
 
 type NotificationVariant = "success" | "error" | "warning" | "info";
 
@@ -31,8 +34,18 @@ const NotificationContext = createContext<NotificationContextValue | undefined>(
 
 const AUTO_DISMISS_MS = 4000;
 
+// Mantine dialogs are portalled to <body> above z-index 200, with a blurred
+// overlay. Toasts go to <body> too, above every Mantine layer, so an error
+// shown while a dialog is open stays readable (issue #154).
+export const TOAST_Z_INDEX = getDefaultZIndex("max");
+
+const subscribeToNothing = () => () => {};
+const useIsClient = () =>
+  useSyncExternalStore(subscribeToNothing, () => true, () => false);
+
 export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const isClient = useIsClient();
 
   const removeNotification = useCallback((id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
@@ -96,22 +109,30 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     <NotificationContext.Provider value={value}>
       {children}
 
-      <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex flex-col items-center gap-2">
-        {notifications.map((n) => (
+      {isClient &&
+        createPortal(
           <div
-            key={n.id}
-            className={`
-              pointer-events-auto rounded-md px-4 py-3 shadow-lg text-sm text-white
-              ${n.variant === "success" ? "bg-green-600" : ""}
-              ${n.variant === "error" ? "bg-red-600" : ""}
-              ${n.variant === "warning" ? "bg-yellow-500" : ""}
-              ${n.variant === "info" ? "bg-blue-600" : ""}
-            `}
+            data-testid="toast-stack"
+            className="pointer-events-none fixed inset-x-0 top-4 flex flex-col items-center gap-2"
+            style={{ zIndex: TOAST_Z_INDEX }}
           >
-            {n.message}
-          </div>
-        ))}
-      </div>
+            {notifications.map((n) => (
+              <div
+                key={n.id}
+                className={`
+                  pointer-events-auto rounded-md px-4 py-3 shadow-lg text-sm text-white
+                  ${n.variant === "success" ? "bg-green-600" : ""}
+                  ${n.variant === "error" ? "bg-red-600" : ""}
+                  ${n.variant === "warning" ? "bg-yellow-500" : ""}
+                  ${n.variant === "info" ? "bg-blue-600" : ""}
+                `}
+              >
+                {n.message}
+              </div>
+            ))}
+          </div>,
+          document.body
+        )}
     </NotificationContext.Provider>
   );
 };
