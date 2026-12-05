@@ -28,6 +28,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Changed
 
+- [~] Image builds install the previously auto-detected OpenTelemetry instrumentations and Python packaging tools from hash-locked requirements, include them in the third-party notices, and verify the selected PyTorch wheel against its lock before installation. The knowledge-store builder no longer installs compilers and requires binary wheels. All six CPU/GPU images were built and checked; CUDA was exercised on an RTX 3050 (B-126, `746f69fd`).
 - [~] Horus evaluation reports use schema version 3 for the additional answer completion and reasoning fields from horus-bench-kit. The historical evaluation reports were regenerated without changing existing measurements (`2f36f09a`).
 
 ### Fixed
