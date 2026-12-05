@@ -18,7 +18,12 @@ SYNTHESIS_SYSTEM_PROMPT = (
     "- Synthesize the final answer clearly and concisely.\n"
     "- If the final output contains JSON or raw data, format it into a readable text summary.\n"
     "- Address the original user request directly.\n"
-    "- Do not mention internal agent steps unless relevant to the answer."
+    "- Do not mention internal agent steps unless relevant to the answer.\n"
+    "- Preserve material figures, policy thresholds with their units, effective dates, "
+    "approvals, and uncertainty stated in the specialist results.\n"
+    "- Distinguish a budget overage from a policy violation. State that a violation or "
+    "compliance is undetermined when the results do not establish it.\n"
+    "- Do not infer missing facts or add claims that are unsupported by the specialist results."
 )
 
 DECOMPOSITION_RESPONSE_FORMAT = """{

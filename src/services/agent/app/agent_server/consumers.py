@@ -481,6 +481,7 @@ def _task_dict(task_id: str, demand: str, payload: dict, resolved_files: list[di
         "demand": demand,
         "attached_context": (_attached_files_block(resolved_files) if any_file_readable else None),
         "retrieval_query": payload.get("retrieval_query"),
+        "original_demand": payload.get("original_demand"),
         "operation": payload.get("operation"),
         "expression": payload.get("expression"),
         "file_url": payload.get("file_url"),

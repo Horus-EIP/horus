@@ -1,6 +1,6 @@
 # Evaluation test set
 
-`testset.yaml` holds the 100 questions of the dev plan's §10 benchmark, asked against the fixed demo corpus in `demo_assets/`. `scripts/eval/run-eval.py` runs it against a live stack and writes the results to `benchmarks/` (format in `benchmarks/README.md`).
+`testset.yaml` holds 101 questions, including the dev plan's §10 benchmark and a Q4 expense comparison regression, asked against the fixed demo corpus in `demo_assets/`. `scripts/eval/run-eval.py` runs it against a live stack and writes the results to `benchmarks/` (format in `benchmarks/README.md`).
 
 ```bash
 python -m pytest tests/eval -q -p no:cacheprovider
@@ -28,11 +28,17 @@ The same folder tests the benchmark tooling of `scripts/benchmarks/` (`pytest.in
 |---|---:|---|
 | `lookup` | 47 | One fact stated in one document. |
 | `numeric` | 22 | A number from one document. Two are computed from figures of the same document. |
-| `multi_hop` | 15 | Two or more facts: 5 inside one document, 10 across two documents. |
+| `multi_hop` | 16 | Two or more facts: 5 inside one document, 11 across two documents. |
 | `not_in_corpus` | 10 | The documents do not say. The system must answer that the documents do not contain it. |
 | `direct` | 6 | Greetings, small talk and arithmetic. Routed as `DIRECT_ANSWER`, with no retrieval. |
 
-The 84 in-corpus questions cover all five documents.
+The 85 in-corpus questions cover all five documents.
+
+For `cross-11`, also review the answer manually for invented policy sections,
+contradictory claims and confusion between an aggregate budget overage and an
+individual policy violation. Regex matches alone cannot establish those facts.
+The acceptance target is a complete answer with both sources in under 60 seconds
+on the `gpu-8g` profile.
 
 ## Item fields
 
@@ -49,7 +55,7 @@ The 84 in-corpus questions cover all five documents.
 
 ## What the tests enforce
 
-- 100 items, unique ids and questions, the schema above, valid regexes.
+- 101 items, unique ids and questions, the schema above, valid regexes.
 - `corpus` lists the SHA-256 of each document (line endings normalised to LF). If a document changes, the tests fail until the answers that cite it are checked again and the hash is updated.
 - Every answer pattern of an in-corpus item matches its source document (or, for computed answers, every evidence pattern does).
 - No absent term of a not-in-corpus item appears in the corpus.

@@ -12,6 +12,7 @@ from ai_agents.answer_contract import (
     REASON_INVALID_OUTPUT,
     REASON_NOT_IN_DOCUMENTS,
     REASON_RETRIEVAL_ERROR,
+    REASON_UNSUPPORTED_POLICY_CONCLUSION,
     AgentAnswer,
     AnswerFieldStream,
     AnswerStatus,
@@ -20,7 +21,9 @@ from ai_agents.answer_contract import (
     answer_prompt,
     answer_response_format,
     answer_schema,
+    has_unsupported_policy_verdict,
     parse_answer,
+    repair_incomplete_policy_comparison,
 )
 from ai_agents.decision_making_agent import DecisionMakingAgent
 from ai_agents.rag_pipeline import RAGPipeline
@@ -100,7 +103,7 @@ class TestStrictParsing:
 
         answer = parse_answer(_contract(sources=["doc-expense:0"]), catalog, strict=True)
 
-        assert answer.sources == [EXPENSE_SOURCE]
+        assert answer.sources == [EXPENSE_SOURCE, Q4_SOURCE]
 
     @pytest.mark.parametrize(
         "raw",
@@ -263,7 +266,66 @@ class TestSchemaAndPrompt:
 
         assert '"sources": ["S1"]' in system
         assert "not_found" in system
+        assert "Include labels from different documents when they support different facts" in (
+            system
+        )
         assert user == "Passages:\n[S1] Q4.md\nRevenue $4.2M.\n\nRequest: What was Q4 revenue?"
+
+    def test_comparison_rules_allow_partial_answers_and_require_comparable_evidence(self):
+        system, _ = answer_prompt(
+            "Compare Q4 spending against the expense policy limits.", "[S1] Report", ["S1"]
+        )
+
+        assert "at least part" in system
+        assert "what cannot be determined when evidence is missing" in system
+        assert "matching policy limit with its unit and effective date" in system
+        assert "same subject, unit and period" in system
+        assert "select the one matching the expense type" in system
+        assert "do not substitute a limit from another category" in system
+        assert "state every policy threshold relevant to the expense types" in system
+        assert "omitting it makes the answer incomplete" in system
+        assert "Compare the policy's effective date with the period being assessed" in system
+        assert "does not establish a violation in an earlier period" in system
+        assert "not by itself a policy violation" in system
+        assert "do not apply an individual limit to an aggregate" in system
+        assert "approval of a budget overage" in system
+        assert "does not by itself establish a policy exception or pre-approval" in system
+        assert (
+            "Approval-workflow amount tiers do not apply to an aggregate category budget" in system
+        )
+        assert "individual expense of that amount" in system
+        assert "Do not claim other categories are compliant" in system
+        assert "include every source needed" in system
+        assert "Cite every source used" in system
+
+    def test_policy_comparison_rules_are_not_added_to_unrelated_fact_questions(self):
+        system, _ = answer_prompt(
+            "Which email address handles privacy and GDPR questions?",
+            "[S1] Compliance Guidelines",
+            ["S1"],
+        )
+
+        assert "Never invent facts" in system
+        assert "give that value rather than saying it cannot be determined" in system
+        assert "matching policy limit with its unit and effective date" not in system
+
+    def test_policy_approval_questions_get_the_comparison_rules(self):
+        system, _ = answer_prompt(
+            "A $3,500 conference: is that within policy, and who must pre-approve it?",
+            "[S1] Expense Policy",
+            ["S1"],
+        )
+
+        assert "matching policy limit with its unit and effective date" in system
+
+    def test_extremum_questions_compare_only_the_requested_measure(self):
+        system, _ = answer_prompt(
+            "Which revenue segment was the smallest in Q4 2025?",
+            "[S1] Financial Report",
+            ["S1"],
+        )
+
+        assert "compare all candidates for the requested measure" in system
 
     def test_the_request_is_written_once(self):
         _, user = answer_prompt(
@@ -331,6 +393,28 @@ class TestSourceCatalog:
             {"doc_id": "doc-q4", "chunk_id": None, "title": "q4.md", "page": None},
             {"doc_id": None, "chunk_id": None, "title": "notes.txt", "page": None},
             EXPENSE_SOURCE,
+        ]
+
+    def test_a_missing_citation_is_added_for_a_unique_amount_source(self):
+        catalog = SourceCatalog()
+        report = {
+            **Q4_PASSAGE,
+            "text": "Travel & Entertainment spending was $265,000.",
+        }
+        policy = {
+            **EXPENSE_PASSAGE,
+            "text": "Client entertainment dinners are limited to $150/person.",
+        }
+        catalog.format_passages([report, policy], 12000)
+
+        sources = catalog.cite_with_amount_evidence(
+            ["S1"],
+            "Travel & Entertainment spending was $265,000; the client dinner limit is $150.",
+        )
+
+        assert [source["title"] for source in sources] == [
+            "1_Q4_2025_Financial_Report.md",
+            "4_Expense_Policy.md",
         ]
 
 
@@ -562,6 +646,311 @@ class TestPipelineInProcess:
         answer = await pipeline.generate_response("What was Q4 2025 revenue?")
 
         assert (answer.status, answer.reason) == (AnswerStatus.FAILED, REASON_INVALID_OUTPUT)
+
+    async def test_a_policy_lookup_is_not_rewritten_as_an_unrequested_budget_comparison(
+        self, monkeypatch
+    ):
+        monkeypatch.setenv("AGENT_RESPONSE_CACHE", "0")
+        original_demand = (
+            "What is the economy limit for an international flight, and how often are "
+            "performance bonuses paid?"
+        )
+        query = (
+            "=== Original user demand ===\n"
+            f"{original_demand}\n\n"
+            "=== Chain transcript ===\n"
+            "Compare our Q4 2025 spend against the expense policy and flag violations."
+        )
+        passages = [
+            {
+                "chunk_id": "doc-financial:2",
+                "doc_id": "doc-financial",
+                "title": "1_Q4_2025_Financial_Report.md",
+                "page": None,
+                "text": (
+                    "**Travel & Entertainment** came in at $265K against a Q4 budget of "
+                    "$210K — a **$55K overage (+26%)**."
+                ),
+            },
+            {
+                "chunk_id": "doc-policy:1",
+                "doc_id": "doc-policy",
+                "title": "4_Expense_Policy.md",
+                "page": None,
+                "text": (
+                    "**Effective date:** January 1, 2026\n"
+                    "| Item | Limit |\n| International flights | Economy up to $2,500 |\n"
+                    "| Client entertainment dinner | $150/person |\n"
+                    "Any expense exceeding the per-category limit requires written "
+                    "pre-approval from Sarah Johnson (COO)."
+                ),
+            },
+            {
+                "chunk_id": "doc-handbook:1",
+                "doc_id": "doc-handbook",
+                "title": "2_Employee_Handbook.md",
+                "page": None,
+                "text": "Performance bonuses are paid quarterly.",
+            },
+        ]
+        decision = MagicMock()
+        decision.constrains_output = False
+        decision.complete.return_value = json.dumps(
+            {
+                "status": "ok",
+                "answer": (
+                    "International flights are economy up to $2,500. "
+                    "Performance bonuses are paid quarterly."
+                ),
+                "sources": ["S2", "S3"],
+            }
+        )
+        pipeline = RAGPipeline(
+            _retrieval({"data": "ignored", "passages": passages}),
+            decision,
+            tool_registry=MagicMock(),
+        )
+
+        answer = await pipeline.generate_response(
+            query,
+            retrieval_query=original_demand,
+            original_demand=original_demand,
+        )
+
+        assert answer.answer == (
+            "International flights are economy up to $2,500. "
+            "Performance bonuses are paid quarterly."
+        )
+        assert [source["title"] for source in answer.sources] == [
+            "4_Expense_Policy.md",
+            "2_Employee_Handbook.md",
+        ]
+        assert "matching policy limit with its unit and effective date" not in (
+            decision.complete.call_args.args[2]
+        )
+
+    async def test_a_wrong_smallest_segment_is_recomputed_from_the_retrieved_table(
+        self, monkeypatch
+    ):
+        monkeypatch.setenv("AGENT_RESPONSE_CACHE", "0")
+        passages = [
+            {
+                "chunk_id": "doc-financial:1",
+                "doc_id": "doc-financial",
+                "title": "1_Q4_2025_Financial_Report.md",
+                "page": None,
+                "text": (
+                    "| Segment | Q4 2025 Revenue | % of Total |\n"
+                    "|---------|-----------------|------------|\n"
+                    "| Advisory Services | $1,850,000 | 44.0% |\n"
+                    "| Asset Management | $1,420,000 | 33.8% |\n"
+                    "| Compliance Consulting | $620,000 | 14.8% |"
+                ),
+            },
+            {
+                "chunk_id": "doc-financial:2",
+                "doc_id": "doc-financial",
+                "title": "1_Q4_2025_Financial_Report.md",
+                "page": None,
+                "text": (
+                    "|---------|-----------------|------------|\n"
+                    "| Technology Licensing | $310,000 | 7.4% |\n"
+                    "| **Total** | **$4,200,000** | **100%** |"
+                ),
+            },
+        ]
+        decision = MagicMock()
+        decision.constrains_output = False
+        decision.complete.return_value = json.dumps(
+            {
+                "status": "ok",
+                "answer": (
+                    "The smallest revenue segment was Compliance Consulting, with $620,000."
+                ),
+                "sources": ["S1"],
+            }
+        )
+        pipeline = RAGPipeline(
+            _retrieval({"data": "ignored", "passages": passages}),
+            decision,
+            tool_registry=MagicMock(),
+        )
+
+        answer = await pipeline.generate_response(
+            "Which revenue segment was the smallest in Q4 2025?"
+        )
+
+        assert answer.status is AnswerStatus.OK
+        assert answer.answer == (
+            "The smallest revenue segment in Q4 2025 was Technology Licensing, "
+            "with $310,000 (7.4% of total revenue)."
+        )
+        assert answer.sources == [
+            {
+                "doc_id": "doc-financial",
+                "chunk_id": "doc-financial:2",
+                "title": "1_Q4_2025_Financial_Report.md",
+                "page": None,
+            }
+        ]
+
+    async def test_a_definitive_verdict_against_a_later_policy_is_rejected(self, monkeypatch):
+        monkeypatch.setenv("AGENT_RESPONSE_CACHE", "0")
+        query = (
+            "Compare our Q4 2025 spend against what the expense policy allows and flag "
+            "anything out of policy."
+        )
+        policy_passage = {
+            "chunk_id": "doc-policy:0",
+            "doc_id": "doc-policy",
+            "title": "4_Expense_Policy.md",
+            "page": None,
+            "text": "Effective date: January 1, 2026. Client dinners are capped at $150 per person.",
+        }
+        decision = MagicMock()
+        decision.constrains_output = False
+        decision.complete.return_value = json.dumps(
+            {
+                "status": "ok",
+                "answer": (
+                    "The overage does not constitute a policy violation because it was approved."
+                ),
+                "sources": ["S1"],
+            }
+        )
+        pipeline = RAGPipeline(
+            _retrieval({"data": "ignored", "passages": [policy_passage]}),
+            decision,
+            tool_registry=MagicMock(),
+        )
+
+        answer = await pipeline.generate_response(query)
+
+        assert (answer.status, answer.reason) == (
+            AnswerStatus.FAILED,
+            REASON_UNSUPPORTED_POLICY_CONCLUSION,
+        )
+        assert "individual expense records" in answer.answer
+
+    async def test_incomplete_aggregate_policy_answer_is_rebuilt_from_cited_facts(
+        self, monkeypatch
+    ):
+        monkeypatch.setenv("AGENT_RESPONSE_CACHE", "0")
+        query = (
+            "Compare our Q4 2025 spend against what the expense policy allows and flag "
+            "anything out of policy."
+        )
+        passages = [
+            {
+                "chunk_id": "doc-financial:2",
+                "doc_id": "doc-financial",
+                "title": "1_Q4_2025_Financial_Report.md",
+                "page": None,
+                "text": (
+                    "**Travel & Entertainment** came in at $265K against a Q4 budget of "
+                    "$210K — a **$55K overage (+26%)**. Approval for overage signed by "
+                    "Sarah Johnson, COO, on December 12, 2025."
+                ),
+            },
+            {
+                "chunk_id": "doc-policy:1",
+                "doc_id": "doc-policy",
+                "title": "4_Expense_Policy.md",
+                "page": None,
+                "text": (
+                    "**Effective date:** January 1, 2026\n"
+                    "| Item | Limit |\n| Client entertainment dinner | $150/person |\n"
+                    "Any expense exceeding the per-category limit requires **written "
+                    "pre-approval from Sarah Johnson (COO)** before the expense is incurred. "
+                    "Post-hoc approval of overages is not permitted except for documented "
+                    "emergencies."
+                ),
+            },
+            {
+                "chunk_id": "doc-handbook:2",
+                "doc_id": "doc-handbook",
+                "title": "2_Employee_Handbook.md",
+                "page": None,
+                "text": "Overages above $5,000 require approval from Sarah Johnson (COO).",
+            },
+        ]
+        decision = MagicMock()
+        decision.constrains_output = False
+        decision.complete.return_value = json.dumps(
+            {
+                "status": "ok",
+                "answer": (
+                    "Travel & Entertainment exceeded budget by $55,000. The policy allowed "
+                    "written pre-approval above $5,000, which was provided. The policy took "
+                    "effect after Q4 2025."
+                ),
+                "sources": ["S1", "S2", "S3"],
+            }
+        )
+        pipeline = RAGPipeline(
+            _retrieval({"data": "ignored", "passages": passages}),
+            decision,
+            tool_registry=MagicMock(),
+        )
+
+        answer = await pipeline.generate_response(query)
+
+        assert answer.status is AnswerStatus.OK
+        assert all(value in answer.answer for value in ("$265K", "$210K", "$55K", "$150"))
+        assert "per person" in answer.answer
+        assert "Sarah Johnson" in answer.answer
+        assert "December 12, 2025" in answer.answer
+        assert "written pre-approval" in answer.answer
+        assert "insufficient to determine whether individual expenses violated" in answer.answer
+        assert [source["title"] for source in answer.sources] == [
+            "1_Q4_2025_Financial_Report.md",
+            "4_Expense_Policy.md",
+        ]
+
+    def test_a_nuanced_period_comparison_is_not_rejected(self):
+        query = "Compare Q4 2025 spend against the expense policy."
+        context = (
+            "[S1] 4_Expense_Policy.md\n"
+            "Effective date: January 1, 2026. Client dinners are capped at $150 per person."
+        )
+
+        assert (
+            has_unsupported_policy_verdict(
+                query,
+                context,
+                "The policy took effect after Q4 2025; individual compliance cannot be determined.",
+            )
+            is False
+        )
+        assert (
+            has_unsupported_policy_verdict(
+                query,
+                context,
+                "No policy violations can be established from the aggregate data.",
+            )
+            is False
+        )
+        assert (
+            has_unsupported_policy_verdict(
+                query,
+                context,
+                "A budget overage is not by itself a policy violation.",
+            )
+            is False
+        )
+        assert has_unsupported_policy_verdict(
+            query,
+            context,
+            "The overage is not a policy violation.",
+        )
+        assert (
+            has_unsupported_policy_verdict(
+                "What is the Q4 2025 revenue?",
+                context,
+                "The expenses were compliant.",
+            )
+            is False
+        )
 
 
 class TestWhatTheUserSeesWhenRetrievalFails:

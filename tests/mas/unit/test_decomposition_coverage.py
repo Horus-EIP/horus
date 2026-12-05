@@ -267,6 +267,12 @@ class TestPromptBuilders:
         assert msgs[0]["role"] == "system"
         assert "synthesizer" in msgs[0]["content"]
         assert "Address the original user request directly." in msgs[0]["content"]
+        assert (
+            "- Do not mention internal agent steps unless relevant to the answer.\n"
+            "- Preserve material figures"
+        ) in msgs[0]["content"]
+        assert "policy thresholds with their units" in msgs[0]["content"]
+        assert "Distinguish a budget overage from a policy violation." in msgs[0]["content"]
         assert "the result" in msgs[1]["content"]
         assert msgs[1]["content"].endswith("ORIGINAL USER REQUEST:\norig request")
 
