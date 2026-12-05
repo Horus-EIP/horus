@@ -62,6 +62,9 @@ class VerifyImages(unittest.TestCase):
         del self.services["agent"]
         with self.assertRaises(InstallError):
             self.run_verify()
+        (self.root / image_verification.COMMIT_FILE).write_bytes(b"\xff")
+        with self.assertRaises(InstallError):
+            self.run_verify()
         (self.root / image_verification.COMMIT_FILE).unlink()
         with self.assertRaises(InstallError):
             self.run_verify()

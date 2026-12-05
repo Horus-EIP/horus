@@ -43,7 +43,7 @@ def verify(log: Log, bundle: Path, services: dict[str, dict], version: str) -> N
     commit_file = bundle / COMMIT_FILE
     try:
         commit = commit_file.read_text(encoding="ascii").strip()
-    except OSError as exc:
+    except (OSError, UnicodeError) as exc:
         raise _failure(f"Cannot read {commit_file}: {exc}") from exc
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise _failure(f"Invalid release commit in {commit_file}.")
