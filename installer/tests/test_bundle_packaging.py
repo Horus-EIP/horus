@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import stat
@@ -118,9 +119,36 @@ def make_app(root: Path) -> Path:
     return app
 
 
-def build(app_dir: Path, out: Path) -> subprocess.CompletedProcess:
+def build(app_dir: Path | None, out: Path) -> subprocess.CompletedProcess:
+    cosign_dir = out.parent / "cosign"
+    cosign_dir.mkdir(exist_ok=True)
+    binary = b"test-only cosign binary"
+    for name in build_bundle.COSIGN_PLATFORMS["macos"]:
+        (cosign_dir / name).write_bytes(binary)
+    digest = hashlib.sha256(binary).hexdigest()
+    code = (
+        "import sys; sys.path.insert(0, sys.argv.pop(1)); import build_bundle; "
+        f"build_bundle.COSIGN_HASHES = {{n: '{digest}' for n in build_bundle.COSIGN_HASHES}}; "
+        "sys.exit(build_bundle.main())"
+    )
+    args = [
+        sys.executable,
+        "-c",
+        code,
+        str(BUNDLER.parent),
+        "--out",
+        str(out),
+        "--platform",
+        "macos",
+        "--cosign-dir",
+        str(cosign_dir),
+        "--release-commit",
+        "a" * 40,
+    ]
+    if app_dir is not None:
+        args += ["--app-dir", str(app_dir)]
     return subprocess.run(
-        [sys.executable, str(BUNDLER), "--out", str(out), "--app-dir", str(app_dir)],
+        args,
         capture_output=True,
         text=True,
         cwd=str(REPO),
@@ -289,13 +317,7 @@ class BundleShipsTheVersion(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls._tmp = tempfile.TemporaryDirectory()
         cls.tmp = Path(cls._tmp.name)
-        cls.result = subprocess.run(
-            [sys.executable, str(BUNDLER), "--out", str(cls.tmp / "dist")],
-            capture_output=True,
-            text=True,
-            cwd=str(REPO),
-            timeout=300,
-        )
+        cls.result = build(None, cls.tmp / "dist")
         cls.zip_path = next((cls.tmp / "dist").glob("*.zip"), None)
         cls.version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 
@@ -308,7 +330,7 @@ class BundleShipsTheVersion(unittest.TestCase):
             self.fail(f"no archive was produced:\n{self.result.stdout}\n{self.result.stderr}")
 
     def test_the_archive_is_named_after_the_version_file(self):
-        self.assertEqual(self.zip_path.name, f"Horus-Beta-{self.version}.zip")
+        self.assertEqual(self.zip_path.name, f"Horus-Beta-{self.version}-macos.zip")
 
     def test_the_version_file_ships_next_to_the_installer(self):
         with zipfile.ZipFile(self.zip_path) as zf:
@@ -381,12 +403,12 @@ class BundleShipsTheVersion(unittest.TestCase):
             names = zf.namelist()
         self.assertEqual([n for n in names if n.endswith("registry-token.txt")], [])
 
-    def test_the_archive_builds_from_source_by_default(self):
+    def test_the_archive_pulls_images_by_default(self):
         with zipfile.ZipFile(self.zip_path) as zf:
             defaults = zf.read(build_bundle.BUNDLE_DEFAULTS_ARCNAME).decode("utf-8")
-        self.assertIn("HORUS_BUILD_FROM_SOURCE=1", defaults.splitlines())
+        self.assertIn("HORUS_BUILD_FROM_SOURCE=0", defaults.splitlines())
 
-    def test_the_unpacked_installer_reads_the_build_from_source_default(self):
+    def test_the_unpacked_installer_reads_the_prebuilt_default(self):
         dest = self.tmp / "unpacked-defaults"
         with zipfile.ZipFile(self.zip_path) as zf:
             for name in (
@@ -412,7 +434,24 @@ class BundleShipsTheVersion(unittest.TestCase):
             cwd=str(dest / "installer"),
             timeout=60,
         )
-        self.assertEqual(proc.stdout.strip(), "True False", proc.stderr)
+        self.assertEqual(proc.stdout.strip(), "False False", proc.stderr)
+
+    def test_the_zip_has_no_service_source_or_agent_development_mount(self):
+        with zipfile.ZipFile(self.zip_path) as zf:
+            names = zf.namelist()
+            compose = zf.read("horus/src/infra/docker-compose.yml").decode()
+        self.assertFalse(any(name.startswith("horus/src/services/") for name in names))
+        self.assertNotIn("../services/agent/app:/app", compose)
+        self.assertIn("agent_model_cache:/app/models/llm", compose)
+
+    def test_the_zip_includes_only_its_platform_cosign_binaries_and_commit(self):
+        with zipfile.ZipFile(self.zip_path) as zf:
+            names = zf.namelist()
+            self.assertEqual(zf.read("release-commit.txt").decode().strip(), "a" * 40)
+        self.assertEqual(
+            {name.removeprefix("tools/") for name in names if name.startswith("tools/cosign-")},
+            set(build_bundle.COSIGN_PLATFORMS["macos"]),
+        )
 
 
 class RegistryTokenStaysOutOfTheBundle(unittest.TestCase):
@@ -424,6 +463,26 @@ class RegistryTokenStaysOutOfTheBundle(unittest.TestCase):
         ):
             with self.subTest(name):
                 self.assertTrue(build_bundle.pruned(Path(name)))
+
+
+class CosignIntegrity(unittest.TestCase):
+    def test_wrong_binary_hash_fails_without_producing_a_zip(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for binary in build_bundle.COSIGN_PLATFORMS["windows"]:
+                (root / binary).write_bytes(b"not the pinned executable")
+            args = type(
+                "Args",
+                (),
+                {
+                    "release_commit": "a" * 40,
+                    "cosign_dir": str(root),
+                    "platform": "windows",
+                },
+            )()
+            partial, target = root / "partial", root / "release.zip"
+            self.assertEqual(build_bundle._fill(partial, target, args), 1)
+            self.assertFalse(target.exists())
 
 
 class ModelFilesStayOutOfTheBundle(unittest.TestCase):

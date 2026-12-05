@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -13,7 +15,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 PACKAGING = REPO / "packaging"
-SIZE_LIMIT = 50 * 1024 * 1024
+SIZE_LIMIT = 250 * 1024 * 1024
 
 VERSION_FILE = REPO / "VERSION"
 
@@ -27,11 +29,6 @@ def read_version() -> str:
 
 
 SOURCE_INCLUDE = [
-    "src/services/mas",
-    "src/services/agent",
-    "src/services/web-client",
-    "src/services/knowledge-store",
-    "src/services/llm-mock",
     "src/infra",
     "demo_assets",
     "models",
@@ -40,7 +37,6 @@ SOURCE_INCLUDE = [
 ]
 
 SOURCE_FILES = [
-    "stack-up.sh",
     "LICENSE",
     "THIRD_PARTY_NOTICES",
 ]
@@ -99,16 +95,26 @@ PRUNE_PATHS = (
     "src/services/agent/app/models/",
 )
 
-# Defaults the installer reads from installer/bundle-defaults.env (see
-# installer/images.py). The tester ZIP builds Horus's images from the source it
-# ships, so a tester needs no registry token; HORUS_BUILD_FROM_SOURCE=0 in the
-# environment still selects the prebuilt images.
 BUNDLE_DEFAULTS_ARCNAME = "installer/bundle-defaults.env"
 BUNDLE_DEFAULTS = (
     "# Written by packaging/build_bundle.py. An environment variable of the\n"
     "# same name overrides each line.\n"
-    "HORUS_BUILD_FROM_SOURCE=1\n"
+    "HORUS_BUILD_FROM_SOURCE=0\n"
 )
+
+COSIGN_VERSION = "v3.1.5"
+COSIGN_HASHES = {
+    "cosign-linux-amd64": "912502def4baf810eaf36b210a4f51e1da214f9f6d664e2a9a2154cfc67ee0d6",
+    "cosign-linux-arm64": "516893301e9ec0f2594edfcf8f943ec3b3ba96f3aad2b507eff2b71e644e5fca",
+    "cosign-darwin-amd64": "8b6133ebdaf1e5c50df1eb4602d242a0581b63bbcf5fff3883148781cba71403",
+    "cosign-darwin-arm64": "35cfceffe68448019f75bcbb2c470045ee2f4264cf5ad6d564f08f327f97d13f",
+    "cosign-windows-amd64.exe": "b7716eaca8d592869feeffbcb4f826963f2feba3c5e72a03019fe024059ad1fc",
+}
+COSIGN_PLATFORMS = {
+    "linux": ("cosign-linux-amd64", "cosign-linux-arm64"),
+    "macos": ("cosign-darwin-amd64", "cosign-darwin-arm64"),
+    "windows": ("cosign-windows-amd64.exe",),
+}
 
 EXECUTABLE = {".sh", ".command"}
 LF_ONLY = {".sh", ".command", ".bash", ".dockerfile"}
@@ -245,11 +251,13 @@ def add_text(zf: zipfile.ZipFile, arcname: str, text: str) -> int:
     return len(data)
 
 
-def add(zf: zipfile.ZipFile, src: Path, arcname: str, keep_mode: bool = False) -> int:
+def add(
+    zf: zipfile.ZipFile, src: Path, arcname: str, keep_mode: bool = False, executable: bool = False
+) -> int:
     data = line_endings(arcname, src.read_bytes())
     info = zipfile.ZipInfo(arcname)
     info.compress_type = zipfile.ZIP_DEFLATED
-    if keep_mode and is_executable_on_disk(src):
+    if executable or (keep_mode and is_executable_on_disk(src)):
         mode = 0o755
     else:
         mode = 0o755 if src.suffix in EXECUTABLE else 0o644
@@ -284,6 +292,12 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--out", default="dist", help="output directory (default: dist)")
+    ap.add_argument("--platform", required=True, choices=COSIGN_PLATFORMS)
+    ap.add_argument(
+        "--cosign-dir", required=True, help="directory containing pinned Cosign binaries"
+    )
+    ap.add_argument("--release-commit", required=True, help="40-character commit SHA signed by CI")
+    ap.add_argument("--release-version", help="release tag without v; defaults to VERSION")
     ap.add_argument(
         "--app-dir",
         default=None,
@@ -304,14 +318,19 @@ def main() -> int:
         "Horus.app needs.",
     )
     ap.add_argument(
-        "--allow-oversize", action="store_true", help="do not fail when the archive exceeds 50 MB"
+        "--allow-oversize", action="store_true", help="do not fail when the archive exceeds 250 MiB"
     )
     args = ap.parse_args()
 
-    version = read_version()
+    base_version = read_version()
+    version = args.release_version or base_version
+    if not re.fullmatch(re.escape(base_version) + r"(?:-rc\.?\d+)?", version):
+        print(f"  ERROR: release version {version!r} does not match VERSION {base_version!r}")
+        return 1
+    args.release_version = version
     out_dir = REPO / args.out
     out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / f"Horus-Beta-{version}.zip"
+    target = out_dir / f"Horus-Beta-{version}-{args.platform}.zip"
     if target.exists():
         target.unlink()
 
@@ -331,6 +350,18 @@ def main() -> int:
 
 def _fill(partial: Path, target: Path, args) -> int:
     totals: dict[str, int] = {}
+    if not re.fullmatch(r"[0-9a-f]{40}", args.release_commit):
+        print("  ERROR: --release-commit must be a full lowercase Git commit SHA")
+        return 1
+    cosign_dir = Path(args.cosign_dir)
+    for name in COSIGN_PLATFORMS[args.platform]:
+        path = cosign_dir / name
+        if (
+            not path.is_file()
+            or hashlib.sha256(path.read_bytes()).hexdigest() != COSIGN_HASHES[name]
+        ):
+            print(f"  ERROR: {path} is missing or does not match the pinned Cosign SHA-256")
+            return 1
     with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         section = 0
         for name in (
@@ -352,7 +383,7 @@ def _fill(partial: Path, target: Path, args) -> int:
         if not VERSION_FILE.is_file():
             print(f"  ERROR: missing {VERSION_FILE}")
             return 1
-        section += add(zf, VERSION_FILE, "VERSION")
+        section += add_text(zf, "VERSION", args.release_version + "\n")
         totals["launchers + README"] = section
 
         section = 0
@@ -362,20 +393,38 @@ def _fill(partial: Path, target: Path, args) -> int:
                 continue
             section += add(zf, item, arcname)
         section += add_text(zf, BUNDLE_DEFAULTS_ARCNAME, BUNDLE_DEFAULTS)
+        section += add_text(zf, "release-commit.txt", args.release_commit + "\n")
+        for name in COSIGN_PLATFORMS[args.platform]:
+            section += add(zf, cosign_dir / name, "tools/" + name, executable=True)
+        section += add_text(
+            zf,
+            "tools/COSIGN-NOTICE.txt",
+            "Cosign v3.1.5 by the Sigstore project, Apache License 2.0.\n"
+            "Source: https://github.com/sigstore/cosign/tree/v3.1.5\n"
+            "License: ../horus/LICENSES/Apache-2.0.txt\n",
+        )
         totals["installer"] = section
 
         section = 0
         for rel in SOURCE_INCLUDE:
             for item in collect(REPO, rel):
                 arc = "horus/" + str(item.relative_to(REPO)).replace("\\", "/")
-                section += add(zf, item, arc)
+                if arc == "horus/src/infra/docker-compose.yml":
+                    text = item.read_text(encoding="utf-8")
+                    mount = "      - ../services/agent/app:/app\n"
+                    if text.count(mount) != 1:
+                        print("  ERROR: expected agent development mount not found exactly once")
+                        return 1
+                    section += add_text(zf, arc, text.replace(mount, ""))
+                else:
+                    section += add(zf, item, arc)
         for rel in SOURCE_FILES:
             src = REPO / rel
             if src.is_file():
                 section += add(zf, src, "horus/" + rel)
             else:
                 print(f"  warning: {rel} missing")
-        totals["horus source"] = section
+        totals["runtime configuration"] = section
 
         section = 0
         if args.app_dir:
@@ -389,6 +438,13 @@ def _fill(partial: Path, target: Path, args) -> int:
                 return 1
             for item in app_root.rglob("*"):
                 rel = item.relative_to(app_root)
+                top = rel.parts[0]
+                if args.platform == "windows" and top != "Horus.exe":
+                    continue
+                if args.platform == "macos" and top != "Horus.app":
+                    continue
+                if args.platform == "linux" and not top.endswith(".deb"):
+                    continue
                 if item.is_symlink():
                     if pruned(rel):
                         continue
@@ -434,9 +490,7 @@ def _fill(partial: Path, target: Path, args) -> int:
 
     if size > SIZE_LIMIT and not args.allow_oversize:
         print()
-        print(f"  FAIL: over the 50 MB budget by {(size - SIZE_LIMIT) / 1024 / 1024:.2f} MB")
-        print("  A Linux AppImage bundles WebKitGTK (70-100 MB) and will not fit;")
-        print("  ship the .deb instead, which links the system webkit2gtk.")
+        print(f"  FAIL: over the 250 MiB budget by {(size - SIZE_LIMIT) / 1024 / 1024:.2f} MiB")
         return 1
 
     partial.replace(target)
