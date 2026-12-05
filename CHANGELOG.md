@@ -28,6 +28,8 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Added
 
+- [+] Release-candidate GPU evaluations can use the trusted VM runner after
+  validating that the tagged commit is on `main` (`ae0b086`).
 - [+] A main-branch GPU smoke job checks NVIDIA access on the host and in
   Docker using a restricted self-hosted runner group. Pull requests remain on
   GitHub-hosted runners; the GPU runner pauses vLLM during a job and restores
