@@ -20,13 +20,17 @@ Without an NVIDIA GPU, Docker needs at least 13.5 GiB of memory. On
 Windows Docker gets only half of the RAM unless you raise it, so in
 practice that takes a 24 GB machine. The installer checks this first
 and, if it is short, stops before downloading anything and says what
-you can do. Mock AI needs about 23 GiB free disk and 3.0 GiB memory
-for Docker instead, and takes about 10 minutes the first time.
+you can do. Mock AI needs about 12 GiB free disk and 3.0 GiB memory
+for Docker instead. Prebuilt installation time has not been measured.
 
-NO TOKEN, NO LICENCE NEEDED
-This ZIP builds Horus's own containers on your machine from the
-source it contains, so you need no registry token and no GitHub
-account. It runs with the built-in Development licence: chat, tasks
+REGISTRY TOKEN NEEDED, NO LICENCE NEEDED
+This ZIP downloads Horus's prebuilt containers; it does not build
+them. Ask the team for access to the private GHCR packages and use
+your own GitHub personal access token (classic) with read:packages.
+Write USERNAME:TOKEN on one line in registry-token.txt next to this
+file. Keep it private. The installer checks Horus image signatures
+with the included Cosign before starting them.
+It runs with the built-in Development licence: chat, tasks
 and agents are not locked and you need no licence file. Admin >
 License shows "Development / demo mode, not for production".
 
@@ -43,9 +47,9 @@ TO INSTALL
   Windows  double-click  START-HERE-Windows.bat
   macOS    RIGHT-CLICK   START-HERE-macOS.command  and choose Open
   Linux    run           bash START-HERE-Linux.sh
-It asks two or three questions, then builds Horus's containers on
-your machine and starts everything. For real AI the first run took
-testers 1.5 to 2 hours; mock AI takes about 10 minutes. Real AI then
+It asks two or three questions, then downloads Horus's containers and
+starts everything. Installation time with prebuilt images has not
+been measured; a first source build took 1.5 to 2 hours. Real AI also
 downloads an AI model. It is NOT frozen. Leave it running and it will finish. A
 download that fails is retried automatically, and an interrupted one
 resumes where it stopped when you run it again.
@@ -55,8 +59,8 @@ Open a terminal in this extracted folder, then run:
   Windows Command Prompt: START-HERE-Windows.bat --profile mock
   macOS Terminal:        bash START-HERE-macOS.command --profile mock
   Linux:                 bash START-HERE-Linux.sh --profile mock
-Mock needs Docker to have 3.0 GiB memory and about 23 GiB free disk.
-It needs no token and no licence, and downloads no language model.
+Mock needs Docker to have 3.0 GiB memory and about 12 GiB free disk.
+It needs the registry token but no licence, and downloads no language model.
 
 ALREADY INSTALLED? SWITCH TO MOCK
 Start Docker, open a terminal in this extracted folder, and run:
@@ -69,8 +73,8 @@ run the same command with --ai local instead. Use --ai status to check.
 Mock answers and search are simulated, not real AI results.
 
 ABOUT THE DISK SPACE
-150 GB is the peak we measured for real AI when the containers were
-built on the tester's machine, which is what this ZIP does.
+150 GB is the peak measured for real AI when containers were built
+locally. The prebuilt installation has not yet been measured.
 
 SECURITY WARNINGS ARE EXPECTED
 Our apps are not code-signed yet, so your computer will warn you:

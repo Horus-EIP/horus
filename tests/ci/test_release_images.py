@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -356,6 +360,7 @@ class ReleaseWorkflow(unittest.TestCase):
         self.assertIn("assets=(assets/*.tar.gz)", publish["run"])
         self.assertIn("args+=(--prerelease)", publish["run"])
         self.assertEqual(release["permissions"], {"contents": "write"})
+        self.assertIn("--draft", publish["run"])
 
     def test_rc_gpu_evaluation_requires_a_labelled_runner_and_sufficient_vram(self):
         job = self.workflow["jobs"]["gpu-eval"]
@@ -413,6 +418,62 @@ class ReleaseWorkflow(unittest.TestCase):
                 for expression in re.findall(r"\$\{\{(.*?)\}\}", step.get("run", "")):
                     with self.subTest(expression):
                         self.assertFalse(any(name in expression for name in risky))
+
+
+@needs_yaml
+@unittest.skipUnless(shutil.which("jq") and shutil.which("bash"), "needs jq and bash")
+class DesktopReleaseGate(unittest.TestCase):
+    def run_gate(self, job_result: str, draft: str) -> tuple[subprocess.CompletedProcess, bool]:
+        desktop = load_yaml(REPO / ".github" / "workflows" / "desktop-release.yml")
+        steps = desktop["jobs"]["bundle"]["steps"]
+        script = next(step["run"] for step in steps if "gh run list" in step.get("run", ""))
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            fake = root / "gh"
+            fake.write_text(
+                "#!/bin/sh\n"
+                "if [ \"$1 $2\" = 'run list' ]; then\n"
+                '  echo \'{"databaseId":1,"status":"in_progress","conclusion":null}\'\n'
+                "elif [ \"$1 $2\" = 'run view' ]; then\n"
+                '  printf \'{"status":"completed","conclusion":"%s"}\' "$JOB_RESULT"\n'
+                "elif [ \"$1 $2\" = 'release view' ]; then\n"
+                '  echo "$DRAFT"\n'
+                "elif [ \"$1 $2\" = 'release upload' ]; then\n"
+                '  touch "$UPLOAD_MARKER"\n'
+                "else exit 2; fi\n",
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            env = dict(os.environ)
+            env.update(
+                PATH=str(root) + os.pathsep + env["PATH"],
+                GITHUB_SHA="a" * 40,
+                GITHUB_REF_NAME="v1.2.3-rc1",
+                JOB_RESULT=job_result,
+                DRAFT=draft,
+                UPLOAD_MARKER=str(root / "uploaded"),
+            )
+            result = subprocess.run(
+                ["bash", "-e", "-o", "pipefail", "-c", script],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            return result, (root / "uploaded").exists()
+
+    def test_release_job_success_does_not_wait_for_optional_gpu_job(self):
+        result, uploaded = self.run_gate("success", "true")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(uploaded)
+
+    def test_failed_release_or_published_release_never_uploads(self):
+        for job_result, draft in (("failure", "true"), ("success", "false")):
+            with self.subTest(job_result=job_result, draft=draft):
+                result, uploaded = self.run_gate(job_result, draft)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(uploaded)
 
 
 if __name__ == "__main__":

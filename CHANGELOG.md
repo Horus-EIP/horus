@@ -28,6 +28,10 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Changed
 
+- [~] Beta releases use platform-specific ZIPs without service source. They pull
+  prebuilt GHCR images and verify Horus image signatures and release commits
+  with bundled Cosign before starting; testers need private package access
+  (B-66). The release workflows must still be validated on a new release.
 - [~] Horus evaluation reports use schema version 3 for the additional answer completion and reasoning fields from horus-bench-kit. The historical evaluation reports were regenerated without changing existing measurements (`2f36f09a`).
 
 ### Fixed

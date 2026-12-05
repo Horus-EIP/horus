@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import consent  # noqa: E402
 import hardware  # noqa: E402
+import image_verification  # noqa: E402
 import images  # noqa: E402
 import model_manager  # noqa: E402
 import preflight  # noqa: E402
@@ -846,6 +847,31 @@ def pullable_images(services: dict[str, dict], from_source: bool) -> dict[str, s
     return {name: named[name] for name in [*first, *rest]}
 
 
+def is_release_bundle() -> bool:
+    return (BUNDLE_DIR / "horus" / "src" / "infra" / "docker-compose.yml").is_file()
+
+
+def verify_installed_bundle(log: Log, infra: Path) -> None:
+    if not is_release_bundle():
+        return
+    if not installed_from_registry(infra):
+        raise InstallError(
+            EXIT_COMPOSE_PULL_FAILED,
+            "This release ZIP requires prebuilt Horus images.",
+            f"{images.REGISTRY_KEY} is not set in {infra / '.env'}.",
+            "Run the installer again without --build-from-source.",
+        )
+    config = compose_config(log, infra)
+    if config is None:
+        raise InstallError(
+            EXIT_COMPOSE_PULL_FAILED,
+            "Could not read the Compose configuration for signature verification.",
+            "`docker compose config` failed or returned invalid data.",
+            "Correct the Compose configuration and run the installer again.",
+        )
+    image_verification.verify(log, BUNDLE_DIR, config[1], VERSION)
+
+
 PULLED = "pulled"
 REFUSED = "refused"
 FAILED = "failed"
@@ -922,6 +948,13 @@ def _refused_error(service: str, image: str, infra: Path) -> InstallError:
 def pull_images(log: Log, infra: Path, from_source: bool = False) -> list[str]:
     config = compose_config(log, infra)
     if config is None:
+        if is_release_bundle() and not from_source:
+            raise InstallError(
+                EXIT_COMPOSE_PULL_FAILED,
+                "Could not read the Compose configuration for signature verification.",
+                "`docker compose config` failed or returned invalid data.",
+                "Correct the Compose configuration and run the installer again.",
+            )
         log.info(
             "`docker compose config` gave no service list; pulling every image "
             "in one call, still one image at a time"
@@ -983,6 +1016,8 @@ def pull_images(log: Log, infra: Path, from_source: bool = False) -> list[str]:
             "for this processor: run START-HERE again with  --build-from-source\n"
             f"Full log: {LOG_PATH}",
         )
+    if not from_source and is_release_bundle():
+        image_verification.verify(log, BUNDLE_DIR, services, VERSION)
     return [] if from_source else unused_horus_images(log, project, services)
 
 
@@ -1015,7 +1050,10 @@ def up_waiting_out_a_dependency_abort(
             wait_for_health(log, infra, starting, timeout=timeout)
         else:
             log.info("no service is still starting; starting the rest straight away")
-        up = ["up", "-d"] + [flag for flag in up if flag in (NO_BUILD, REMOVE_ORPHANS)]
+        retry_flags = [flag for flag in up if flag in (NO_BUILD, REMOVE_ORPHANS)]
+        if "--pull" in up and up[up.index("--pull") + 1] == "never":
+            retry_flags += ["--pull", "never"]
+        up = ["up", "-d"] + retry_flags
         seen.clear()
         code = _stream(
             compose(up),
@@ -1063,10 +1101,11 @@ def pull_and_build(
     else:
         log.say("  This is the long part. Horus's own images come prebuilt, so nothing")
         log.say("  is built here: the images download one at a time, then the language")
-        log.say("  model downloads. It is not frozen. The release workflow signs the")
-        log.say("  images, but the installer does not check the signature yet. A first")
+        log.say("  model downloads. It is not frozen. A first")
         log.say(f"  install that built the images here took {FIRST_INSTALL_TIME};")
         log.say("  downloading them instead has not been timed yet.")
+        if not is_release_bundle():
+            log.say("  Note: the installer does not check the signature yet in a Git clone.")
     log.say("")
 
     leftovers = pull_images(log, infra, from_source)
@@ -1076,7 +1115,10 @@ def pull_and_build(
         before_start()
 
     log.step("Starting the stack")
-    first_up = (["up", "-d"] if from_source else ["up", "-d", NO_BUILD]) + orphan_removal(infra)
+    first_up = ["up", "-d"] if from_source else ["up", "-d", NO_BUILD]
+    if not from_source and is_release_bundle():
+        first_up += ["--pull", "never"]
+    first_up += orphan_removal(infra)
     up, code = up_waiting_out_a_dependency_abort(log, infra, first_up, timeout)
     if code != 0:
         raise InstallError(
@@ -1222,10 +1264,12 @@ def describe_images(registry: str | None, profile_name: str) -> str:
         images.image_repository(service).removeprefix("horus-") for service in services
     )
     flavor = profiles.image_flavor(profile_name)
-    return (
-        f"{registry}/horus-{{{names}}}:{VERSION}-{flavor}, prebuilt (signed by the "
-        "release workflow; the installer does not check the signature yet)"
+    signature = (
+        "signatures checked before starting"
+        if is_release_bundle()
+        else "the installer does not check the signature yet"
     )
+    return f"{registry}/horus-{{{names}}}:{VERSION}-{flavor}, prebuilt ({signature})"
 
 
 def sign_in_to_registry(log: Log, args, registry: str) -> None:
@@ -1250,8 +1294,11 @@ def warn_if_images_are_emulated(log: Log, probe: dict | None) -> None:
         "for x86-64 (linux/amd64) only, so Docker runs them through emulation: "
         "slower, and not tested yet."
     )
-    log.say("  If the download or the start fails, run START-HERE again with")
-    log.say(f"  --build-from-source to build them for this processor ({FIRST_INSTALL_TIME}).")
+    if is_release_bundle():
+        log.say("  Building for this processor requires a Git clone and --build-from-source.")
+    else:
+        log.say("  If the download or the start fails, run START-HERE again with")
+        log.say(f"  --build-from-source to build them for this processor ({FIRST_INSTALL_TIME}).")
 
 
 def warn_cpu_expectations(log: Log, gpu_usable: bool = False) -> None:
@@ -1372,7 +1419,9 @@ def installed_from_registry(infra: Path) -> bool:
 
 
 def start_command(infra: Path, build: bool = False) -> list[str]:
-    if build:
+    if is_release_bundle():
+        up = ["up", "-d", NO_BUILD, "--pull", "never"]
+    elif build:
         up = ["up", "-d", "--build"]
     elif installed_from_registry(infra):
         up = ["up", "-d", NO_BUILD]
@@ -1394,6 +1443,7 @@ def do_start(log: Log, infra: Path, timeout: int, build: bool = False) -> int:
     _require_docker(log)
     ensure_installed_model(log, infra)
     apply_monitoring_setting(log, infra)
+    verify_installed_bundle(log, infra)
 
     expect = expected_services(infra)
     log.step("Starting Horus")
@@ -1431,7 +1481,11 @@ def do_restart(log: Log, infra: Path, timeout: int) -> int:
 
     log.step("Restarting Horus")
     changed = apply_monitoring_setting(log, infra)
-    code = _stream(compose(["restart"]), log, infra, "restart")
+    verify_installed_bundle(log, infra)
+    if is_release_bundle():
+        code = _stream(compose(start_command(infra) + ["--force-recreate"]), log, infra, "restart")
+    else:
+        code = _stream(compose(["restart"]), log, infra, "restart")
     if code != 0:
         log.warn("`docker compose restart` reported errors; trying `up -d` instead")
         code = _stream(compose(start_command(infra)), log, infra, "up")
@@ -1985,6 +2039,8 @@ def wait_for_reindex(log: Log, infra: Path, may_start: bool = True) -> None:
 def start_and_check(
     log: Log, args, repo: Path, infra: Path, build: bool, require_answer_quality: bool
 ) -> list[str]:
+    if is_release_bundle() and not installed_from_registry(infra):
+        verify_installed_bundle(log, infra)
     if installed_from_registry(infra):
         pull_images(log, infra)
     up, code = up_waiting_out_a_dependency_abort(
@@ -2064,6 +2120,12 @@ def roll_back_ai_mode(
     log.warn("Rolling back to the previous AI mode")
     stop_services(log, infra, started)
     restore_previous_mode(infra, backup, record)
+    if is_release_bundle():
+        try:
+            verify_installed_bundle(log, infra)
+        except InstallError as exc:
+            log.warn(f"Cannot restart the previous mode: {exc.headline} {exc.detail}")
+            return
     up, code = up_waiting_out_a_dependency_abort(
         log, infra, start_command(infra, build), args.timeout
     )
@@ -2262,10 +2324,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--build-from-source",
         action="store_true",
-        help="build Horus's own images on this machine instead of downloading "
-        "the prebuilt ones, which the release workflow signs; the "
-        "installer does not check the signature yet (contributors; "
-        f"same as {images.BUILD_FROM_SOURCE_KEY}=1)",
+        help=(
+            "build Horus's own images from a Git clone (not available in the release ZIP; "
+            f"same as {images.BUILD_FROM_SOURCE_KEY}=1)"
+            if is_release_bundle()
+            else "build Horus's own images on this machine instead of downloading "
+            "the prebuilt ones, which the release workflow signs; the "
+            "installer does not check the signature yet (contributors; "
+            f"same as {images.BUILD_FROM_SOURCE_KEY}=1)"
+        ),
     )
     p.add_argument(
         "--no-build",
@@ -2779,6 +2846,13 @@ def _dispatch(log: Log, args) -> int:
         return do_download_model(log, args, repo)
 
     registry = image_source(args, infra)
+    if registry is None and is_release_bundle():
+        raise InstallError(
+            EXIT_COMPOSE_PULL_FAILED,
+            "This release ZIP cannot build images from source.",
+            "The release ZIP contains prebuilt images and does not include service source.",
+            "Remove --build-from-source and HORUS_BUILD_FROM_SOURCE, then try again.",
+        )
     preflight.run_engine_checks(log)
     probe, name, reasons = decide_profile(log, args, registry)
     preflight.run_install_checks(

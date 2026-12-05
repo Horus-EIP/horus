@@ -60,6 +60,10 @@ On an RC tag, `gpu-eval` additionally runs the full 100-question evaluation on a
 | `HORUS_REGISTRY_TOKEN` | secret | the run's `GITHUB_TOKEN` with `packages: write`, which is enough for GHCR |
 
 On GHCR, check after the first release that each `horus-*` package under the organisation's Packages tab is **Private** and gives this repository write access.
+Private package storage is billable beyond the organisation's allowance. Check
+the storage budget before running a release: the images can be several GB.
+Grant each tester's GitHub account read access; their classic personal access
+token needs `read:packages`. Do not distribute a shared token.
 
 **Signing.** cosign signs each digest keyless, with the workflow's GitHub OIDC identity: Fulcio issues a short-lived certificate for `https://github.com/<owner>/<repo>/.github/workflows/images.yml@<ref>` and Rekor records the signature. Keyless was chosen because there is no private key to store, rotate or leak: a stolen repository secret cannot sign an image, and each signature says which workflow, ref and commit produced the digest. The cost is that Rekor is a public log: the repository name, the workflow path, the ref, the commit SHA and the image digests become public, though no code or image content does. If that matters more than key management one day, switch to a key pair (`cosign generate-key-pair`, a `COSIGN_PRIVATE_KEY` secret, `--tlog-upload=false`) and ship the public key with the installer. The workflow installs cosign 3 through `sigstore/cosign-installer@v4.1.2`, which stores each signature as a Sigstore bundle; check an image by hand with cosign 3 or later:
 
@@ -78,20 +82,35 @@ python scripts/licences/fetch-gpl-sources.py ghcr.io/horus-eip/horus-knowledge-s
 
 When a Dockerfile's base image or the system packages of its final stage change, build the four CPU images and run `scripts/licences/third_party_notices.py --refresh system --image mas=IMAGE --image agent=IMAGE --image knowledge-store=IMAGE --image web-client=IMAGE` so that the list in `THIRD_PARTY_NOTICES` follows; `--check` fails until then.
 
-**Installer.** Run from a clone without `--build-from-source` (or from the ZIP with `HORUS_BUILD_FROM_SOURCE=0`), it never builds:
+**Installer.** The platform-specific release ZIPs contain runtime configuration,
+not the service sources. They require a prebuilt install and include pinned
+Cosign 3.1.5 executables (Apache-2.0; source:
+<https://github.com/sigstore/cosign>). The bundler checks the executable SHA-256
+against the pinned release hashes. The release commit is recorded in the ZIP;
+after pulling, the installer verifies each Horus image's actual Docker digest
+against the GitHub workflow identity, release tag, OIDC issuer and that commit.
+A missing digest, tool or valid signature stops the install. Restart and AI
+mode changes verify again; Compose starts with `--no-build --pull never`.
+Only Horus's own images are checked, not third-party images.
+
+The desktop workflow creates Windows, macOS and Linux ZIPs, waits for the image
+workflow's release job to succeed for the same tag and commit, and attaches
+them to the draft release created by the image workflow. Manual branch runs do
+not produce release ZIPs. Review and test the draft before publishing it.
+
+Run from a clone without `--build-from-source`, it also uses prebuilt images
+but does **not** verify signatures:
 
 1. It writes `HORUS_REGISTRY` (from `--registry`, the `HORUS_REGISTRY` variable, the previous install, or the default) and `HORUS_VERSION` to `.env`. Preflight checks that registry's host instead of PyPI, npm and Debian, and for GHCR also `pkg-containers.githubusercontent.com`, which serves the image layers: a proxy or firewall has to let both through. The `cpu-*` profiles need both GHCR hosts in any case, for the llama.cpp server image (see [Installer preflight](#installer-preflight)). It also writes `REDIS_PASSWORD`: a generated 64-hex-character password on a first install, and in place of the `redis_password` earlier releases shipped or an empty value; any other value is kept. When it changes, the `docker compose up -d` of step 4 recreates `redis`, `mas` and `agent` with it.
 2. If it is given a token, it signs Docker in with `docker login <host> --username <user> --password-stdin`, the token on stdin. The token comes from `--registry-token-file PATH`, from `HORUS_REGISTRY_TOKEN` (with `HORUS_REGISTRY_USERNAME` or `--registry-user`), or from `registry-token.txt` next to START-HERE, written as `USERNAME:TOKEN` on one line. It never reaches `install-log.txt`, `.env` or `horus-profile.json`, and no flag takes the token itself, so it stays out of shell history and process lists. The bundle builder never archives a `registry-token.txt`. Docker keeps the sign-in in its credential store like any `docker login`; `docker logout ghcr.io` removes it. On GHCR the token is a personal access token (classic) with `read:packages`. A refused sign-in stops with exit code 47.
 3. It pulls the Horus images first, then the third-party ones, one at a time with 3 tries each. It checks that each Horus image is really on the machine afterwards (`docker image inspect`), because `docker compose pull` can report success for a service that also has a `build:` section. When the registry refuses an image it stops at once with exit code 41 and says how to give it the token.
 4. It starts the stack with `docker compose up -d --no-build`. `--start` and `--restart` also pass `--no-build` while `.env` has `HORUS_REGISTRY`. It then names the Horus images this install does not use, with the `docker image rm` command that frees their space: images an earlier source install built (`<project>-mas` and so on), and other releases or the other flavor of `<registry>/horus-*` (another tag of the image in use is left out). It removes nothing itself. At the end it offers to prune Docker's build cache when more than 1 GB of it is left from earlier source builds, as the source path does.
 
-**Building from source.** `--build-from-source`, or `HORUS_BUILD_FROM_SOURCE=1`, is the contributors' path and, since 0.1.2, the tester ZIP's default: `packaging/build_bundle.py` writes `installer/bundle-defaults.env` with `HORUS_BUILD_FROM_SOURCE=1` into the ZIP (a clone has no such file), and a non-empty `HORUS_BUILD_FROM_SOURCE` in the environment (for example `0`) overrides it. On this path the installer writes no `HORUS_REGISTRY` (and deactivates one left by a previous install), pulls only the third-party images, builds, and offers to prune the build cache at the end. `--no-build` skips the rebuild on a re-run. `stack-up.sh` also builds from source, with whatever `HORUS_REGISTRY` is in `.env`: in a checkout where the installer wrote one, its build takes the release image names and replaces the pulled images on this machine. Run the installer once with `--build-from-source` to go back to local names; the next prebuilt install pulls the release images again.
+**Building from source.** `--build-from-source`, or `HORUS_BUILD_FROM_SOURCE=1`, is the contributors' path from a Git clone, not a release ZIP. On this path the installer writes no `HORUS_REGISTRY` (and deactivates one left by a previous install), pulls only the third-party images, builds, and offers to prune the build cache at the end. `--no-build` skips the rebuild on a re-run. `stack-up.sh` also builds from source, with whatever `HORUS_REGISTRY` is in `.env`: in a checkout where the installer wrote one, its build takes the release image names and replaces the pulled images on this machine. Run the installer once with `--build-from-source` to go back to local names; the next prebuilt install pulls the release images again.
 
 **Not done yet.**
 
-- The images are linux/amd64 only. On Apple Silicon Docker runs them through emulation; the installer warns and suggests `--build-from-source`.
-- The beta ZIP still ships the service source, which `--build-from-source` needs, and the agent service still bind-mounts `src/services/agent/app` over `/app`. On an installed stack the agent therefore runs the ZIP's copy of its code, which is the same commit as its image. Dropping both is step 1 of ADR-004's technical protection. The mount needs another home first: the repository's `.gitignore` keeps `docker-compose.override.yml` for personal overrides.
-- The installer does not verify signatures itself; testers do not have cosign.
+- The images are linux/amd64 only. On Apple Silicon Docker runs them through emulation; the installer warns. Building for another architecture requires a Git clone.
 - The web client's `NEXT_PUBLIC_KNOWLEDGE_STORE_URL` and `NEXT_PUBLIC_KNOWLEDGE_STORE_API_PREFIX` are Next.js build arguments, so CI bakes them into the browser code of the image. On a prebuilt install, changing them in `.env` has no effect: install with `--build-from-source` to change them. Moving them to runtime configuration is a follow-up.
 - Install time and peak disk with prebuilt images are not measured yet; the installer still asks for the 150 GB measured when the images were built locally.
 

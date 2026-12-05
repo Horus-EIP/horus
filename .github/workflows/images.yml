@@ -393,11 +393,19 @@ jobs:
             exit 1
           fi
 
-          args=(--title "Release $RELEASE_VERSION" --verify-tag)
+          args=(--title "Release $RELEASE_VERSION" --verify-tag --draft --notes-file packaging/RELEASE-NOTES.md)
           if [ "$PRERELEASE" = "true" ]; then
             args+=(--prerelease)
           fi
-          gh release create "$RELEASE_TAG" "${assets[@]}" "${args[@]}"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            if [ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" != true ]; then
+              echo "::error::Existing release is not a draft; refusing to replace assets"
+              exit 1
+            fi
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" "${args[@]}"
+          fi
 
   gpu-eval:
     name: GPU evaluation · 8 GiB+
