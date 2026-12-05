@@ -8,12 +8,20 @@ summarization when available.
 from __future__ import annotations
 
 import logging
+import math
 import os
 import re
 from collections import Counter
 from typing import Any
 
 logger = logging.getLogger(__name__)
+
+CURRENCY_AMOUNT_RE = re.compile(
+    r"(?:[$€]\s*\d+(?:[.,]\d+)*(?:[KMB])?"
+    r"|\b(?:USD|EUR)\s*\d+(?:[.,]\d+)*(?:[KMB])?"
+    r"|\d+(?:[.,]\d+)*(?:[KMB])?\s*(?:[$€]|\b(?:USD|EUR)\b))",
+    re.IGNORECASE,
+)
 
 CATEGORY_KEYWORDS = {
     "accounting": [
@@ -254,7 +262,6 @@ DOC_TYPE_KEYWORDS = {
         "agreement",
         "contract",
         "parties",
-        "between",
         "witnesseth",
         "whereas",
         "signed",
@@ -284,6 +291,7 @@ DOC_TYPE_KEYWORDS = {
         "income statement",
         "cash flow",
         "financial statement",
+        "financial report",
         "audit report",
         "fiscal year",
         "quarterly report",
@@ -492,9 +500,20 @@ class ContentAnalyzer:
             spacy_entities = self._extract_entities_spacy(doc)
             topics = self._extract_topics_spacy(doc)
 
-            all_dates = list(set(regex_entities.get("dates", []) + spacy_entities.get("dates", [])))
+            all_dates = list(
+                dict.fromkeys(
+                    value
+                    for value in regex_entities.get("dates", []) + spacy_entities.get("dates", [])
+                    if value
+                )
+            )
             all_amounts = list(
-                set(regex_entities.get("amounts", []) + spacy_entities.get("amounts", []))
+                dict.fromkeys(
+                    value
+                    for value in regex_entities.get("amounts", [])
+                    + spacy_entities.get("amounts", [])
+                    if value
+                )
             )
             entities = {
                 "people": spacy_entities.get("people", []),
@@ -510,13 +529,10 @@ class ContentAnalyzer:
 
         doc_type = self._detect_document_type(text, title)
 
-        summary = self._generate_summary_with_llm(text)
+        summary_input = self._extractive_summary(text, max_sentences=8)
+        summary = self._generate_summary_with_llm(summary_input) if summary_input else None
         if not summary:
-            if self.nlp:
-                nlp_doc = self.nlp(text[:10000]) if len(text) > 5000 else doc
-                summary = self._generate_summary_spacy(nlp_doc)
-            else:
-                summary = self._extractive_summary(text)
+            summary = self._extractive_summary(text)
 
         logger.info(
             "Analysis complete. Category: %s (%.2f), Type: %s, Topics: %d",
@@ -595,11 +611,9 @@ class ContentAnalyzer:
 
     def _extract_entities_regex(self, text: str) -> dict[str, list[str]]:
         """Extract amounts and dates using regex."""
-        regex_amounts = (
-            r"(?:\$|€|USD|EUR)\s?\d+(?:[.,]\d+)*"
-            r"|\d+(?:[.,]\d+)*\s?(?:\$|€|USD|EUR)"
+        amounts = list(
+            dict.fromkeys(match.group(0).strip() for match in CURRENCY_AMOUNT_RE.finditer(text))
         )
-        amounts = re.findall(regex_amounts, text)
 
         months = (
             "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
@@ -618,29 +632,71 @@ class ContentAnalyzer:
         )
         patt_year = r"\b(?:19|20)\d{2}\b"
         full_date_pattern = f"{patt_num}|{patt_text}|{patt_month_year}|{patt_no_year}|{patt_year}"
-        dates = [d.strip() for d in re.findall(full_date_pattern, text, re.IGNORECASE) if d.strip()]
+        dates = list(
+            dict.fromkeys(
+                date.strip()
+                for date in re.findall(full_date_pattern, text, re.IGNORECASE)
+                if date.strip()
+            )
+        )
 
         return {"amounts": amounts, "dates": dates}
 
     def _extract_entities_spacy(self, doc) -> dict[str, list[str]]:
         """Extract named entities using spaCy NER."""
         people, companies, money, dates = [], [], [], []
+        doc_text = getattr(doc, "text", "")
 
         for ent in doc.ents:
+            raw_text = ent.text.strip()
+            if "\n" in raw_text or "\r" in raw_text:
+                continue
+            start = getattr(ent, "start_char", None)
+            line = ""
+            if isinstance(doc_text, str) and isinstance(start, int):
+                line_start = doc_text.rfind("\n", 0, start) + 1
+                line_end = doc_text.find("\n", start)
+                if line_end < 0:
+                    line_end = len(doc_text)
+                line = doc_text[line_start:line_end].strip()
+                if doc_text[line_start:start].strip().startswith("#"):
+                    continue
+
+            value = re.sub(r"[*_`]", "", raw_text)
+            value = re.sub(r"\s+", " ", value).strip(" \t.,;:")
+            if not value or "#" in value or "|" in value:
+                continue
+
             if ent.label_ == "PERSON":
-                people.append(ent.text.strip())
+                if len(re.findall(r"[A-Za-z][A-Za-z'-]*", value)) >= 2:
+                    people.append(value)
             elif ent.label_ == "ORG":
-                companies.append(ent.text.strip())
+                words = re.findall(r"[A-Za-z][A-Za-z'-]*", value)
+                is_camel_case_name = bool(re.fullmatch(r"[A-Z][a-z]+(?:[A-Z][a-z]+)+", value))
+                context_start = max(0, getattr(ent, "start_char", 0) - 20)
+                context_end = getattr(ent, "end_char", getattr(ent, "start_char", 0)) + 20
+                context = doc_text[context_start:context_end] if isinstance(doc_text, str) else ""
+                is_metadata_field = bool(re.match(r"\*\*[^*]+:\*\*", line))
+                is_part_of_alternatives = bool(re.search(r"\s/\s", context))
+                if (
+                    not is_metadata_field
+                    and not is_part_of_alternatives
+                    and (len(words) >= 2 or is_camel_case_name)
+                ):
+                    companies.append(value)
             elif ent.label_ == "MONEY":
-                money.append(ent.text.strip())
+                if CURRENCY_AMOUNT_RE.fullmatch(value):
+                    money.append(value)
             elif ent.label_ == "DATE":
-                dates.append(ent.text.strip())
+                extracted_dates = self._extract_entities_regex(value)["dates"]
+                if any(date.casefold() == value.casefold() for date in extracted_dates):
+                    dates.append(value)
 
         return {
-            "people": list(set(people)),
-            "companies": list(set(companies)),
-            "amounts": list(set(money)),
-            "dates": list(set(dates)),
+            "people": list(dict.fromkeys(people)),
+            "companies": list(dict.fromkeys(companies)),
+            "amounts": list(dict.fromkeys(money)),
+            "dates": list(dict.fromkeys(dates)),
         }
 
     # --- Topic extraction ---
@@ -697,7 +753,16 @@ class ContentAnalyzer:
 
     def _detect_document_type(self, text: str, title: str = "") -> str:
         """Detect document type from content and title using keyword matching."""
-        combined = f"{title} {text}".lower()
+        space_title = re.sub(r"[_\-.]+", " ", title.lower())
+        if re.search(r"\b(?:contract|agreement)\b", space_title):
+            return "contract"
+        if re.search(r"\b(?:financial|quarterly) report\b", space_title):
+            return "financial_report"
+        if re.search(r"\bhandbook\b", space_title):
+            return "handbook"
+        if re.search(r"\b(?:policy|policies|guidelines)\b", space_title):
+            return "policy"
+        combined = f"{space_title} {text}".lower()
         scores: dict[str, int] = {}
 
         for doc_type, keywords in self.doc_type_keywords.items():
@@ -729,18 +794,96 @@ class ContentAnalyzer:
             logger.warning("LLM summary generation failed: %s", e)
         return None
 
-    def _generate_summary_spacy(self, doc, max_sentences: int = 3) -> str:
-        """Extractive summary using spaCy sentence boundaries."""
-        sentences = []
-        for i, sent in enumerate(doc.sents):
-            if i >= max_sentences:
-                break
-            sentences.append(sent.text.replace("\n", " ").strip())
-        return " ".join(sentences)
-
     def _extractive_summary(self, text: str, max_sentences: int = 3) -> str:
-        """Simple extractive summary fallback using regex sentence splitting."""
-        sentences = re.split(r"(?<=[.!?])\s+", text)
+        """Select representative sentences from across the document."""
+        paragraphs: list[tuple[str, str, bool]] = []
+        current: list[str] = []
+        section = ""
+        is_bullet = False
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith(("#", "|")) or re.fullmatch(r"[-*_]{3,}", line):
+                if current:
+                    paragraphs.append((" ".join(current), section, is_bullet))
+                    current = []
+                if line.startswith("##"):
+                    section = re.sub(r"^#+\s*(?:\d+(?:\.\d+)*\.?\s*)?", "", line)
+                continue
+            if re.match(r"^\*\*[^*]{1,60}:\*\*", line):
+                continue
+            if re.match(r"^(?:[-*]|\d+\.)\s+", line):
+                if current:
+                    paragraphs.append((" ".join(current), section, is_bullet))
+                current = [re.sub(r"^(?:[-*]|\d+\.)\s+", "", line)]
+                is_bullet = True
+            else:
+                if not current:
+                    is_bullet = False
+                current.append(line)
+        if current:
+            paragraphs.append((" ".join(current), section, is_bullet))
+
+        sentences = [
+            (f"{section}: " if is_bullet and section else "") + sentence.strip().replace("**", "")
+            for paragraph, section, is_bullet in paragraphs
+            for sentence in re.split(r"(?<=[.!?])\s+", paragraph)
+            if sentence.strip()
+            and not re.match(r"^(?:signed|/s/)\b", sentence.strip(), re.IGNORECASE)
+        ]
         if len(sentences) <= max_sentences:
-            return text.strip()
-        return " ".join(sentences[:max_sentences]).strip()
+            return " ".join(sentences)
+
+        stop_words = {
+            "the",
+            "and",
+            "for",
+            "are",
+            "with",
+            "that",
+            "this",
+            "from",
+            "have",
+            "all",
+            "any",
+            "its",
+            "their",
+            "will",
+            "must",
+            "per",
+            "into",
+            "over",
+            "within",
+        }
+        words = [
+            {word for word in re.findall(r"[a-z]{3,}", sentence.lower()) if word not in stop_words}
+            for sentence in sentences
+        ]
+        frequency = Counter(word for sentence_words in words for word in sentence_words)
+        first = next(
+            (
+                i
+                for i, sentence in enumerate(sentences)
+                if len(words[i]) >= 4 and sentence.endswith(".")
+            ),
+            0,
+        )
+        selected = [first]
+        covered = set(words[first])
+        for _ in range(max_sentences - 1):
+            remaining = [
+                i
+                for i in range(len(sentences))
+                if i not in selected and len(words[i]) >= 4 and "@" not in sentences[i]
+            ]
+            if not remaining:
+                break
+            best = max(
+                remaining,
+                key=lambda i: (
+                    sum(math.log1p(frequency[word]) for word in words[i] - covered)
+                    / math.sqrt(len(words[i]))
+                ),
+            )
+            selected.append(best)
+            covered.update(words[best])
+        return " ".join(sentences[i] for i in sorted(selected))

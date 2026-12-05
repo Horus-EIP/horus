@@ -10,9 +10,11 @@ import uuid
 from typing import NamedTuple
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from pydantic import ValidationError
 
 from app.api.utils import docx_to_text, image_pdf_pages, pdf_pages, save_file
 from app.chroma_db import DocumentModel, store_file
+from app.chroma_db.models.document import EntityModel
 from app.chroma_db.services.file_service import (
     StoredDocument,
     document_category,
@@ -328,6 +330,13 @@ def _listed(document: StoredDocument, text: str) -> dict:
         excerpt = f"{excerpt}..."
     auto_summary = (meta.get("auto_summary") or "").strip()
     conf = meta.get("confidence_score")
+    raw_entities = meta.get("entities")
+    entities = None
+    if raw_entities:
+        try:
+            entities = EntityModel.model_validate_json(raw_entities).model_dump()
+        except ValidationError:
+            logger.warning("Invalid entities metadata for document %s", document.doc_id)
     try:
         confidence = float(conf) if conf is not None and conf != "" else None
     except (TypeError, ValueError):
@@ -338,7 +347,9 @@ def _listed(document: StoredDocument, text: str) -> dict:
         "date": meta.get("date") or "Unknown",
         "size": size,
         "summary": auto_summary or excerpt or "(no text extracted)",
+        "summary_is_excerpt": not bool(auto_summary),
         "excerpt": excerpt,
+        "entities": entities,
         "category": document_category(meta),
         "document_type": (meta.get("auto_type") or "").strip() or "unknown",
         **({"confidence_score": confidence} if confidence is not None else {}),
@@ -367,8 +378,15 @@ def _listed(document: StoredDocument, text: str) -> dict:
                                 "size": 1024,
                                 "summary": "Auto-generated summary of the document.",
                                 "excerpt": "First lines of extracted text...",
+                                "summary_is_excerpt": False,
                                 "category": "general",
                                 "document_type": "unknown",
+                                "entities": {
+                                    "people": [],
+                                    "companies": [],
+                                    "amounts": [],
+                                    "dates": [],
+                                },
                             }
                         ]
                     }
