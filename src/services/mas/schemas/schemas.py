@@ -9,7 +9,7 @@ import re
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core import PydanticCustomError
 
 from auth.permissions import Role
@@ -176,6 +176,15 @@ class CreateUserRequest(BaseModel):
     @classmethod
     def password_policy(cls, value: str) -> str:
         return check_password_policy(value)
+
+
+class UserPublic(BaseModel):
+    id: int
+    username: str
+    role: str
+    is_active: bool
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserActiveStatusUpdate(BaseModel):

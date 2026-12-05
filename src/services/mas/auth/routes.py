@@ -29,7 +29,7 @@ from auth.passwords import hash_credential
 from db.dependency import db_dependency
 from db.models import Users
 from db.redis_client import redis_db
-from schemas.schemas import CreateUserRequest, Token
+from schemas.schemas import CreateUserRequest, Token, UserPublic
 
 user_dependency = Annotated[dict, Depends(get_current_user)]
 
@@ -44,6 +44,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
     tags=["Authentication"],
     responses=REGISTER_RESPONSES,
     openapi_extra=REGISTER_OPENAPI_EXTRA,
+    response_model=UserPublic,
 )
 async def create_user(db: db_dependency, create_user_request: CreateUserRequest, request: Request):
     """Create a user with a bcrypt-hashed password. 409 if username exists."""
