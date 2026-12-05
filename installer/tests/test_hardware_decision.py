@@ -217,7 +217,9 @@ class DockerFailure(TempDir):
             patch = stack.enter_context
             patch(mock.patch.object(horus_install, "find_repo", return_value=self.repo))
             patch(mock.patch.object(horus_install.preflight, "check_python"))
-            patch(mock.patch.object(horus_install.preflight.shutil, "which", return_value="/docker"))
+            patch(
+                mock.patch.object(horus_install.preflight.shutil, "which", return_value="/docker")
+            )
             docker = patch(
                 mock.patch.object(
                     horus_install.preflight,
