@@ -210,6 +210,34 @@ class TempDir(unittest.TestCase):
         return log
 
 
+class DockerFailure(TempDir):
+    def test_daemon_down_reports_only_the_log_before_hardware(self):
+        out = io.StringIO()
+        with contextlib.ExitStack() as stack:
+            patch = stack.enter_context
+            patch(mock.patch.object(horus_install, "find_repo", return_value=self.repo))
+            patch(mock.patch.object(horus_install.preflight, "check_python"))
+            patch(mock.patch.object(horus_install.preflight.shutil, "which", return_value="/docker"))
+            docker = patch(
+                mock.patch.object(
+                    horus_install.preflight,
+                    "run",
+                    return_value=Result(1, "", "daemon unavailable"),
+                )
+            )
+            decide = patch(mock.patch.object(horus_install, "decide_profile"))
+            patch(contextlib.redirect_stdout(out))
+            code = horus_install.main(["--profile", "mock", "--non-interactive"])
+
+        self.assertEqual(code, common.EXIT_DOCKER_DAEMON_DOWN)
+        docker.assert_called_once()
+        decide.assert_not_called()
+        self.assertTrue((self.tmp / "install-log.txt").is_file())
+        self.assertFalse(self.record.exists())
+        self.assertIn("install-log.txt", out.getvalue())
+        self.assertNotIn("horus-profile.json", out.getvalue())
+
+
 class EightGigabyteMachineIsToldFirst(TempDir):
     def run_installer(
         self, machine: FakeMachine, *argv: str, install_checks: Exception | None = None
