@@ -3,6 +3,7 @@ import re
 from dataclasses import dataclass
 
 from llm_mock.call import Call
+from llm_mock.document_words import best_document
 from llm_mock.schemas import dumps, example
 from llm_mock.settings import Settings
 from llm_mock.words import plain_words, stem, word_set, words
@@ -11,11 +12,13 @@ SMALL_TALK_REPLY = "Hello! Horus is running in mock AI mode."
 SMALL_TALK = re.compile(
     r"(hi|hello|hey|hiya|good (morning|afternoon|evening|day)|thanks|thank you"
     r"( (so|very) much)?|many thanks|cheers|bye|goodbye|see you( later| soon)?"
-    r"|how are you( doing)?( today)?)( there| horus| everyone| all)?|what can you do\?"
+    r"|how are you( doing)?( today)?)( to you)?( there| horus| everyone| all)?"
+    r"|(what can you (do|help( me)? with)|what else can you help( me)? with|how can you help( me)?"
+    r"|what do you do|what are your (capabilities|skills|features))\??"
 )
 CONVERSATIONAL_GREETING = re.compile(
     r"(?:hi|hello|hey|hiya|good (?:morning|afternoon|evening|day|night))"
-    r"(?: (?:there|horus|everyone|all|how(?:'s| is) it going))*"
+    r"(?: to you)?(?: (?:there|horus|everyone|all|how(?:'s| is) it going))*"
     r"[.!?]*",
     re.IGNORECASE,
 )
@@ -27,10 +30,12 @@ ARITHMETIC_LEAD = re.compile(
     r"(?:what is|what's|how much is|calculate|compute|evaluate|solve|work out)\s+",
 )
 ARITHMETIC_WORDS = re.compile(
-    r"\b(multiplied by|divided by|to the power of|plus|minus|times|modulo|mod)\b",
+    r"\b(multiplied by|multiply by|divided by|divide by|to the power of|plus|minus|times|modulo|mod)\b",
 )
 ARITHMETIC_OPERATORS = {
     "multiplied by": "*",
+    "multiply by": "*",
+    "divide by": "/",
     "divided by": "/",
     "to the power of": "**",
     "plus": "+",
@@ -42,7 +47,10 @@ ARITHMETIC_OPERATORS = {
 SQUARE_ROOT = re.compile(r"\b(?:the\s+)?square\s+root\s+of\s+(\d+(?:\.\d+)?)\b")
 NUMBER_GROUPS = re.compile(r"(?<![\d,])\d{1,3}(?:,\d{3})+(?![\d,])")
 ADDITIONAL_SMALL_TALK = re.compile(
-    r"(?:ok(?:ay)?|nice to meet you|(?:that(?:'s| is) all)(?: for (?:now|today))?)",
+    r"(?:ok(?:ay)?|nice to meet you|(?:that(?:'s| is) all)(?: for (?:now|today))?"
+    r"|got it|great|perfect|awesome|cool|sounds good|understood|noted|(?:that )?makes sense"
+    r"|(?:that|this|it)(?:'s| is| was| has been)? (?:really |very |super )?(?:helpful|useful|clear)"
+    r"|(?:that|this|it) (?:really )?(?:helped|helps)(?: (?:a lot|me))?)",
 )
 STOP_WORDS = frozenset(
     {
@@ -236,7 +244,7 @@ DOMAIN_PRIORITY = {"it_security": 0, "compliance": 1, "expenses": 2, "finance": 
 RESEARCH_REQUEST = re.compile(
     r"\b(?:sources?|citations?|passages?|quotes?|references?|knowledge (?:base|store)|"
     r"document collection|(?:all|every|across)\b.{0,30}\b(?:files?|documents?|policies)|"
-    r"which\s+(?:files?|documents?|policies)|"
+    r"which\s+(?:of\s+(?:our|the|these|those)\s+)?(?:files?|documents?|policies)|"
     r"where\b.{0,30}\b(?:our|the)\s+(?:files?|documents?|policies))\b",
     re.IGNORECASE,
 )
@@ -338,6 +346,19 @@ def domains_in(question: str) -> list[str]:
     return sorted(scores, key=lambda domain: (-scores[domain], DOMAIN_PRIORITY[domain]))
 
 
+def document_domains(question: str) -> list[str]:
+    """The domain of the demo document the question's words point to, when the keywords found none.
+
+    The document's title gives the domain through the same hints that match a
+    domain to an agent's description ("Grounded in the Employee Handbook").
+    """
+    title = best_document(question)
+    if title is None:
+        return []
+    title_words = word_set(title)
+    return [domain for domain, hints in DOMAIN_HINTS.items() if title_words & hints][:1]
+
+
 def agent_for(
     domain: str, roster: list[Agent], question: frozenset[str], taken: list[str]
 ) -> Agent | None:
@@ -359,7 +380,7 @@ def choose_agents(question: str, roster: list[Agent]) -> list[str]:
     clean_q = question.replace("-", " ").replace("'", " ")
     asked = word_set(clean_q)
 
-    domain_order = domains_in(question)
+    domain_order = domains_in(question) or document_domains(question)
     related_domains = bool(DOMAIN_RELATION.search(question) and len(domain_order) > 1)
     researcher = next((agent for agent in roster if agent.words & {"research", "researcher"}), None)
     if (

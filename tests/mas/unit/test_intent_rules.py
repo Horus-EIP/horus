@@ -285,3 +285,59 @@ def test_trivial_intent_values_are_plain_strings_for_logging():
         "small_talk",
         "arithmetic",
     ]
+
+
+# Issue #112: general forms of thanks, capability questions, greetings and
+# arithmetic that reached the router.
+@pytest.mark.parametrize(
+    "text",
+    [
+        "thank you, that helped",
+        "thanks, that was really helpful",
+        "that makes sense, thanks",
+        "got it, it helps a lot",
+        "understood, thank you",
+        "noted, cheers",
+    ],
+)
+def test_thanks_with_a_short_reaction_is_small_talk(text):
+    assert classify_trivial_intent(text) is TrivialIntent.SMALL_TALK
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "what can you do?",
+        "what can you help me with?",
+        "what else can you help with",
+        "how can you help me?",
+        "what do you do",
+        "what are your capabilities?",
+    ],
+)
+def test_questions_about_what_the_assistant_does_are_small_talk(text):
+    assert classify_trivial_intent(text) is TrivialIntent.SMALL_TALK
+
+
+@pytest.mark.parametrize("text", ["good day to you horus", "hello to you", "hi to you all"])
+def test_a_greeting_to_you_is_a_greeting(text):
+    assert classify_trivial_intent(text) is TrivialIntent.GREETING
+
+
+@pytest.mark.parametrize("text", ["calculate 15 multiply by 4", "what is 20 divide by 5"])
+def test_multiply_by_and_divide_by_are_arithmetic(text):
+    assert classify_trivial_intent(text) is TrivialIntent.ARITHMETIC
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What does the handbook say about helping colleagues?",
+        "Is the expense policy clear about alcohol?",
+        "What can you tell me about the MFA rules?",
+        "How can the help desk reset my password?",
+        "Which document helped define the SOX controls?",
+    ],
+)
+def test_questions_that_use_those_words_are_still_not_trivial(text):
+    assert classify_trivial_intent(text) is None

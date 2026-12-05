@@ -442,3 +442,38 @@ def test_router_accuracy_on_the_fresh_holdout_report_only(server, capsys):
             f"\nFresh holdout (report only): {accuracy * 100:.1f}% of {len(items)}, "
             f"0.1.3 target {FRESH_HOLDOUT_TARGET * 100:.0f}%, missed {missed}"
         )
+
+
+# Issue #112: general forms that replace the test-set phrase "what can you do?".
+@pytest.mark.parametrize(
+    "question",
+    [
+        "thank you, that helped",
+        "thanks, that was really helpful",
+        "that makes sense, thanks",
+        "what can you do?",
+        "what can you help me with?",
+        "how can you help me?",
+        "what are your capabilities",
+        "good day to you horus",
+        "calculate 15 multiply by 4",
+    ],
+)
+def test_general_small_talk_capability_and_arithmetic_forms_are_direct(question):
+    assert is_direct(question)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What can you tell me about the MFA rules?",
+        "How can the help desk reset my password?",
+        "Is the expense policy clear about alcohol?",
+    ],
+)
+def test_questions_with_those_words_are_not_direct(question):
+    assert not is_direct(question)
+
+
+def test_which_of_our_documents_is_a_research_request(server):
+    assert route(server, "Which of our documents mention the COO?")["agent"] == "Researcher"
