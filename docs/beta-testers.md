@@ -478,7 +478,8 @@ Start and switch commands are for an already installed Horus.
 
 For help, send the Horus team the error message, the step you reached, your
 operating system, whether you used real or mock AI, and what you expected to
-happen. The extracted folder or repository root contains `install-log.txt` and
-`horus-profile.json` for diagnosis. Review them for sensitive paths or other
+happen. Send `install-log.txt` from the extracted folder or repository root,
+and `horus-profile.json` if it was generated during this attempt, not an earlier
+attempt. Review them for sensitive paths or other
 information before sharing them through the team's agreed channel. Do **not**
 send a registry token, `.env`, passwords, or confidential documents.
