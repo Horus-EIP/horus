@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from core.logger import get_logger
 from core.rabbitmq_tool import rabbitmq_instance
+from core.structured_logging import get_correlation_id
 from db.models import Task, TaskResult
 from tasks.demo_log import pretty_log
 from tasks.status import TaskStatus
@@ -126,10 +127,12 @@ def validating_task_results(
         pretty_log(f"TASK {task_id} COMPLETED SUCCESSFULLY. RESULT SAVED.", "✅")
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Failed to validate task results - Task ID: {task_id}, Error: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Error validating task results: {str(e)}")
+        logger.exception(
+            "Failed to validate task results", task_id=task_id, correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error validating task results.")
 
 
 async def interrupt_task(
@@ -154,10 +157,12 @@ async def interrupt_task(
         db.commit()
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Failed to cancel task - Task ID: {task_id}, Error: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Error Canceling task: {str(e)}")
+        logger.exception(
+            "Failed to cancel task", task_id=task_id, correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error Canceling task.")
 
     cancellation_message = json.dumps(
         {
@@ -191,9 +196,9 @@ def _get_all_tasks_internal(
             query = query.filter(Task.status.in_(status_in))
         tasks = query.all()
         return tasks
-    except Exception as e:
-        logger.error(f"Failed to retrieve tasks - Error: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Error retrieving tasks: {str(e)}")
+    except Exception:
+        logger.exception("Failed to retrieve tasks", correlation_id=get_correlation_id())
+        raise HTTPException(status_code=500, detail="Error retrieving tasks.")
 
 
 def get_tasks_in_progress(db: Session):
@@ -203,6 +208,8 @@ def get_tasks_in_progress(db: Session):
             db, status_in=[TaskStatus.QUEUED, TaskStatus.RUNNING]
         )
         return tasks_in_progress
-    except Exception as e:
-        logger.error(f"Failed to retrieve tasks in progress - Error: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Error retrieving tasks in progress: {str(e)}")
+    except Exception:
+        logger.exception(
+            "Failed to retrieve tasks in progress", correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error retrieving tasks in progress.")

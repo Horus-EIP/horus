@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from core.config import settings
 from core.logger import get_logger
+from core.structured_logging import get_correlation_id
 from db.models import Users
 
 logger = get_logger("users_tool_functions")
@@ -81,10 +82,12 @@ def delete_user(user_id: int, db: Session):
         db.commit()
         logger.info(f"User deleted: {username} (ID: {user_id})")
         return {"message": "User successfully deleted", "username": username}
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Failed to delete user {user_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Error deleting user: {str(e)}")
+        logger.exception(
+            "Failed to delete user", user_id=user_id, correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error deleting user.")
 
 
 def modify_user_username(user_id: int, new_username: str, db: Session):
@@ -109,7 +112,9 @@ def modify_user_username(user_id: int, new_username: str, db: Session):
             f"Username changed from {old_username} to {new_username} for user ID: {user_id}"
         )
         return True
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Failed to change username for user ID {user_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Error changing username: {str(e)}")
+        logger.exception(
+            "Failed to change username", user_id=user_id, correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error changing username.")
