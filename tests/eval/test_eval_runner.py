@@ -471,7 +471,7 @@ class TestArguments:
     def test_retrieval_mode_skips_questions_without_a_source(self, runner, testset):
         args = self.parse(runner, "--label", "x", "--mode", "retrieval")
         chosen = runner.chosen_items(args, testset)
-        assert len(chosen) == 84
+        assert len(chosen) == 85
         assert {item["category"] for item in chosen} == {"lookup", "numeric", "multi_hop"}
 
     def test_id_filter_keeps_testset_order(self, runner, testset):

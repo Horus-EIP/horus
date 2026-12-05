@@ -1170,6 +1170,16 @@ class TestTaskResultChaining:
         assert "Result received" in r.json()["message"]
         # Chained dispatch happened.
         mock_publish.assert_called_once()
+        payload = mock_publish.call_args.args[2]
+        assert payload["retrieval_query"] == "next action"
+        assert payload["original_demand"] == "demand"
+        assert "retrieved source passages as evidence" in payload["demand"]
+        assert "do not substitute an unrelated category's limit" in payload["demand"]
+        assert "omitting it makes the answer incomplete" in payload["demand"]
+        assert "effective date with the period being assessed" in payload["demand"]
+        assert "budget approval as a policy exception" in payload["demand"]
+        assert "amount tiers apply to individual expenses" in payload["demand"]
+        assert "individual compliance or approval timing" in payload["demand"]
         # New subtask re-parented to the same root, order bumped.
         assert next_subtask.parent_task_id == "root-1"
         assert next_subtask.order == 2

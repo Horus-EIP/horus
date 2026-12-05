@@ -1765,7 +1765,23 @@ async def sharing_agent_result(
                 "specialists already established a fact, reuse their wording "
                 "rather than re-deriving it. If you spot a gap that requires "
                 "earlier-specialist work, flag it explicitly so the orchestrator "
-                "can route back."
+                "can route back. The transcript may be incomplete: use retrieved source "
+                "passages as evidence, not the transcript alone. For policy comparisons, "
+                "report actual amounts and matching limits with units and effective dates "
+                "when available. If several limits appear, use the limit matching the "
+                "expense type; do not substitute an unrelated category's limit. "
+                "State each threshold relevant to the expense types in the request; "
+                "if a matching threshold is in the passages, omitting it makes the answer "
+                "incomplete. Include its amount and unit. "
+                "Compare the policy's effective date with the period being assessed; a later "
+                "effective date does not establish a violation in an earlier period. "
+                "Do not treat an aggregate budget overage as proof of an individual policy "
+                "violation, or budget approval as a policy exception. If the passages do "
+                "not establish individual compliance or approval timing, say that it cannot "
+                "be determined. Approval-workflow amount tiers apply to individual expenses, "
+                "not aggregate category budgets; apply them only when the passages identify "
+                "an individual expense of that amount. Do not claim other categories are "
+                "compliant unless the passages support it."
             )
 
             new_subtask_id = insert_new_task(
@@ -1798,8 +1814,9 @@ async def sharing_agent_result(
                     # *retrieval* query: BGE-base truncates at 512 tokens, so the
                     # 16k-char transcript buries this specialist's actual task and
                     # the embedding is dominated by front-matter. Ship the bare
-                    # assigned task so knowledge-store retrieval stays on-target.
+                    # assigned task and original demand separately for retrieval.
                     "retrieval_query": new_action,
+                    "original_demand": original_demand,
                 },
                 new_subtask_id,
                 chain_root_id,

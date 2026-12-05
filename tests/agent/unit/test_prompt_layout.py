@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from contextlib import contextmanager
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -123,6 +124,27 @@ ANSWER = json.dumps({"status": "ok", "answer": "Revenue was $4.2M.", "sources": 
 
 
 class TestAnswerPrompt:
+    @pytest.mark.parametrize(("max_model_len", "truncated"), [(8192, False), (2048, True)])
+    async def test_debug_logs_show_context_and_fit_without_content(
+        self, llama_server_env, monkeypatch, caplog, max_model_len, truncated
+    ):
+        monkeypatch.setenv("LLM_VLLM_MAX_MODEL_LEN", str(max_model_len))
+        passage = {**Q4_PASSAGE, "text": "PRIVATE DOCUMENT CONTENT " * 200}
+        server = FakeLlamaServer([ANSWER])
+        pipeline = RAGPipeline(_retrieval({"passages": [passage]}), remote_agent())
+        with caplog.at_level(logging.DEBUG), patch("requests.post", server):
+            await pipeline.generate_response("PRIVATE QUESTION")
+
+        context_log = next(
+            r.message for r in caplog.records if "RAG context prepared:" in r.message
+        )
+        fit_log = next(r.message for r in caplog.records if "LLM input fitted:" in r.message)
+        assert "doc-q4:2" in context_log
+        assert "retrieved=1 included=1" in context_log
+        assert f"truncated={truncated}" in fit_log
+        assert "PRIVATE DOCUMENT CONTENT" not in context_log + fit_log
+        assert "PRIVATE QUESTION" not in context_log + fit_log
+
     async def test_one_identity_sends_a_byte_identical_system_message_for_every_question(
         self, llama_server_env
     ):

@@ -17,12 +17,12 @@ from eval_testset import (
 
 
 class TestShippedTestset:
-    def test_has_exactly_100_items(self, items):
-        assert len(items) == 100
+    def test_has_exactly_101_items(self, items):
+        assert len(items) == 101
 
     def test_ids_are_unique(self, items):
         ids = [item["id"] for item in items]
-        assert len(set(ids)) == 100
+        assert len(set(ids)) == len(items)
 
     def test_every_item_matches_the_schema(self, testset):
         assert schema_errors(testset) == []
