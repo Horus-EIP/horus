@@ -93,9 +93,7 @@ _POLICY_COMPARISON_QUERY = re.compile(
 _BUDGET_COMPARISON_QUERY = re.compile(
     r"\b(?:spend(?:ing)?|budget|overage|overspend|variance)\b", re.IGNORECASE
 )
-_EXTREMUM_QUERY = re.compile(
-    r"\b(?:smallest|lowest|least|largest|highest|most)\b", re.IGNORECASE
-)
+_EXTREMUM_QUERY = re.compile(r"\b(?:smallest|lowest|least|largest|highest|most)\b", re.IGNORECASE)
 _QUARTER_IN_QUERY = re.compile(r"\bQ([1-4])\s+(20\d{2})\b", re.IGNORECASE)
 _CONTEXT_PASSAGE = re.compile(r"(?ms)^\[(S\d+)\]\s+([^\n]+)\n(.*?)(?=^\[S\d+\]|\Z)")
 _EFFECTIVE_DATE = re.compile(
@@ -422,8 +420,7 @@ def answer_response_format(labels: Sequence[str]) -> dict[str, Any]:
 
 def _is_policy_comparison_query(query: str) -> bool:
     return bool(
-        re.search(r"\bpolicy\b", query, re.IGNORECASE)
-        and _POLICY_COMPARISON_QUERY.search(query)
+        re.search(r"\bpolicy\b", query, re.IGNORECASE) and _POLICY_COMPARISON_QUERY.search(query)
     )
 
 
@@ -449,8 +446,8 @@ def _answer_rules(
     ]
     if with_sources:
         lines.append(
-            'sources: the labels of every passage that supports a requested fact in your '
-            'answer. Include labels from different documents when they support different '
+            "sources: the labels of every passage that supports a requested fact in your "
+            "answer. Include labels from different documents when they support different "
             'facts; do not omit a supporting passage. Use [] for "not_found".'
         )
     if policy_comparison:
@@ -730,9 +727,7 @@ def repair_extremum_answer_from_table(
         for line in text.splitlines():
             if "|" not in line:
                 continue
-            cells = [
-                cell.strip().strip("*") for cell in line.strip().strip("|").split("|")
-            ]
+            cells = [cell.strip().strip("*") for cell in line.strip().strip("|").split("|")]
             if max(segment_index, revenue_index) >= len(cells):
                 continue
             segment = cells[segment_index].strip()

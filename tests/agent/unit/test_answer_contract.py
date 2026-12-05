@@ -725,8 +725,9 @@ class TestPipelineInProcess:
             "4_Expense_Policy.md",
             "2_Employee_Handbook.md",
         ]
-        assert "matching policy limit with its unit and effective date" not in (
-            decision.complete.call_args.args[2]
+        assert (
+            "matching policy limit with its unit and effective date"
+            not in (decision.complete.call_args.args[2])
         )
 
     async def test_a_wrong_smallest_segment_is_recomputed_from_the_retrieved_table(

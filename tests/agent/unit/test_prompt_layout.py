@@ -135,7 +135,9 @@ class TestAnswerPrompt:
         with caplog.at_level(logging.DEBUG), patch("requests.post", server):
             await pipeline.generate_response("PRIVATE QUESTION")
 
-        context_log = next(r.message for r in caplog.records if "RAG context prepared:" in r.message)
+        context_log = next(
+            r.message for r in caplog.records if "RAG context prepared:" in r.message
+        )
         fit_log = next(r.message for r in caplog.records if "LLM input fitted:" in r.message)
         assert "doc-q4:2" in context_log
         assert "retrieved=1 included=1" in context_log
