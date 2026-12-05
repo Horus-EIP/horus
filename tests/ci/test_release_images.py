@@ -182,6 +182,7 @@ class ReleaseWorkflow(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.workflow = load_yaml(WORKFLOW)
+        cls.gpu_workflow = load_yaml(REPO / ".github" / "workflows" / "gpu-release.yml")
         cls.plan = cls.workflow["jobs"]["plan"]
         cls.job = cls.workflow["jobs"]["image"]
         cls.bundle = cls.workflow["jobs"]["bundle"]
@@ -363,15 +364,23 @@ class ReleaseWorkflow(unittest.TestCase):
         self.assertIn("--draft", publish["run"])
 
     def test_rc_gpu_evaluation_requires_a_labelled_runner_and_sufficient_vram(self):
-        job = self.workflow["jobs"]["gpu-eval"]
-        self.assertEqual(job["needs"], ["plan", "image", "bundle"])
-        self.assertEqual(job["runs-on"], ["self-hosted", "linux", "x64", "horus-gpu-8gb"])
+        caller = self.workflow["jobs"]["gpu-eval"]
+        job = self.gpu_workflow["jobs"]["gpu-eval"]
+        self.assertEqual(caller["needs"], ["plan", "image", "bundle"])
         self.assertEqual(
-            job["env"]["IMAGE_VERSION"],
-            "${{ github.event_name == 'workflow_dispatch' && needs.plan.outputs.commit_tag || github.ref_name }}",
+            caller["uses"], "Horus-EIP/horus/.github/workflows/gpu-release.yml@refs/heads/main"
         )
-        self.assertIn("contains(github.ref_name, '-rc')", job["if"])
-        self.assertIn("inputs.run_gpu_eval", job["if"])
+        self.assertIn("contains(github.ref_name, '-rc')", caller["if"])
+        self.assertIn("inputs.run_gpu_eval", caller["if"])
+        self.assertEqual(job["needs"], "validate")
+        self.assertEqual(
+            job["runs-on"],
+            {
+                "group": "horus-gpu-trusted",
+                "labels": ["self-hosted", "linux", "x64", "horus-gpu-8gb"],
+            },
+        )
+        self.assertEqual(job["steps"][0]["with"]["ref"], "${{ github.sha }}")
         self.assertNotIn("gpu-eval", self.workflow["jobs"]["release"]["needs"])
         _, capacity = self.step(job, "nvidia-smi")
         self.assertIn("total >= 8192", capacity["run"])
@@ -379,7 +388,7 @@ class ReleaseWorkflow(unittest.TestCase):
         self.assertIn("docker run --rm --gpus all", capacity["run"])
 
     def test_gpu_evaluation_runs_the_full_set_and_keeps_its_report(self):
-        job = self.workflow["jobs"]["gpu-eval"]
+        job = self.gpu_workflow["jobs"]["gpu-eval"]
         _, evaluate = self.step(job, "run-eval.py")
         for argument in (
             "--reference gpu8",
@@ -413,11 +422,117 @@ class ReleaseWorkflow(unittest.TestCase):
 
     def test_no_script_interpolates_a_value_an_outsider_controls(self):
         risky = ("github.event", "github.head_ref", "github.ref_name", "github.workflow_ref")
-        for job in self.workflow["jobs"].values():
-            for step in job["steps"]:
-                for expression in re.findall(r"\$\{\{(.*?)\}\}", step.get("run", "")):
-                    with self.subTest(expression):
-                        self.assertFalse(any(name in expression for name in risky))
+        for workflow in (self.workflow, self.gpu_workflow):
+            for job in workflow["jobs"].values():
+                for step in job.get("steps", []):
+                    for expression in re.findall(r"\$\{\{(.*?)\}\}", step.get("run", "")):
+                        with self.subTest(expression):
+                            self.assertFalse(any(name in expression for name in risky))
+
+    def test_gpu_validation_rejects_untrusted_callers(self):
+        steps = self.gpu_workflow["jobs"]["validate"]["steps"]
+        guard = next(
+            step["run"]
+            for step in steps
+            if step.get("name") == "Require a release workflow on a tag"
+        )
+        valid = {
+            "CALLER": "Horus-EIP/horus/.github/workflows/images.yml@refs/tags/v1.2.3-rc1",
+            "EVENT": "push",
+            "REPOSITORY": "Horus-EIP/horus",
+            "REF": "refs/tags/v1.2.3-rc1",
+        }
+        cases = [
+            ({}, 0),
+            ({"EVENT": "workflow_dispatch"}, 0),
+            ({"EVENT": "pull_request"}, 1),
+            ({"REPOSITORY": "other/repo"}, 1),
+            ({"REF": "refs/heads/main"}, 1),
+            ({"CALLER": "Horus-EIP/horus/.github/workflows/ci.yml@refs/tags/v1.2.3-rc1"}, 1),
+            ({"CALLER": "Horus-EIP/horus/.github/workflows/images.yml@refs/tags/v1.2.3-rc2"}, 1),
+        ]
+        for overrides, expected in cases:
+            with self.subTest(overrides=overrides):
+                result = subprocess.run(
+                    ["bash", "-e", "-c", guard],
+                    env={**os.environ, **valid, **overrides},
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+
+    def test_gpu_release_images_follow_validated_tag_and_dispatch_mode(self):
+        steps = self.gpu_workflow["jobs"]["validate"]["steps"]
+        script = next(
+            step["run"] for step in steps if step.get("name") == "Determine release images"
+        )
+        version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
+        sha = "a" * 40
+        cases = [
+            (f"v{version}-rc1", "push", 0, f"v{version}-rc1"),
+            (f"v{version}-rc.2", "push", 0, f"v{version}-rc.2"),
+            (f"v{version}", "workflow_dispatch", 0, "sha-aaaaaaaaaaaa"),
+            (f"v{version}-rc", "push", 1, None),
+            ("v999.0.0-rc1", "push", 1, None),
+        ]
+        with tempfile.TemporaryDirectory() as name:
+            output = Path(name) / "output"
+            for tag, event, expected, image_version in cases:
+                with self.subTest(tag=tag, event=event):
+                    output.write_text("", encoding="utf-8")
+                    result = subprocess.run(
+                        ["bash", "-e", "-c", script],
+                        cwd=REPO,
+                        env={
+                            **os.environ,
+                            "REF_NAME": tag,
+                            "EVENT": event,
+                            "GITHUB_SHA": sha,
+                            "GITHUB_OUTPUT": str(output),
+                            "CONFIGURED_REGISTRY": "",
+                        },
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                    if image_version is not None:
+                        self.assertIn(f"image_version={image_version}\n", output.read_text())
+
+    def test_gpu_validation_rejects_commits_not_on_main(self):
+        steps = self.gpu_workflow["jobs"]["validate"]["steps"]
+        checkout = next(step for step in steps if "actions/checkout@" in step.get("uses", ""))
+        self.assertEqual(checkout["with"]["fetch-depth"], 0)
+        self.assertEqual(checkout["with"]["ref"], "${{ github.sha }}")
+        script = next(
+            step["run"]
+            for step in steps
+            if step.get("name") == "Check that the release commit is on main"
+        )
+        with tempfile.TemporaryDirectory() as name:
+
+            def git(*args):
+                return subprocess.run(
+                    ["git", "-C", name, *args], check=True, capture_output=True, text=True
+                ).stdout.strip()
+
+            git("init", "-q")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.invalid")
+            git("commit", "--allow-empty", "-qm", "main")
+            main = git("rev-parse", "HEAD")
+            git("update-ref", "refs/remotes/origin/main", main)
+            git("commit", "--allow-empty", "-qm", "unmerged")
+            unmerged = git("rev-parse", "HEAD")
+            for sha, expected in ((main, 0), (unmerged, 1)):
+                with self.subTest(sha=sha):
+                    result = subprocess.run(
+                        ["bash", "-e", "-c", script],
+                        cwd=name,
+                        env={**os.environ, "GITHUB_SHA": sha},
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
 
 
 @needs_yaml

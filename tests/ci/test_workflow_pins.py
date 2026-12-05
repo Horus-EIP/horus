@@ -29,6 +29,7 @@ ROOT_WORKFLOWS = [
     "ci.yml",
     "desktop-release.yml",
     "eval-testset.yml",
+    "gpu-release.yml",
     "images.yml",
     "sync-bench-kit.yml",
 ]
@@ -49,6 +50,7 @@ WORKFLOWS = workflow_files()
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)(.*)$")
 PINNED = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 VERSION_COMMENT = re.compile(r"^\s+#\s+v\d+(?:\.\d+){0,2}\s*$")
+TRUSTED_GPU_WORKFLOW = "Horus-EIP/horus/.github/workflows/gpu-release.yml@refs/heads/main"
 
 needs_yaml = unittest.skipUnless(yaml is not None, "needs PyYAML to read the workflows")
 
@@ -79,6 +81,10 @@ class WorkflowPins(unittest.TestCase):
         self.assertTrue(found)
         for where, action, rest in found:
             with self.subTest(where):
+                if action == TRUSTED_GPU_WORKFLOW and where.startswith(
+                    ".github/workflows/images.yml:"
+                ):
+                    continue
                 self.assertRegex(action, PINNED)
                 self.assertRegex(rest, VERSION_COMMENT)
 
@@ -101,6 +107,8 @@ class WorkflowPins(unittest.TestCase):
         for path in WORKFLOWS:
             jobs = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]
             for name, job in jobs.items():
+                if "uses" in job:
+                    continue
                 runner = str(job["runs-on"])
                 images = job.get("strategy", {}).get("matrix", {}).get("include", [])
                 values = [str(row["os"]) for row in images] if "matrix.os" in runner else [runner]

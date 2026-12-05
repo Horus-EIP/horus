@@ -33,7 +33,7 @@ RELEASE_UPLOADS = {
     ("desktop-release.yml", "build"),
     ("desktop-release.yml", "bundle"),
     ("images.yml", "bundle"),
-    ("images.yml", "gpu-eval"),
+    ("gpu-release.yml", "gpu-eval"),
 }
 REPORT_UPLOADS = {
     "test-mas": ("coverage-mas", ("coverage-mas.xml", "junit-mas.xml", "htmlcov-mas/")),
