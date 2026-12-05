@@ -287,3 +287,25 @@ class ModelServerRegistry(LogCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DesktopDataFolderTests(unittest.TestCase):
+    def test_check_disk_measures_folder_from_docker_settings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            data = tmp_path / "E" / "Docker"
+            data.mkdir(parents=True)
+            appdata = tmp_path / "AppData"
+            (appdata / "Docker").mkdir(parents=True)
+            (appdata / "Docker" / "settings-store.json").write_text(
+                json.dumps({"DataFolder": str(data)}), encoding="utf-8"
+            )
+            log = Log(tmp_path / "install-log.txt")
+            env = {"APPDATA": str(appdata), "LOCALAPPDATA": str(tmp_path / "Local")}
+            with (
+                mock.patch.object(preflight.sys, "platform", "win32"),
+                mock.patch.dict(os.environ, env),
+                mock.patch.object(preflight, "_docker_root", return_value=None),
+            ):
+                info = preflight.check_disk(log, required=1)
+            self.assertEqual(info["path"], str(data))
