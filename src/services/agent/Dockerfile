@@ -11,9 +11,10 @@ RUN case "$TORCH_INDEX_URL" in \
     esac
 
 RUN --mount=type=cache,target=/root/.cache/pip \
-    torch_pin="$(grep -oE '^torch==[0-9.]+' /app/requirements-image.txt || true)" \
-    && if [ -n "$torch_pin" ]; then \
-        pip install --timeout=120 --retries=10 --index-url "$TORCH_INDEX_URL" "$torch_pin"; \
+    if grep -q '^torch==' /app/requirements-image.txt; then \
+        sed -n '/^torch==/,/^[^[:space:]#]/{ /^[^[:space:]#]/ { /^torch==/!q; }; p; }' /app/requirements-image.txt > /tmp/torch.lock \
+        && pip install --timeout=120 --retries=10 --no-deps --require-hashes --index-url "$TORCH_INDEX_URL" -r /tmp/torch.lock \
+        && rm /tmp/torch.lock; \
     fi
 
 # Cache pip downloads across builds (BuildKit cache mount — kept out of the final
@@ -22,9 +23,6 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 # reused on the next rebuild instead of re-fetched.
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --timeout=120 --retries=10 --require-hashes -r /app/requirements-image.txt
-
-# Install OpenTelemetry auto-instrumentation
-RUN opentelemetry-bootstrap --action=install
 
 # Decision LLM is downloaded on first container start by entrypoint.sh into a
 # mounted volume (see compose ``agent_model_cache``). Image stays slim and CI

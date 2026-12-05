@@ -46,6 +46,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/anyio-4.15.1.txt
+- asgiref 3.13.0
+  Licence: BSD-3-Clause (source: metadata, PyPI)
+  https://github.com/django/asgiref/
+  requirements-gpu.txt, requirements.txt
+  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
+  Its own licence file: LICENSES/components/python/asgiref-3.13.0.txt
 - async-timeout 5.0.1
   Licence: Apache 2 (source: metadata, PyPI)
   https://github.com/aio-libs/async-timeout
@@ -453,6 +459,106 @@ The last line of each entry names the requirements files that install it.
   https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/opentelemetry-instrumentation
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-asgi 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asgi
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-asyncio 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-click 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-dbapi 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-exceptions 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-fastapi 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-grpc 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-httpx 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-httpx
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-jinja2 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-jinja2
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-logging 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-pika 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pika
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-redis 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-redis
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-requests 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-sqlite3 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-starlette 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-threading 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-tortoiseorm 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-urllib 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-urllib3 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-wsgi 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - opentelemetry-proto 1.45.1
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
@@ -466,6 +572,11 @@ The last line of each entry names the requirements files that install it.
 - opentelemetry-semantic-conventions 0.66b1
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-util-http 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/util/opentelemetry-util-http
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - orjson 3.13.0
@@ -492,6 +603,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/pika-1.4.4.txt
+- pip 24.0
+  Licence: MIT (source: metadata, PyPI)
+  https://pip.pypa.io/
+  requirements-gpu.txt, requirements.txt
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/pip-24.0.txt
 - preshed 3.0.13
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/preshed
@@ -729,6 +846,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/websockets-16.1.1.txt
+- wheel 0.46.3
+  Licence: MIT (source: metadata, PyPI)
+  https://github.com/pypa/wheel
+  requirements-gpu.txt, requirements.txt
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/wheel-0.46.3.txt
 - wrapt 2.5.0
   Licence: BSD-2-Clause (source: metadata, PyPI)
   https://github.com/GrahamDumpleton/wrapt
@@ -1309,9 +1432,39 @@ The last line of each entry names the requirements files that install it.
   https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/opentelemetry-instrumentation
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-aiohttp-client 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-aiohttp-client
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-aiohttp-server 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-aiohttp-server
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - opentelemetry-instrumentation-asgi 0.66b1
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asgi
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-asyncio 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-click 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-dbapi 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-exceptions 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - opentelemetry-instrumentation-fastapi 0.66b1
@@ -1319,9 +1472,64 @@ The last line of each entry names the requirements files that install it.
   https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-grpc 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-httpx 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-httpx
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-jinja2 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-jinja2
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - opentelemetry-instrumentation-logging 0.66b1
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-requests 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-sqlite3 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-starlette 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-threading 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-tortoiseorm 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-urllib 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-urllib3 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3
+  requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-wsgi 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - opentelemetry-proto 1.45.1
@@ -1384,6 +1592,12 @@ The last line of each entry names the requirements files that install it.
   https://python-pillow.github.io
   requirements-gpu.txt, requirements.txt
   Licence text (MIT-CMU): LICENSES/MIT-CMU.txt
+- pip 24.0
+  Licence: MIT (source: metadata, PyPI)
+  https://pip.pypa.io/
+  requirements-gpu.txt, requirements.txt
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/pip-24.0.txt
 - posthog 5.4.0
   Licence: MIT (source: metadata, installed environment)
   https://github.com/posthog/posthog-python
@@ -1738,6 +1952,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/websockets-17.2.txt
+- wheel 0.46.3
+  Licence: MIT (source: metadata, PyPI)
+  https://github.com/pypa/wheel
+  requirements-gpu.txt, requirements.txt
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/wheel-0.46.3.txt
 - wrapt 2.5.0
   Licence: BSD-2-Clause (source: metadata, PyPI)
   https://github.com/GrahamDumpleton/wrapt
@@ -1991,9 +2211,104 @@ The last line of each entry names the requirements files that install it.
   https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asgi
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-asyncio 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-click 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-dbapi 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-exceptions 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - opentelemetry-instrumentation-fastapi 0.66b1
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-grpc 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-logging 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-pika 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pika
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-psycopg2 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-psycopg2
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-redis 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-redis
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-requests 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-sqlalchemy 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlalchemy
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-sqlite3 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-starlette 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-structlog 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-structlog
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-threading 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-tortoiseorm 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-urllib 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-urllib3 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- opentelemetry-instrumentation-wsgi 0.66b1
+  Licence: Apache-2.0 (source: metadata, PyPI)
+  https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - opentelemetry-proto 1.45.1
@@ -2033,6 +2348,12 @@ The last line of each entry names the requirements files that install it.
   https://python-pillow.github.io
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (MIT-CMU): LICENSES/MIT-CMU.txt
+- pip 24.0
+  Licence: MIT (source: metadata, PyPI)
+  https://pip.pypa.io/
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/pip-24.0.txt
 - prometheus-client 0.26.0
   Licence: Apache-2.0 AND BSD-2-Clause (source: metadata, PyPI)
   https://github.com/prometheus/client_python
@@ -2145,6 +2466,13 @@ The last line of each entry names the requirements files that install it.
   https://stuvel.eu/rsa
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- setuptools 84.0.0
+  Licence: MIT (source: metadata, PyPI)
+  https://github.com/pypa/setuptools
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/setuptools-84.0.0.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.autocommand-2.2.2.dist-info.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.licenses.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.licenses.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.licenses.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.licenses.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.licenses.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.LICENSE.BSD.txt, LICENSES/components/python/setuptools-84.0.0.licenses.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.licenses.LICENSE.txt, LICENSES/components/python/setuptools-84.0.0.LICENSE.txt
+  NOTICE: NOTICES/python/setuptools-84.0.0.NOTICE.txt, NOTICES/python/setuptools-84.0.0._validate_pyproject.NOTICE.txt
 - six 1.17.0
   Licence: MIT (source: metadata, installed environment)
   https://github.com/benjaminp/six
@@ -2211,6 +2539,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/websockets-17.2.txt
+- wheel 0.46.3
+  Licence: MIT (source: metadata, PyPI)
+  https://github.com/pypa/wheel
+  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/wheel-0.46.3.txt
 - wrapt 2.5.0
   Licence: BSD-2-Clause (source: metadata, PyPI)
   https://github.com/GrahamDumpleton/wrapt

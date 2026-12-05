@@ -3,16 +3,8 @@ FROM python:3.11.17-slim AS builder
 
 WORKDIR /build
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    gcc \
-    python3-dev \
-    && rm -rf /var/lib/apt/lists/*
-
 RUN python -m venv /venv
 ENV PATH="/venv/bin:$PATH"
-
-RUN pip install --upgrade pip setuptools wheel
 
 COPY requirements.lock requirements-gpu.lock ./
 
@@ -23,16 +15,17 @@ RUN case "$TORCH_INDEX_URL" in \
     esac
 
 RUN --mount=type=cache,target=/root/.cache/pip \
-    torch_pin="$(grep -oE '^torch==[0-9.]+' requirements-image.txt || true)" \
-    && if [ -n "$torch_pin" ]; then \
-        pip install --timeout=120 --retries=10 --index-url "$TORCH_INDEX_URL" "$torch_pin"; \
+    if grep -q '^torch==' requirements-image.txt; then \
+        sed -n '/^torch==/,/^[^[:space:]#]/{ /^[^[:space:]#]/ { /^torch==/!q; }; p; }' requirements-image.txt > /tmp/torch.lock \
+        && pip install --timeout=120 --retries=10 --no-deps --require-hashes --index-url "$TORCH_INDEX_URL" -r /tmp/torch.lock \
+        && rm /tmp/torch.lock; \
     fi
 
 # Cache pip downloads across builds (BuildKit) + patient timeouts/retries so large
 # ML wheels don't abort on a slow/flaky network read timeout, and a completed
 # download is reused on the next rebuild instead of re-fetched.
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --timeout=120 --retries=10 --require-hashes -r requirements-image.txt
+    pip install --timeout=120 --retries=10 --only-binary=:all: --require-hashes -r requirements-image.txt
 
 # Final image
 FROM python:3.11.17-slim
@@ -48,13 +41,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /venv /venv
 ENV PATH=/venv/bin:$PATH
 
+RUN /usr/local/bin/python -m pip uninstall -y pip setuptools wheel
+
 COPY ./app/ app/
 COPY ./chroma_data/ chroma_data/
 
 ENV FASTEMBED_CACHE_PATH=/app/.cache/fastembed
 
-# Install OpenTelemetry auto-instrumentation
-RUN opentelemetry-bootstrap --action=install
 # Pre-download embedding model at build time to avoid latency on first request
 RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-base-en-v1.5')"
 
