@@ -98,6 +98,25 @@ class TestListFiles:
         assert docs[0]["title"] == "doc.pdf"
         assert docs[0]["category"] == "finance"
         assert docs[0]["confidence_score"] == 0.7
+        assert docs[0]["summary_is_excerpt"] is False
+
+    def test_missing_summary_is_identified_as_an_excerpt(self, client, monkeypatch):
+        monkeypatch.setattr(
+            file_service.knowledge_collection,
+            "get",
+            MagicMock(
+                return_value={
+                    "ids": ["a"],
+                    "documents": ["the body text"],
+                    "metadatas": [{"title": "doc.pdf"}],
+                }
+            ),
+        )
+
+        doc = client.get("/file").json()["documents"][0]
+
+        assert doc["summary"] == "the body text"
+        assert doc["summary_is_excerpt"] is True
 
     def test_backend_error_returns_404(self, client, monkeypatch):
         monkeypatch.setattr(

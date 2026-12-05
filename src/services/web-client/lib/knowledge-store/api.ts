@@ -1,14 +1,23 @@
 import { config } from "@/utils/config";
 
+export interface DocumentEntities {
+  people: string[];
+  companies: string[];
+  amounts: string[];
+  dates: string[];
+}
+
 export interface KnowledgeStoreDocument {
   id: string;
   title: string;
   date?: string;
   size?: number;
   summary?: string;
+  summary_is_excerpt?: boolean;
   excerpt?: string;
   category?: string;
   document_type?: string;
+  entities?: DocumentEntities | null;
   confidence_score?: number;
 }
 

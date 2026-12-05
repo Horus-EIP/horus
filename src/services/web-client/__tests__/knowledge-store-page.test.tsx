@@ -197,6 +197,76 @@ describe("KnowledgeStorePage search and category filter", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("labels the fallback as an excerpt rather than a summary", async () => {
+    global.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/file")) {
+        return Promise.resolve(jsonResponse(200, {
+          documents: [{ ...expensePolicy, summary: "First lines", summary_is_excerpt: true }],
+        }));
+      }
+      return knowledgeStoreFetch(input, init);
+    }) as typeof fetch;
+    window.history.replaceState({}, "", "/knowledge-store?doc=doc-expense");
+    try {
+      renderPage();
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText("Text excerpt")).toBeInTheDocument();
+      expect(within(dialog).queryByText("Summary (from store analysis)")).not.toBeInTheDocument();
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
+  it("shows each extracted entity group in the document detail", async () => {
+    global.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/file")) {
+        return Promise.resolve(jsonResponse(200, {
+          documents: [{
+            ...expensePolicy,
+            entities: {
+              people: ["John Smith"],
+              companies: ["FinCorp"],
+              amounts: ["$4.2M"],
+              dates: ["January 18, 2026"],
+            },
+          }],
+        }));
+      }
+      return knowledgeStoreFetch(input, init);
+    }) as typeof fetch;
+    window.history.replaceState({}, "", "/knowledge-store?doc=doc-expense");
+    try {
+      renderPage();
+      const dialog = await screen.findByRole("dialog");
+      for (const value of ["People", "John Smith", "Organizations", "FinCorp", "Amounts", "$4.2M", "Dates", "January 18, 2026"]) {
+        expect(within(dialog).getByText(value)).toBeInTheDocument();
+      }
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
+  it.each([
+    [{ people: [], companies: [], amounts: [], dates: [] }, "No entities found."],
+    [null, "Entity analysis unavailable."],
+    [{ people: "John Smith" }, "Entity analysis unavailable."],
+  ])("shows an explicit state when entities are empty or unavailable", async (entities, message) => {
+    global.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/file")) {
+        return Promise.resolve(jsonResponse(200, { documents: [{ ...expensePolicy, entities }] }));
+      }
+      return knowledgeStoreFetch(input, init);
+    }) as typeof fetch;
+    window.history.replaceState({}, "", "/knowledge-store?doc=doc-expense");
+    try {
+      renderPage();
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText(message)).toBeInTheDocument();
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
   it("shows every stored document while the search field is empty", async () => {
     renderPage();
 
