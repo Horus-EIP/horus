@@ -5304,7 +5304,7 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/nginx/nginx
   HTTPS gateway, separate process, unmodified; Alpine base packages retain their own licences; used by src/infra/docker-compose.yml
   Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
-- node 24.24.0-alpine
+- node 26.14.0-alpine
   Licence: MIT, and the Alpine packages of the image under their own licences (source: project page, LICENSE)
   https://github.com/nodejs/node/blob/main/LICENSE
   base image of the web-client image; used by src/services/web-client/Dockerfile
