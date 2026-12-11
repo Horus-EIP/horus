@@ -2403,11 +2403,11 @@ package-lock.json.
   https://www.npmjs.com/package/@types/debug
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/types+debug-4.1.13.txt
-- @types/estree 1.0.8
+- @types/estree 1.0.11
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/estree
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/types+estree-1.0.8.txt
+  Its own licence file: LICENSES/components/web/types+estree-1.0.11.txt
 - @types/estree-jsx 1.0.5
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/estree-jsx
