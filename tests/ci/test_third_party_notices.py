@@ -101,8 +101,9 @@ class LockedRequirements(unittest.TestCase):
                 self.assertEqual(command[command.index("--python-version") + 1], expected_version)
                 Path(command[command.index("-o") + 1]).write_text("example==1.0\n")
 
-            with patch.object(notices.shutil, "which", return_value="uv"), patch.object(
-                notices.subprocess, "run", side_effect=compile_requirements
+            with (
+                patch.object(notices.shutil, "which", return_value="uv"),
+                patch.object(notices.subprocess, "run", side_effect=compile_requirements),
             ):
                 self.assertEqual(notices.resolve(requirements), {"example": "1.0"})
                 (agent / "PYTHON_VERSION").unlink()
