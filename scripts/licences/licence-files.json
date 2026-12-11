@@ -2321,12 +2321,12 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "cookie 0.18.2": {
+    "cookie 0.18.3": {
       "copies": [
-        "LICENSES/components/rust/cookie-0.18.2.LICENSE-APACHE.txt",
-        "LICENSES/components/rust/cookie-0.18.2.LICENSE-MIT.txt"
+        "LICENSES/components/rust/cookie-0.18.3.LICENSE-APACHE.txt",
+        "LICENSES/components/rust/cookie-0.18.3.LICENSE-MIT.txt"
       ],
-      "from": "cookie-0.18.2.crate",
+      "from": "cookie-0.18.3.crate",
       "notices": [],
       "spdx": "MIT OR Apache-2.0"
     },
