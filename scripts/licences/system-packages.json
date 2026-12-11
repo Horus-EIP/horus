@@ -3892,7 +3892,7 @@
     }
    ],
    "recipe": {
-    "from": "node:24.24.0-alpine",
+    "from": "node:26.14.0-alpine",
     "installs": []
    }
   }
