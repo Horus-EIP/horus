@@ -31,7 +31,7 @@ The commands are the ones of the baseline, section 1.
 - The Python tools ran in a venv outside the repository, created with `uv` on Python 3.11.17. `ruff==0.16.6`, `bandit[toml]==1.9.4`, `mypy==2.4.0`, the MAS requirements (`src/services/mas/requirements.txt`) and the stub packages of `requirements-test.txt` were installed there.
 - bandit ran with `PYTHONUTF8=1`, as in the baseline. The counts come from its JSON report.
 - The web client ran from a scratch copy of `src/services/web-client` after `npm ci`, so no `node_modules` was written into the repo.
-- Two differences with the baseline run. Node is 26.13.1 here, 20.20.2 for the baseline, and CI uses Node 20. npm 11 skipped the install script of `unrs-resolver`; ESLint and tsc ran without it.
+- Two differences with the baseline run. Node is 26.13.1 here, 20.20.2 for the baseline, and CI used Node 20 at the time. npm 11 skipped the install script of `unrs-resolver`; ESLint and tsc ran without it.
 
 ## 2. What changed, and why
 
