@@ -222,6 +222,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (status === 'authenticated') {
+      // Fetch external data when authentication becomes available.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       getAgents();
       getTaskStats();
     }
@@ -241,6 +243,8 @@ export default function DashboardPage() {
 
   // Update metrics when data changes
   useEffect(() => {
+    // Preserve the timestamped history used by the real-time graph.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     updateMetrics();
   }, [updateMetrics]);
 

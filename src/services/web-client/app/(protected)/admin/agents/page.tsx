@@ -60,6 +60,8 @@ export default function AdminAgentsPage() {
   }, [notifyError]);
 
   useEffect(() => {
+    // Initial request synchronizes loading state with the agent API.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadAgents();
   }, [loadAgents]);
 
