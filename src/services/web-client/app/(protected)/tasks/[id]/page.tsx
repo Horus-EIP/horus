@@ -14,6 +14,7 @@ import { isTaskInProgress, taskStatusByAgentId } from '@/lib/tasks/agent-activit
 import { chatApi, type TaskDetails } from '@/lib/chat/api';
 import { agentApi, type Agent } from '@/lib/agents/api';
 import { useNotification } from '@/contexts/notification-context';
+import { confirmDanger } from '@/lib/ui/confirm';
 import { useAuth } from '@/components/auth/auth-provider';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -197,7 +198,18 @@ export default function TaskDetailPage() {
     notifySuccess('Answer approved.');
   };
 
-  const handleCancel = async () => {
+  const handleCancel = () => {
+    if (!task || isCancelling) return;
+    confirmDanger({
+      title: 'Cancel Task',
+      message: `Cancel "${task.title}"? Its agents stop working on it.`,
+      confirmLabel: 'Cancel Task',
+      cancelLabel: 'Keep Task',
+      onConfirm: cancelTask,
+    });
+  };
+
+  const cancelTask = async () => {
     if (!task || isCancelling) return;
     setIsCancelling(true);
     const res = await chatApi.cancelTask(task.id, 'Cancelled from task view');
