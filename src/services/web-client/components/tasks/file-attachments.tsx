@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -110,7 +110,10 @@ export function FileAttachments({
     useState<UploadProgressData | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const reportError = useRef(onError);
-  reportError.current = onError;
+
+  useLayoutEffect(() => {
+    reportError.current = onError;
+  }, [onError]);
 
   const refreshDocs = useCallback(async () => {
     setDocsLoading(true);

@@ -1,8 +1,6 @@
-No licence file ships with @next/env 16.4.5. This is the licence file of its repository: https://github.com/vercel/next.js/blob/canary/license.md
+MIT License
 
-The MIT License (MIT)
-
-Copyright (c) 2025 Vercel, Inc.
+Copyright (c) 2020-2026 Paweł Kuna
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
