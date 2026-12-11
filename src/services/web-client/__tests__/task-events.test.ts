@@ -19,13 +19,13 @@ import {
   type TaskFrameHandlers,
 } from "@/lib/chat/task-events";
 
-function handlers(): TaskFrameHandlers & { [K in keyof TaskFrameHandlers]: ReturnType<typeof vi.fn> } {
+function handlers() {
   return {
-    onStep: vi.fn(),
-    onStreamChunk: vi.fn(),
-    onAnswer: vi.fn(),
-    onProgress: vi.fn(),
-  };
+    onStep: vi.fn<TaskFrameHandlers["onStep"]>(),
+    onStreamChunk: vi.fn<TaskFrameHandlers["onStreamChunk"]>(),
+    onAnswer: vi.fn<TaskFrameHandlers["onAnswer"]>(),
+    onProgress: vi.fn<TaskFrameHandlers["onProgress"]>(),
+  } satisfies TaskFrameHandlers;
 }
 
 function event(seq: number, type: TaskEvent["type"], data: Record<string, unknown>): TaskEvent {

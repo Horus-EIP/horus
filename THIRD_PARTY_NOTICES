@@ -2260,17 +2260,17 @@ package-lock.json.
   https://www.npmjs.com/package/@floating-ui/utils
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/floating-ui+utils-0.2.10.txt
-- @img/colour 1.0.0
+- @img/colour 1.1.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@img/colour
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/img+colour-1.0.0.txt
-- @img/sharp-libvips-linuxmusl-x64 1.2.4
+  Its own licence file: LICENSES/components/web/img+colour-1.1.0.txt
+- @img/sharp-libvips-linuxmusl-x64 1.3.5
   Licence: LGPL-3.0-or-later (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@img/sharp-libvips-linuxmusl-x64
   Licence text (LGPL-3.0-or-later): LICENSES/LGPL-3.0-or-later.txt
-  NOTICE: NOTICES/web/img+sharp-libvips-linuxmusl-x64-1.2.4.txt
-- @img/sharp-linuxmusl-x64 0.34.5
+  NOTICE: NOTICES/web/img+sharp-libvips-linuxmusl-x64-1.3.5.txt
+- @img/sharp-linuxmusl-x64 0.35.6
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@img/sharp-linuxmusl-x64
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -2294,17 +2294,17 @@ package-lock.json.
   https://www.npmjs.com/package/@mantine/modals
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/mantine+modals-8.3.12.txt
-- @next/env 16.1.1
+- @next/env 16.4.5
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@next/env
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/next+env-16.1.1.txt
-- @next/swc-linux-x64-musl 16.1.1
+  Its own licence file: LICENSES/components/web/next+env-16.4.5.txt
+- @next/swc-linux-x64-musl 16.4.5
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@next/swc-linux-x64-musl
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/next+swc-linux-x64-musl-16.1.1.txt
-- @swc/helpers 0.5.15
+  Its own licence file: LICENSES/components/web/next+swc-linux-x64-musl-16.4.5.txt
+- @swc/helpers 0.5.23
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@swc/helpers
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -2403,11 +2403,11 @@ package-lock.json.
   https://www.npmjs.com/package/@types/debug
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/types+debug-4.1.13.txt
-- @types/estree 1.0.8
+- @types/estree 1.0.11
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/estree
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/types+estree-1.0.8.txt
+  Its own licence file: LICENSES/components/web/types+estree-1.0.11.txt
 - @types/estree-jsx 1.0.5
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/estree-jsx
@@ -2458,15 +2458,15 @@ package-lock.json.
   https://www.npmjs.com/package/bail
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/bail-2.0.2.txt
-- baseline-browser-mapping 2.9.14
+- baseline-browser-mapping 2.11.44
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/baseline-browser-mapping
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- caniuse-lite 1.0.30001764
+- caniuse-lite 1.0.30001830
   Licence: CC-BY-4.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/caniuse-lite
   Licence text (CC-BY-4.0): LICENSES/CC-BY-4.0.txt
-  Its own licence file: LICENSES/components/web/caniuse-lite-1.0.30001764.txt
+  Its own licence file: LICENSES/components/web/caniuse-lite-1.0.30001830.txt
 - ccount 2.0.1
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/ccount
@@ -2875,16 +2875,16 @@ package-lock.json.
   https://www.npmjs.com/package/ms
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/ms-2.1.3.txt
-- nanoid 3.3.11
+- nanoid 3.3.20
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/nanoid
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/nanoid-3.3.11.txt
-- next 16.1.1
+  Its own licence file: LICENSES/components/web/nanoid-3.3.20.txt
+- next 16.4.5
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/next
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/next-16.1.1.license.md.txt, LICENSES/components/web/next-16.1.1.LICENSE.txt, LICENSES/components/web/next-16.1.1.anser.LICENSE.txt, LICENSES/components/web/next-16.1.1.assert.LICENSE.txt, LICENSES/components/web/next-16.1.1.babel-code-frame.LICENSE.txt, LICENSES/components/web/next-16.1.1.browserify-zlib.LICENSE.txt, LICENSES/components/web/next-16.1.1.browserslist.LICENSE.txt, LICENSES/components/web/next-16.1.1.buffer.LICENSE.txt, LICENSES/components/web/next-16.1.1.busboy.LICENSE.txt, LICENSES/components/web/next-16.1.1.bytes.LICENSE.txt, LICENSES/components/web/next-16.1.1.ci-info.LICENSE.txt, LICENSES/components/web/next-16.1.1.cli-select.LICENSE.txt, LICENSES/components/web/next-16.1.1.commander.LICENSE.txt, LICENSES/components/web/next-16.1.1.comment-json.LICENSE.txt, LICENSES/components/web/next-16.1.1.compression.LICENSE.txt, LICENSES/components/web/next-16.1.1.conf.LICENSE.txt, LICENSES/components/web/next-16.1.1.content-disposition.LICENSE.txt, LICENSES/components/web/next-16.1.1.content-type.LICENSE.txt, LICENSES/components/web/next-16.1.1.cookie.LICENSE.txt, LICENSES/components/web/next-16.1.1.cross-spawn.LICENSE.txt, LICENSES/components/web/next-16.1.1.crypto-browserify.LICENSE.txt, LICENSES/components/web/next-16.1.1.debug.LICENSE.txt, LICENSES/components/web/next-16.1.1.devalue.LICENSE.txt, LICENSES/components/web/next-16.1.1.events.LICENSE.txt, LICENSES/components/web/next-16.1.1.fresh.LICENSE.txt, LICENSES/components/web/next-16.1.1.glob.LICENSE.txt, LICENSES/components/web/next-16.1.1.http-proxy.LICENSE.txt, LICENSES/components/web/next-16.1.1.https-browserify.LICENSE.txt, LICENSES/components/web/next-16.1.1.ignore-loader.LICENSE.txt, LICENSES/components/web/next-16.1.1.image-size.LICENSE.txt, LICENSES/components/web/next-16.1.1.ipaddr.js.LICENSE.txt, LICENSES/components/web/next-16.1.1.jest-worker.LICENSE.txt, LICENSES/components/web/next-16.1.1.jsonwebtoken.LICENSE.txt, LICENSES/components/web/next-16.1.1.loader-runner.LICENSE.txt, LICENSES/components/web/next-16.1.1.loader-utils2.LICENSE.txt, LICENSES/components/web/next-16.1.1.lodash.curry.LICENSE.txt, LICENSES/components/web/next-16.1.1.lru-cache.LICENSE.txt, LICENSES/components/web/next-16.1.1.nanoid.LICENSE.txt, LICENSES/components/web/next-16.1.1.neo-async.LICENSE.txt, LICENSES/components/web/next-16.1.1.node-html-parser.LICENSE.txt, LICENSES/components/web/next-16.1.1.ora.LICENSE.txt, LICENSES/components/web/next-16.1.1.os-browserify.LICENSE.txt, LICENSES/components/web/next-16.1.1.path-browserify.LICENSE.txt, LICENSES/components/web/next-16.1.1.path-to-regexp.LICENSE.txt, LICENSES/components/web/next-16.1.1.picomatch.LICENSE.txt, LICENSES/components/web/next-16.1.1.postcss-flexbugs-fixes.LICENSE.txt, LICENSES/components/web/next-16.1.1.postcss-modules-extract-imports.LICENSE.txt, LICENSES/components/web/next-16.1.1.postcss-modules-local-by-default.LICENSE.txt, LICENSES/components/web/next-16.1.1.postcss-modules-scope.LICENSE.txt, LICENSES/components/web/next-16.1.1.postcss-safe-parser.LICENSE.txt, LICENSES/components/web/next-16.1.1.postcss-value-parser.LICENSE.txt, LICENSES/components/web/next-16.1.1.process.LICENSE.txt, LICENSES/components/web/next-16.1.1.raw-body.LICENSE.txt, LICENSES/components/web/next-16.1.1.react-dom-experimental.LICENSE.txt, LICENSES/components/web/next-16.1.1.regenerator-runtime.LICENSE.txt, LICENSES/components/web/next-16.1.1.safe-stable-stringify.LICENSE.txt, LICENSES/components/web/next-16.1.1.semver.LICENSE.txt, LICENSES/components/web/next-16.1.1.send.LICENSE.txt, LICENSES/components/web/next-16.1.1.serve-handler.LICENSE.txt, LICENSES/components/web/next-16.1.1.shell-quote.LICENSE.txt, LICENSES/components/web/next-16.1.1.source-map.LICENSE.txt, LICENSES/components/web/next-16.1.1.stacktrace-parser.LICENSE.txt, LICENSES/components/web/next-16.1.1.stream-browserify.LICENSE.txt, LICENSES/components/web/next-16.1.1.stream-http.LICENSE.txt, LICENSES/components/web/next-16.1.1.string_decoder.LICENSE.txt, LICENSES/components/web/next-16.1.1.terser.LICENSE.txt, LICENSES/components/web/next-16.1.1.text-table.LICENSE.txt, LICENSES/components/web/next-16.1.1.vm-browserify.LICENSE.txt, LICENSES/components/web/next-16.1.1.web-vitals-attribution.LICENSE.txt, LICENSES/components/web/next-16.1.1.webpack-sources1.LICENSE.txt, LICENSES/components/web/next-16.1.1.ws.LICENSE.txt, LICENSES/components/web/next-16.1.1.zod-validation-error.LICENSE.txt, LICENSES/components/web/next-16.1.1.zod.LICENSE.txt, LICENSES/components/web/next-16.1.1.triples.LICENSE.txt, LICENSES/components/web/next-16.1.1.nft.LICENSE.txt, LICENSES/components/web/next-16.1.1.routing-utils.LICENSE.txt
+  Its own licence file: LICENSES/components/web/next-16.4.5.license.md.txt, LICENSES/components/web/next-16.4.5.LICENSE.txt, LICENSES/components/web/next-16.4.5.anser.LICENSE.txt, LICENSES/components/web/next-16.4.5.assert.LICENSE.txt, LICENSES/components/web/next-16.4.5.async-retry.LICENSE.txt, LICENSES/components/web/next-16.4.5.async-sema.LICENSE.txt, LICENSES/components/web/next-16.4.5.babel.LICENSE.txt, LICENSES/components/web/next-16.4.5.browserify-zlib.LICENSE.txt, LICENSES/components/web/next-16.4.5.browserslist.LICENSE.txt, LICENSES/components/web/next-16.4.5.buffer.LICENSE.txt, LICENSES/components/web/next-16.4.5.busboy.LICENSE.txt, LICENSES/components/web/next-16.4.5.bytes.LICENSE.txt, LICENSES/components/web/next-16.4.5.ci-info.LICENSE.txt, LICENSES/components/web/next-16.4.5.cli-select.LICENSE.txt, LICENSES/components/web/next-16.4.5.commander.LICENSE.txt, LICENSES/components/web/next-16.4.5.comment-json.LICENSE.txt, LICENSES/components/web/next-16.4.5.compression.LICENSE.txt, LICENSES/components/web/next-16.4.5.conf.LICENSE.txt, LICENSES/components/web/next-16.4.5.content-disposition.LICENSE.txt, LICENSES/components/web/next-16.4.5.content-type.LICENSE.txt, LICENSES/components/web/next-16.4.5.cookie.LICENSE.txt, LICENSES/components/web/next-16.4.5.cross-spawn.LICENSE.txt, LICENSES/components/web/next-16.4.5.crypto-browserify.LICENSE.txt, LICENSES/components/web/next-16.4.5.debug.LICENSE.txt, LICENSES/components/web/next-16.4.5.devalue.LICENSE.txt, LICENSES/components/web/next-16.4.5.domain-browser.LICENSE.txt, LICENSES/components/web/next-16.4.5.edge-runtime.LICENSE.txt, LICENSES/components/web/next-16.4.5.events.LICENSE.txt, LICENSES/components/web/next-16.4.5.fast-jwt.LICENSE.txt, LICENSES/components/web/next-16.4.5.fresh.LICENSE.txt, LICENSES/components/web/next-16.4.5.glob.LICENSE.txt, LICENSES/components/web/next-16.4.5.https-browserify.LICENSE.txt, LICENSES/components/web/next-16.4.5.httpxy.LICENSE.txt, LICENSES/components/web/next-16.4.5.icss-utils.LICENSE.txt, LICENSES/components/web/next-16.4.5.ignore-loader.LICENSE.txt, LICENSES/components/web/next-16.4.5.image-size.LICENSE.txt, LICENSES/components/web/next-16.4.5.ipaddr.js.LICENSE.txt, LICENSES/components/web/next-16.4.5.is-animated.LICENSE.txt, LICENSES/components/web/next-16.4.5.jest-worker.LICENSE.txt, LICENSES/components/web/next-16.4.5.json5.LICENSE.txt, LICENSES/components/web/next-16.4.5.loader-runner.LICENSE.txt, LICENSES/components/web/next-16.4.5.loader-utils2.LICENSE.txt, LICENSES/components/web/next-16.4.5.lodash.curry.LICENSE.txt, LICENSES/components/web/next-16.4.5.lru-cache.LICENSE.txt, LICENSES/components/web/next-16.4.5.nanoid.LICENSE.txt, LICENSES/components/web/next-16.4.5.neo-async.LICENSE.txt, LICENSES/components/web/next-16.4.5.node-html-parser.LICENSE.txt, LICENSES/components/web/next-16.4.5.ora.LICENSE.txt, LICENSES/components/web/next-16.4.5.os-browserify.LICENSE.txt, LICENSES/components/web/next-16.4.5.path-browserify.LICENSE.txt, LICENSES/components/web/next-16.4.5.path-to-regexp.LICENSE.txt, LICENSES/components/web/next-16.4.5.picomatch.LICENSE.txt, LICENSES/components/web/next-16.4.5.postcss-flexbugs-fixes.LICENSE.txt, LICENSES/components/web/next-16.4.5.postcss-modules-extract-imports.LICENSE.txt, LICENSES/components/web/next-16.4.5.postcss-modules-local-by-default.LICENSE.txt, LICENSES/components/web/next-16.4.5.postcss-modules-scope.LICENSE.txt, LICENSES/components/web/next-16.4.5.postcss-preset-env.LICENSE.txt, LICENSES/components/web/next-16.4.5.postcss-safe-parser.LICENSE.txt, LICENSES/components/web/next-16.4.5.postcss-value-parser.LICENSE.txt, LICENSES/components/web/next-16.4.5.process.LICENSE.txt, LICENSES/components/web/next-16.4.5.querystring-es3.LICENSE.txt, LICENSES/components/web/next-16.4.5.raw-body.LICENSE.txt, LICENSES/components/web/next-16.4.5.react-dom-experimental.LICENSE.txt, LICENSES/components/web/next-16.4.5.regenerator-runtime.LICENSE.txt, LICENSES/components/web/next-16.4.5.safe-stable-stringify.LICENSE.txt, LICENSES/components/web/next-16.4.5.semver.LICENSE.txt, LICENSES/components/web/next-16.4.5.send.LICENSE.txt, LICENSES/components/web/next-16.4.5.serve-handler.LICENSE.txt, LICENSES/components/web/next-16.4.5.shell-quote.LICENSE.txt, LICENSES/components/web/next-16.4.5.source-map.LICENSE.txt, LICENSES/components/web/next-16.4.5.stacktrace-parser.LICENSE.txt, LICENSES/components/web/next-16.4.5.stream-browserify.LICENSE.txt, LICENSES/components/web/next-16.4.5.stream-http.LICENSE.txt, LICENSES/components/web/next-16.4.5.string_decoder.LICENSE.txt, LICENSES/components/web/next-16.4.5.superstruct.LICENSE.txt, LICENSES/components/web/next-16.4.5.tar.LICENSE.txt, LICENSES/components/web/next-16.4.5.terser.LICENSE.txt, LICENSES/components/web/next-16.4.5.text-table.LICENSE.txt, LICENSES/components/web/next-16.4.5.timers-browserify.LICENSE.txt, LICENSES/components/web/next-16.4.5.ua-parser-js.LICENSE.txt, LICENSES/components/web/next-16.4.5.vm-browserify.LICENSE.txt, LICENSES/components/web/next-16.4.5.web-vitals-attribution.LICENSE.txt, LICENSES/components/web/next-16.4.5.webpack-sources1.LICENSE.txt, LICENSES/components/web/next-16.4.5.write-file-atomic.LICENSE.txt, LICENSES/components/web/next-16.4.5.ws.LICENSE.txt, LICENSES/components/web/next-16.4.5.zod-validation-error.LICENSE.txt, LICENSES/components/web/next-16.4.5.zod.LICENSE.txt, LICENSES/components/web/next-16.4.5.accept.LICENSE.txt, LICENSES/components/web/next-16.4.5.triples.LICENSE.txt, LICENSES/components/web/next-16.4.5.blob.LICENSE.txt, LICENSES/components/web/next-16.4.5.detect-agent.LICENSE.txt, LICENSES/components/web/next-16.4.5.nft.LICENSE.txt, LICENSES/components/web/next-16.4.5.sha256.LICENSE.txt, LICENSES/components/web/next-16.4.5.ClientRequest.LICENSE.txt
 - object-assign 4.1.1
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/object-assign
@@ -2900,11 +2900,11 @@ package-lock.json.
   https://www.npmjs.com/package/picocolors
   Licence text (ISC): LICENSES/ISC.txt
   Its own licence file: LICENSES/components/web/picocolors-1.1.1.txt
-- postcss 8.4.31
+- postcss 8.5.23
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/postcss
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/postcss-8.4.31.txt
+  Its own licence file: LICENSES/components/web/postcss-8.5.23.txt
 - prop-types 15.8.1
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/prop-types
@@ -3010,20 +3010,20 @@ package-lock.json.
   https://www.npmjs.com/package/scheduler
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/scheduler-0.27.0.txt
-- semver 7.7.3
+- semver 7.8.6
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/semver
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/semver-7.7.3.txt
-- sharp 0.34.5
+  Its own licence file: LICENSES/components/web/semver-7.8.6.txt
+- sharp 0.35.6
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/sharp
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- source-map-js 1.2.1
+- source-map-js 1.3.0
   Licence: BSD-3-Clause (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/source-map-js
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/web/source-map-js-1.2.1.txt
+  Its own licence file: LICENSES/components/web/source-map-js-1.3.0.txt
 - space-separated-tokens 2.0.2
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/space-separated-tokens
@@ -3153,11 +3153,11 @@ package-lock.json.
   https://www.npmjs.com/package/victory-vendor
   Licence text (MIT AND ISC): LICENSES/MIT.txt, LICENSES/ISC.txt
   Its own licence file: LICENSES/components/web/victory-vendor-36.9.2.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-ease.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-format.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-path.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-voronoi.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.internmap.LICENSE.txt
-- zod 3.25.76
+- zod 4.6.7
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/zod
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/zod-3.25.76.txt
+  Its own licence file: LICENSES/components/web/zod-4.6.7.txt
 - zwitch 2.0.4
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/zwitch
@@ -3359,11 +3359,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/Marwes/combine
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/combine-4.6.8.txt
-- cookie 0.18.2
+- cookie 0.18.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/SergioBenitez/cookie-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/cookie-0.18.2.LICENSE-APACHE.txt, LICENSES/components/rust/cookie-0.18.2.LICENSE-MIT.txt
+  Its own licence file: LICENSES/components/rust/cookie-0.18.3.LICENSE-APACHE.txt, LICENSES/components/rust/cookie-0.18.3.LICENSE-MIT.txt
 - core-foundation 0.10.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/core-foundation-rs
@@ -5334,7 +5334,7 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/nginx/nginx
   HTTPS gateway, separate process, unmodified; Alpine base packages retain their own licences; used by src/infra/docker-compose.yml
   Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
-- node 20.20.2-alpine
+- node 24.24.0-alpine
   Licence: MIT, and the Alpine packages of the image under their own licences (source: project page, LICENSE)
   https://github.com/nodejs/node/blob/main/LICENSE
   base image of the web-client image; used by src/services/web-client/Dockerfile
@@ -5581,7 +5581,7 @@ scripts/licences/fetch-gpl-sources.py gathers the exact sources of the system
 packages of any of our images into one archive (docs/operations.md).
 
 The versions below were read with dpkg-query, and from the apk database, in CPU
-images built on 2026-11-27 from this repository; the GPU images install the
+images built on 2026-12-11 from this repository; the GPU images install the
 same system packages. An image built on another day can carry later Debian or
 Alpine security updates, and the script reads the exact list from the image it
 is given. The licence names are those of each package's copyright file (Debian)
@@ -5876,37 +5876,39 @@ file in /usr/share/doc/<package>/.
   agent, knowledge-store, llm-mock, mas.
 
 
-7.2 Alpine packages (Alpine Linux v3.23)
+7.2 Alpine packages (Alpine Linux v3.25)
 
-- alpine-baselayout 3.7.2-r0 (aport alpine-baselayout at commit 15b3b78187b3)
+- alpine-baselayout 3.8.0-r0 (aport alpine-baselayout at commit 5b1304f9d08f)
   Licence: GPL-2.0-only. Images: web-client.
-- alpine-baselayout-data 3.7.2-r0 (aport alpine-baselayout at commit 15b3b78187b3)
+- alpine-baselayout-data 3.8.0-r0 (aport alpine-baselayout at commit 5b1304f9d08f)
   Licence: GPL-2.0-only. Images: web-client.
-- apk-tools 3.0.6-r0 (aport apk-tools at commit 3812c9da974b)
+- apk-tools 3.0.11-r0 (aport apk-tools at commit 2352a603e541)
   Licence: GPL-2.0-only. Images: web-client.
-- busybox 1.37.0-r30 (aport busybox at commit 1e823a60eb85)
+- busybox 1.38.0-r9 (aport busybox at commit 670c4c332e98)
   Licence: GPL-2.0-only. Images: web-client.
-- busybox-binsh 1.37.0-r30 (aport busybox at commit 1e823a60eb85)
+- busybox-binsh 1.38.0-r9 (aport busybox at commit 670c4c332e98)
   Licence: GPL-2.0-only. Images: web-client.
-- libapk 3.0.6-r0 (aport apk-tools at commit 3812c9da974b)
+- libapk 3.0.11-r0 (aport apk-tools at commit 2352a603e541)
   Licence: GPL-2.0-only. Images: web-client.
-- libgcc 15.2.0-r2 (aport gcc at commit 7fa6e7fd3465)
+- libatomic 15.2.0-r9 (aport gcc at commit 21530a8b7b00)
   Licence: GPL-2.0-or-later, LGPL-2.1-or-later. Images: web-client.
-- libstdc++ 15.2.0-r2 (aport gcc at commit 7fa6e7fd3465)
+- libgcc 15.2.0-r9 (aport gcc at commit 21530a8b7b00)
   Licence: GPL-2.0-or-later, LGPL-2.1-or-later. Images: web-client.
-- musl-utils 1.2.5-r23 (aport musl at commit 8aef0c37b0ad)
+- libstdc++ 15.2.0-r9 (aport gcc at commit 21530a8b7b00)
+  Licence: GPL-2.0-or-later, LGPL-2.1-or-later. Images: web-client.
+- musl-utils 1.2.6-r7 (aport musl at commit 68e3a21a1aa6)
   Licence: GPL-2.0-or-later. Images: web-client.
-- scanelf 1.3.8-r2 (aport pax-utils at commit 3912b4fa8343)
+- scanelf 1.3.11-r0 (aport pax-utils at commit b52be3442ea6)
   Licence: GPL-2.0-only. Images: web-client.
-- ssl_client 1.37.0-r30 (aport busybox at commit 1e823a60eb85)
+- ssl_client 1.38.0-r9 (aport busybox at commit 670c4c332e98)
   Licence: GPL-2.0-only. Images: web-client.
 
 
 7.3 GPL and LGPL libraries
 
-- @img/sharp-libvips-linuxmusl-x64 1.2.4 (web client)
+- @img/sharp-libvips-linuxmusl-x64 1.3.5 (web client)
   Licence: LGPL-3.0-or-later. Source:
-  https://www.npmjs.com/package/@img/sharp-libvips-linuxmusl-x64/v/1.2.4, whose
+  https://www.npmjs.com/package/@img/sharp-libvips-linuxmusl-x64/v/1.3.5, whose
   versions.json names the libvips release; its source is at
   https://github.com/libvips/libvips/releases
 - libgomp 8.5.0 (bundled native library)

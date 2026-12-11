@@ -15,6 +15,7 @@ import { chatApi, type TaskDetails } from '@/lib/chat/api';
 import { agentApi, type Agent } from '@/lib/agents/api';
 import { useNotification } from '@/contexts/notification-context';
 import { confirmDanger } from '@/lib/ui/confirm';
+import { useAuth } from '@/components/auth/auth-provider';
 
 const STATUS_COLORS: Record<string, string> = {
   completed: 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30',
@@ -90,6 +91,8 @@ function buildTaskDetail(data: TaskDetails): TaskDetailView {
     skills,
     createdAt: data.created_at,
     completedAt: data.completed_at ?? null,
+    approvedBy: data.approved_by ?? null,
+    approvedAt: data.approved_at ?? null,
     collaboratingAgents: Array.from(agents),
     subtasks,
     messages,
@@ -104,7 +107,10 @@ function buildTaskDetail(data: TaskDetails): TaskDetailView {
 export default function TaskDetailPage() {
   const params = useParams();
   const taskId = typeof params.id === 'string' ? params.id : '';
-  const { error: notifyError } = useNotification();
+  const { error: notifyError, success: notifySuccess } = useNotification();
+  const { user } = useAuth();
+  const mayApprove = user?.role === 'admin' || user?.role === 'manager';
+  const [isApproving, setIsApproving] = useState(false);
   const [task, setTask] = useState<TaskDetail | null>(null);
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loadedTaskId, setLoadedTaskId] = useState<string | null>(null);
@@ -178,6 +184,20 @@ export default function TaskDetailPage() {
     return agents.filter((a: Agent) => ids.has(a.id));
   }, [task, agents]);
 
+  const handleApprove = async () => {
+    if (!task || isApproving) return;
+    setIsApproving(true);
+    const res = await chatApi.approveTask(task.id);
+    setIsApproving(false);
+    if (!res.ok || !res.data) {
+      notifyError(res.error || 'Failed to approve task');
+      return;
+    }
+    const { approved_by, approved_at } = res.data;
+    setTask((prev) => (prev ? { ...prev, approvedBy: approved_by, approvedAt: approved_at } : prev));
+    notifySuccess('Answer approved.');
+  };
+
   const handleCancel = () => {
     if (!task || isCancelling) return;
     confirmDanger({
@@ -243,6 +263,26 @@ export default function TaskDetailPage() {
             >
               {isCancelling ? 'Cancelling…' : 'Cancel task'}
             </button>
+          )}
+          {task.approvedBy ? (
+            <span
+              className="text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30"
+              title={task.approvedAt ? new Date(task.approvedAt).toLocaleString() : undefined}
+            >
+              Approved by {task.approvedBy}
+            </span>
+          ) : (
+            mayApprove &&
+            task.status === 'completed' && (
+              <button
+                type="button"
+                onClick={handleApprove}
+                disabled={isApproving}
+                className="text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/30 disabled:opacity-50 cursor-pointer transition"
+              >
+                {isApproving ? 'Approving…' : 'Approve answer'}
+              </button>
+            )
           )}
         </div>
         <span className="text-xs text-[var(--textSoft)]">Task ID: {task.id}</span>

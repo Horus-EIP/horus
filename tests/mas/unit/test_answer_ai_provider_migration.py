@@ -12,7 +12,7 @@ from sqlalchemy import Column, Integer, MetaData, String, Table, create_engine, 
 ALEMBIC_DIR = Path(__file__).resolve().parents[3] / "src" / "services" / "mas" / "db" / "alembic"
 REVISION = "d2e6b8f4a1c9"
 PREVIOUS_HEAD = "c3f9a7e1d5b2"
-CURRENT_HEAD = "a13c9e4b6d02"
+CURRENT_HEAD = "b4e2c7a9d1f3"
 
 
 def _load_migration():

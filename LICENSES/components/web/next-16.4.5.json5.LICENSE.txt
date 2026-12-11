@@ -1,8 +1,6 @@
-No licence file ships with @next/swc-linux-x64-musl 16.1.1. This is the licence file of its repository: https://github.com/vercel/next.js/blob/canary/license.md
+MIT License
 
-The MIT License (MIT)
-
-Copyright (c) 2025 Vercel, Inc.
+Copyright (c) 2012-2018 Aseem Kishore, and [others].
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -21,3 +19,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+[others]: https://github.com/json5/json5/contributors

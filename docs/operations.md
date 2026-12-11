@@ -185,6 +185,30 @@ Agent workers use a separate MAS login (`SUPER_AGENT_USERNAME`, default `agent`,
 
 `down` leaves the containers of services whose profile is off: `pgadmin` (`dev-tools`) and, after a switch to a CPU profile, the old `vllm` (`gpu`), with the network and the images they hold. So once `down` succeeds, the installer lists every container whose `com.docker.compose.project` label is the project name `docker compose config` resolves, removes them with `docker rm --force --volumes`, and runs the same `down` once more to free the network and the images. It does this only when `COMPOSE_PROJECT_NAME` is set, so a folder-named project, which another checkout can share, is never touched; containers of other projects and containers outside Compose do not carry the label. It does not use `COMPOSE_PROFILES` (`tests/ci` forbids it in the installer). Their named volumes, `pgadmin_data` and `vllm_hf_cache`, are in the question above.
 
+After `Horus removed.` the installer says two more things:
+
+- **`src/infra/.env` is still there.** It holds the generated admin password (`SUPER_USER_PASSWORD`), the agent password and the other secrets of the install. A reinstall from the same folder reuses them; if you are not reinstalling, delete the file, or the whole folder.
+- **On Windows, the disk space is not back yet.** Docker Desktop stores images and volumes in a WSL virtual disk, `docker_data.vhdx` (under `%LOCALAPPDATA%\Docker\wsl\disk\` on recent versions). WSL never shrinks it, so after an uninstall `docker system df` shows about 2 GB while the file can stay near 90 GB. Two ways to get the space back:
+  - **Docker Desktop, Troubleshoot (bug icon), "Clean / Purge data".** The quickest, but it deletes all Docker data on the machine, other projects included.
+  - **Compact the disk**, which keeps your other Docker data. Quit Docker Desktop, then in a PowerShell or Command Prompt run as administrator:
+
+    ```
+    wsl --shutdown
+    diskpart
+    ```
+
+    and in `diskpart` (use the path of your `docker_data.vhdx`):
+
+    ```
+    select vdisk file="%LOCALAPPDATA%\Docker\wsl\disk\docker_data.vhdx"
+    attach vdisk readonly
+    compact vdisk
+    detach vdisk
+    exit
+    ```
+
+    `diskpart` does not expand `%LOCALAPPDATA%`: type the full path, for example `C:\Users\<you>\AppData\Local\Docker\wsl\disk\docker_data.vhdx`. Start Docker Desktop again afterwards.
+
 ---
 
 ### Production considerations
