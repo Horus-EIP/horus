@@ -3149,16 +3149,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/BurntSushi/aho-corasick
   Licence text (Unlicense OR MIT): LICENSES/Unlicense.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/aho-corasick-1.1.5.COPYING.txt, LICENSES/components/rust/aho-corasick-1.1.5.LICENSE-MIT.txt, LICENSES/components/rust/aho-corasick-1.1.5.UNLICENSE.txt
-- alloc-no-stdlib 2.0.4
+- alloc-no-stdlib 3.0.0
   Licence: BSD-3-Clause (source: Cargo.toml, through cargo metadata)
   https://github.com/dropbox/rust-alloc-no-stdlib
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/rust/alloc-no-stdlib-2.0.4.txt
-- alloc-stdlib 0.2.4
+  Its own licence file: LICENSES/components/rust/alloc-no-stdlib-3.0.0.txt
+- alloc-stdlib 0.3.0
   Licence: BSD-3-Clause (source: Cargo.toml, through cargo metadata)
   https://github.com/dropbox/rust-alloc-no-stdlib
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/rust/alloc-stdlib-0.2.4.txt
+  Its own licence file: LICENSES/components/rust/alloc-stdlib-0.3.0.txt
 - android_system_properties 0.1.6
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/nical/android_system_properties
@@ -3169,16 +3169,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/dtolnay/anyhow
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/anyhow-1.0.104.txt
-- atk 0.18.2
+- async-channel 2.5.0
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/async-channel
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/async-channel-2.5.0.txt
+- atk 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/atk-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/atk-0.18.2.LICENSE.txt
-- atk-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/atk-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/atk-0.19.0.LICENSE.txt
+- atk-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/atk-sys-0.18.2.txt
+  Its own licence file: LICENSES/components/rust/atk-sys-0.19.0.txt
 - atomic-waker 1.1.2
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/smol-rs/atomic-waker
@@ -3199,16 +3204,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/marshallpierce/rust-base64
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/base64-0.22.1.txt
-- bit-set 0.8.0
-  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/contain-rs/bit-set
-  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/bit-set-0.8.0.txt
-- bit-vec 0.8.0
+- base64 0.23.1
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/marshallpierce/rust-base64
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+  Its own licence file: LICENSES/components/rust/base64-0.23.1.txt
+- bit-set 0.11.1
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/contain-rs/bit-vec
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/bit-vec-0.8.0.txt
+  Its own licence file: LICENSES/components/rust/bit-set-0.11.1.txt
+- bit-vec 0.10.2
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/contain-rs/bit-vec
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/bit-vec-0.10.2.txt
 - bitflags 1.3.2
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/bitflags/bitflags
@@ -3219,26 +3229,26 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/bitflags/bitflags
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/bitflags-2.13.1.txt
-- block-buffer 0.10.4
+- block-buffer 0.12.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/utils
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/block-buffer-0.10.4.txt
+  Its own licence file: LICENSES/components/rust/block-buffer-0.12.2.txt
 - block2 0.6.2
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/madsmtm/objc2
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/block2-0.6.2.txt
-- brotli 8.0.4
+- brotli 9.1.5
   Licence: BSD-3-Clause AND MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/dropbox/rust-brotli
   Licence text (BSD-3-Clause AND MIT): LICENSES/BSD-3-Clause.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/brotli-8.0.4.LICENSE.BSD-3-Clause.txt, LICENSES/components/rust/brotli-8.0.4.LICENSE.MIT.txt
-- brotli-decompressor 5.0.3
+  Its own licence file: LICENSES/components/rust/brotli-9.1.5.LICENSE.BSD-3-Clause.txt, LICENSES/components/rust/brotli-9.1.5.LICENSE.MIT.txt
+- brotli-decompressor 6.4.2
   Licence: BSD-3-Clause/MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/dropbox/rust-brotli-decompressor
   Licence text (BSD-3-Clause OR MIT): LICENSES/BSD-3-Clause.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/brotli-decompressor-5.0.3.txt
+  Its own licence file: LICENSES/components/rust/brotli-decompressor-6.4.2.txt
 - bs58 0.5.1
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/Nullus157/bs58-rs
@@ -3264,36 +3274,36 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tokio-rs/bytes
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/bytes-1.12.1.txt
-- cairo-rs 0.18.5
+- cairo-rs 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cairo-rs-0.18.5.COPYRIGHT.txt, LICENSES/components/rust/cairo-rs-0.18.5.LICENSE.txt
-- cairo-sys-rs 0.18.2
+  Its own licence file: LICENSES/components/rust/cairo-rs-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/cairo-rs-0.22.11.LICENSE.txt
+- cairo-sys-rs 0.22.9
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cairo-sys-rs-0.18.2.txt
+  Its own licence file: LICENSES/components/rust/cairo-sys-rs-0.22.9.txt
 - camino 1.2.5
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/camino-rs/camino
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/camino-1.2.5.txt
-- cargo-platform 0.1.9
+- cargo-platform 0.3.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/cargo
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/cargo-platform-0.1.9.txt
-- cargo_metadata 0.19.2
+  Its own licence file: LICENSES/components/rust/cargo-platform-0.3.3.txt
+- cargo_metadata 0.23.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/oli-obk/cargo_metadata
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cargo_metadata-0.19.2.txt
-- cargo_toml 0.22.3
+  Its own licence file: LICENSES/components/rust/cargo_metadata-0.23.1.txt
+- cargo_toml 1.0.1
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://gitlab.com/lib.rs/cargo_toml
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cargo_toml-0.22.3.txt
+  Its own licence file: LICENSES/components/rust/cargo_toml-1.0.1.txt
 - cc 1.4.4
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/cc-rs
@@ -3304,16 +3314,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/emk/cesu8-rs
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/cesu8-1.1.0.txt
-- cfb 0.7.3
+- cfb 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/mdsteele/rust-cfb
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cfb-0.7.3.txt
-- cfg-expr 0.15.8
+  Its own licence file: LICENSES/components/rust/cfb-0.14.0.txt
+- cfg-expr 0.20.11
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/EmbarkStudios/cfg-expr
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/cfg-expr-0.15.8.txt
+  Its own licence file: LICENSES/components/rust/cfg-expr-0.20.11.txt
 - cfg-if 1.0.4
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/cfg-if
@@ -3329,6 +3339,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/Marwes/combine
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/combine-4.6.8.txt
+- concurrent-queue 2.5.0
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/concurrent-queue
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/concurrent-queue-2.5.0.txt
+- const-oid 0.10.3
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/RustCrypto/formats
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/const-oid-0.10.3.txt
 - cookie 0.18.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/SergioBenitez/cookie-rs
@@ -3354,11 +3374,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/servo/core-foundation-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/core-graphics-types-0.2.0.txt
-- cpufeatures 0.2.17
+- cpufeatures 0.3.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/utils
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/cpufeatures-0.2.17.txt
+  Its own licence file: LICENSES/components/rust/cpufeatures-0.3.2.txt
 - crc32fast 1.5.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/srijs/rust-crc32fast
@@ -3374,29 +3394,24 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/crossbeam-rs/crossbeam
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/crossbeam-utils-0.8.22.txt
-- crypto-common 0.1.7
+- crypto-common 0.2.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/traits
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/crypto-common-0.1.7.txt
-- cssparser 0.36.0
+  Its own licence file: LICENSES/components/rust/crypto-common-0.2.2.txt
+- cssparser 0.38.0
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/rust-cssparser
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- cssparser-macros 0.6.1
+- cssparser-macros 0.7.1
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/rust-cssparser
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- ctor 0.8.0
+- ctor 1.0.14
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/mmastrac/rust-ctor
+  https://github.com/mmastrac/linktime
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/ctor-0.8.0.txt
-- ctor-proc-macro 0.0.7
-  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/mmastrac/rust-ctor
-  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/ctor-proc-macro-0.0.7.txt
+  Its own licence file: LICENSES/components/rust/ctor-1.0.14.txt
 - darling 0.23.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/TedDriggs/darling
@@ -3446,16 +3461,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/JelteF/derive_more
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/derive_more-impl-2.1.1.txt
-- digest 0.10.7
+- digest 0.11.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/traits
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/digest-0.10.7.txt
-- dirs 6.0.0
+  Its own licence file: LICENSES/components/rust/digest-0.11.3.txt
+- dirs 7.0.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/soc/dirs-rs
+  https://codeberg.org/dirs/dirs-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/dirs-6.0.0.txt
+  Its own licence file: LICENSES/components/rust/dirs-7.0.0.txt
 - dirs-sys 0.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dirs-dev/dirs-sys-rs
@@ -3481,11 +3496,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/OpenByteDev/dlopen2
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/dlopen2_derive-0.4.3.txt
-- dom_query 0.27.0
+- dom_query 0.30.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/niklak/dom_query
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/dom_query-0.27.0.txt
+  Its own licence file: LICENSES/components/rust/dom_query-0.30.0.txt
 - dpi 0.1.2
   Licence: Apache-2.0 AND MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-windowing/winit
@@ -3500,16 +3515,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/upsuper/dtoa-short
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- dtor 0.3.0
-  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/mmastrac/rust-ctor
-  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/dtor-0.3.0.txt
-- dtor-proc-macro 0.0.6
-  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/mmastrac/rust-ctor
-  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/dtor-proc-macro-0.0.6.txt
 - dunce 1.0.5
   Licence: CC0-1.0 OR MIT-0 OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://gitlab.com/kornelski/dunce
@@ -3540,6 +3545,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/dtolnay/erased-serde
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/erased-serde-0.4.10.txt
+- event-listener 5.4.2
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/event-listener
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/event-listener-5.4.2.txt
+- event-listener-strategy 0.5.4
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/event-listener-strategy
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/event-listener-strategy-0.5.4.txt
 - fastrand 2.5.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/smol-rs/fastrand
@@ -3590,11 +3605,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/sfackler/foreign-types
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/foreign-types-shared-0.3.1.txt
-- form_urlencoded 1.2.2
+- form_urlencoded 1.2.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/rust-url
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/form_urlencoded-1.2.2.txt
+  Its own licence file: LICENSES/components/rust/form_urlencoded-1.2.3.txt
 - futures-channel 0.3.34
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/futures-rs
@@ -3635,46 +3650,41 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-lang/futures-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/futures-util-0.3.34.LICENSE-APACHE.txt, LICENSES/components/rust/futures-util-0.3.34.LICENSE-MIT.txt
-- gdk 0.18.2
+- gdk 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdk-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/gdk-0.18.2.LICENSE.txt
-- gdk-pixbuf 0.18.5
+  Its own licence file: LICENSES/components/rust/gdk-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/gdk-0.19.0.LICENSE.txt
+- gdk-pixbuf 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdk-pixbuf-0.18.5.COPYRIGHT.txt, LICENSES/components/rust/gdk-pixbuf-0.18.5.LICENSE.txt
-- gdk-pixbuf-sys 0.18.0
+  Its own licence file: LICENSES/components/rust/gdk-pixbuf-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/gdk-pixbuf-0.22.11.LICENSE.txt
+- gdk-pixbuf-sys 0.22.9
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdk-pixbuf-sys-0.18.0.txt
-- gdk-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/gdk-pixbuf-sys-0.22.9.txt
+- gdk-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdk-sys-0.18.2.txt
-- gdkwayland-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/gdk-sys-0.19.0.txt
+- gdkwayland-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdkwayland-sys-0.18.2.txt
-- gdkx11 0.18.2
+  Its own licence file: LICENSES/components/rust/gdkwayland-sys-0.19.0.txt
+- gdkx11 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdkx11-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/gdkx11-0.18.2.LICENSE.txt
-- gdkx11-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/gdkx11-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/gdkx11-0.19.0.LICENSE.txt
+- gdkx11-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdkx11-sys-0.18.2.txt
-- generic-array 0.14.7
-  Licence: MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/fizyk20/generic-array.git
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/generic-array-0.14.7.txt
+  Its own licence file: LICENSES/components/rust/gdkx11-sys-0.19.0.txt
 - getrandom 0.2.17
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-random/getrandom
@@ -3690,56 +3700,56 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-random/getrandom
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/getrandom-0.4.3.txt
-- gio 0.18.4
+- gio 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gio-0.18.4.COPYRIGHT.txt, LICENSES/components/rust/gio-0.18.4.LICENSE.txt
-- gio-sys 0.18.1
+  Its own licence file: LICENSES/components/rust/gio-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/gio-0.22.11.LICENSE.txt
+- gio-sys 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gio-sys-0.18.1.txt
-- glib 0.18.5
+  Its own licence file: LICENSES/components/rust/gio-sys-0.22.11.txt
+- glib 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/glib-0.18.5.COPYRIGHT.txt, LICENSES/components/rust/glib-0.18.5.LICENSE.txt
-- glib-macros 0.18.5
+  Its own licence file: LICENSES/components/rust/glib-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/glib-0.22.11.LICENSE.txt
+- glib-macros 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/glib-macros-0.18.5.COPYRIGHT.txt, LICENSES/components/rust/glib-macros-0.18.5.LICENSE.txt
-- glib-sys 0.18.1
+  Its own licence file: LICENSES/components/rust/glib-macros-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/glib-macros-0.22.11.LICENSE.txt
+- glib-sys 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/glib-sys-0.18.1.txt
+  Its own licence file: LICENSES/components/rust/glib-sys-0.22.11.txt
 - glob 0.3.4
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/glob
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/glob-0.3.4.txt
-- gobject-sys 0.18.0
+- gobject-sys 0.22.9
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gobject-sys-0.18.0.txt
-- gtk 0.18.2
+  Its own licence file: LICENSES/components/rust/gobject-sys-0.22.9.txt
+- gtk 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gtk-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/gtk-0.18.2.LICENSE.txt
-- gtk-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/gtk-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/gtk-0.19.0.LICENSE.txt
+- gtk-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gtk-sys-0.18.2.txt
-- gtk3-macros 0.18.2
+  Its own licence file: LICENSES/components/rust/gtk-sys-0.19.0.txt
+- gtk3-macros 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gtk3-macros-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/gtk3-macros-0.18.2.LICENSE.txt
+  Its own licence file: LICENSES/components/rust/gtk3-macros-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/gtk3-macros-0.19.0.LICENSE.txt
 - hashbrown 0.12.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/hashbrown
@@ -3750,11 +3760,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-lang/hashbrown
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/hashbrown-0.17.1.txt
-- heck 0.4.1
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/withoutboats/heck
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/heck-0.4.1.txt
 - heck 0.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/withoutboats/heck
@@ -3765,11 +3770,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/KokaKiwi/rust-hex
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/hex-0.4.3.txt
-- html5ever 0.38.0
+- html5ever 0.40.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/html5ever
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/html5ever-0.38.0.txt
+  Its own licence file: LICENSES/components/rust/html5ever-0.40.1.txt
 - http 1.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/hyperium/http
@@ -3790,6 +3795,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/seanmonstar/httparse
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/httparse-1.10.1.txt
+- hybrid-array 0.4.16
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/RustCrypto/hybrid-array
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+  Its own licence file: LICENSES/components/rust/hybrid-array-0.4.16.txt
 - hyper 1.11.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/hyperium/hyper
@@ -3810,11 +3820,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/strawlab/iana-time-zone
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/iana-time-zone-haiku-0.1.2.LICENSE-APACHE.txt, LICENSES/components/rust/iana-time-zone-haiku-0.1.2.LICENSE-MIT.txt
-- ico 0.5.0
+- ico 0.6.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/mdsteele/rust-ico
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/ico-0.5.0.txt
+  Its own licence file: LICENSES/components/rust/ico-0.6.0.txt
 - icu_collections 2.3.0
   Licence: Unicode-3.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/unicode-org/icu4x
@@ -3875,11 +3885,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/indexmap-rs/indexmap
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/indexmap-2.14.1.txt
-- infer 0.19.0
+- infer 0.22.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/bojand/infer
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/infer-0.19.0.txt
+  Its own licence file: LICENSES/components/rust/infer-0.22.0.txt
 - ipnet 2.12.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/krisprice/ipnet
@@ -3890,16 +3900,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/dtolnay/itoa
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/itoa-1.0.18.txt
-- javascriptcore-rs 1.1.2
+- javascriptcore-rs 2.1.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/javascriptcore-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/javascriptcore-rs-1.1.2.txt
-- javascriptcore-rs-sys 1.1.1
+  Its own licence file: LICENSES/components/rust/javascriptcore-rs-2.1.0.txt
+- javascriptcore-rs-sys 2.1.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/javascriptcore-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/javascriptcore-rs-sys-1.1.1.txt
+  Its own licence file: LICENSES/components/rust/javascriptcore-rs-sys-2.1.0.txt
 - jiff 0.2.35
   Licence: Unlicense OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/BurntSushi/jiff
@@ -3949,27 +3959,27 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/js-sys-0.3.104.txt
-- json-patch 3.0.1
+- json-patch 5.0.0
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/idubrov/json-patch
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/json-patch-3.0.1.txt
-- jsonptr 0.6.3
+  Its own licence file: LICENSES/components/rust/json-patch-5.0.0.txt
+- jsonptr 0.8.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/chanced/jsonptr
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/jsonptr-0.6.3.LICENSE-APACHE.txt, LICENSES/components/rust/jsonptr-0.6.3.LICENSE-MIT.txt
-- keyboard-types 0.7.0
+  Its own licence file: LICENSES/components/rust/jsonptr-0.8.2.LICENSE-APACHE.txt, LICENSES/components/rust/jsonptr-0.8.2.LICENSE-MIT.txt
+- keyboard-types 0.8.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/pyfisch/keyboard-types
+  https://github.com/rust-windowing/keyboard-types
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/keyboard-types-0.7.0.txt
-- libappindicator 0.9.0
+  Its own licence file: LICENSES/components/rust/keyboard-types-0.8.3.txt
+- libappindicator 0.10.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://crates.io/crates/libappindicator
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/libappindicator-0.9.0.txt
-- libappindicator-sys 0.9.0
+  Its own licence file: LICENSES/components/rust/libappindicator-0.10.0.txt
+- libappindicator-sys 0.10.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://crates.io/crates/libappindicator-sys
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
@@ -3983,16 +3993,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/diwic/dbus-rs
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/libdbus-sys-0.2.7.LICENSE-APACHE.txt, LICENSES/components/rust/libdbus-sys-0.2.7.LICENSE-MIT.txt, LICENSES/components/rust/libdbus-sys-0.2.7.COPYING.txt, LICENSES/components/rust/libdbus-sys-0.2.7.COPYING-CMAKE-SCRIPTS.txt
-- libloading 0.7.4
+- libloading 0.9.1
   Licence: ISC (source: Cargo.toml, through cargo metadata)
   https://github.com/nagisa/rust_libloading/
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/rust/libloading-0.7.4.txt
+  Its own licence file: LICENSES/components/rust/libloading-0.9.1.txt
 - libredox 0.1.21
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://gitlab.redox-os.org/redox-os/libredox.git
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/libredox-0.1.21.txt
+- link-section 0.19.4
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/mmastrac/linktime
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/link-section-0.19.4.txt
 - litemap 0.8.3
   Licence: Unicode-3.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/unicode-org/icu4x
@@ -4008,11 +4023,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-lang/log
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/log-0.4.34.txt
-- markup5ever 0.38.0
+- markup5ever 0.40.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/html5ever
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/markup5ever-0.38.0.txt
+  Its own licence file: LICENSES/components/rust/markup5ever-0.40.0.txt
 - memchr 2.8.3
   Licence: Unlicense OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/BurntSushi/memchr
@@ -4043,14 +4058,18 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tokio-rs/mio
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/mio-1.2.2.txt
-- muda 0.19.3
+- muda 0.22.2
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/muda
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/muda-0.19.3.LICENSE-MIT.txt, LICENSES/components/rust/muda-0.19.3.LICENSE.spdx.txt
+  Its own licence file: LICENSES/components/rust/muda-0.22.2.LICENSE-MIT.txt, LICENSES/components/rust/muda-0.22.2.LICENSE.spdx.txt
 - ndk 0.9.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-mobile/ndk
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+- ndk-context 0.1.1
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/rust-windowing/android-ndk-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
 - ndk-sys 0.6.0+11769913
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
@@ -4175,16 +4194,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/soc/option-ext.git
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- pango 0.18.3
+- pango 0.22.9
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/pango-0.18.3.COPYRIGHT.txt, LICENSES/components/rust/pango-0.18.3.LICENSE.txt
-- pango-sys 0.18.0
+  Its own licence file: LICENSES/components/rust/pango-0.22.9.COPYRIGHT.txt, LICENSES/components/rust/pango-0.22.9.LICENSE.txt
+- pango-sys 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/pango-sys-0.18.0.txt
+  Its own licence file: LICENSES/components/rust/pango-sys-0.22.11.txt
+- parking 2.2.1
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/parking
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/parking-2.2.1.LICENSE-MIT.txt, LICENSES/components/rust/parking-2.2.1.LICENSE-THIRD-PARTY.txt
 - parking_lot 0.12.5
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/Amanieu/parking_lot
@@ -4200,31 +4224,31 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/servo/rust-url/
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/percent-encoding-2.3.2.txt
-- phf 0.13.1
+- phf 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf-0.13.1.txt
-- phf_codegen 0.13.1
+  Its own licence file: LICENSES/components/rust/phf-0.14.0.txt
+- phf_codegen 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf_codegen-0.13.1.txt
-- phf_generator 0.13.1
+  Its own licence file: LICENSES/components/rust/phf_codegen-0.14.0.txt
+- phf_generator 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf_generator-0.13.1.txt
-- phf_macros 0.13.1
+  Its own licence file: LICENSES/components/rust/phf_generator-0.14.0.txt
+- phf_macros 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf_macros-0.13.1.txt
-- phf_shared 0.13.1
+  Its own licence file: LICENSES/components/rust/phf_macros-0.14.0.txt
+- phf_shared 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf_shared-0.13.1.txt
+  Its own licence file: LICENSES/components/rust/phf_shared-0.14.0.txt
 - pin-project-lite 0.2.17
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/taiki-e/pin-project-lite
@@ -4240,11 +4264,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/ebarnard/rust-plist/
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/plist-1.10.0.txt
-- png 0.17.16
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/image-rs/image-png
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/png-0.17.16.txt
 - png 0.18.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/image-rs/image-png
@@ -4275,31 +4294,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/emilio/precomputed-hash
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/precomputed-hash-0.1.1.txt
-- proc-macro-crate 1.3.1
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/bkchr/proc-macro-crate
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/proc-macro-crate-1.3.1.txt
-- proc-macro-crate 2.0.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/bkchr/proc-macro-crate
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/proc-macro-crate-2.0.2.txt
 - proc-macro-crate 3.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/bkchr/proc-macro-crate
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/proc-macro-crate-3.5.0.txt
-- proc-macro-error 1.0.4
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://gitlab.com/CreepySkeleton/proc-macro-error
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/proc-macro-error-1.0.4.LICENSE-APACHE.txt, LICENSES/components/rust/proc-macro-error-1.0.4.LICENSE-MIT.txt
-- proc-macro-error-attr 1.0.4
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://gitlab.com/CreepySkeleton/proc-macro-error
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/proc-macro-error-attr-1.0.4.LICENSE-APACHE.txt, LICENSES/components/rust/proc-macro-error-attr-1.0.4.LICENSE-MIT.txt
 - proc-macro2 1.0.107
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dtolnay/proc-macro2
@@ -4413,7 +4412,7 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/bluss/scopeguard
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/scopeguard-1.2.0.txt
-- selectors 0.36.1
+- selectors 0.41.0
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/stylo
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
@@ -4447,21 +4446,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/serde-rs/serde
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/serde_derive_internals-0.29.1.txt
-- serde_json 1.0.151
+- serde_json 1.0.157
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/serde-rs/json
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/serde_json-1.0.151.txt
+  Its own licence file: LICENSES/components/rust/serde_json-1.0.157.txt
 - serde_repr 0.1.21
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dtolnay/serde-repr
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/serde_repr-0.1.21.txt
-- serde_spanned 0.6.9
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/serde_spanned-0.6.9.txt
 - serde_spanned 1.1.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/toml-rs/toml
@@ -4487,16 +4481,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/chippers/serialize-to-javascript
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/serialize-to-javascript-impl-0.1.2.txt
-- servo_arc 0.4.3
+- servo_arc 0.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/stylo
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/servo_arc-0.4.3.txt
-- sha2 0.10.9
+  Its own licence file: LICENSES/components/rust/servo_arc-0.5.0.txt
+- sha2 0.11.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/hashes
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/sha2-0.10.9.txt
+  Its own licence file: LICENSES/components/rust/sha2-0.11.3.txt
 - shlex 2.0.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/comex/rust-shlex
@@ -4532,46 +4526,46 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-windowing/softbuffer
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/softbuffer-0.4.8.LICENSE-APACHE.txt, LICENSES/components/rust/softbuffer-0.4.8.LICENSE-MIT.txt
-- soup3 0.5.0
+- soup3 0.9.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://gitlab.gnome.org/World/Rust/soup3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/soup3-0.5.0.txt
-- soup3-sys 0.5.0
+  Its own licence file: LICENSES/components/rust/soup3-0.9.0.txt
+- soup3-sys 0.9.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://gitlab.gnome.org/World/Rust/soup3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/soup3-sys-0.5.0.txt
+  Its own licence file: LICENSES/components/rust/soup3-sys-0.9.0.txt
 - stable_deref_trait 1.2.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/storyyeller/stable_deref_trait
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/stable_deref_trait-1.2.1.txt
-- string_cache 0.9.0
+- static_vcruntime 3.0.0
+  Licence: MIT OR Apache-2.0 OR Zlib (source: Cargo.toml, through cargo metadata)
+  https://github.com/ChrisDenton/static_vcruntime
+  Licence text (MIT OR Apache-2.0 OR Zlib): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt, LICENSES/Zlib.txt
+  Its own licence file: LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE.txt, LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE-MIT.txt, LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE-ZLIB.txt
+- string_cache 0.11.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/string-cache
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/string_cache-0.9.0.txt
-- string_cache_codegen 0.6.1
+  Its own licence file: LICENSES/components/rust/string_cache-0.11.0.txt
+- string_cache_codegen 0.11.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/string-cache
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/string_cache_codegen-0.6.1.txt
+  Its own licence file: LICENSES/components/rust/string_cache_codegen-0.11.2.txt
 - strsim 0.11.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rapidfuzz/strsim-rs
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/strsim-0.11.1.txt
-- swift-rs 1.0.8
+- swift-rs 1.0.9
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/Brendonovich/swift-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/swift-rs-1.0.8.LICENSE-APACHE.txt, LICENSES/components/rust/swift-rs-1.0.8.LICENSE-MIT.txt
-- syn 1.0.109
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/dtolnay/syn
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/syn-1.0.109.txt
+  Its own licence file: LICENSES/components/rust/swift-rs-1.0.9.LICENSE-APACHE.txt, LICENSES/components/rust/swift-rs-1.0.9.LICENSE-MIT.txt
 - syn 2.0.119
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dtolnay/syn
@@ -4591,12 +4585,17 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/mystor/synstructure
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/synstructure-0.13.2.txt
-- system-deps 6.2.2
+- system-deps 7.0.8
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/gdesmott/system-deps
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/system-deps-6.2.2.txt
-- tao 0.35.3
+  Its own licence file: LICENSES/components/rust/system-deps-7.0.8.txt
+- system-deps 9.0.1
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/gdesmott/system-deps
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+  Its own licence file: LICENSES/components/rust/system-deps-9.0.1.txt
+- tao 0.38.0
   Licence: Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tao
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -4605,50 +4604,50 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tauri-apps/tao
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/tao-macros-0.1.4.LICENSE-MIT.txt, LICENSES/components/rust/tao-macros-0.1.4.LICENSE.spdx.txt
-- target-lexicon 0.12.16
+- target-lexicon 0.13.5
   Licence: Apache-2.0 WITH LLVM-exception (source: Cargo.toml, through cargo metadata)
   https://github.com/bytecodealliance/target-lexicon
   Licence text (Apache-2.0 WITH LLVM-exception): LICENSES/Apache-2.0.txt, LICENSES/LLVM-exception.txt
-- tauri 2.11.5
+- tauri 2.13.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-2.11.5.txt
-- tauri-build 2.6.3
+  Its own licence file: LICENSES/components/rust/tauri-2.13.0.txt
+- tauri-build 2.8.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-build-2.6.3.txt
-- tauri-codegen 2.6.3
+  Its own licence file: LICENSES/components/rust/tauri-build-2.8.0.txt
+- tauri-codegen 2.8.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-codegen-2.6.3.txt
-- tauri-macros 2.6.3
+  Its own licence file: LICENSES/components/rust/tauri-codegen-2.8.0.txt
+- tauri-macros 2.8.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-macros-2.6.3.txt
-- tauri-runtime 2.11.3
+  Its own licence file: LICENSES/components/rust/tauri-macros-2.8.0.txt
+- tauri-runtime 2.13.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-runtime-2.11.3.txt
-- tauri-runtime-wry 2.11.4
+  Its own licence file: LICENSES/components/rust/tauri-runtime-2.13.0.txt
+- tauri-runtime-wry 2.13.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-runtime-wry-2.11.4.txt
-- tauri-utils 2.9.3
+  Its own licence file: LICENSES/components/rust/tauri-runtime-wry-2.13.0.txt
+- tauri-utils 2.11.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-utils-2.9.3.txt
-- tauri-winres 0.3.6
+  Its own licence file: LICENSES/components/rust/tauri-utils-2.11.0.txt
+- tauri-winres 0.3.7
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/winres
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-winres-0.3.6.txt
+  Its own licence file: LICENSES/components/rust/tauri-winres-0.3.7.txt
 - tendril 0.5.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/html5ever
@@ -4714,46 +4713,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tokio-rs/tokio
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/tokio-util-0.7.19.txt
-- toml 0.8.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml-0.8.2.txt
-- toml 0.9.12+spec-1.1.0
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml-0.9.12+spec-1.1.0.txt
 - toml 1.1.4+spec-1.1.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/toml-rs/toml
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/toml-1.1.4+spec-1.1.0.txt
-- toml_datetime 0.6.3
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml_datetime-0.6.3.txt
-- toml_datetime 0.7.5+spec-1.1.0
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml_datetime-0.7.5+spec-1.1.0.txt
 - toml_datetime 1.1.1+spec-1.1.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/toml-rs/toml
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/toml_datetime-1.1.1+spec-1.1.0.txt
-- toml_edit 0.19.15
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml_edit-0.19.15.txt
-- toml_edit 0.20.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml_edit-0.20.2.txt
 - toml_edit 0.25.13+spec-1.1.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/toml-rs/toml
@@ -4799,11 +4768,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tokio-rs/tracing
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/tracing-core-0.1.36.LICENSE.txt, LICENSES/components/rust/tracing-core-0.1.36.spin.LICENSE.txt
-- tray-icon 0.24.2
+- tray-icon 0.27.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tray-icon
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/tray-icon-0.24.2.LICENSE-MIT.txt, LICENSES/components/rust/tray-icon-0.24.2.LICENSE.spdx.txt
+  Its own licence file: LICENSES/components/rust/tray-icon-0.27.0.LICENSE-MIT.txt, LICENSES/components/rust/tray-icon-0.27.0.LICENSE.spdx.txt
 - try-lock 0.2.5
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/seanmonstar/try-lock
@@ -4819,26 +4788,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/paholg/typenum
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/typenum-1.20.1.LICENSE.txt, LICENSES/components/rust/typenum-1.20.1.LICENSE-APACHE.txt, LICENSES/components/rust/typenum-1.20.1.LICENSE-MIT.txt
-- unic-char-property 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- unic-char-range 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- unic-common 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- unic-ucd-ident 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- unic-ucd-version 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
 - unicode-ident 1.0.24
   Licence: (MIT OR Apache-2.0) AND Unicode-3.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dtolnay/unicode-ident
@@ -4849,16 +4798,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/unicode-rs/unicode-segmentation
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/unicode-segmentation-1.13.3.txt
-- url 2.5.8
+- url 2.5.9
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/rust-url
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/url-2.5.8.txt
-- urlpattern 0.3.0
+  Its own licence file: LICENSES/components/rust/url-2.5.9.txt
+- urlpattern 0.6.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/denoland/rust-urlpattern
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/urlpattern-0.3.0.txt
+  Its own licence file: LICENSES/components/rust/urlpattern-0.6.0.txt
 - utf8_iter 1.0.4
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/hsivonen/utf8_iter
@@ -4944,36 +4893,41 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/web-sys-0.3.104.txt
-- web_atoms 0.2.6
+- web-time 1.1.0
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/daxpedda/web-time
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+  Its own licence file: LICENSES/components/rust/web-time-1.1.0.LICENSE-APACHE.txt, LICENSES/components/rust/web-time-1.1.0.LICENSE-MIT.txt
+- web_atoms 0.3.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/html5ever
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/web_atoms-0.2.6.txt
-- webkit2gtk 2.0.2
+  Its own licence file: LICENSES/components/rust/web_atoms-0.3.0.txt
+- webkit2gtk 3.1.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/webkit2gtk-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/webkit2gtk-2.0.2.txt
-- webkit2gtk-sys 2.0.2
+  Its own licence file: LICENSES/components/rust/webkit2gtk-3.1.0.txt
+- webkit2gtk-sys 3.1.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/webkit2gtk-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/webkit2gtk-sys-2.0.2.txt
-- webview2-com 0.38.2
+  Its own licence file: LICENSES/components/rust/webkit2gtk-sys-3.1.0.txt
+- webview2-com 0.39.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/wravery/webview2-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/webview2-com-0.38.2.txt
+  Its own licence file: LICENSES/components/rust/webview2-com-0.39.1.txt
 - webview2-com-macros 0.8.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/wravery/webview2-rs
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/webview2-com-macros-0.8.1.txt
-- webview2-com-sys 0.38.2
+- webview2-com-sys 0.39.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/wravery/webview2-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/webview2-com-sys-0.38.2.txt
+  Its own licence file: LICENSES/components/rust/webview2-com-sys-0.39.1.txt
 - winapi 0.3.9
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/retep998/winapi-rs
@@ -4992,36 +4946,31 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/retep998/winapi-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- window-vibrancy 0.6.0
+- window-vibrancy 0.8.1
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri-plugin-vibrancy
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/window-vibrancy-0.6.0.LICENSE-MIT.txt, LICENSES/components/rust/window-vibrancy-0.6.0.LICENSE.spdx.txt
-- windows 0.61.3
+  Its own licence file: LICENSES/components/rust/window-vibrancy-0.8.1.LICENSE-MIT.txt, LICENSES/components/rust/window-vibrancy-0.8.1.LICENSE.spdx.txt
+- windows 0.62.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-0.61.3.txt
-- windows-collections 0.2.0
+  Its own licence file: LICENSES/components/rust/windows-0.62.2.txt
+- windows-collections 0.3.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-collections-0.2.0.txt
-- windows-core 0.61.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/microsoft/windows-rs
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-core-0.61.2.txt
+  Its own licence file: LICENSES/components/rust/windows-collections-0.3.2.txt
 - windows-core 0.62.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-core-0.62.2.txt
-- windows-future 0.2.1
+- windows-future 0.3.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-future-0.2.1.txt
+  Its own licence file: LICENSES/components/rust/windows-future-0.3.2.txt
 - windows-implement 0.60.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
@@ -5032,36 +4981,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-interface-0.59.3.txt
-- windows-link 0.1.3
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/microsoft/windows-rs
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-link-0.1.3.txt
 - windows-link 0.2.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-link-0.2.1.txt
-- windows-numerics 0.2.0
+- windows-numerics 0.3.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-numerics-0.2.0.txt
-- windows-result 0.3.4
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/microsoft/windows-rs
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-result-0.3.4.txt
+  Its own licence file: LICENSES/components/rust/windows-numerics-0.3.1.txt
 - windows-result 0.4.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-result-0.4.1.txt
-- windows-strings 0.4.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/microsoft/windows-rs
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-strings-0.4.2.txt
 - windows-strings 0.5.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
@@ -5092,11 +5026,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-targets-0.52.6.txt
-- windows-threading 0.1.0
+- windows-threading 0.2.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-threading-0.1.0.txt
+  Its own licence file: LICENSES/components/rust/windows-threading-0.2.1.txt
 - windows-version 0.1.7
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
@@ -5177,16 +5111,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows_x86_64_msvc-0.52.6.txt
-- winnow 0.5.40
-  Licence: MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/winnow-rs/winnow
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/winnow-0.5.40.txt
-- winnow 0.7.15
-  Licence: MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/winnow-rs/winnow
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/winnow-0.7.15.txt
 - winnow 1.0.4
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/winnow-rs/winnow
@@ -5207,11 +5131,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/unicode-org/icu4x
   Licence text (Unicode-3.0): LICENSES/Unicode-3.0.txt
   Its own licence file: LICENSES/components/rust/writeable-0.6.4.txt
-- wry 0.55.1
+- wry 0.58.2
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/wry
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/wry-0.55.1.LICENSE-MIT.txt, LICENSES/components/rust/wry-0.55.1.LICENSE.spdx.txt
+  Its own licence file: LICENSES/components/rust/wry-0.58.2.LICENSE-MIT.txt, LICENSES/components/rust/wry-0.58.2.LICENSE.spdx.txt
 - x11 2.21.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/AltF02/x11-rs.git

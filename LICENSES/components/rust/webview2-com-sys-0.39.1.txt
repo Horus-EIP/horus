@@ -1,4 +1,4 @@
-No licence file ships with webview2-com-sys 0.38.2. This is the licence file of its repository: https://github.com/wravery/webview2-rs/blob/main/LICENSE
+No licence file ships with webview2-com-sys 0.39.1. This is the licence file of its repository: https://github.com/wravery/webview2-rs/blob/main/LICENSE
 
 MIT License
 
