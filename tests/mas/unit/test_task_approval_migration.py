@@ -47,10 +47,10 @@ def _columns(engine):
     return {column["name"] for column in inspect(engine).get_columns("tasks")}
 
 
-def test_the_migration_follows_the_previous_head_and_is_the_only_head():
+def test_the_migration_follows_the_previous_head_and_the_chain_has_one_head():
     script = ScriptDirectory(str(ALEMBIC_DIR))
     assert script.get_revision(REVISION).down_revision == PREVIOUS_HEAD
-    assert script.get_heads() == [REVISION]
+    assert len(script.get_heads()) == 1
 
 
 def test_upgrade_adds_empty_approval_columns_and_keeps_the_tasks(tasks_db):

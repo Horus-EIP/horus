@@ -99,6 +99,7 @@ async def check_task_timeout(test_mode=False):
                             task.id,
                             db,
                             reason=f"Exceeded maximum runtime ({limit_s}s, TASK_TIMEOUT)",
+                            timed_out=True,
                         )
                     except HTTPException as exc:
                         logger.info(

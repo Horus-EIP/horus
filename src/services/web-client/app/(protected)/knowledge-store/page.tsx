@@ -338,6 +338,11 @@ export default function KnowledgeStorePage() {
           {searchError && (
             <p className="mt-2 px-3 text-sm text-rose-300">{searchError}</p>
           )}
+          {!searchError && debouncedSearchTerm && visibleDocuments.length === 0 && (
+            <p role="status" className="mt-2 px-3 text-center text-sm text-[var(--textSoft)]">
+              No document matches this search.
+            </p>
+          )}
         </div>
         <Modal
           opened={uploadOpened}

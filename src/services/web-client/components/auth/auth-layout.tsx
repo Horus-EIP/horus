@@ -35,7 +35,7 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
                 The AI Infrastructure for Multi-Agent Collaboration
               </h2>
               <p className="text-lg text-blue-100">
-                A system where AI isn&apos;t just automation, but a network of intelligent agent the learn, collaborate, and evolve.
+                A system where AI isn&apos;t just automation, but a network of intelligent agents that learn, collaborate, and evolve.
               </p>
             </div>
 

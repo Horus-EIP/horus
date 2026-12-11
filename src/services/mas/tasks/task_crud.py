@@ -133,7 +133,12 @@ def validating_task_results(
 
 
 async def interrupt_task(
-    task_id: str, db: Session, reason: str | None = None, *, user: dict | None = None
+    task_id: str,
+    db: Session,
+    reason: str | None = None,
+    *,
+    user: dict | None = None,
+    timed_out: bool = False,
 ):
     """Cancel an in-flight task and notify its agent via RabbitMQ."""
     pretty_log(f"INTERRUPT SIGNAL RECEIVED FOR TASK {task_id}", "🛑")
@@ -151,6 +156,7 @@ async def interrupt_task(
         ]:
             raise HTTPException(status_code=400, detail="Cannot interrupt a completed task")
         task.status = TaskStatus.CANCELED
+        task.timed_out = timed_out
         db.commit()
     except HTTPException:
         raise

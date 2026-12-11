@@ -13,6 +13,7 @@ import {
   IconCheck,
   IconX,
   IconBan,
+  IconHourglassOff,
   IconPlus,
   IconRefresh,
   IconChevronRight,
@@ -194,7 +195,7 @@ export default function TasksPage() {
       ) : stats ? (
         <>
           {/* Stats Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             <StatCard
               title="Pending"
               value={stats.pending + (stats.queued ?? 0)}
@@ -228,6 +229,13 @@ export default function TasksPage() {
               value={stats.cancelled}
               icon={<IconBan className="w-6 h-6 text-gray-400" />}
               color="bg-gray-500/20"
+              bgColor="bg-[var(--bgSoft)]/70"
+            />
+            <StatCard
+              title="Timeout"
+              value={stats.timeout ?? 0}
+              icon={<IconHourglassOff className="w-6 h-6 text-orange-400" />}
+              color="bg-orange-500/20"
               bgColor="bg-[var(--bgSoft)]/70"
             />
           </div>

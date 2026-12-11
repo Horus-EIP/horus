@@ -3,7 +3,8 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, event
+import sqlalchemy as sa
+from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, Integer, String, event
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -47,6 +48,7 @@ class Task(Base):
     # Sign-off of a finished task's answer by a manager or an admin (issue #142).
     approved_by = Column(String, nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
+    timed_out = Column(Boolean, nullable=False, default=False, server_default=sa.false())
 
     conversation = relationship("Conversations", back_populates="tasks", passive_deletes=True)
     parent_task = relationship("Task", remote_side=[id], backref="subtasks")

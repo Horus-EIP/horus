@@ -261,13 +261,27 @@ describe("KnowledgeStorePage search and category filter", () => {
     await waitFor(() => expect(listedTitles()).toEqual([expensePolicy.title]));
   });
 
-  it("shows an empty table when nothing matches the search term", async () => {
+  it("says nothing matches when the search term finds no document", async () => {
     renderPage();
     await waitForFullList();
+    expect(screen.queryByText("No document matches this search.")).not.toBeInTheDocument();
 
     await userEvent.type(screen.getByPlaceholderText("Search documents..."), "zebra");
 
     await waitFor(() => expect(listedTitles()).toEqual([]));
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "No document matches this search."
+    );
+  });
+
+  it("does not say nothing matches when the search finds documents", async () => {
+    renderPage();
+    await waitForFullList();
+
+    await userEvent.type(screen.getByPlaceholderText("Search documents..."), "rules");
+
+    await waitFor(() => expect(listedTitles()).toHaveLength(2));
+    expect(screen.queryByText("No document matches this search.")).not.toBeInTheDocument();
   });
 
   it("returns to the full list when the search term is cleared", async () => {
