@@ -3775,13 +3775,6 @@
      "version": "3.12.1"
     },
     {
-     "licence": "Apache 2",
-     "name": "async-timeout",
-     "source": "metadata, PyPI",
-     "url": "https://github.com/aio-libs/async-timeout",
-     "version": "5.0.1"
-    },
-    {
      "licence": "Apache-2.0",
      "name": "bcrypt",
      "source": "metadata, installed environment",
@@ -3828,7 +3821,7 @@
      "name": "cryptography",
      "source": "metadata, PyPI",
      "url": "https://github.com/pyca/cryptography",
-     "version": "50.0.2"
+     "version": "51.0.1"
     },
     {
      "licence": "MIT",
@@ -4113,9 +4106,9 @@
     {
      "licence": "LGPL with exceptions",
      "name": "psycopg2-binary",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://psycopg.org/",
-     "version": "2.9.10"
+     "version": "2.9.11"
     },
     {
      "licence": "MIT",
@@ -4253,9 +4246,9 @@
     {
      "licence": "Apache Software License",
      "name": "tokenizers",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/huggingface/tokenizers",
-     "version": "0.22.2"
+     "version": "0.23.3"
     },
     {
      "licence": "MPL-2.0 AND MIT",
@@ -4351,13 +4344,6 @@
      "version": "3.12.1"
     },
     {
-     "licence": "Apache 2",
-     "name": "async-timeout",
-     "source": "metadata, PyPI",
-     "url": "https://github.com/aio-libs/async-timeout",
-     "version": "5.0.1"
-    },
-    {
      "licence": "Apache-2.0",
      "name": "bcrypt",
      "source": "metadata, installed environment",
@@ -4404,7 +4390,7 @@
      "name": "cryptography",
      "source": "metadata, PyPI",
      "url": "https://github.com/pyca/cryptography",
-     "version": "50.0.2"
+     "version": "51.0.1"
     },
     {
      "licence": "MIT",
@@ -4689,9 +4675,9 @@
     {
      "licence": "LGPL with exceptions",
      "name": "psycopg2-binary",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://psycopg.org/",
-     "version": "2.9.10"
+     "version": "2.9.11"
     },
     {
      "licence": "MIT",
@@ -4829,9 +4815,9 @@
     {
      "licence": "Apache Software License",
      "name": "tokenizers",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/huggingface/tokenizers",
-     "version": "0.22.2"
+     "version": "0.23.3"
     },
     {
      "licence": "MPL-2.0 AND MIT",
@@ -4927,13 +4913,6 @@
      "version": "3.12.1"
     },
     {
-     "licence": "Apache 2",
-     "name": "async-timeout",
-     "source": "metadata, PyPI",
-     "url": "https://github.com/aio-libs/async-timeout",
-     "version": "5.0.1"
-    },
-    {
      "licence": "Apache-2.0",
      "name": "bcrypt",
      "source": "metadata, installed environment",
@@ -4980,7 +4959,7 @@
      "name": "cryptography",
      "source": "metadata, PyPI",
      "url": "https://github.com/pyca/cryptography",
-     "version": "50.0.2"
+     "version": "51.0.1"
     },
     {
      "licence": "MIT",
@@ -5265,9 +5244,9 @@
     {
      "licence": "LGPL with exceptions",
      "name": "psycopg2-binary",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://psycopg.org/",
-     "version": "2.9.10"
+     "version": "2.9.11"
     },
     {
      "licence": "MIT",
@@ -5405,9 +5384,9 @@
     {
      "licence": "Apache Software License",
      "name": "tokenizers",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/huggingface/tokenizers",
-     "version": "0.22.2"
+     "version": "0.23.3"
     },
     {
      "licence": "MPL-2.0 AND MIT",

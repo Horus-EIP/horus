@@ -1760,11 +1760,6 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/asgiref-3.12.1.txt
-- async-timeout 5.0.1
-  Licence: Apache 2 (source: metadata, PyPI)
-  https://github.com/aio-libs/async-timeout
-  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
-  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - bcrypt 5.0.0
   Licence: Apache-2.0 (source: metadata, installed environment)
   https://github.com/pyca/bcrypt/
@@ -1799,12 +1794,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/colorama-0.4.6.txt
-- cryptography 50.0.2
+- cryptography 51.0.1
   Licence: Apache-2.0 OR BSD-3-Clause (source: metadata, PyPI)
   https://github.com/pyca/cryptography
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0 OR BSD-3-Clause): LICENSES/Apache-2.0.txt, LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/cryptography-50.0.2.LICENSE.txt, LICENSES/components/python/cryptography-50.0.2.LICENSE.BSD.txt
+  Its own licence file: LICENSES/components/python/cryptography-51.0.1.LICENSE.txt, LICENSES/components/python/cryptography-51.0.1.LICENSE.BSD.txt
 - ecdsa 0.19.2
   Licence: MIT (source: metadata, PyPI)
   http://github.com/tlsfuzzer/python-ecdsa
@@ -2026,12 +2021,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/protobuf-7.36.2.txt
-- psycopg2-binary 2.9.10
-  Licence: LGPL with exceptions (source: metadata, installed environment)
+- psycopg2-binary 2.9.11
+  Licence: LGPL with exceptions (source: metadata, PyPI)
   https://psycopg.org/
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (LGPL-3.0-or-later): LICENSES/LGPL-3.0-or-later.txt
-  Its own licence file: LICENSES/components/python/psycopg2-binary-2.9.10.txt
+  Its own licence file: LICENSES/components/python/psycopg2-binary-2.9.11.txt
 - py-rust-stemmers 0.1.8
   Licence: MIT (source: project page, LICENSE, no licence in the package metadata)
   https://github.com/qdrant/py-rust-stemmers
@@ -2145,8 +2140,8 @@ The last line of each entry names the requirements files that install it.
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/python/structlog-26.1.0.txt
   NOTICE: NOTICES/python/structlog-26.1.0.txt
-- tokenizers 0.22.2
-  Licence: Apache Software License (source: metadata, installed environment)
+- tokenizers 0.23.3
+  Licence: Apache Software License (source: metadata, PyPI)
   https://github.com/huggingface/tokenizers
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -5324,15 +5319,10 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/prometheus/prometheus
   used by src/infra/docker-compose.yml
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- python 3.11.17-slim
-  Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
-  https://docs.python.org/3.11/license.html
-  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/mas/Dockerfile
-  Licence text (PSF-2.0): LICENSES/PSF-2.0.txt
 - python 3.14.10-slim
   Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
   https://docs.python.org/3.11/license.html
-  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/knowledge-store/Dockerfile
+  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/knowledge-store/Dockerfile, src/services/mas/Dockerfile
   Licence text (PSF-2.0): LICENSES/PSF-2.0.txt
 - python 3.15.2-slim
   Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
@@ -5440,7 +5430,7 @@ Downloaded at install or build time, or by the services on first use.
   embeddings in MAS and the knowledge store (section 1); its wheel ships LICENSE and NOTICE
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - libcom_err 1.42.9
-  Licence: MIT (source: bundled in psycopg2-binary 2.9.10 wheel (libcom_err.so; e2fsprogs 1.42.9))
+  Licence: MIT (source: bundled in psycopg2-binary 2.9.11 wheel (libcom_err.so; e2fsprogs 1.42.9))
   https://e2fsprogs.sourceforge.net/
   Common error description library
   Licence text (MIT): LICENSES/MIT.txt
@@ -5456,35 +5446,35 @@ Downloaded at install or build time, or by the services on first use.
   GCC OpenMP runtime
   Licence text (GPL-3.0-or-later WITH GCC-exception-3.1): LICENSES/GPL-3.0-or-later.txt, LICENSES/GCC-exception-3.1.txt
 - libkeyutils 1.5.8
-  Licence: LGPL-2.1-or-later (source: bundled in psycopg2-binary 2.9.10 wheel (libkeyutils-dfe70bd6.so.1.5; upstream marker keyutils-1.5.8))
+  Licence: LGPL-2.1-or-later (source: bundled in psycopg2-binary 2.9.11 wheel (libkeyutils-dfe70bd6.so.1.5; upstream marker keyutils-1.5.8))
   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git
   LGPL-licensed shared library; the separate keyutils command-line tools are GPL-licensed
   Licence text (LGPL-2.1-or-later): LICENSES/LGPL-2.1-or-later.txt
 - libkrb5 1.15.1
-  Licence: MIT (source: bundled in psycopg2-binary 2.9.10 wheel (MIT Kerberos libraries))
+  Licence: MIT (source: bundled in psycopg2-binary 2.9.11 wheel (MIT Kerberos libraries))
   https://web.mit.edu/kerberos/
   MIT Kerberos libraries
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/native/libkrb5-1.15.1.txt
 - libpcre 8.32
-  Licence: BSD-3-Clause (source: bundled in psycopg2-binary 2.9.10 wheel (PCRE 8.32; libpcre.so))
+  Licence: BSD-3-Clause (source: bundled in psycopg2-binary 2.9.11 wheel (PCRE 8.32; libpcre.so))
   https://www.pcre.org/
   Perl-Compatible Regular Expressions
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/native/libpcre-8.32.txt
-- libpq 5.16
-  Licence: PostgreSQL (source: bundled in psycopg2-binary wheel (libpq.so.5.16))
+- libpq 5.17
+  Licence: PostgreSQL (source: bundled in psycopg2-binary 2.9.11 wheel (PostgreSQL 17.6; libpq.so.5.17))
   https://www.postgresql.org/about/licence/
   PostgreSQL client library
   Licence text (PostgreSQL): LICENSES/PostgreSQL.txt
 - libsasl2 2.1.28
-  Licence: BSD-4-Clause (source: bundled in psycopg2-binary 2.9.10 wheel (Cyrus SASL 2.1.28; libsasl2.so))
+  Licence: BSD-4-Clause (source: bundled in psycopg2-binary 2.9.11 wheel (Cyrus SASL 2.1.28; libsasl2.so))
   https://www.cyrusimap.org/sasl/
   Cyrus SASL library
   Licence text (BSD-4-Clause): LICENSES/BSD-4-Clause.txt
   Its own licence file: LICENSES/components/native/libsasl2-2.1.28.txt
 - libselinux 2.5
-  Licence: LicenseRef-Public-Domain (source: bundled in psycopg2-binary 2.9.10 wheel (libselinux.so; CentOS 7 libselinux 2.5))
+  Licence: LicenseRef-Public-Domain (source: bundled in psycopg2-binary 2.9.11 wheel (libselinux.so; CentOS 7 libselinux 2.5))
   https://github.com/SELinuxProject/selinux
   SELinux userland library
   Licence text (LicenseRef-Public-Domain): LICENSES/LicenseRef-Public-Domain.txt
@@ -5503,17 +5493,17 @@ Downloaded at install or build time, or by the services on first use.
   https://github.com/microsoft/onnxruntime
   runs the embedding models, through fastembed and chromadb (section 1); its wheel ships ThirdPartyNotices.txt
   Licence text (MIT): LICENSES/MIT.txt
-- openldap 2.6.3
-  Licence: OLDAP-2.8 (source: bundled in psycopg2-binary 2.9.10 wheel (libldap and liblber))
+- openldap 2.6.9
+  Licence: OLDAP-2.8 (source: bundled in psycopg2-binary 2.9.11 wheel (libldap and liblber))
   https://www.openldap.org/software/release/license.html
   OpenLDAP libraries
   Licence text (OLDAP-2.8): LICENSES/OLDAP-2.8.txt
-  Its own licence file: LICENSES/components/native/openldap-2.6.3.txt
-- openssl-bundled 1.1.1w
-  Licence: OpenSSL (source: bundled in psycopg2-binary 2.9.10 wheel (OpenSSL 1.1.1w; libssl.so, libcrypto.so))
-  https://www.openssl.org/source/license-1.1.1.html
+  Its own licence file: LICENSES/components/native/openldap-2.6.9.txt
+- openssl-bundled 3.5.4
+  Licence: Apache-2.0 (source: bundled in psycopg2-binary 2.9.11 wheel (OpenSSL 3.5.4; libssl.so, libcrypto.so))
+  https://www.openssl.org/source/license.html
   OpenSSL libraries
-  Licence text (OpenSSL): LICENSES/OpenSSL.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - poppler-utils
   Licence: GPL-2.0 OR GPL-3.0 (source: licence inventory)
   https://poppler.freedesktop.org/
@@ -5580,14 +5570,10 @@ file in /usr/share/doc/<package>/.
 
 - adduser 3.152
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
-- apt 3.0.3
-  Licence: GPL-2+. Images: mas.
 - apt 3.0.4
-  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock.
-- base-files 13.8+deb13u7
-  Licence: GPL-2+. Images: mas.
+  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - base-files 13.8+deb13u8
-  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock.
+  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - base-passwd 3.6.7
   Licence: GPL-2. Images: agent, knowledge-store, llm-mock, mas.
 - bash 5.2.37-2+b10 (source bash 5.2.37-2)
@@ -5644,10 +5630,8 @@ file in /usr/share/doc/<package>/.
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - libacl1 2.3.2-2+b1 (source acl 2.3.2-2)
   Licence: GPL-2+, LGPL-2+. Images: agent, knowledge-store, llm-mock, mas.
-- libapt-pkg7.0 3.0.3 (source apt)
-  Licence: GPL-2+. Images: mas.
 - libapt-pkg7.0 3.0.4 (source apt)
-  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock.
+  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - libassuan9 3.0.2-2 (source libassuan)
   Licence: GPL-2+ with Autoconf-data exception, GPL-2+ with Libtool exception,
   GPL-2.with.nonstandard.Autoconf-data.exception, GPL-3+, GPL-3+ with
@@ -5664,20 +5648,14 @@ file in /usr/share/doc/<package>/.
 - libblkid1 2.41.5-0+deb13u1 (source util-linux)
   Licence: GPL-2, GPL-2+, GPL-3+, LGPL, LGPL-2+, LGPL-2.1+, LGPL-3+. Images:
   agent, knowledge-store, llm-mock, mas.
-- libc-bin 2.41-12+deb13u4 (source glibc)
-  Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
-  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: mas.
 - libc-bin 2.41-12+deb13u5 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
   LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent,
-  knowledge-store, llm-mock.
-- libc6 2.41-12+deb13u4 (source glibc)
-  Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
-  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: mas.
+  knowledge-store, llm-mock, mas.
 - libc6 2.41-12+deb13u5 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
   LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent,
-  knowledge-store, llm-mock.
+  knowledge-store, llm-mock, mas.
 - libcairo2 1.18.4-1+b1 (source cairo 1.18.4-1)
   Licence: LGPL-2.1 or MPL-1.1. Images: knowledge-store.
 - libcap-ng0 0.8.5-4+b1 (source libcap-ng 0.8.5-4)
@@ -5914,6 +5892,6 @@ file in /usr/share/doc/<package>/.
 - libkeyutils 1.5.8 (bundled native library)
   Licence: LGPL-2.1-or-later. Source:
   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.5.8.tar.gz
-- psycopg2-binary 2.9.10 (Python, mas)
+- psycopg2-binary 2.9.11 (Python, mas)
   Licence: LGPL-3.0-or-later. Source:
-  https://pypi.org/project/psycopg2-binary/2.9.10/#files
+  https://pypi.org/project/psycopg2-binary/2.9.11/#files
