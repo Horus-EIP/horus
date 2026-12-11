@@ -13,7 +13,10 @@ REPO = Path(__file__).resolve().parents[2]
 SERVICES = REPO / "src" / "services"
 VERSION_FILE = SERVICES / "PYTHON_VERSION"
 PYTHON_SERVICES = ("mas", "agent", "knowledge-store", "llm-mock")
-SERVICE_VERSION_FILES = {"knowledge-store": SERVICES / "knowledge-store" / "PYTHON_VERSION"}
+SERVICE_VERSION_FILES = {
+    "agent": SERVICES / "agent" / "PYTHON_VERSION",
+    "knowledge-store": SERVICES / "knowledge-store" / "PYTHON_VERSION",
+}
 WORKFLOWS = REPO / ".github" / "workflows"
 JOBS_ON_THE_IMAGE_PYTHON = {
     "ci.yml": (
@@ -69,11 +72,8 @@ class ImagePython(unittest.TestCase):
                 with self.subTest(f"{workflow} {job}"):
                     self.assertTrue(steps)
                     for step in steps:
-                        expected = (
-                            version_file("knowledge-store")
-                            if workflow == "ci.yml" and job == "test-knowledge-store"
-                            else VERSION_FILE
-                        )
+                        service = job.removeprefix("test-")
+                        expected = version_file(service) if workflow == "ci.yml" else VERSION_FILE
                         self.assertEqual(
                             step["with"].get("python-version-file"), str(expected.relative_to(REPO))
                         )
