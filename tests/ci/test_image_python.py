@@ -16,6 +16,7 @@ PYTHON_SERVICES = ("mas", "agent", "knowledge-store", "llm-mock")
 SERVICE_VERSION_FILES = {
     "agent": SERVICES / "agent" / "PYTHON_VERSION",
     "knowledge-store": SERVICES / "knowledge-store" / "PYTHON_VERSION",
+    "llm-mock": SERVICES / "llm-mock" / "PYTHON_VERSION",
 }
 WORKFLOWS = REPO / ".github" / "workflows"
 JOBS_ON_THE_IMAGE_PYTHON = {
