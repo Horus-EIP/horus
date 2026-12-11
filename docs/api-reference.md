@@ -767,6 +767,44 @@ Called once by an agent worker when it starts, after it registered. A task still
 
 ---
 
+#### POST /tasks/{task_id}/approve
+
+Sign off the answer of a completed top-level task: records who approved it and when, in `approved_by` and `approved_at`, which `GET /tasks/{task_id}` returns. The task itself does not change. Approving an approved task changes nothing and returns the first approval.
+
+**Auth:** JWT Bearer (requires `task:approve` permission: managers and admins; the user and agent roles get `403`). The approver must also be allowed to read the task, as for `GET /tasks/{task_id}`.
+
+**Path parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| task_id | string (UUID) | ID of the task to approve. |
+
+**Request:** No body.
+
+**Response 200:**
+
+```json
+{
+  "task_id": "task-uuid-1234",
+  "approved_by": "manager",
+  "approved_at": "2026-12-05T18:00:00+00:00",
+  "message": "Task approved."
+}
+```
+
+`message` is `Task was already approved.` when it was.
+
+**Errors:**
+
+| Code | Detail |
+|------|--------|
+| `401` | `Authentication Failed` |
+| `403` | `Insufficient permissions`, or the task-read refusal |
+| `404` | `Task not found` |
+| `409` | `Only a completed task can be approved`, or `Approve the task the subtask belongs to` |
+
+---
+
 #### PATCH /tasks/task-cancel/{task_id}
 
 Cancel a queued or running task. Updates its status to CANCELED and sends a high-priority cancellation signal to the assigned agent via RabbitMQ. For a top-level task an `error` event (`status: "cancelled"`) is stored and sent to the conversation. A task cancelled while it is still being routed is never dispatched.

@@ -42,10 +42,14 @@ UPDATE_ROLE_RESPONSES = {
         },
     },
     403: {
-        "description": "Insufficient permissions or User already has this role",
+        "description": "Insufficient permissions, own role, or User already has this role",
         "content": {
             "application/json": {
                 "examples": {
+                    "own_role": {
+                        "summary": "Caller tried to change their own role",
+                        "value": {"detail": "Cannot change your own role"},
+                    },
                     "already_has_role": {
                         "summary": "Target user already has this role",
                         "value": {"detail": "User already has this role"},

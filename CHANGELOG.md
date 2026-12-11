@@ -26,6 +26,11 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ## Unreleased
 
+### Added
+
+- [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
+- [+] Managers and admins approve a completed task's answer from its page (`POST /tasks/{task_id}/approve`, permission `task:approve`); the user role gets 403, and the task shows who approved it and when (#142, `2813c56`).
+
 ### Changed
 
 - [~] Horus evaluation reports use schema version 3 for the additional answer completion and reasoning fields from horus-bench-kit. The historical evaluation reports were regenerated without changing existing measurements (`2f36f09a`).
@@ -34,6 +39,10 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 - [x] The login and register pages read "a network of intelligent agents that learn", and a knowledge-store search with no match says "No document matches this search." (#156, `b8ff099`).
 - [x] The task queue page has a "Timeout" tile. A task stopped for exceeding `TASK_TIMEOUT` is flagged (`tasks.timed_out`, migration `c5d8e1f3a7b9`) and counted under `timeout` in `GET /tasks/stats/queue` instead of `cancelled` (#156).
+- [x] `--uninstall` says that `src/infra/.env`, with the admin password, is still there, and on Windows how to give back the space Docker Desktop's virtual disk keeps; `docs/operations.md` has the steps (#149, `28eeecd`).
+- [x] The command palette (Ctrl+K) is in English, filters its entries by the typed text with a "No results" line, and opens pages without reloading the whole page (#153, `da67727`).
+- [x] An admin can no longer change their own role. The web client kept the role it read at login, so an admin who made themselves a user still saw the admin pages, and the last admin could lock everyone out. `POST /users/update_role` now answers 403 when the target is the caller, and the users admin page does not offer it (#157, `e880503`).
+- [x] Error and success toasts shown while a dialog is open (Create user, Register agent) are drawn above the dialog and its blurred backdrop (#154, `f00ccaf`).
 - [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
 
 ## 0.1.3 - 2026-11-27

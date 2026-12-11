@@ -37,6 +37,8 @@ interface Props {
   indexLink?: number;
   searchConfig?: SearchConfig;
   selectConfig?: SelectConfig;
+  /** Called with the row index when a row is clicked outside its action buttons. */
+  onRowClick?: (rowIndex: number) => void;
 }
 
 const statusClass = (val: string) => {
@@ -77,6 +79,7 @@ export default function Info({
   indexLink,
   searchConfig,
   selectConfig,
+  onRowClick,
 }: Props) {
   const hasHeaderControls =
     Boolean(searchConfig) || Boolean(selectConfig) || Boolean(button);
@@ -149,7 +152,10 @@ export default function Info({
             {body?.map((row, rIndex) => (
               <tr
                 key={rIndex}
-                className="odd:bg-white/0 even:bg-white/[0.03]"
+                onClick={onRowClick ? () => onRowClick(rIndex) : undefined}
+                className={`odd:bg-white/0 even:bg-white/[0.03]${
+                  onRowClick ? ' cursor-pointer hover:bg-white/[0.06]' : ''
+                }`}
               >
                 {row.map((data, cIndex) => (
                   <td
@@ -191,7 +197,10 @@ export default function Info({
                           key={actionIndex}
                           type="button"
                           aria-label={action.ariaLabel ?? 'Row action'}
-                          onClick={() => action.onClick(rIndex)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            action.onClick(rIndex);
+                          }}
                           className="rounded-lg p-2 text-[var(--textSoft)] hover:bg-white/10"
                         >
                           {action.icon}

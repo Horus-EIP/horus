@@ -1,7 +1,7 @@
 """flag tasks stopped for exceeding TASK_TIMEOUT
 
 Revision ID: c5d8e1f3a7b9
-Revises: a13c9e4b6d02
+Revises: b4e2c7a9d1f3
 Create Date: 2026-12-11
 
 """
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "c5d8e1f3a7b9"
-down_revision: Union[str, Sequence[str], None] = "a13c9e4b6d02"
+down_revision: Union[str, Sequence[str], None] = "b4e2c7a9d1f3"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

@@ -45,6 +45,9 @@ class Task(Base):
         nullable=False,
     )
     completed_at = Column(DateTime(timezone=True), nullable=True)
+    # Sign-off of a finished task's answer by a manager or an admin (issue #142).
+    approved_by = Column(String, nullable=True)
+    approved_at = Column(DateTime(timezone=True), nullable=True)
     timed_out = Column(Boolean, nullable=False, default=False, server_default=sa.false())
 
     conversation = relationship("Conversations", back_populates="tasks", passive_deletes=True)
