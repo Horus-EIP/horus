@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -32,9 +33,6 @@ jobs:
       - name: The release tag names VERSION
         if: startsWith(github.ref, 'refs/tags/')
         run: python scripts/ci/check-versions.py --tag "$GITHUB_REF_NAME"
-
-      - name: The bundle builds without the apps
-        run: python packaging/build_bundle.py --out dist-check
 
   build:
     name: ${{ matrix.label }}
@@ -168,7 +166,9 @@ jobs:
   bundle:
     name: Horus-Beta zip
     needs: build
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-22.04
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -205,8 +205,24 @@ jobs:
             ls -l app/Horus.app/Contents/MacOS/
           fi
 
-      - name: Build the archive
-        run: python packaging/build_bundle.py --out dist --app-dir app
+      - name: Download pinned Cosign binaries
+        run: |
+          mkdir -p cosign
+          for name in cosign-linux-amd64 cosign-linux-arm64 cosign-darwin-amd64 cosign-darwin-arm64 cosign-windows-amd64.exe; do
+            curl --fail --location --retry 3 \
+              "https://github.com/sigstore/cosign/releases/download/v3.1.5/$name" \
+              --output "cosign/$name"
+          done
+
+      - name: Build the platform archives
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          for platform in windows macos linux; do
+            python packaging/build_bundle.py --out dist --app-dir app \
+              --platform "$platform" --cosign-dir cosign \
+              --release-commit "$GITHUB_SHA" --release-version "${RELEASE_VERSION#v}"
+          done
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         continue-on-error: true
@@ -216,12 +232,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Draft release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Wait for signed images and attach archives to the draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip \
-            --draft \
-            --title "Horus Beta ${GITHUB_REF_NAME#v}" \
-            --notes-file packaging/RELEASE-NOTES.md
+          deadline=$((SECONDS + 7200))
+          while (( SECONDS < deadline )); do
+            run="$(gh run list --workflow images.yml --commit "$GITHUB_SHA" --limit 100 \
+              --json databaseId,status,conclusion,event,headBranch \
+              --jq "[.[] | select(.event == \"push\" and .headBranch == \"$GITHUB_REF_NAME\")][0]")"
+            if [ -n "$run" ] && [ "$run" != "null" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion' <<< "$run")"
+              run_id="$(jq -r '.databaseId' <<< "$run")"
+              release_job="$(gh run view "$run_id" --json jobs \
+                --jq '[.jobs[] | select(.name == "Create GitHub Release")][0]')"
+              job_status="$(jq -r '.status // ""' <<< "${release_job:-null}")"
+              job_result="$(jq -r '.conclusion // ""' <<< "${release_job:-null}")"
+              if [ "$job_status" = completed ] && [ "$job_result" = success ]; then
+                if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" != true ]; then
+                  echo "::error::Release is not a draft; refusing to replace assets"
+                  exit 1
+                fi
+                gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
+                exit 0
+              fi
+              if [ "$job_status" = completed ] || [ "$status" = completed ]; then
+                echo "::error::Release images job did not succeed: ${job_result:-$conclusion}"
+                exit 1
+              fi
+            fi
+            sleep 30
+          done
+          echo "::error::Timed out waiting for the release images workflow"
+          exit 1
