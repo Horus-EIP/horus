@@ -1,0 +1,134 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: pip
+    directory: /opensource/horus-bench-kit
+    schedule:
+      interval: weekly
+    groups:
+      python-bench-kit:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: pip
+    directory: /src/services/agent
+    schedule:
+      interval: weekly
+    groups:
+      python-agent:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: pip
+    directory: /src/services/knowledge-store
+    schedule:
+      interval: weekly
+    groups:
+      python-knowledge-store:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: pip
+    directory: /src/services/llm-mock
+    schedule:
+      interval: weekly
+    groups:
+      python-llm-mock:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: pip
+    directory: /src/services/mas
+    schedule:
+      interval: weekly
+    groups:
+      python-mas:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /desktop
+    schedule:
+      interval: weekly
+    groups:
+      npm-desktop:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /src/services/web-client
+    schedule:
+      interval: weekly
+    groups:
+      npm-web-client:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: cargo
+    directory: /desktop/src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      cargo-desktop:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: /src/services/agent
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /src/services/knowledge-store
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /src/services/llm-mock
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /src/services/mas
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /src/services/web-client
+    schedule:
+      interval: weekly
