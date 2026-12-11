@@ -3153,11 +3153,11 @@ package-lock.json.
   https://www.npmjs.com/package/victory-vendor
   Licence text (MIT AND ISC): LICENSES/MIT.txt, LICENSES/ISC.txt
   Its own licence file: LICENSES/components/web/victory-vendor-36.9.2.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-ease.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-format.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-path.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-voronoi.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.internmap.LICENSE.txt
-- zod 3.25.76
+- zod 4.6.7
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/zod
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/zod-3.25.76.txt
+  Its own licence file: LICENSES/components/web/zod-4.6.7.txt
 - zwitch 2.0.4
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/zwitch

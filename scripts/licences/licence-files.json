@@ -7114,11 +7114,11 @@
       "notices": [],
       "spdx": "MIT AND ISC"
     },
-    "zod 3.25.76": {
+    "zod 4.6.7": {
       "copies": [
-        "LICENSES/components/web/zod-3.25.76.txt"
+        "LICENSES/components/web/zod-4.6.7.txt"
       ],
-      "from": "node_modules/zod (local node_modules)",
+      "from": "zod-4.6.7.tgz",
       "notices": [],
       "spdx": "MIT"
     },
