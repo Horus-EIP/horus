@@ -3359,11 +3359,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/Marwes/combine
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/combine-4.6.8.txt
-- cookie 0.18.2
+- cookie 0.18.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/SergioBenitez/cookie-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/cookie-0.18.2.LICENSE-APACHE.txt, LICENSES/components/rust/cookie-0.18.2.LICENSE-MIT.txt
+  Its own licence file: LICENSES/components/rust/cookie-0.18.3.LICENSE-APACHE.txt, LICENSES/components/rust/cookie-0.18.3.LICENSE-MIT.txt
 - core-foundation 0.10.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/core-foundation-rs
