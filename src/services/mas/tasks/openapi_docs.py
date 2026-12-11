@@ -21,6 +21,7 @@ QUEUE_STATS_RESPONSES = {
                             "completed": 150,
                             "failed": 1,
                             "cancelled": 0,
+                            "timeout": 0,
                             "total": 159,
                         },
                     }

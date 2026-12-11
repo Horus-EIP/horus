@@ -563,8 +563,10 @@ def _build_files_payload(task: "TaskForm") -> list[dict]:
 def get_task_queue_stats(db: Session, user: dict) -> dict[str, Any]:
     """Aggregate task counts by status from the database."""
 
-    query = db.query(Task.status, func.count(Task.id)).filter(Task.parent_task_id.is_(None))
-    rows = root_tasks_visible_to(user, query).group_by(Task.status).all()
+    query = db.query(Task.status, Task.timed_out, func.count(Task.id)).filter(
+        Task.parent_task_id.is_(None)
+    )
+    rows = root_tasks_visible_to(user, query).group_by(Task.status, Task.timed_out).all()
 
     counts = {
         "queued": 0,
@@ -573,8 +575,9 @@ def get_task_queue_stats(db: Session, user: dict) -> dict[str, Any]:
         "completed": 0,
         "failed": 0,
         "cancelled": 0,
+        "timeout": 0,
     }
-    for status, n in rows:
+    for status, timed_out, n in rows:
         sv = status.value if isinstance(status, TaskStatus) else str(status)
         key = {
             TaskStatus.QUEUED.value: "queued",
@@ -584,8 +587,10 @@ def get_task_queue_stats(db: Session, user: dict) -> dict[str, Any]:
             TaskStatus.FAILED.value: "failed",
             TaskStatus.CANCELED.value: "cancelled",
         }.get(sv)
+        if key == "cancelled" and timed_out:
+            key = "timeout"
         if key is not None:
-            counts[key] = int(n)
+            counts[key] += int(n)
     counts["total"] = sum(counts.values())
     return counts
 
@@ -626,7 +631,8 @@ def list_tasks(
     summary="Get task queue statistics",
     description=(
         "Retrieve task counts by status (queued, pending, running, completed, failed, "
-        "cancelled) and their total. Counts top-level tasks only, like "
+        "cancelled, timeout) and their total. A task stopped for exceeding TASK_TIMEOUT counts "
+        "under timeout, not cancelled. Counts top-level tasks only, like "
         "``/tasks/list``: subtasks of a chain are excluded. Requires "
         "VIEW_ANALYTICS permission."
     ),

@@ -433,7 +433,7 @@ Retrieve the top-level tasks (the subtasks of a multi-agent chain are left out).
 
 #### GET /tasks/stats/queue
 
-Retrieve task counts by status (queued, pending, running, completed, failed, cancelled) and their total. Only top-level tasks are counted, like `GET /tasks/list`: the subtasks of a multi-agent chain are excluded. Managers and admins see global counts; other callers see counts only for tasks they can list (their own tasks and tasks in conversations they own).
+Retrieve task counts by status (queued, pending, running, completed, failed, cancelled, timeout) and their total. A task stopped for exceeding `TASK_TIMEOUT` counts under `timeout`, not `cancelled`. Only top-level tasks are counted, like `GET /tasks/list`: the subtasks of a multi-agent chain are excluded. Managers and admins see global counts; other callers see counts only for tasks they can list (their own tasks and tasks in conversations they own).
 
 **Auth:** JWT Bearer (requires `analytics:view` permission)
 
@@ -449,6 +449,7 @@ Retrieve task counts by status (queued, pending, running, completed, failed, can
   "completed": 150,
   "failed": 1,
   "cancelled": 0,
+  "timeout": 0,
   "total": 159
 }
 ```
