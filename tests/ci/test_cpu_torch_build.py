@@ -3,7 +3,10 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import os
 import re
+import shlex
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -306,6 +309,40 @@ class RequirementSets(unittest.TestCase):
 
 
 class LockFiles(unittest.TestCase):
+    def test_lock_script_uses_each_services_python_and_build_options(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            uv = Path(tmp) / "uv"
+            uv.write_text('#!/bin/sh\nprintf "%s\\t%s\\n" "$PWD" "$*"\n', encoding="utf-8")
+            uv.chmod(0o755)
+            env = os.environ.copy()
+            env["PATH"] = f"{tmp}{os.pathsep}{env['PATH']}"
+            result = subprocess.run(
+                ["bash", str(REPO / "scripts" / "dev" / "lock-requirements.sh")],
+                cwd=REPO,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+
+        calls = [line.split("\t", 1) for line in result.stdout.splitlines() if "\t" in line]
+        for service in ("mas", "agent", "knowledge-store"):
+            service_calls = [
+                shlex.split(args) for path, args in calls if Path(path).name == service
+            ]
+            with self.subTest(service=service):
+                self.assertGreaterEqual(len(service_calls), 2)
+                version_file = SERVICES / service / "PYTHON_VERSION"
+                if not version_file.is_file():
+                    version_file = SERVICES / "PYTHON_VERSION"
+                version = version_file.read_text(encoding="utf-8").strip()
+                for args in service_calls:
+                    self.assertEqual(args[args.index("--python-version") + 1], version)
+                    self.assertEqual("--only-binary" in args, service != "mas")
+                    self.assertEqual("--no-binary" in args, service == "agent")
+                    if service == "agent":
+                        self.assertEqual(args[args.index("--no-binary") + 1], "curated-tokenizers")
+
     def test_every_requirements_file_has_a_lock_next_to_it(self):
         for path in REQUIREMENT_FILES:
             with self.subTest(str(path.relative_to(REPO))):

@@ -1998,11 +1998,11 @@
      "version": "3.6.1"
     },
     {
-     "licence": "BSD License",
+     "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
      "name": "numpy",
-     "source": "metadata, PyPI",
+     "source": "metadata, installed environment",
      "url": "https://numpy.org",
-     "version": "1.26.4"
+     "version": "2.5.5"
     },
     {
      "licence": "LicenseRef-NVIDIA-Proprietary",
@@ -2436,7 +2436,7 @@
      "name": "pyyaml",
      "source": "metadata, installed environment",
      "url": "https://github.com/yaml/pyyaml",
-     "version": "6.0.3"
+     "version": "6.0.4"
     },
     {
      "licence": "MIT",
@@ -2541,7 +2541,7 @@
      "name": "spacy-curated-transformers",
      "source": "metadata, PyPI",
      "url": "https://github.com/explosion/spacy-curated-transformers",
-     "version": "0.3.1"
+     "version": "0.3.0"
     },
     {
      "licence": "MIT",
@@ -3155,11 +3155,11 @@
      "version": "1.0.15"
     },
     {
-     "licence": "BSD License",
+     "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
      "name": "numpy",
-     "source": "metadata, PyPI",
+     "source": "metadata, installed environment",
      "url": "https://numpy.org",
-     "version": "1.26.4"
+     "version": "2.5.5"
     },
     {
      "licence": "BSD-3-Clause",
@@ -3488,7 +3488,7 @@
      "name": "pyyaml",
      "source": "metadata, installed environment",
      "url": "https://github.com/yaml/pyyaml",
-     "version": "6.0.3"
+     "version": "6.0.4"
     },
     {
      "licence": "MIT",

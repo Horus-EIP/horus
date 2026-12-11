@@ -23,6 +23,8 @@ for service in mas agent knowledge-store; do
     if [ "$service" = agent ]; then
         # Only the GPU model's tokenizer needs a source build on Python 3.15.
         SERVICE_OPTIONS=(--only-binary :all: --no-binary curated-tokenizers)
+    elif [ "$service" = knowledge-store ]; then
+        SERVICE_OPTIONS=(--only-binary :all:)
     fi
     compile requirements-gpu.txt -o requirements-gpu.lock
     for requirements in requirements*.txt; do

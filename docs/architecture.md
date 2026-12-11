@@ -531,7 +531,7 @@ A complete example with all variables is available at `src/infra/.env.example`.
 
 | Technology | Version | Usage |
 |---|---|---|
-| Python | 3.11; agent: 3.15 | MAS Orchestrator, Agent Service, Knowledge Store; CI reads their image versions from `src/services/PYTHON_VERSION` and `src/services/agent/PYTHON_VERSION` |
+| Python | 3.11 for MAS; 3.15 for Agent; 3.14 for Knowledge Store | CI reads their image versions from `src/services/PYTHON_VERSION` or each service's own `PYTHON_VERSION` |
 | TypeScript | 5.9 | Web Client |
 | SQL | -- | Database schema and migrations |
 
