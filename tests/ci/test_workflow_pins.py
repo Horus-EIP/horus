@@ -91,9 +91,7 @@ class WorkflowPins(unittest.TestCase):
         for where, action, rest in uses_lines():
             name, _, sha = action.partition("@")
             repository = (
-                "horus-bench-kit"
-                if where.startswith("opensource/horus-bench-kit/")
-                else "horus"
+                "horus-bench-kit" if where.startswith("opensource/horus-bench-kit/") else "horus"
             )
             pins.setdefault((repository, name), set()).add(f"{sha}{rest.strip()}")
         for (repository, name), versions in pins.items():
