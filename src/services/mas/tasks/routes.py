@@ -62,6 +62,7 @@ from tasks.agent_answers import (
 from tasks.decomposition import get_manager_agent, manager_announce_plan, manager_review_step
 from tasks.idempotency import IDEMPOTENCY_KEY_MAX_LENGTH, claim_task_id, release_task_id
 from tasks.openapi_docs import (
+    APPROVE_TASK_RESPONSES,
     CANCEL_TASK_RESPONSES,
     CREATE_TASK_OPENAPI_EXTRA,
     CREATE_TASK_RESPONSES,
@@ -771,6 +772,52 @@ def get_task_detail(
         "history": tr.history if tr else [],
         "future_actions": tr.future_actions if tr else [],
         "subtasks": subtasks_out,
+        "approved_by": getattr(task, "approved_by", None),
+        "approved_at": _isoformat_or_none(getattr(task, "approved_at", None)),
+    }
+
+
+@router.post(
+    "/{task_id}/approve",
+    summary="Approve a finished task's answer",
+    description=(
+        "Records that a manager or an admin approved the answer of a completed "
+        "top-level task: who and when. The task itself does not change. Approving "
+        "an approved task changes nothing. Requires TASK_APPROVE, which the user "
+        "role does not have."
+    ),
+    status_code=200,
+    responses=APPROVE_TASK_RESPONSES,
+)
+def approve_task(
+    task_id: str,
+    user: Annotated[dict, Depends(PermissionChecker(Permission.TASK_APPROVE))],
+    db: Session = Depends(get_db),
+):
+    task = db.query(Task).filter(Task.id == task_id).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    if not may_read_task(user, task, db):
+        raise HTTPException(status_code=403, detail=TASK_READ_REFUSED)
+    if task.parent_task_id is not None:
+        raise HTTPException(status_code=409, detail="Approve the task the subtask belongs to")
+    if _task_status_value(task.status) != TaskStatus.COMPLETED.value:
+        raise HTTPException(status_code=409, detail="Only a completed task can be approved")
+
+    if task.approved_by is None:
+        task.approved_by = user.get("username")
+        task.approved_at = datetime.now(UTC)
+        db.commit()
+        db.refresh(task)
+        message = "Task approved."
+        logger.info("Task approved", task_id=task.id, approved_by=task.approved_by)
+    else:
+        message = "Task was already approved."
+    return {
+        "task_id": task.id,
+        "approved_by": task.approved_by,
+        "approved_at": _isoformat_or_none(task.approved_at),
+        "message": message,
     }
 
 
