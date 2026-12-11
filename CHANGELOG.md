@@ -28,6 +28,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Added
 
+- [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
 - [+] Managers and admins approve a completed task's answer from its page (`POST /tasks/{task_id}/approve`, permission `task:approve`); the user role gets 403, and the task shows who approved it and when (#142, `2813c56`).
 
 ### Changed
