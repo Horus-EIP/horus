@@ -22,7 +22,7 @@ its files.
 
 1. Python packages, per service
 
-Package sets: the service's requirements lock file, or uv pip compile for Python 3.11 on x86_64-manylinux_2_28 (the images' Python and platform) when there is none. Licences: each package's own metadata (importlib.metadata of a local environment, else the PyPI JSON API for that exact version); components.yaml python_overrides where the metadata has none.
+Package sets: the service's requirements lock file, or uv pip compile for its image Python on x86_64-manylinux_2_28 when there is none. Licences: each package's own metadata (importlib.metadata of a local environment, else the PyPI JSON API for that exact version); components.yaml python_overrides where the metadata has none.
 
 1.1 agent (src/services/agent)
 
@@ -46,22 +46,17 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/anyio-4.15.1.txt
-- async-timeout 5.0.1
-  Licence: Apache 2 (source: metadata, PyPI)
-  https://github.com/aio-libs/async-timeout
-  requirements-gpu.txt, requirements.txt
-  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - bcrypt 5.0.0
   Licence: Apache-2.0 (source: metadata, installed environment)
   https://github.com/pyca/bcrypt/
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- blis 1.3.3
-  Licence: BSD (source: metadata, installed environment)
+- blis 1.3.4
+  Licence: BSD (source: metadata, PyPI)
   https://github.com/explosion/cython-blis
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/blis-1.3.3.txt
+  Its own licence file: LICENSES/components/python/blis-1.3.4.txt
 - catalogue 2.0.10
   Licence: MIT (source: metadata, installed environment)
   https://github.com/explosion/catalogue
@@ -91,23 +86,13 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/cloudpathlib-0.26.0.txt
-- confection 1.3.3
+- confection 1.3.4
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/confection
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/confection-1.3.3.txt
-- cuda-bindings 13.4.3
-  Licence: Apache-2.0 (source: metadata, PyPI)
-  https://github.com/NVIDIA/cuda-python
-  requirements-gpu.txt
-  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- cuda-pathfinder 1.8.3
-  Licence: Apache-2.0 (source: metadata, PyPI)
-  https://github.com/NVIDIA/cuda-python
-  requirements-gpu.txt
-  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- cuda-toolkit 13.0.3.0
+  Its own licence file: LICENSES/components/python/confection-1.3.4.txt
+- cuda-toolkit 13.2.2
   Licence: LicenseRef-NVIDIA-CUDA-Toolkit-EULA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/cuda/eula/
   requirements-gpu.txt
@@ -124,12 +109,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/curated-transformers-0.1.1.txt
-- cymem 2.0.13
-  Licence: MIT (source: metadata, installed environment)
+- cymem 2.0.16
+  Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/cymem
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/cymem-2.0.13.txt
+  Its own licence file: LICENSES/components/python/cymem-2.0.16.txt
 - distro 1.9.0
   Licence: Apache License, Version 2.0 (source: metadata, installed environment)
   https://github.com/python-distro/distro
@@ -265,18 +250,18 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/langgraph-prebuilt-1.1.0.txt
-- langgraph-sdk 0.4.6
+- langgraph-sdk 0.4.16
   Licence: MIT (source: metadata, PyPI)
   https://github.com/langchain-ai/langgraph/tree/main/libs/sdk-py
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/langgraph-sdk-0.4.6.txt
-- langsmith 0.14.4
+  Its own licence file: LICENSES/components/python/langgraph-sdk-0.4.16.txt
+- langsmith 0.16.12
   Licence: MIT (source: metadata, PyPI)
-  https://smith.langchain.com/
+  https://github.com/langchain-ai/langsmith-python
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/langsmith-0.14.4.txt
+  Its own licence file: LICENSES/components/python/langsmith-0.16.12.txt
 - markdown-it-py 4.2.0
   Licence: MIT License (source: metadata, PyPI)
   https://github.com/executablebooks/markdown-it-py
@@ -295,90 +280,89 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/mdurl-0.1.2.txt
+- meteorjson 3.13.0
+  Licence: MPL-2.0 AND (Apache-2.0 OR MIT) (source: metadata, PyPI)
+  https://github.com/trailofbits/meteorjson
+  requirements-gpu.txt, requirements.txt
+  Licence text (MPL-2.0 AND (Apache-2.0 OR MIT)): LICENSES/MPL-2.0.txt, LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/meteorjson-3.13.0.txt
 - mpmath 1.3.0
   Licence: BSD (source: metadata, installed environment)
   https://github.com/fredrik-johansson/mpmath
   requirements-gpu.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/mpmath-1.3.0.txt
-- murmurhash 1.0.15
-  Licence: MIT (source: metadata, installed environment)
+- murmurhash 1.0.16
+  Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/murmurhash
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/murmurhash-1.0.15.txt
+  Its own licence file: LICENSES/components/python/murmurhash-1.0.16.txt
 - networkx 3.6.1
   Licence: BSD-3-Clause (source: metadata, installed environment)
   https://networkx.org/
   requirements-gpu.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/networkx-3.6.1.txt
-- numpy 2.4.6
-  Licence: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (source: metadata, installed environment)
+- numpy 2.5.5
+  Licence: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (source: metadata, PyPI)
   https://numpy.org
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0): LICENSES/BSD-3-Clause.txt, LICENSES/0BSD.txt, LICENSES/MIT.txt, LICENSES/Zlib.txt, LICENSES/CC0-1.0.txt
-  Its own licence file: LICENSES/components/python/numpy-2.4.6.LICENSE.txt, LICENSES/components/python/numpy-2.4.6.LICENSE.txt, LICENSES/components/python/numpy-2.4.6.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.pocketfft.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.lapack_lite.LICENSE.txt, LICENSES/components/python/numpy-2.4.6.random.LICENSE.txt, LICENSES/components/python/numpy-2.4.6.highway.LICENSE.txt, LICENSES/components/python/numpy-2.4.6.dragon4_LICENSE.txt, LICENSES/components/python/numpy-2.4.6.distributions.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.mt19937.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.pcg64.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.philox.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.sfc64.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.splitmix64.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.COPYING.txt, LICENSES/components/python/numpy-2.4.6.x86-simd-sort.LICENSE.md.txt, LICENSES/components/python/numpy-2.4.6.svml.LICENSE.txt
-- nvidia-cublas 13.1.1.3
+  Its own licence file: LICENSES/components/python/numpy-2.5.5.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.pocketfft.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.lapack_lite.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.random.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.highway.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.dragon4_LICENSE.txt, LICENSES/components/python/numpy-2.5.5.distributions.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.mt19937.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.pcg64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.philox.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.sfc64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.splitmix64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.COPYING.txt, LICENSES/components/python/numpy-2.5.5.x86-simd-sort.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.svml.LICENSE.txt
+- nvidia-cublas 13.4.1.3
+  Licence: UNKNOWN (source: no licence in the metadata)
+  https://developer.nvidia.com/cuda-zone
+  requirements-gpu.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cuda-cccl 13.3.5.0.6
   Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cublas-13.1.1.3.txt
-- nvidia-cuda-cupti 13.0.85
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/nvidia-cuda-cccl-13.3.5.0.6.License.txt, LICENSES/components/python/nvidia-cuda-cccl-13.3.5.0.6.LICENSE.txt
+- nvidia-cuda-cupti 13.2.86
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cuda-cupti-13.0.85.txt
-- nvidia-cuda-nvrtc 13.0.88
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cuda-nvrtc 13.2.86
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cuda-nvrtc-13.0.88.txt
-- nvidia-cuda-runtime 13.0.96
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cuda-runtime 13.2.86
   Licence: LicenseRef-NVIDIA-CUDA-Toolkit-EULA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/cuda/eula/
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-CUDA-Toolkit-EULA): LICENSES/LicenseRef-NVIDIA-CUDA-Toolkit-EULA.txt
-  Its own licence file: LICENSES/components/python/nvidia-cuda-runtime-13.0.96.txt
-- nvidia-cudnn-cu13 9.24.0.43
+  Its own licence file: LICENSES/components/python/nvidia-cuda-runtime-13.2.86.txt
+- nvidia-cudnn-cu13 9.26.0.51
   Licence: LicenseRef-NVIDIA-cuDNN-SLA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-cuDNN-SLA): LICENSES/LicenseRef-NVIDIA-cuDNN-SLA.txt
-  Its own licence file: LICENSES/components/python/nvidia-cudnn-cu13-9.24.0.43.txt
-- nvidia-cufft 12.0.0.61
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/nvidia-cudnn-cu13-9.26.0.51.txt
+- nvidia-cufft 12.2.0.57
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cufft-12.0.0.61.txt
-- nvidia-cufile 1.15.1.6
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cufile 1.17.1.22
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cufile-1.15.1.6.txt
-- nvidia-curand 10.4.0.35
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cusolver 12.2.0.11
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-curand-10.4.0.35.txt
-- nvidia-cusolver 12.0.4.66
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cusparse 12.7.10.12
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cusolver-12.0.4.66.txt
-- nvidia-cusparse 12.6.3.3
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
-  https://developer.nvidia.com/cuda-zone
-  requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cusparse-12.6.3.3.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - nvidia-cusparselt-cu13 0.8.1
   Licence: NVIDIA Proprietary Software (source: metadata, PyPI)
   https://developer.nvidia.com/cusparselt
@@ -397,14 +381,14 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
   Its own licence file: LICENSES/components/python/nvidia-nvjitlink-13.4.92.txt
-- nvidia-nvshmem-cu13 3.4.5
+- nvidia-nvshmem-cu13 3.7.2
   Licence: LicenseRef-NVIDIA-NVSHMEM-SLA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/nvshmem/api/sla.html
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-NVSHMEM-SLA): LICENSES/LicenseRef-NVIDIA-NVSHMEM-SLA.txt
-  Its own licence file: LICENSES/components/python/nvidia-nvshmem-cu13-3.4.5.txt
-- nvidia-nvtx 13.0.85
-  Licence: Apache 2.0 (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/nvidia-nvshmem-cu13-3.7.2.txt
+- nvidia-nvtx 13.2.86
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -468,18 +452,12 @@ The last line of each entry names the requirements files that install it.
   https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- orjson 3.13.0
-  Licence: MPL-2.0 AND (Apache-2.0 OR MIT) (source: metadata, PyPI)
-  https://github.com/ijl/orjson
-  requirements-gpu.txt, requirements.txt
-  Licence text (MPL-2.0 AND (Apache-2.0 OR MIT)): LICENSES/MPL-2.0.txt, LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/orjson-3.13.0.txt
-- ormsgpack 1.12.2
+- ormsgpack 1.13.1
   Licence: Apache-2.0 OR MIT (source: metadata, PyPI)
   https://github.com/ormsgpack/ormsgpack
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/ormsgpack-1.12.2.txt
+  Its own licence file: LICENSES/components/python/ormsgpack-1.13.1.txt
 - packaging 26.3
   Licence: Apache-2.0 OR BSD-2-Clause (source: metadata, PyPI)
   https://github.com/pypa/packaging
@@ -492,12 +470,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/pika-1.4.4.txt
-- preshed 3.0.13
+- preshed 3.0.16
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/preshed
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/preshed-3.0.13.txt
+  Its own licence file: LICENSES/components/python/preshed-3.0.16.txt
 - prometheus-client 0.26.0
   Licence: Apache-2.0 AND BSD-2-Clause (source: metadata, PyPI)
   https://github.com/prometheus/client_python
@@ -510,18 +488,18 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/protobuf-7.36.2.txt
-- pydantic 2.13.5
-  Licence: MIT (source: metadata, PyPI)
+- pydantic 2.14.4
+  Licence: MIT (source: metadata, installed environment)
   https://github.com/pydantic/pydantic
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pydantic-2.13.5.txt
-- pydantic-core 2.46.5
-  Licence: MIT (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/pydantic-2.14.4.txt
+- pydantic-core 2.50.5
+  Licence: MIT (source: metadata, installed environment)
   https://github.com/pydantic
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pydantic-core-2.46.5.txt
+  Its own licence file: LICENSES/components/python/pydantic-core-2.50.5.txt
 - pygments 2.21.0
   Licence: BSD-2-Clause (source: metadata, PyPI)
   https://pygments.org
@@ -529,7 +507,7 @@ The last line of each entry names the requirements files that install it.
   Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
   Its own licence file: LICENSES/components/python/pygments-2.21.0.AUTHORS.txt, LICENSES/components/python/pygments-2.21.0.LICENSE.txt
 - pypdf 6.19.0
-  Licence: BSD-3-Clause (source: metadata, PyPI)
+  Licence: BSD-3-Clause (source: metadata, installed environment)
   https://github.com/py-pdf/pypdf
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
@@ -539,12 +517,12 @@ The last line of each entry names the requirements files that install it.
   https://github.com/Kludex/python-multipart
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- pyyaml 6.0.3
-  Licence: MIT (source: metadata, installed environment)
-  https://github.com/yaml/pyyaml
+- pyyaml 6.0.4
+  Licence: MIT (source: metadata, PyPI)
+  https://pyyaml.org/
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pyyaml-6.0.3.txt
+  Its own licence file: LICENSES/components/python/pyyaml-6.0.4.txt
 - redis 8.1.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/redis/redis-py
@@ -598,18 +576,18 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/python/sniffio-1.3.1.LICENSE.txt, LICENSES/components/python/sniffio-1.3.1.LICENSE.MIT.txt
-- spacy 3.8.16
+- spacy 3.8.21
   Licence: MIT (source: metadata, PyPI)
   https://spacy.io
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/spacy-3.8.16.txt
-- spacy-curated-transformers 0.3.1
-  Licence: MIT (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/spacy-3.8.21.txt
+- spacy-curated-transformers 0.3.0
+  Licence: MIT (source: metadata, installed environment)
   https://github.com/explosion/spacy-curated-transformers
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/spacy-curated-transformers-0.3.1.txt
+  Its own licence file: LICENSES/components/python/spacy-curated-transformers-0.3.0.txt
 - spacy-legacy 3.0.12
   Licence: MIT (source: metadata, installed environment)
   https://spacy.io
@@ -622,12 +600,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/spacy-loggers-1.0.5.txt
-- srsly 2.5.4
+- srsly 2.5.6
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/srsly
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/srsly-2.5.4.txt
+  Its own licence file: LICENSES/components/python/srsly-2.5.6.txt
 - starlette 1.7.0
   Licence: BSD-3-Clause (source: metadata, PyPI)
   https://github.com/Kludex/starlette
@@ -645,30 +623,30 @@ The last line of each entry names the requirements files that install it.
   https://github.com/jd/tenacity
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- thinc 8.3.13
+- thinc 10.0.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/thinc
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/thinc-8.3.13.txt
-- torch 2.14.1
-  Licence: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/thinc-10.0.0.txt
+- torch 2.15.0
+  Licence: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib (source: metadata, PyPI)
   https://pytorch.org
   requirements-gpu.txt
-  Licence text (Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT): LICENSES/Apache-2.0.txt, LICENSES/BSD-2-Clause.txt, LICENSES/BSD-3-Clause.txt, LICENSES/BSL-1.0.txt, LICENSES/MIT.txt, LICENSES/LLVM-exception.txt
-  Its own licence file: LICENSES/components/python/torch-2.14.1.LICENSE.txt, LICENSES/components/python/torch-2.14.1.packaging.LICENSE.txt, LICENSES/components/python/torch-2.14.1.LICENSE.BSD.txt, LICENSES/components/python/torch-2.14.1.FP16.LICENSE.txt, LICENSES/components/python/torch-2.14.1.FXdiv.LICENSE.txt, LICENSES/components/python/torch-2.14.1.NNPACK.LICENSE.txt, LICENSES/components/python/torch-2.14.1.LICENSE.txt, LICENSES/components/python/torch-2.14.1.XNNPACK.LICENSE.txt, LICENSES/components/python/torch-2.14.1.aiter.LICENSE.txt, LICENSES/components/python/torch-2.14.1.composable_kernel.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cpp-httplib.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cpuinfo.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cudnn_frontend.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cutlass.LICENSE.txt, LICENSES/components/python/torch-2.14.1.fbgemm.LICENSE.txt, LICENSES/components/python/torch-2.14.1.flash-attention.LICENSE.txt, LICENSES/components/python/torch-2.14.1.fmt.LICENSE.txt, LICENSES/components/python/torch-2.14.1.gloo.LICENSE.txt, LICENSES/components/python/torch-2.14.1.googletest.LICENSE.txt, LICENSES/components/python/torch-2.14.1.ideep.LICENSE.txt, LICENSES/components/python/torch-2.14.1.kineto.LICENSE.txt, LICENSES/components/python/torch-2.14.1.llvm-openmp.LICENSE.txt, LICENSES/components/python/torch-2.14.1.mimalloc.LICENSE.txt, LICENSES/components/python/torch-2.14.1.miniz-3.0.2.LICENSE.txt, LICENSES/components/python/torch-2.14.1.mslk.LICENSE.txt, LICENSES/components/python/torch-2.14.1.perfetto.LICENSE.txt, LICENSES/components/python/torch-2.14.1.protobuf.LICENSE.txt, LICENSES/components/python/torch-2.14.1.psimd.LICENSE.txt, LICENSES/components/python/torch-2.14.1.pthreadpool.LICENSE.txt, LICENSES/components/python/torch-2.14.1.pybind11.LICENSE.txt, LICENSES/components/python/torch-2.14.1.LICENSE.rst.txt, LICENSES/components/python/torch-2.14.1.sleef.LICENSE.txt, LICENSES/components/python/torch-2.14.1.tensorpipe.LICENSE.txt, LICENSES/components/python/torch-2.14.1.rust.LICENSE.txt, LICENSES/components/python/torch-2.14.1.python.LICENSE.txt, LICENSES/components/python/torch-2.14.1.dart.LICENSE.txt, LICENSES/components/python/torch-2.14.1.mkl-dnn.LICENSE.txt, LICENSES/components/python/torch-2.14.1.clog.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cutlass.LICENSE.txt, LICENSES/components/python/torch-2.14.1.hipify_torch.LICENSE.txt, LICENSES/components/python/torch-2.14.1.utf8_range.LICENSE.txt, LICENSES/components/python/torch-2.14.1.libnop.LICENSE.txt, LICENSES/components/python/torch-2.14.1.libuv.LICENSE.txt, LICENSES/components/python/torch-2.14.1.pybind11.LICENSE.txt, LICENSES/components/python/torch-2.14.1.python.LICENSE.txt, LICENSES/components/python/torch-2.14.1.dynolog_headers.LICENSE.txt, LICENSES/components/python/torch-2.14.1.fmt.LICENSE.txt, LICENSES/components/python/torch-2.14.1.mx.LICENSE.txt
+  Licence text (Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib): LICENSES/Apache-2.0.txt, LICENSES/BSD-2-Clause.txt, LICENSES/BSD-3-Clause.txt, LICENSES/BSL-1.0.txt, LICENSES/ISC.txt, LICENSES/MIT.txt, LICENSES/Zlib.txt, LICENSES/LLVM-exception.txt
+  Its own licence file: LICENSES/components/python/torch-2.15.0.LICENSE.txt, LICENSES/components/python/torch-2.15.0.packaging.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE.BSD.txt, LICENSES/components/python/torch-2.15.0.FP16.LICENSE.txt, LICENSES/components/python/torch-2.15.0.FXdiv.LICENSE.txt, LICENSES/components/python/torch-2.15.0.NNPACK.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE.txt, LICENSES/components/python/torch-2.15.0.XNNPACK.LICENSE.txt, LICENSES/components/python/torch-2.15.0.aiter.LICENSE.txt, LICENSES/components/python/torch-2.15.0.composable_kernel.LICENSE.txt, LICENSES/components/python/torch-2.15.0.cpp-httplib.LICENSE.txt, LICENSES/components/python/torch-2.15.0.cpuinfo.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE-MIT.txt, LICENSES/components/python/torch-2.15.0.cudnn_frontend.LICENSE.txt, LICENSES/components/python/torch-2.15.0.cutlass.LICENSE.txt, LICENSES/components/python/torch-2.15.0.fbgemm.LICENSE.txt, LICENSES/components/python/torch-2.15.0.flash-attention.LICENSE.txt, LICENSES/components/python/torch-2.15.0.fmt.LICENSE.txt, LICENSES/components/python/torch-2.15.0.gloo.LICENSE.txt, LICENSES/components/python/torch-2.15.0.ideep.LICENSE.txt, LICENSES/components/python/torch-2.15.0.kineto.LICENSE.txt, LICENSES/components/python/torch-2.15.0.llvm-openmp.LICENSE.txt, LICENSES/components/python/torch-2.15.0.mimalloc.LICENSE.txt, LICENSES/components/python/torch-2.15.0.miniz-3.0.2.LICENSE.txt, LICENSES/components/python/torch-2.15.0.mslk.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE.MIT.txt, LICENSES/components/python/torch-2.15.0.perfetto.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE.md.txt, LICENSES/components/python/torch-2.15.0.protobuf.LICENSE.txt, LICENSES/components/python/torch-2.15.0.psimd.LICENSE.txt, LICENSES/components/python/torch-2.15.0.pthreadpool.LICENSE.txt, LICENSES/components/python/torch-2.15.0.pybind11.LICENSE.txt, LICENSES/components/python/torch-2.15.0.sleef.LICENSE.txt, LICENSES/components/python/torch-2.15.0.tensorpipe.LICENSE.txt, LICENSES/components/python/torch-2.15.0.moodycamel.LICENSE.md.txt, LICENSES/components/python/torch-2.15.0.mkl-dnn.LICENSE.txt, LICENSES/components/python/torch-2.15.0.clog.LICENSE.txt, LICENSES/components/python/torch-2.15.0.asmjit.LICENSE.md.txt, LICENSES/components/python/torch-2.15.0.cutlass.LICENSE.txt, LICENSES/components/python/torch-2.15.0.libnop.LICENSE.txt, LICENSES/components/python/torch-2.15.0.libuv.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE-extra.txt, LICENSES/components/python/torch-2.15.0.LICENSE.uvw.txt, LICENSES/components/python/torch-2.15.0.ittnotify.LICENSE.BSD.txt, LICENSES/components/python/torch-2.15.0.dynolog_headers.LICENSE.txt
 - tqdm 4.70.1
   Licence: MPL-2.0 AND MIT (source: metadata, PyPI)
   https://tqdm.github.io
   requirements-gpu.txt, requirements.txt
   Licence text (MPL-2.0 AND MIT): LICENSES/MPL-2.0.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/tqdm-4.70.1.txt
-- triton 3.8.0
+- triton 3.9.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/triton-lang/triton/
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/triton-3.8.0.txt
+  Its own licence file: LICENSES/components/python/triton-3.9.0.txt
 - truststore 0.10.4
   Licence: MIT (source: metadata, PyPI)
   https://github.com/sethmlarson/truststore
@@ -699,12 +677,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/urllib3-2.8.0.txt
-- uuid-utils 0.17.1
+- uuid-utils 0.20.0
   Licence: BSD-3-Clause (source: metadata, PyPI)
   https://github.com/aminalaee/uuid-utils
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/uuid-utils-0.17.1.txt
+  Its own licence file: LICENSES/components/python/uuid-utils-0.20.0.txt
 - uvicorn 0.54.0
   Licence: BSD-3-Clause (source: metadata, PyPI)
   https://uvicorn.dev/
@@ -717,12 +695,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/wasabi-1.1.3.txt
-- weasel 1.0.0
+- weasel 1.1.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/weasel/
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/weasel-1.0.0.txt
+  Its own licence file: LICENSES/components/python/weasel-1.1.0.txt
 - websockets 16.1.1
   Licence: BSD-3-Clause (source: metadata, PyPI)
   https://github.com/python-websockets/websockets
@@ -741,12 +719,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
   Its own licence file: LICENSES/components/python/xxhash-4.0.1.txt
-- zstandard 0.25.0
-  Licence: BSD-3-Clause (source: metadata, installed environment)
+- zstandard 0.26.0
+  Licence: BSD-3-Clause (source: metadata, PyPI)
   https://github.com/indygreg/python-zstandard
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/zstandard-0.25.0.txt
+  Its own licence file: LICENSES/components/python/zstandard-0.26.0.txt
 
 1.2 knowledge-store (src/services/knowledge-store)
 
@@ -891,13 +869,11 @@ The last line of each entry names the requirements files that install it.
   https://github.com/NVIDIA/cuda-python
   requirements-gpu.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/python/cuda-bindings-13.5.0.txt
 - cuda-pathfinder 1.9.1
   Licence: Apache-2.0 (source: metadata, installed environment)
   https://github.com/NVIDIA/cuda-python
   requirements-gpu.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/python/cuda-pathfinder-1.9.1.txt
 - cuda-toolkit 13.0.3.0
   Licence: LicenseRef-NVIDIA-CUDA-Toolkit-EULA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/cuda/eula/
@@ -1156,12 +1132,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/networkx-3.6.1.txt
-- numpy 1.26.4
-  Licence: BSD License (source: metadata, PyPI)
+- numpy 2.5.5
+  Licence: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (source: metadata, installed environment)
   https://numpy.org
   requirements-gpu.txt, requirements.txt
-  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/numpy-1.26.4.LICENSE.txt, LICENSES/components/python/numpy-1.26.4.LICENSE.txt, LICENSES/components/python/numpy-1.26.4.LICENSE.md.txt, LICENSES/components/python/numpy-1.26.4.random.LICENSE.txt
+  Licence text (BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0): LICENSES/BSD-3-Clause.txt, LICENSES/0BSD.txt, LICENSES/MIT.txt, LICENSES/Zlib.txt, LICENSES/CC0-1.0.txt
+  Its own licence file: LICENSES/components/python/numpy-2.5.5.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.pocketfft.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.lapack_lite.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.random.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.highway.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.dragon4_LICENSE.txt, LICENSES/components/python/numpy-2.5.5.distributions.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.mt19937.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.pcg64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.philox.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.sfc64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.splitmix64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.COPYING.txt, LICENSES/components/python/numpy-2.5.5.x86-simd-sort.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.svml.LICENSE.txt
 - nvidia-cublas 13.1.1.3
   Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
   https://developer.nvidia.com/cuda-zone
@@ -1506,12 +1482,12 @@ The last line of each entry names the requirements files that install it.
   https://github.com/Kludex/python-multipart
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- pyyaml 6.0.3
+- pyyaml 6.0.4
   Licence: MIT (source: metadata, installed environment)
   https://github.com/yaml/pyyaml
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pyyaml-6.0.3.txt
+  Its own licence file: LICENSES/components/python/pyyaml-6.0.4.txt
 - referencing 0.37.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/python-jsonschema/referencing
@@ -1522,8 +1498,7 @@ The last line of each entry names the requirements files that install it.
   Licence: Apache-2.0 AND CNRI-Python (source: metadata, PyPI)
   https://github.com/mrabarnett/mrab-regex
   requirements-gpu.txt
-  Licence text (Apache-2.0 OR ISC): LICENSES/Apache-2.0.txt, LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/python/regex-2026.11.19.txt
+  Licence text (Apache-2.0 AND CNRI-Python): LICENSES/Apache-2.0.txt, LICENSES/CNRI-Python.txt
 - requests 2.34.2
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/psf/requests
@@ -1597,12 +1572,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/spacy-3.8.16.txt
-- spacy-curated-transformers 0.3.1
+- spacy-curated-transformers 0.3.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/spacy-curated-transformers
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/spacy-curated-transformers-0.3.1.txt
+  Its own licence file: LICENSES/components/python/spacy-curated-transformers-0.3.0.txt
 - spacy-legacy 3.0.12
   Licence: MIT (source: metadata, installed environment)
   https://spacy.io
@@ -1785,11 +1760,6 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/asgiref-3.12.1.txt
-- async-timeout 5.0.1
-  Licence: Apache 2 (source: metadata, PyPI)
-  https://github.com/aio-libs/async-timeout
-  requirements-cpu.txt, requirements-gpu.txt, requirements.txt
-  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - bcrypt 5.0.0
   Licence: Apache-2.0 (source: metadata, installed environment)
   https://github.com/pyca/bcrypt/
@@ -1824,12 +1794,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/colorama-0.4.6.txt
-- cryptography 50.0.2
+- cryptography 51.0.1
   Licence: Apache-2.0 OR BSD-3-Clause (source: metadata, PyPI)
   https://github.com/pyca/cryptography
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0 OR BSD-3-Clause): LICENSES/Apache-2.0.txt, LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/cryptography-50.0.2.LICENSE.txt, LICENSES/components/python/cryptography-50.0.2.LICENSE.BSD.txt
+  Its own licence file: LICENSES/components/python/cryptography-51.0.1.LICENSE.txt, LICENSES/components/python/cryptography-51.0.1.LICENSE.BSD.txt
 - ecdsa 0.19.2
   Licence: MIT (source: metadata, PyPI)
   http://github.com/tlsfuzzer/python-ecdsa
@@ -2051,12 +2021,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/protobuf-7.36.2.txt
-- psycopg2-binary 2.9.10
-  Licence: LGPL with exceptions (source: metadata, installed environment)
+- psycopg2-binary 2.9.11
+  Licence: LGPL with exceptions (source: metadata, PyPI)
   https://psycopg.org/
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (LGPL-3.0-or-later): LICENSES/LGPL-3.0-or-later.txt
-  Its own licence file: LICENSES/components/python/psycopg2-binary-2.9.10.txt
+  Its own licence file: LICENSES/components/python/psycopg2-binary-2.9.11.txt
 - py-rust-stemmers 0.1.8
   Licence: MIT (source: project page, LICENSE, no licence in the package metadata)
   https://github.com/qdrant/py-rust-stemmers
@@ -2170,8 +2140,8 @@ The last line of each entry names the requirements files that install it.
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/python/structlog-26.1.0.txt
   NOTICE: NOTICES/python/structlog-26.1.0.txt
-- tokenizers 0.22.2
-  Licence: Apache Software License (source: metadata, installed environment)
+- tokenizers 0.23.3
+  Licence: Apache Software License (source: metadata, PyPI)
   https://github.com/huggingface/tokenizers
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -3185,16 +3155,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/BurntSushi/aho-corasick
   Licence text (Unlicense OR MIT): LICENSES/Unlicense.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/aho-corasick-1.1.5.COPYING.txt, LICENSES/components/rust/aho-corasick-1.1.5.LICENSE-MIT.txt, LICENSES/components/rust/aho-corasick-1.1.5.UNLICENSE.txt
-- alloc-no-stdlib 2.0.4
+- alloc-no-stdlib 3.0.0
   Licence: BSD-3-Clause (source: Cargo.toml, through cargo metadata)
   https://github.com/dropbox/rust-alloc-no-stdlib
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/rust/alloc-no-stdlib-2.0.4.txt
-- alloc-stdlib 0.2.4
+  Its own licence file: LICENSES/components/rust/alloc-no-stdlib-3.0.0.txt
+- alloc-stdlib 0.3.0
   Licence: BSD-3-Clause (source: Cargo.toml, through cargo metadata)
   https://github.com/dropbox/rust-alloc-no-stdlib
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/rust/alloc-stdlib-0.2.4.txt
+  Its own licence file: LICENSES/components/rust/alloc-stdlib-0.3.0.txt
 - android_system_properties 0.1.6
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/nical/android_system_properties
@@ -3205,16 +3175,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/dtolnay/anyhow
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/anyhow-1.0.104.txt
-- atk 0.18.2
+- async-channel 2.5.0
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/async-channel
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/async-channel-2.5.0.txt
+- atk 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/atk-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/atk-0.18.2.LICENSE.txt
-- atk-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/atk-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/atk-0.19.0.LICENSE.txt
+- atk-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/atk-sys-0.18.2.txt
+  Its own licence file: LICENSES/components/rust/atk-sys-0.19.0.txt
 - atomic-waker 1.1.2
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/smol-rs/atomic-waker
@@ -3235,16 +3210,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/marshallpierce/rust-base64
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/base64-0.22.1.txt
-- bit-set 0.8.0
-  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/contain-rs/bit-set
-  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/bit-set-0.8.0.txt
-- bit-vec 0.8.0
+- base64 0.23.1
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/marshallpierce/rust-base64
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+  Its own licence file: LICENSES/components/rust/base64-0.23.1.txt
+- bit-set 0.11.1
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/contain-rs/bit-vec
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/bit-vec-0.8.0.txt
+  Its own licence file: LICENSES/components/rust/bit-set-0.11.1.txt
+- bit-vec 0.10.2
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/contain-rs/bit-vec
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/bit-vec-0.10.2.txt
 - bitflags 1.3.2
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/bitflags/bitflags
@@ -3255,26 +3235,26 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/bitflags/bitflags
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/bitflags-2.13.1.txt
-- block-buffer 0.10.4
+- block-buffer 0.12.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/utils
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/block-buffer-0.10.4.txt
+  Its own licence file: LICENSES/components/rust/block-buffer-0.12.2.txt
 - block2 0.6.2
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/madsmtm/objc2
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/block2-0.6.2.txt
-- brotli 8.0.4
+- brotli 9.1.5
   Licence: BSD-3-Clause AND MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/dropbox/rust-brotli
   Licence text (BSD-3-Clause AND MIT): LICENSES/BSD-3-Clause.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/brotli-8.0.4.LICENSE.BSD-3-Clause.txt, LICENSES/components/rust/brotli-8.0.4.LICENSE.MIT.txt
-- brotli-decompressor 5.0.3
+  Its own licence file: LICENSES/components/rust/brotli-9.1.5.LICENSE.BSD-3-Clause.txt, LICENSES/components/rust/brotli-9.1.5.LICENSE.MIT.txt
+- brotli-decompressor 6.4.2
   Licence: BSD-3-Clause/MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/dropbox/rust-brotli-decompressor
   Licence text (BSD-3-Clause OR MIT): LICENSES/BSD-3-Clause.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/brotli-decompressor-5.0.3.txt
+  Its own licence file: LICENSES/components/rust/brotli-decompressor-6.4.2.txt
 - bs58 0.5.1
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/Nullus157/bs58-rs
@@ -3300,36 +3280,36 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tokio-rs/bytes
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/bytes-1.12.1.txt
-- cairo-rs 0.18.5
+- cairo-rs 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cairo-rs-0.18.5.COPYRIGHT.txt, LICENSES/components/rust/cairo-rs-0.18.5.LICENSE.txt
-- cairo-sys-rs 0.18.2
+  Its own licence file: LICENSES/components/rust/cairo-rs-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/cairo-rs-0.22.11.LICENSE.txt
+- cairo-sys-rs 0.22.9
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cairo-sys-rs-0.18.2.txt
+  Its own licence file: LICENSES/components/rust/cairo-sys-rs-0.22.9.txt
 - camino 1.2.5
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/camino-rs/camino
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/camino-1.2.5.txt
-- cargo-platform 0.1.9
+- cargo-platform 0.3.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/cargo
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/cargo-platform-0.1.9.txt
-- cargo_metadata 0.19.2
+  Its own licence file: LICENSES/components/rust/cargo-platform-0.3.3.txt
+- cargo_metadata 0.23.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/oli-obk/cargo_metadata
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cargo_metadata-0.19.2.txt
-- cargo_toml 0.22.3
+  Its own licence file: LICENSES/components/rust/cargo_metadata-0.23.1.txt
+- cargo_toml 1.0.1
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://gitlab.com/lib.rs/cargo_toml
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cargo_toml-0.22.3.txt
+  Its own licence file: LICENSES/components/rust/cargo_toml-1.0.1.txt
 - cc 1.4.4
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/cc-rs
@@ -3340,16 +3320,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/emk/cesu8-rs
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/cesu8-1.1.0.txt
-- cfb 0.7.3
+- cfb 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/mdsteele/rust-cfb
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/cfb-0.7.3.txt
-- cfg-expr 0.15.8
+  Its own licence file: LICENSES/components/rust/cfb-0.14.0.txt
+- cfg-expr 0.20.11
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/EmbarkStudios/cfg-expr
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/cfg-expr-0.15.8.txt
+  Its own licence file: LICENSES/components/rust/cfg-expr-0.20.11.txt
 - cfg-if 1.0.4
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/cfg-if
@@ -3365,6 +3345,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/Marwes/combine
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/combine-4.6.8.txt
+- concurrent-queue 2.5.0
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/concurrent-queue
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/concurrent-queue-2.5.0.txt
+- const-oid 0.10.3
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/RustCrypto/formats
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/const-oid-0.10.3.txt
 - cookie 0.18.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/SergioBenitez/cookie-rs
@@ -3390,11 +3380,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/servo/core-foundation-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/core-graphics-types-0.2.0.txt
-- cpufeatures 0.2.17
+- cpufeatures 0.3.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/utils
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/cpufeatures-0.2.17.txt
+  Its own licence file: LICENSES/components/rust/cpufeatures-0.3.2.txt
 - crc32fast 1.5.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/srijs/rust-crc32fast
@@ -3410,29 +3400,24 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/crossbeam-rs/crossbeam
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/crossbeam-utils-0.8.22.txt
-- crypto-common 0.1.7
+- crypto-common 0.2.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/traits
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/crypto-common-0.1.7.txt
-- cssparser 0.36.0
+  Its own licence file: LICENSES/components/rust/crypto-common-0.2.2.txt
+- cssparser 0.38.0
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/rust-cssparser
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- cssparser-macros 0.6.1
+- cssparser-macros 0.7.1
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/rust-cssparser
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- ctor 0.8.0
+- ctor 1.0.14
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/mmastrac/rust-ctor
+  https://github.com/mmastrac/linktime
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/ctor-0.8.0.txt
-- ctor-proc-macro 0.0.7
-  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/mmastrac/rust-ctor
-  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/ctor-proc-macro-0.0.7.txt
+  Its own licence file: LICENSES/components/rust/ctor-1.0.14.txt
 - darling 0.23.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/TedDriggs/darling
@@ -3482,16 +3467,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/JelteF/derive_more
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/derive_more-impl-2.1.1.txt
-- digest 0.10.7
+- digest 0.11.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/traits
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/digest-0.10.7.txt
-- dirs 6.0.0
+  Its own licence file: LICENSES/components/rust/digest-0.11.3.txt
+- dirs 7.0.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/soc/dirs-rs
+  https://codeberg.org/dirs/dirs-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/dirs-6.0.0.txt
+  Its own licence file: LICENSES/components/rust/dirs-7.0.0.txt
 - dirs-sys 0.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dirs-dev/dirs-sys-rs
@@ -3517,11 +3502,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/OpenByteDev/dlopen2
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/dlopen2_derive-0.4.3.txt
-- dom_query 0.27.0
+- dom_query 0.30.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/niklak/dom_query
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/dom_query-0.27.0.txt
+  Its own licence file: LICENSES/components/rust/dom_query-0.30.0.txt
 - dpi 0.1.2
   Licence: Apache-2.0 AND MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-windowing/winit
@@ -3536,16 +3521,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/upsuper/dtoa-short
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- dtor 0.3.0
-  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/mmastrac/rust-ctor
-  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/dtor-0.3.0.txt
-- dtor-proc-macro 0.0.6
-  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/mmastrac/rust-ctor
-  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/dtor-proc-macro-0.0.6.txt
 - dunce 1.0.5
   Licence: CC0-1.0 OR MIT-0 OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://gitlab.com/kornelski/dunce
@@ -3576,6 +3551,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/dtolnay/erased-serde
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/erased-serde-0.4.10.txt
+- event-listener 5.4.2
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/event-listener
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/event-listener-5.4.2.txt
+- event-listener-strategy 0.5.4
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/event-listener-strategy
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/event-listener-strategy-0.5.4.txt
 - fastrand 2.5.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/smol-rs/fastrand
@@ -3626,11 +3611,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/sfackler/foreign-types
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/foreign-types-shared-0.3.1.txt
-- form_urlencoded 1.2.2
+- form_urlencoded 1.2.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/rust-url
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/form_urlencoded-1.2.2.txt
+  Its own licence file: LICENSES/components/rust/form_urlencoded-1.2.3.txt
 - futures-channel 0.3.34
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/futures-rs
@@ -3671,46 +3656,41 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-lang/futures-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/futures-util-0.3.34.LICENSE-APACHE.txt, LICENSES/components/rust/futures-util-0.3.34.LICENSE-MIT.txt
-- gdk 0.18.2
+- gdk 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdk-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/gdk-0.18.2.LICENSE.txt
-- gdk-pixbuf 0.18.5
+  Its own licence file: LICENSES/components/rust/gdk-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/gdk-0.19.0.LICENSE.txt
+- gdk-pixbuf 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdk-pixbuf-0.18.5.COPYRIGHT.txt, LICENSES/components/rust/gdk-pixbuf-0.18.5.LICENSE.txt
-- gdk-pixbuf-sys 0.18.0
+  Its own licence file: LICENSES/components/rust/gdk-pixbuf-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/gdk-pixbuf-0.22.11.LICENSE.txt
+- gdk-pixbuf-sys 0.22.9
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdk-pixbuf-sys-0.18.0.txt
-- gdk-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/gdk-pixbuf-sys-0.22.9.txt
+- gdk-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdk-sys-0.18.2.txt
-- gdkwayland-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/gdk-sys-0.19.0.txt
+- gdkwayland-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdkwayland-sys-0.18.2.txt
-- gdkx11 0.18.2
+  Its own licence file: LICENSES/components/rust/gdkwayland-sys-0.19.0.txt
+- gdkx11 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdkx11-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/gdkx11-0.18.2.LICENSE.txt
-- gdkx11-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/gdkx11-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/gdkx11-0.19.0.LICENSE.txt
+- gdkx11-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gdkx11-sys-0.18.2.txt
-- generic-array 0.14.7
-  Licence: MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/fizyk20/generic-array.git
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/generic-array-0.14.7.txt
+  Its own licence file: LICENSES/components/rust/gdkx11-sys-0.19.0.txt
 - getrandom 0.2.17
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-random/getrandom
@@ -3726,56 +3706,56 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-random/getrandom
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/getrandom-0.4.3.txt
-- gio 0.18.4
+- gio 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gio-0.18.4.COPYRIGHT.txt, LICENSES/components/rust/gio-0.18.4.LICENSE.txt
-- gio-sys 0.18.1
+  Its own licence file: LICENSES/components/rust/gio-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/gio-0.22.11.LICENSE.txt
+- gio-sys 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gio-sys-0.18.1.txt
-- glib 0.18.5
+  Its own licence file: LICENSES/components/rust/gio-sys-0.22.11.txt
+- glib 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/glib-0.18.5.COPYRIGHT.txt, LICENSES/components/rust/glib-0.18.5.LICENSE.txt
-- glib-macros 0.18.5
+  Its own licence file: LICENSES/components/rust/glib-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/glib-0.22.11.LICENSE.txt
+- glib-macros 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/glib-macros-0.18.5.COPYRIGHT.txt, LICENSES/components/rust/glib-macros-0.18.5.LICENSE.txt
-- glib-sys 0.18.1
+  Its own licence file: LICENSES/components/rust/glib-macros-0.22.11.COPYRIGHT.txt, LICENSES/components/rust/glib-macros-0.22.11.LICENSE.txt
+- glib-sys 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/glib-sys-0.18.1.txt
+  Its own licence file: LICENSES/components/rust/glib-sys-0.22.11.txt
 - glob 0.3.4
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/glob
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/glob-0.3.4.txt
-- gobject-sys 0.18.0
+- gobject-sys 0.22.9
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gobject-sys-0.18.0.txt
-- gtk 0.18.2
+  Its own licence file: LICENSES/components/rust/gobject-sys-0.22.9.txt
+- gtk 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gtk-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/gtk-0.18.2.LICENSE.txt
-- gtk-sys 0.18.2
+  Its own licence file: LICENSES/components/rust/gtk-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/gtk-0.19.0.LICENSE.txt
+- gtk-sys 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gtk-sys-0.18.2.txt
-- gtk3-macros 0.18.2
+  Its own licence file: LICENSES/components/rust/gtk-sys-0.19.0.txt
+- gtk3-macros 0.19.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/gtk3-macros-0.18.2.COPYRIGHT.txt, LICENSES/components/rust/gtk3-macros-0.18.2.LICENSE.txt
+  Its own licence file: LICENSES/components/rust/gtk3-macros-0.19.0.COPYRIGHT.txt, LICENSES/components/rust/gtk3-macros-0.19.0.LICENSE.txt
 - hashbrown 0.12.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-lang/hashbrown
@@ -3786,11 +3766,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-lang/hashbrown
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/hashbrown-0.17.1.txt
-- heck 0.4.1
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/withoutboats/heck
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/heck-0.4.1.txt
 - heck 0.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/withoutboats/heck
@@ -3801,11 +3776,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/KokaKiwi/rust-hex
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/hex-0.4.3.txt
-- html5ever 0.38.0
+- html5ever 0.40.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/html5ever
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/html5ever-0.38.0.txt
+  Its own licence file: LICENSES/components/rust/html5ever-0.40.1.txt
 - http 1.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/hyperium/http
@@ -3826,6 +3801,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/seanmonstar/httparse
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/httparse-1.10.1.txt
+- hybrid-array 0.4.16
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/RustCrypto/hybrid-array
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+  Its own licence file: LICENSES/components/rust/hybrid-array-0.4.16.txt
 - hyper 1.11.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/hyperium/hyper
@@ -3846,11 +3826,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/strawlab/iana-time-zone
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/iana-time-zone-haiku-0.1.2.LICENSE-APACHE.txt, LICENSES/components/rust/iana-time-zone-haiku-0.1.2.LICENSE-MIT.txt
-- ico 0.5.0
+- ico 0.6.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/mdsteele/rust-ico
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/ico-0.5.0.txt
+  Its own licence file: LICENSES/components/rust/ico-0.6.0.txt
 - icu_collections 2.3.0
   Licence: Unicode-3.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/unicode-org/icu4x
@@ -3911,11 +3891,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/indexmap-rs/indexmap
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/indexmap-2.14.1.txt
-- infer 0.19.0
+- infer 0.22.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/bojand/infer
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/infer-0.19.0.txt
+  Its own licence file: LICENSES/components/rust/infer-0.22.0.txt
 - ipnet 2.12.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/krisprice/ipnet
@@ -3926,16 +3906,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/dtolnay/itoa
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/itoa-1.0.18.txt
-- javascriptcore-rs 1.1.2
+- javascriptcore-rs 2.1.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/javascriptcore-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/javascriptcore-rs-1.1.2.txt
-- javascriptcore-rs-sys 1.1.1
+  Its own licence file: LICENSES/components/rust/javascriptcore-rs-2.1.0.txt
+- javascriptcore-rs-sys 2.1.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/javascriptcore-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/javascriptcore-rs-sys-1.1.1.txt
+  Its own licence file: LICENSES/components/rust/javascriptcore-rs-sys-2.1.0.txt
 - jiff 0.2.35
   Licence: Unlicense OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/BurntSushi/jiff
@@ -3985,27 +3965,27 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/js-sys-0.3.104.txt
-- json-patch 3.0.1
+- json-patch 5.0.0
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/idubrov/json-patch
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/json-patch-3.0.1.txt
-- jsonptr 0.6.3
+  Its own licence file: LICENSES/components/rust/json-patch-5.0.0.txt
+- jsonptr 0.8.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/chanced/jsonptr
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/jsonptr-0.6.3.LICENSE-APACHE.txt, LICENSES/components/rust/jsonptr-0.6.3.LICENSE-MIT.txt
-- keyboard-types 0.7.0
+  Its own licence file: LICENSES/components/rust/jsonptr-0.8.2.LICENSE-APACHE.txt, LICENSES/components/rust/jsonptr-0.8.2.LICENSE-MIT.txt
+- keyboard-types 0.8.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/pyfisch/keyboard-types
+  https://github.com/rust-windowing/keyboard-types
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/keyboard-types-0.7.0.txt
-- libappindicator 0.9.0
+  Its own licence file: LICENSES/components/rust/keyboard-types-0.8.3.txt
+- libappindicator 0.10.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://crates.io/crates/libappindicator
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/libappindicator-0.9.0.txt
-- libappindicator-sys 0.9.0
+  Its own licence file: LICENSES/components/rust/libappindicator-0.10.0.txt
+- libappindicator-sys 0.10.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://crates.io/crates/libappindicator-sys
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
@@ -4019,16 +3999,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/diwic/dbus-rs
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/libdbus-sys-0.2.7.LICENSE-APACHE.txt, LICENSES/components/rust/libdbus-sys-0.2.7.LICENSE-MIT.txt, LICENSES/components/rust/libdbus-sys-0.2.7.COPYING.txt, LICENSES/components/rust/libdbus-sys-0.2.7.COPYING-CMAKE-SCRIPTS.txt
-- libloading 0.7.4
+- libloading 0.9.1
   Licence: ISC (source: Cargo.toml, through cargo metadata)
   https://github.com/nagisa/rust_libloading/
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/rust/libloading-0.7.4.txt
+  Its own licence file: LICENSES/components/rust/libloading-0.9.1.txt
 - libredox 0.1.21
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://gitlab.redox-os.org/redox-os/libredox.git
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/libredox-0.1.21.txt
+- link-section 0.19.4
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/mmastrac/linktime
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/link-section-0.19.4.txt
 - litemap 0.8.3
   Licence: Unicode-3.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/unicode-org/icu4x
@@ -4044,11 +4029,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-lang/log
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/log-0.4.34.txt
-- markup5ever 0.38.0
+- markup5ever 0.40.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/html5ever
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/markup5ever-0.38.0.txt
+  Its own licence file: LICENSES/components/rust/markup5ever-0.40.0.txt
 - memchr 2.8.3
   Licence: Unlicense OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/BurntSushi/memchr
@@ -4079,14 +4064,18 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tokio-rs/mio
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/mio-1.2.2.txt
-- muda 0.19.3
+- muda 0.22.2
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/muda
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/muda-0.19.3.LICENSE-MIT.txt, LICENSES/components/rust/muda-0.19.3.LICENSE.spdx.txt
+  Its own licence file: LICENSES/components/rust/muda-0.22.2.LICENSE-MIT.txt, LICENSES/components/rust/muda-0.22.2.LICENSE.spdx.txt
 - ndk 0.9.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-mobile/ndk
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+- ndk-context 0.1.1
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/rust-windowing/android-ndk-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
 - ndk-sys 0.6.0+11769913
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
@@ -4211,16 +4200,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/soc/option-ext.git
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
-- pango 0.18.3
+- pango 0.22.9
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/pango-0.18.3.COPYRIGHT.txt, LICENSES/components/rust/pango-0.18.3.LICENSE.txt
-- pango-sys 0.18.0
+  Its own licence file: LICENSES/components/rust/pango-0.22.9.COPYRIGHT.txt, LICENSES/components/rust/pango-0.22.9.LICENSE.txt
+- pango-sys 0.22.11
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/gtk-rs/gtk-rs-core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/pango-sys-0.18.0.txt
+  Its own licence file: LICENSES/components/rust/pango-sys-0.22.11.txt
+- parking 2.2.1
+  Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
+  https://github.com/smol-rs/parking
+  Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/rust/parking-2.2.1.LICENSE-MIT.txt, LICENSES/components/rust/parking-2.2.1.LICENSE-THIRD-PARTY.txt
 - parking_lot 0.12.5
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/Amanieu/parking_lot
@@ -4236,31 +4230,31 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/servo/rust-url/
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/percent-encoding-2.3.2.txt
-- phf 0.13.1
+- phf 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf-0.13.1.txt
-- phf_codegen 0.13.1
+  Its own licence file: LICENSES/components/rust/phf-0.14.0.txt
+- phf_codegen 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf_codegen-0.13.1.txt
-- phf_generator 0.13.1
+  Its own licence file: LICENSES/components/rust/phf_codegen-0.14.0.txt
+- phf_generator 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf_generator-0.13.1.txt
-- phf_macros 0.13.1
+  Its own licence file: LICENSES/components/rust/phf_generator-0.14.0.txt
+- phf_macros 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf_macros-0.13.1.txt
-- phf_shared 0.13.1
+  Its own licence file: LICENSES/components/rust/phf_macros-0.14.0.txt
+- phf_shared 0.14.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rust-phf/rust-phf
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/phf_shared-0.13.1.txt
+  Its own licence file: LICENSES/components/rust/phf_shared-0.14.0.txt
 - pin-project-lite 0.2.17
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/taiki-e/pin-project-lite
@@ -4276,11 +4270,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/ebarnard/rust-plist/
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/plist-1.10.0.txt
-- png 0.17.16
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/image-rs/image-png
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/png-0.17.16.txt
 - png 0.18.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/image-rs/image-png
@@ -4311,31 +4300,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/emilio/precomputed-hash
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/precomputed-hash-0.1.1.txt
-- proc-macro-crate 1.3.1
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/bkchr/proc-macro-crate
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/proc-macro-crate-1.3.1.txt
-- proc-macro-crate 2.0.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/bkchr/proc-macro-crate
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/proc-macro-crate-2.0.2.txt
 - proc-macro-crate 3.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/bkchr/proc-macro-crate
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/proc-macro-crate-3.5.0.txt
-- proc-macro-error 1.0.4
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://gitlab.com/CreepySkeleton/proc-macro-error
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/proc-macro-error-1.0.4.LICENSE-APACHE.txt, LICENSES/components/rust/proc-macro-error-1.0.4.LICENSE-MIT.txt
-- proc-macro-error-attr 1.0.4
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://gitlab.com/CreepySkeleton/proc-macro-error
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/proc-macro-error-attr-1.0.4.LICENSE-APACHE.txt, LICENSES/components/rust/proc-macro-error-attr-1.0.4.LICENSE-MIT.txt
 - proc-macro2 1.0.107
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dtolnay/proc-macro2
@@ -4449,7 +4418,7 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/bluss/scopeguard
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/scopeguard-1.2.0.txt
-- selectors 0.36.1
+- selectors 0.41.0
   Licence: MPL-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/stylo
   Licence text (MPL-2.0): LICENSES/MPL-2.0.txt
@@ -4483,21 +4452,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/serde-rs/serde
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/serde_derive_internals-0.29.1.txt
-- serde_json 1.0.151
+- serde_json 1.0.157
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/serde-rs/json
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/serde_json-1.0.151.txt
+  Its own licence file: LICENSES/components/rust/serde_json-1.0.157.txt
 - serde_repr 0.1.21
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dtolnay/serde-repr
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/serde_repr-0.1.21.txt
-- serde_spanned 0.6.9
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/serde_spanned-0.6.9.txt
 - serde_spanned 1.1.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/toml-rs/toml
@@ -4523,16 +4487,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/chippers/serialize-to-javascript
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/serialize-to-javascript-impl-0.1.2.txt
-- servo_arc 0.4.3
+- servo_arc 0.5.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/stylo
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/servo_arc-0.4.3.txt
-- sha2 0.10.9
+  Its own licence file: LICENSES/components/rust/servo_arc-0.5.0.txt
+- sha2 0.11.3
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/RustCrypto/hashes
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/sha2-0.10.9.txt
+  Its own licence file: LICENSES/components/rust/sha2-0.11.3.txt
 - shlex 2.0.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/comex/rust-shlex
@@ -4568,46 +4532,46 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/rust-windowing/softbuffer
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/softbuffer-0.4.8.LICENSE-APACHE.txt, LICENSES/components/rust/softbuffer-0.4.8.LICENSE-MIT.txt
-- soup3 0.5.0
+- soup3 0.9.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://gitlab.gnome.org/World/Rust/soup3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/soup3-0.5.0.txt
-- soup3-sys 0.5.0
+  Its own licence file: LICENSES/components/rust/soup3-0.9.0.txt
+- soup3-sys 0.9.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://gitlab.gnome.org/World/Rust/soup3-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/soup3-sys-0.5.0.txt
+  Its own licence file: LICENSES/components/rust/soup3-sys-0.9.0.txt
 - stable_deref_trait 1.2.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/storyyeller/stable_deref_trait
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/stable_deref_trait-1.2.1.txt
-- string_cache 0.9.0
+- static_vcruntime 3.0.0
+  Licence: MIT OR Apache-2.0 OR Zlib (source: Cargo.toml, through cargo metadata)
+  https://github.com/ChrisDenton/static_vcruntime
+  Licence text (MIT OR Apache-2.0 OR Zlib): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt, LICENSES/Zlib.txt
+  Its own licence file: LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE.txt, LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE-MIT.txt, LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE-ZLIB.txt
+- string_cache 0.11.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/string-cache
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/string_cache-0.9.0.txt
-- string_cache_codegen 0.6.1
+  Its own licence file: LICENSES/components/rust/string_cache-0.11.0.txt
+- string_cache_codegen 0.11.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/string-cache
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/string_cache_codegen-0.6.1.txt
+  Its own licence file: LICENSES/components/rust/string_cache_codegen-0.11.2.txt
 - strsim 0.11.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/rapidfuzz/strsim-rs
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/strsim-0.11.1.txt
-- swift-rs 1.0.8
+- swift-rs 1.0.9
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/Brendonovich/swift-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/swift-rs-1.0.8.LICENSE-APACHE.txt, LICENSES/components/rust/swift-rs-1.0.8.LICENSE-MIT.txt
-- syn 1.0.109
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/dtolnay/syn
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/syn-1.0.109.txt
+  Its own licence file: LICENSES/components/rust/swift-rs-1.0.9.LICENSE-APACHE.txt, LICENSES/components/rust/swift-rs-1.0.9.LICENSE-MIT.txt
 - syn 2.0.119
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dtolnay/syn
@@ -4627,12 +4591,17 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/mystor/synstructure
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/synstructure-0.13.2.txt
-- system-deps 6.2.2
+- system-deps 7.0.8
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/gdesmott/system-deps
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/system-deps-6.2.2.txt
-- tao 0.35.3
+  Its own licence file: LICENSES/components/rust/system-deps-7.0.8.txt
+- system-deps 9.0.1
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/gdesmott/system-deps
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+  Its own licence file: LICENSES/components/rust/system-deps-9.0.1.txt
+- tao 0.38.0
   Licence: Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tao
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -4641,50 +4610,50 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tauri-apps/tao
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/tao-macros-0.1.4.LICENSE-MIT.txt, LICENSES/components/rust/tao-macros-0.1.4.LICENSE.spdx.txt
-- target-lexicon 0.12.16
+- target-lexicon 0.13.5
   Licence: Apache-2.0 WITH LLVM-exception (source: Cargo.toml, through cargo metadata)
   https://github.com/bytecodealliance/target-lexicon
   Licence text (Apache-2.0 WITH LLVM-exception): LICENSES/Apache-2.0.txt, LICENSES/LLVM-exception.txt
-- tauri 2.11.5
+- tauri 2.13.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-2.11.5.txt
-- tauri-build 2.6.3
+  Its own licence file: LICENSES/components/rust/tauri-2.13.0.txt
+- tauri-build 2.8.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-build-2.6.3.txt
-- tauri-codegen 2.6.3
+  Its own licence file: LICENSES/components/rust/tauri-build-2.8.0.txt
+- tauri-codegen 2.8.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-codegen-2.6.3.txt
-- tauri-macros 2.6.3
+  Its own licence file: LICENSES/components/rust/tauri-codegen-2.8.0.txt
+- tauri-macros 2.8.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-macros-2.6.3.txt
-- tauri-runtime 2.11.3
+  Its own licence file: LICENSES/components/rust/tauri-macros-2.8.0.txt
+- tauri-runtime 2.13.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-runtime-2.11.3.txt
-- tauri-runtime-wry 2.11.4
+  Its own licence file: LICENSES/components/rust/tauri-runtime-2.13.0.txt
+- tauri-runtime-wry 2.13.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-runtime-wry-2.11.4.txt
-- tauri-utils 2.9.3
+  Its own licence file: LICENSES/components/rust/tauri-runtime-wry-2.13.0.txt
+- tauri-utils 2.11.0
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-utils-2.9.3.txt
-- tauri-winres 0.3.6
+  Its own licence file: LICENSES/components/rust/tauri-utils-2.11.0.txt
+- tauri-winres 0.3.7
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/winres
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/tauri-winres-0.3.6.txt
+  Its own licence file: LICENSES/components/rust/tauri-winres-0.3.7.txt
 - tendril 0.5.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/html5ever
@@ -4750,46 +4719,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tokio-rs/tokio
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/tokio-util-0.7.19.txt
-- toml 0.8.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml-0.8.2.txt
-- toml 0.9.12+spec-1.1.0
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml-0.9.12+spec-1.1.0.txt
 - toml 1.1.4+spec-1.1.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/toml-rs/toml
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/toml-1.1.4+spec-1.1.0.txt
-- toml_datetime 0.6.3
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml_datetime-0.6.3.txt
-- toml_datetime 0.7.5+spec-1.1.0
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml_datetime-0.7.5+spec-1.1.0.txt
 - toml_datetime 1.1.1+spec-1.1.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/toml-rs/toml
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/toml_datetime-1.1.1+spec-1.1.0.txt
-- toml_edit 0.19.15
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml_edit-0.19.15.txt
-- toml_edit 0.20.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/toml-rs/toml
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/toml_edit-0.20.2.txt
 - toml_edit 0.25.13+spec-1.1.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/toml-rs/toml
@@ -4835,11 +4774,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/tokio-rs/tracing
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/tracing-core-0.1.36.LICENSE.txt, LICENSES/components/rust/tracing-core-0.1.36.spin.LICENSE.txt
-- tray-icon 0.24.2
+- tray-icon 0.27.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tray-icon
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/tray-icon-0.24.2.LICENSE-MIT.txt, LICENSES/components/rust/tray-icon-0.24.2.LICENSE.spdx.txt
+  Its own licence file: LICENSES/components/rust/tray-icon-0.27.0.LICENSE-MIT.txt, LICENSES/components/rust/tray-icon-0.27.0.LICENSE.spdx.txt
 - try-lock 0.2.5
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/seanmonstar/try-lock
@@ -4855,26 +4794,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/paholg/typenum
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/typenum-1.20.1.LICENSE.txt, LICENSES/components/rust/typenum-1.20.1.LICENSE-APACHE.txt, LICENSES/components/rust/typenum-1.20.1.LICENSE-MIT.txt
-- unic-char-property 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- unic-char-range 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- unic-common 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- unic-ucd-ident 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- unic-ucd-version 0.9.0
-  Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/open-i18n/rust-unic/
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
 - unicode-ident 1.0.24
   Licence: (MIT OR Apache-2.0) AND Unicode-3.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/dtolnay/unicode-ident
@@ -4885,16 +4804,16 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/unicode-rs/unicode-segmentation
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/unicode-segmentation-1.13.3.txt
-- url 2.5.8
+- url 2.5.9
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/rust-url
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/url-2.5.8.txt
-- urlpattern 0.3.0
+  Its own licence file: LICENSES/components/rust/url-2.5.9.txt
+- urlpattern 0.6.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/denoland/rust-urlpattern
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/urlpattern-0.3.0.txt
+  Its own licence file: LICENSES/components/rust/urlpattern-0.6.0.txt
 - utf8_iter 1.0.4
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/hsivonen/utf8_iter
@@ -4980,36 +4899,41 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/web-sys-0.3.104.txt
-- web_atoms 0.2.6
+- web-time 1.1.0
+  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
+  https://github.com/daxpedda/web-time
+  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
+  Its own licence file: LICENSES/components/rust/web-time-1.1.0.LICENSE-APACHE.txt, LICENSES/components/rust/web-time-1.1.0.LICENSE-MIT.txt
+- web_atoms 0.3.0
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/servo/html5ever
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/web_atoms-0.2.6.txt
-- webkit2gtk 2.0.2
+  Its own licence file: LICENSES/components/rust/web_atoms-0.3.0.txt
+- webkit2gtk 3.1.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/webkit2gtk-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/webkit2gtk-2.0.2.txt
-- webkit2gtk-sys 2.0.2
+  Its own licence file: LICENSES/components/rust/webkit2gtk-3.1.0.txt
+- webkit2gtk-sys 3.1.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/webkit2gtk-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/webkit2gtk-sys-2.0.2.txt
-- webview2-com 0.38.2
+  Its own licence file: LICENSES/components/rust/webkit2gtk-sys-3.1.0.txt
+- webview2-com 0.39.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/wravery/webview2-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/webview2-com-0.38.2.txt
+  Its own licence file: LICENSES/components/rust/webview2-com-0.39.1.txt
 - webview2-com-macros 0.8.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/wravery/webview2-rs
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/rust/webview2-com-macros-0.8.1.txt
-- webview2-com-sys 0.38.2
+- webview2-com-sys 0.39.1
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/wravery/webview2-rs
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/webview2-com-sys-0.38.2.txt
+  Its own licence file: LICENSES/components/rust/webview2-com-sys-0.39.1.txt
 - winapi 0.3.9
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/retep998/winapi-rs
@@ -5028,36 +4952,31 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   Licence: MIT/Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/retep998/winapi-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-- window-vibrancy 0.6.0
+- window-vibrancy 0.8.1
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/tauri-plugin-vibrancy
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/window-vibrancy-0.6.0.LICENSE-MIT.txt, LICENSES/components/rust/window-vibrancy-0.6.0.LICENSE.spdx.txt
-- windows 0.61.3
+  Its own licence file: LICENSES/components/rust/window-vibrancy-0.8.1.LICENSE-MIT.txt, LICENSES/components/rust/window-vibrancy-0.8.1.LICENSE.spdx.txt
+- windows 0.62.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-0.61.3.txt
-- windows-collections 0.2.0
+  Its own licence file: LICENSES/components/rust/windows-0.62.2.txt
+- windows-collections 0.3.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-collections-0.2.0.txt
-- windows-core 0.61.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/microsoft/windows-rs
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-core-0.61.2.txt
+  Its own licence file: LICENSES/components/rust/windows-collections-0.3.2.txt
 - windows-core 0.62.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-core-0.62.2.txt
-- windows-future 0.2.1
+- windows-future 0.3.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-future-0.2.1.txt
+  Its own licence file: LICENSES/components/rust/windows-future-0.3.2.txt
 - windows-implement 0.60.2
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
@@ -5068,36 +4987,21 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-interface-0.59.3.txt
-- windows-link 0.1.3
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/microsoft/windows-rs
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-link-0.1.3.txt
 - windows-link 0.2.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-link-0.2.1.txt
-- windows-numerics 0.2.0
+- windows-numerics 0.3.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-numerics-0.2.0.txt
-- windows-result 0.3.4
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/microsoft/windows-rs
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-result-0.3.4.txt
+  Its own licence file: LICENSES/components/rust/windows-numerics-0.3.1.txt
 - windows-result 0.4.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-result-0.4.1.txt
-- windows-strings 0.4.2
-  Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
-  https://github.com/microsoft/windows-rs
-  Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-strings-0.4.2.txt
 - windows-strings 0.5.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
@@ -5128,11 +5032,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows-targets-0.52.6.txt
-- windows-threading 0.1.0
+- windows-threading 0.2.1
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/rust/windows-threading-0.1.0.txt
+  Its own licence file: LICENSES/components/rust/windows-threading-0.2.1.txt
 - windows-version 0.1.7
   Licence: MIT OR Apache-2.0 (source: Cargo.toml, through cargo metadata)
   https://github.com/microsoft/windows-rs
@@ -5213,16 +5117,6 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/microsoft/windows-rs
   Licence text (MIT OR Apache-2.0): LICENSES/MIT.txt, LICENSES/Apache-2.0.txt
   Its own licence file: LICENSES/components/rust/windows_x86_64_msvc-0.52.6.txt
-- winnow 0.5.40
-  Licence: MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/winnow-rs/winnow
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/winnow-0.5.40.txt
-- winnow 0.7.15
-  Licence: MIT (source: Cargo.toml, through cargo metadata)
-  https://github.com/winnow-rs/winnow
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/winnow-0.7.15.txt
 - winnow 1.0.4
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/winnow-rs/winnow
@@ -5243,11 +5137,11 @@ cargo metadata --locked on desktop/src-tauri; licences from each crate's Cargo.t
   https://github.com/unicode-org/icu4x
   Licence text (Unicode-3.0): LICENSES/Unicode-3.0.txt
   Its own licence file: LICENSES/components/rust/writeable-0.6.4.txt
-- wry 0.55.1
+- wry 0.58.2
   Licence: Apache-2.0 OR MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/tauri-apps/wry
   Licence text (Apache-2.0 OR MIT): LICENSES/Apache-2.0.txt, LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/rust/wry-0.55.1.LICENSE-MIT.txt, LICENSES/components/rust/wry-0.55.1.LICENSE.spdx.txt
+  Its own licence file: LICENSES/components/rust/wry-0.58.2.LICENSE-MIT.txt, LICENSES/components/rust/wry-0.58.2.LICENSE.spdx.txt
 - x11 2.21.0
   Licence: MIT (source: Cargo.toml, through cargo metadata)
   https://github.com/AltF02/x11-rs.git
@@ -5340,7 +5234,7 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/nginx/nginx
   HTTPS gateway, separate process, unmodified; Alpine base packages retain their own licences; used by src/infra/docker-compose.yml
   Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
-- node 24.24.0-alpine
+- node 26.14.0-alpine
   Licence: MIT, and the Alpine packages of the image under their own licences (source: project page, LICENSE)
   https://github.com/nodejs/node/blob/main/LICENSE
   base image of the web-client image; used by src/services/web-client/Dockerfile
@@ -5355,10 +5249,15 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/prometheus/prometheus
   used by src/infra/docker-compose.yml
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- python 3.11.17-slim
+- python 3.14.10-slim
   Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
   https://docs.python.org/3.11/license.html
-  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/agent/Dockerfile, src/services/knowledge-store/Dockerfile, src/services/llm-mock/Dockerfile, src/services/mas/Dockerfile
+  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/knowledge-store/Dockerfile, src/services/mas/Dockerfile
+  Licence text (PSF-2.0): LICENSES/PSF-2.0.txt
+- python 3.15.2-slim
+  Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
+  https://docs.python.org/3.11/license.html
+  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/agent/Dockerfile, src/services/llm-mock/Dockerfile
   Licence text (PSF-2.0): LICENSES/PSF-2.0.txt
 - rabbitmq 4.1.2-management
   Licence: MPL-2.0 (source: project page, LICENSE at v4.1.2)
@@ -5461,7 +5360,7 @@ Downloaded at install or build time, or by the services on first use.
   embeddings in MAS and the knowledge store (section 1); its wheel ships LICENSE and NOTICE
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - libcom_err 1.42.9
-  Licence: MIT (source: bundled in psycopg2-binary 2.9.10 wheel (libcom_err.so; e2fsprogs 1.42.9))
+  Licence: MIT (source: bundled in psycopg2-binary 2.9.11 wheel (libcom_err.so; e2fsprogs 1.42.9))
   https://e2fsprogs.sourceforge.net/
   Common error description library
   Licence text (MIT): LICENSES/MIT.txt
@@ -5477,35 +5376,35 @@ Downloaded at install or build time, or by the services on first use.
   GCC OpenMP runtime
   Licence text (GPL-3.0-or-later WITH GCC-exception-3.1): LICENSES/GPL-3.0-or-later.txt, LICENSES/GCC-exception-3.1.txt
 - libkeyutils 1.5.8
-  Licence: LGPL-2.1-or-later (source: bundled in psycopg2-binary 2.9.10 wheel (libkeyutils-dfe70bd6.so.1.5; upstream marker keyutils-1.5.8))
+  Licence: LGPL-2.1-or-later (source: bundled in psycopg2-binary 2.9.11 wheel (libkeyutils-dfe70bd6.so.1.5; upstream marker keyutils-1.5.8))
   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git
   LGPL-licensed shared library; the separate keyutils command-line tools are GPL-licensed
   Licence text (LGPL-2.1-or-later): LICENSES/LGPL-2.1-or-later.txt
 - libkrb5 1.15.1
-  Licence: MIT (source: bundled in psycopg2-binary 2.9.10 wheel (MIT Kerberos libraries))
+  Licence: MIT (source: bundled in psycopg2-binary 2.9.11 wheel (MIT Kerberos libraries))
   https://web.mit.edu/kerberos/
   MIT Kerberos libraries
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/native/libkrb5-1.15.1.txt
 - libpcre 8.32
-  Licence: BSD-3-Clause (source: bundled in psycopg2-binary 2.9.10 wheel (PCRE 8.32; libpcre.so))
+  Licence: BSD-3-Clause (source: bundled in psycopg2-binary 2.9.11 wheel (PCRE 8.32; libpcre.so))
   https://www.pcre.org/
   Perl-Compatible Regular Expressions
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/native/libpcre-8.32.txt
-- libpq 5.16
-  Licence: PostgreSQL (source: bundled in psycopg2-binary wheel (libpq.so.5.16))
+- libpq 5.17
+  Licence: PostgreSQL (source: bundled in psycopg2-binary 2.9.11 wheel (PostgreSQL 17.6; libpq.so.5.17))
   https://www.postgresql.org/about/licence/
   PostgreSQL client library
   Licence text (PostgreSQL): LICENSES/PostgreSQL.txt
 - libsasl2 2.1.28
-  Licence: BSD-4-Clause (source: bundled in psycopg2-binary 2.9.10 wheel (Cyrus SASL 2.1.28; libsasl2.so))
+  Licence: BSD-4-Clause (source: bundled in psycopg2-binary 2.9.11 wheel (Cyrus SASL 2.1.28; libsasl2.so))
   https://www.cyrusimap.org/sasl/
   Cyrus SASL library
   Licence text (BSD-4-Clause): LICENSES/BSD-4-Clause.txt
   Its own licence file: LICENSES/components/native/libsasl2-2.1.28.txt
 - libselinux 2.5
-  Licence: LicenseRef-Public-Domain (source: bundled in psycopg2-binary 2.9.10 wheel (libselinux.so; CentOS 7 libselinux 2.5))
+  Licence: LicenseRef-Public-Domain (source: bundled in psycopg2-binary 2.9.11 wheel (libselinux.so; CentOS 7 libselinux 2.5))
   https://github.com/SELinuxProject/selinux
   SELinux userland library
   Licence text (LicenseRef-Public-Domain): LICENSES/LicenseRef-Public-Domain.txt
@@ -5524,17 +5423,17 @@ Downloaded at install or build time, or by the services on first use.
   https://github.com/microsoft/onnxruntime
   runs the embedding models, through fastembed and chromadb (section 1); its wheel ships ThirdPartyNotices.txt
   Licence text (MIT): LICENSES/MIT.txt
-- openldap 2.6.3
-  Licence: OLDAP-2.8 (source: bundled in psycopg2-binary 2.9.10 wheel (libldap and liblber))
+- openldap 2.6.9
+  Licence: OLDAP-2.8 (source: bundled in psycopg2-binary 2.9.11 wheel (libldap and liblber))
   https://www.openldap.org/software/release/license.html
   OpenLDAP libraries
   Licence text (OLDAP-2.8): LICENSES/OLDAP-2.8.txt
-  Its own licence file: LICENSES/components/native/openldap-2.6.3.txt
-- openssl-bundled 1.1.1w
-  Licence: OpenSSL (source: bundled in psycopg2-binary 2.9.10 wheel (OpenSSL 1.1.1w; libssl.so, libcrypto.so))
-  https://www.openssl.org/source/license-1.1.1.html
+  Its own licence file: LICENSES/components/native/openldap-2.6.9.txt
+- openssl-bundled 3.5.4
+  Licence: Apache-2.0 (source: bundled in psycopg2-binary 2.9.11 wheel (OpenSSL 3.5.4; libssl.so, libcrypto.so))
+  https://www.openssl.org/source/license.html
   OpenSSL libraries
-  Licence text (OpenSSL): LICENSES/OpenSSL.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - poppler-utils
   Licence: GPL-2.0 OR GPL-3.0 (source: licence inventory)
   https://poppler.freedesktop.org/
@@ -5601,9 +5500,9 @@ file in /usr/share/doc/<package>/.
 
 - adduser 3.152
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
-- apt 3.0.3
+- apt 3.0.4
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
-- base-files 13.8+deb13u7
+- base-files 13.8+deb13u8
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - base-passwd 3.6.7
   Licence: GPL-2. Images: agent, knowledge-store, llm-mock, mas.
@@ -5661,7 +5560,7 @@ file in /usr/share/doc/<package>/.
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - libacl1 2.3.2-2+b1 (source acl 2.3.2-2)
   Licence: GPL-2+, LGPL-2+. Images: agent, knowledge-store, llm-mock, mas.
-- libapt-pkg7.0 3.0.3 (source apt)
+- libapt-pkg7.0 3.0.4 (source apt)
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - libassuan9 3.0.2-2 (source libassuan)
   Licence: GPL-2+ with Autoconf-data exception, GPL-2+ with Libtool exception,
@@ -5679,11 +5578,11 @@ file in /usr/share/doc/<package>/.
 - libblkid1 2.41.5-0+deb13u1 (source util-linux)
   Licence: GPL-2, GPL-2+, GPL-3+, LGPL, LGPL-2+, LGPL-2.1+, LGPL-3+. Images:
   agent, knowledge-store, llm-mock, mas.
-- libc-bin 2.41-12+deb13u4 (source glibc)
+- libc-bin 2.41-12+deb13u5 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
   LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent,
   knowledge-store, llm-mock, mas.
-- libc6 2.41-12+deb13u4 (source glibc)
+- libc6 2.41-12+deb13u5 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
   LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent,
   knowledge-store, llm-mock, mas.
@@ -5923,6 +5822,6 @@ file in /usr/share/doc/<package>/.
 - libkeyutils 1.5.8 (bundled native library)
   Licence: LGPL-2.1-or-later. Source:
   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.5.8.tar.gz
-- psycopg2-binary 2.9.10 (Python, mas)
+- psycopg2-binary 2.9.11 (Python, mas)
   Licence: LGPL-3.0-or-later. Source:
-  https://pypi.org/project/psycopg2-binary/2.9.10/#files
+  https://pypi.org/project/psycopg2-binary/2.9.11/#files
