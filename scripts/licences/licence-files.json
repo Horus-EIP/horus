@@ -5814,11 +5814,11 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "@types/estree 1.0.8": {
+    "@types/estree 1.0.11": {
       "copies": [
-        "LICENSES/components/web/types+estree-1.0.8.txt"
+        "LICENSES/components/web/types+estree-1.0.11.txt"
       ],
-      "from": "node_modules/@types/estree (local node_modules)",
+      "from": "estree-1.0.11.tgz",
       "notices": [],
       "spdx": "MIT"
     },
