@@ -10,7 +10,7 @@ opentelemetry-distro
 opentelemetry-exporter-otlp
 langchain
 langchain-core
-bcrypt==5.0.0
+bcrypt==5.1.0
 spacy
 python-multipart
 pydantic
