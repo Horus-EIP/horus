@@ -126,7 +126,6 @@ function ChatPageContent() {
 
   useLayoutEffect(() => {
     // Read the browser token after hydration before opening the socket.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAuthToken(getAuthToken());
   }, []);
 
@@ -154,7 +153,6 @@ function ChatPageContent() {
 
   useEffect(() => {
     // Synchronize request loading state with the conversations API.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadConversations();
     (async () => {
       const res = await agentApi.getAgents();
@@ -346,7 +344,6 @@ function ChatPageContent() {
     const existing = conversationFromUrl?.trim() ?? '';
     if (existing && /^\d+$/.test(existing)) {
       // The URL is the external source of the selected conversation.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setConversationId(existing);
       setHistoryLoading(true);
       return;
@@ -362,7 +359,6 @@ function ChatPageContent() {
   useEffect(() => {
     eventLogRef.current = new TaskEventLog();
     // A changed conversation invalidates the previous socket and task state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTaskProgress(null);
     setIsLoading(false);
     setWorkingTaskId(null);
@@ -374,7 +370,6 @@ function ChatPageContent() {
   useEffect(() => {
     if (!conversationId) return;
     // Keep history loading state in sync with the selected conversation.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadHistory();
   }, [conversationId, loadHistory]);
 
@@ -401,7 +396,6 @@ function ChatPageContent() {
   useEffect(() => {
     if (!isLoading) {
       // Clear task details when the active request finishes.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWorkingTaskId(null);
       setWorkingTaskDetail(null);
     }

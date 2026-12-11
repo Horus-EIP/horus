@@ -125,7 +125,6 @@ export function FileAttachments({
 
   useEffect(() => {
     // Load the external document list when the picker opens.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (picker) void refreshDocs();
   }, [picker, refreshDocs]);
 

@@ -104,7 +104,6 @@ export default function NewTaskPage() {
     if (!agentId) return;
     const stillValid = filteredAgents.some((a) => a.id === agentId);
     // The agent list can change after the selection was made.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!stillValid) setAgentId(null);
   }, [skill, filteredAgents, agentId]);
 
@@ -115,7 +114,6 @@ export default function NewTaskPage() {
     const trimmed = demand.trim();
     if (trimmed.length < 12) {
       // Clear the API suggestions when the current demand is too short.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSuggestions([]);
       setSuggestionsLoading(false);
       return;

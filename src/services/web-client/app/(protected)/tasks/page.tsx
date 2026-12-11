@@ -132,7 +132,6 @@ export default function TasksPage() {
   useEffect(() => {
     const ac = new AbortController();
     // Synchronize loading state with the initial queue request.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadAll(ac.signal);
     // Auto-refresh every 10 seconds.
     const interval = setInterval(() => loadAll(ac.signal), 10000);

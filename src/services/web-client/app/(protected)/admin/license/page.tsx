@@ -48,7 +48,6 @@ export default function AdminLicensePage() {
 
   useEffect(() => {
     // Initial request synchronizes loading state with the licence API.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadLicenseInfo();
   }, [loadLicenseInfo]);
 

@@ -75,7 +75,6 @@ const AdminUsersPage = () => {
   useEffect(() => {
     let ignore = false;
     // The request only updates state after its response arrives.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchUsers(() => !ignore);
     return () => {
       ignore = true;
