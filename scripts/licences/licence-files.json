@@ -1488,12 +1488,6 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "regex 2026.9.29": {
-      "copies": [],
-      "from": "regex-2026.9.29-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
-      "notices": [],
-      "spdx": "Apache-2.0 AND CNRI-Python"
-    },
     "regex 2026.11.19": {
       "copies": [
         "LICENSES/components/python/regex-2026.11.19.txt"
@@ -1501,6 +1495,12 @@
       "from": "regex-2026.11.19-cp311-cp311-manylinux2014_x86_64.whl",
       "notices": [],
       "spdx": "Apache-2.0 OR ISC"
+    },
+    "regex 2026.9.29": {
+      "copies": [],
+      "from": "regex-2026.9.29-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "notices": [],
+      "spdx": "Apache-2.0 AND CNRI-Python"
     },
     "requests 2.34.2": {
       "copies": [],
@@ -2321,12 +2321,12 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "cookie 0.18.2": {
+    "cookie 0.18.3": {
       "copies": [
-        "LICENSES/components/rust/cookie-0.18.2.LICENSE-APACHE.txt",
-        "LICENSES/components/rust/cookie-0.18.2.LICENSE-MIT.txt"
+        "LICENSES/components/rust/cookie-0.18.3.LICENSE-APACHE.txt",
+        "LICENSES/components/rust/cookie-0.18.3.LICENSE-MIT.txt"
       ],
-      "from": "cookie-0.18.2.crate",
+      "from": "cookie-0.18.3.crate",
       "notices": [],
       "spdx": "MIT OR Apache-2.0"
     },
@@ -5576,27 +5576,27 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "@img/colour 1.0.0": {
+    "@img/colour 1.1.0": {
       "copies": [
-        "LICENSES/components/web/img+colour-1.0.0.txt"
+        "LICENSES/components/web/img+colour-1.1.0.txt"
       ],
-      "from": "node_modules/@img/colour (local node_modules)",
+      "from": "colour-1.1.0.tgz",
       "notices": [],
       "spdx": "MIT"
     },
-    "@img/sharp-libvips-linuxmusl-x64 1.2.4": {
+    "@img/sharp-libvips-linuxmusl-x64 1.3.5": {
       "copies": [],
-      "from": "node_modules/@img/sharp-libvips-linuxmusl-x64 (local node_modules)",
+      "from": "sharp-libvips-linuxmusl-x64-1.3.5.tgz",
       "no_licence_file": true,
-      "notice_from": "https://raw.githubusercontent.com/lovell/sharp-libvips/v1.2.4/THIRD-PARTY-NOTICES.md",
+      "notice_from": "https://raw.githubusercontent.com/lovell/sharp-libvips/v1.3.5/THIRD-PARTY-NOTICES.md",
       "notices": [
-        "NOTICES/web/img+sharp-libvips-linuxmusl-x64-1.2.4.txt"
+        "NOTICES/web/img+sharp-libvips-linuxmusl-x64-1.3.5.txt"
       ],
       "spdx": "LGPL-3.0-or-later"
     },
-    "@img/sharp-linuxmusl-x64 0.34.5": {
+    "@img/sharp-linuxmusl-x64 0.35.6": {
       "copies": [],
-      "from": "node_modules/@img/sharp-linuxmusl-x64 (local node_modules)",
+      "from": "sharp-linuxmusl-x64-0.35.6.tgz",
       "notices": [],
       "spdx": "Apache-2.0"
     },
@@ -5636,27 +5636,27 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "@next/env 16.1.1": {
+    "@next/env 16.4.5": {
       "copies": [
-        "LICENSES/components/web/next+env-16.1.1.txt"
+        "LICENSES/components/web/next+env-16.4.5.txt"
       ],
-      "from": "node_modules/@next/env (local node_modules)",
+      "from": "env-16.4.5.tgz",
       "licence_from": "https://github.com/vercel/next.js/blob/canary/license.md",
       "notices": [],
       "spdx": "MIT"
     },
-    "@next/swc-linux-x64-musl 16.1.1": {
+    "@next/swc-linux-x64-musl 16.4.5": {
       "copies": [
-        "LICENSES/components/web/next+swc-linux-x64-musl-16.1.1.txt"
+        "LICENSES/components/web/next+swc-linux-x64-musl-16.4.5.txt"
       ],
-      "from": "node_modules/@next/swc-linux-x64-musl (local node_modules)",
+      "from": "swc-linux-x64-musl-16.4.5.tgz",
       "licence_from": "https://github.com/vercel/next.js/blob/canary/license.md",
       "notices": [],
       "spdx": "MIT"
     },
-    "@swc/helpers 0.5.15": {
+    "@swc/helpers 0.5.23": {
       "copies": [],
-      "from": "node_modules/next/node_modules/@swc/helpers (local node_modules)",
+      "from": "helpers-0.5.23.tgz",
       "notices": [],
       "spdx": "Apache-2.0"
     },
@@ -5814,11 +5814,11 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "@types/estree 1.0.8": {
+    "@types/estree 1.0.11": {
       "copies": [
-        "LICENSES/components/web/types+estree-1.0.8.txt"
+        "LICENSES/components/web/types+estree-1.0.11.txt"
       ],
-      "from": "node_modules/@types/estree (local node_modules)",
+      "from": "estree-1.0.11.tgz",
       "notices": [],
       "spdx": "MIT"
     },
@@ -5902,17 +5902,17 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "baseline-browser-mapping 2.9.14": {
+    "baseline-browser-mapping 2.11.44": {
       "copies": [],
-      "from": "node_modules/baseline-browser-mapping (local node_modules)",
+      "from": "baseline-browser-mapping-2.11.44.tgz",
       "notices": [],
       "spdx": "Apache-2.0"
     },
-    "caniuse-lite 1.0.30001764": {
+    "caniuse-lite 1.0.30001830": {
       "copies": [
-        "LICENSES/components/web/caniuse-lite-1.0.30001764.txt"
+        "LICENSES/components/web/caniuse-lite-1.0.30001830.txt"
       ],
-      "from": "node_modules/caniuse-lite (local node_modules)",
+      "from": "caniuse-lite-1.0.30001830.tgz",
       "notices": [],
       "spdx": "CC-BY-4.0"
     },
@@ -6569,94 +6569,112 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "nanoid 3.3.11": {
+    "nanoid 3.3.20": {
       "copies": [
-        "LICENSES/components/web/nanoid-3.3.11.txt"
+        "LICENSES/components/web/nanoid-3.3.20.txt"
       ],
-      "from": "node_modules/next/node_modules/nanoid (local node_modules)",
+      "from": "nanoid-3.3.20.tgz",
       "notices": [],
       "spdx": "MIT"
     },
-    "next 16.1.1": {
+    "next 16.4.5": {
       "copies": [
-        "LICENSES/components/web/next-16.1.1.license.md.txt",
-        "LICENSES/components/web/next-16.1.1.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.anser.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.assert.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.babel-code-frame.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.browserify-zlib.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.browserslist.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.buffer.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.busboy.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.bytes.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.ci-info.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.cli-select.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.commander.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.comment-json.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.compression.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.conf.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.content-disposition.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.content-type.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.cookie.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.cross-spawn.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.crypto-browserify.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.debug.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.devalue.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.events.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.fresh.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.glob.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.http-proxy.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.https-browserify.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.ignore-loader.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.image-size.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.ipaddr.js.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.jest-worker.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.jsonwebtoken.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.loader-runner.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.loader-utils2.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.lodash.curry.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.lru-cache.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.nanoid.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.neo-async.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.node-html-parser.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.ora.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.os-browserify.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.path-browserify.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.path-to-regexp.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.picomatch.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.postcss-flexbugs-fixes.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.postcss-modules-extract-imports.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.postcss-modules-local-by-default.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.postcss-modules-scope.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.postcss-safe-parser.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.postcss-value-parser.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.process.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.raw-body.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.react-dom-experimental.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.regenerator-runtime.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.safe-stable-stringify.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.semver.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.send.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.serve-handler.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.shell-quote.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.source-map.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.stacktrace-parser.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.stream-browserify.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.stream-http.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.string_decoder.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.terser.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.text-table.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.vm-browserify.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.web-vitals-attribution.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.webpack-sources1.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.ws.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.zod-validation-error.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.zod.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.triples.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.nft.LICENSE.txt",
-        "LICENSES/components/web/next-16.1.1.routing-utils.LICENSE.txt"
+        "LICENSES/components/web/next-16.4.5.license.md.txt",
+        "LICENSES/components/web/next-16.4.5.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.anser.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.assert.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.async-retry.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.async-sema.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.babel.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.browserify-zlib.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.browserslist.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.buffer.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.busboy.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.bytes.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.ci-info.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.cli-select.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.commander.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.comment-json.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.compression.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.conf.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.content-disposition.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.content-type.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.cookie.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.cross-spawn.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.crypto-browserify.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.debug.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.devalue.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.domain-browser.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.edge-runtime.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.events.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.fast-jwt.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.fresh.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.glob.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.https-browserify.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.httpxy.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.icss-utils.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.ignore-loader.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.image-size.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.ipaddr.js.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.is-animated.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.jest-worker.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.json5.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.loader-runner.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.loader-utils2.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.lodash.curry.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.lru-cache.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.nanoid.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.neo-async.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.node-html-parser.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.ora.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.os-browserify.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.path-browserify.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.path-to-regexp.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.picomatch.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.postcss-flexbugs-fixes.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.postcss-modules-extract-imports.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.postcss-modules-local-by-default.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.postcss-modules-scope.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.postcss-preset-env.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.postcss-safe-parser.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.postcss-value-parser.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.process.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.querystring-es3.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.raw-body.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.react-dom-experimental.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.regenerator-runtime.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.safe-stable-stringify.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.semver.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.send.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.serve-handler.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.shell-quote.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.source-map.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.stacktrace-parser.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.stream-browserify.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.stream-http.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.string_decoder.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.superstruct.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.tar.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.terser.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.text-table.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.timers-browserify.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.ua-parser-js.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.vm-browserify.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.web-vitals-attribution.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.webpack-sources1.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.write-file-atomic.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.ws.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.zod-validation-error.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.zod.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.accept.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.triples.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.blob.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.detect-agent.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.nft.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.sha256.LICENSE.txt",
+        "LICENSES/components/web/next-16.4.5.ClientRequest.LICENSE.txt"
       ],
-      "from": "node_modules/next (local node_modules)",
+      "from": "next-16.4.5.tgz",
       "notices": [],
       "spdx": "MIT"
     },
@@ -6684,11 +6702,11 @@
       "notices": [],
       "spdx": "ISC"
     },
-    "postcss 8.4.31": {
+    "postcss 8.5.23": {
       "copies": [
-        "LICENSES/components/web/postcss-8.4.31.txt"
+        "LICENSES/components/web/postcss-8.5.23.txt"
       ],
-      "from": "node_modules/next/node_modules/postcss (local node_modules)",
+      "from": "postcss-8.5.23.tgz",
       "notices": [],
       "spdx": "MIT"
     },
@@ -6861,25 +6879,25 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "semver 7.7.3": {
+    "semver 7.8.6": {
       "copies": [
-        "LICENSES/components/web/semver-7.7.3.txt"
+        "LICENSES/components/web/semver-7.8.6.txt"
       ],
-      "from": "node_modules/sharp/node_modules/semver (local node_modules)",
+      "from": "semver-7.8.6.tgz",
       "notices": [],
       "spdx": "ISC"
     },
-    "sharp 0.34.5": {
+    "sharp 0.35.6": {
       "copies": [],
-      "from": "node_modules/sharp (local node_modules)",
+      "from": "sharp-0.35.6.tgz",
       "notices": [],
       "spdx": "Apache-2.0"
     },
-    "source-map-js 1.2.1": {
+    "source-map-js 1.3.0": {
       "copies": [
-        "LICENSES/components/web/source-map-js-1.2.1.txt"
+        "LICENSES/components/web/source-map-js-1.3.0.txt"
       ],
-      "from": "node_modules/source-map-js (local node_modules)",
+      "from": "source-map-js-1.3.0.tgz",
       "notices": [],
       "spdx": "BSD-3-Clause"
     },
@@ -7096,11 +7114,11 @@
       "notices": [],
       "spdx": "MIT AND ISC"
     },
-    "zod 3.25.76": {
+    "zod 4.6.7": {
       "copies": [
-        "LICENSES/components/web/zod-3.25.76.txt"
+        "LICENSES/components/web/zod-4.6.7.txt"
       ],
-      "from": "node_modules/zod (local node_modules)",
+      "from": "zod-4.6.7.tgz",
       "notices": [],
       "spdx": "MIT"
     },
