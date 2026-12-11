@@ -1,4 +1,4 @@
-No licence file ships with alloc-stdlib 0.2.4. This is the licence file of its repository: https://github.com/dropbox/rust-alloc-no-stdlib/blob/master/LICENSE
+No licence file ships with alloc-stdlib 0.3.0. This is the licence file of its repository: https://github.com/dropbox/rust-alloc-no-stdlib/blob/master/LICENSE
 
 Copyright (c) 2016 Dropbox, Inc.
 All rights reserved.
