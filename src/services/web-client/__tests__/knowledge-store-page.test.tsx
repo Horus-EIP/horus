@@ -3,6 +3,7 @@ import { vi, describe, it, expect, beforeAll, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MantineProvider } from "@mantine/core";
+import { ModalsProvider } from "@mantine/modals";
 import KnowledgeStorePage from "@/app/(protected)/knowledge-store/page";
 
 interface StoredDocument {
@@ -135,9 +136,16 @@ function listedTitles(): string[] {
 function renderPage() {
   render(
     <MantineProvider>
-      <KnowledgeStorePage />
+      <ModalsProvider>
+        <KnowledgeStorePage />
+      </ModalsProvider>
     </MantineProvider>
   );
+}
+
+// Deleting asks first (issue #155): confirm the dialog.
+async function confirmDelete() {
+  await userEvent.click(await screen.findByRole("button", { name: "Delete Document" }));
 }
 
 async function waitForFullList() {
@@ -327,6 +335,7 @@ describe("KnowledgeStorePage search and category filter", () => {
     await waitFor(() => expect(listedTitles()).toEqual([securityPolicy.title]));
 
     await userEvent.click(screen.getByRole("button", { name: "Delete file" }));
+    await confirmDelete();
 
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith(
@@ -374,6 +383,7 @@ describe("KnowledgeStorePage delete and duplicate upload", () => {
       .getAllByRole("row")
       .find((candidate) => within(candidate).queryByText(title));
     await userEvent.click(within(row!).getByRole("button", { name: "Delete file" }));
+    await confirmDelete();
   }
 
   async function queueUpload(name: string) {
@@ -481,9 +491,32 @@ describe("KnowledgeStorePage behind the gateway's token check", () => {
       .getAllByRole("row")
       .find((candidate) => within(candidate).queryByText(handbook.title));
     await userEvent.click(within(row!).getByRole("button", { name: "Delete file" }));
+    await confirmDelete();
 
     await waitFor(() =>
       expect(listedTitles()).toEqual([expensePolicy.title, securityPolicy.title])
     );
+  });
+
+  it("asks before deleting and deletes nothing until confirmed", async () => {
+    renderPage();
+    await waitForFullList();
+    const deletes = () =>
+      vi.mocked(global.fetch).mock.calls.filter(
+        ([, init]) => (init as RequestInit | undefined)?.method === "DELETE"
+      );
+
+    const row = within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .find((candidate) => within(candidate).queryByText(handbook.title));
+    await userEvent.click(within(row!).getByRole("button", { name: "Delete file" }));
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent(handbook.title);
+    expect(deletes()).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(deletes()).toHaveLength(0);
+    expect(listedTitles()).toContain(handbook.title);
   });
 });

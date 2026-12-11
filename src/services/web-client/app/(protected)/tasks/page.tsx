@@ -6,6 +6,7 @@ import { useNotification } from "@/contexts/notification-context";
 import { useAuth } from "@/components/auth/auth-provider";
 import { isTaskInProgress } from "@/lib/tasks/agent-activity";
 import Link from 'next/link';
+import { confirmDanger } from '@/lib/ui/confirm';
 import {
   IconClock,
   IconPlayerPlay,
@@ -105,7 +106,7 @@ export default function TasksPage() {
     }
   }, [notifyError]);
 
-  const handleCancelRow = async (id: string) => {
+  const cancelRow = async (id: string) => {
     if (cancellingId) return;
     setCancellingId(id);
     const res = await chatApi.cancelTask(id, 'Cancelled from task queue');
@@ -115,6 +116,17 @@ export default function TasksPage() {
       return;
     }
     void loadAll();
+  };
+
+  const handleCancelRow = (id: string, title: string) => {
+    if (cancellingId) return;
+    confirmDanger({
+      title: 'Cancel Task',
+      message: `Cancel "${title}"? Its agents stop working on it.`,
+      confirmLabel: 'Cancel Task',
+      cancelLabel: 'Keep Task',
+      onConfirm: () => cancelRow(id),
+    });
   };
 
   useEffect(() => {
@@ -371,7 +383,7 @@ export default function TasksPage() {
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          void handleCancelRow(t.id);
+                          handleCancelRow(t.id, title);
                         }}
                         disabled={cancellingId === t.id}
                         className="shrink-0 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full font-medium bg-red-500/20 text-red-300 ring-1 ring-red-500/30 hover:bg-red-500/30 disabled:opacity-50 cursor-pointer transition"

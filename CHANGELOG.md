@@ -39,6 +39,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 - [x] The login and register pages read "a network of intelligent agents that learn", and a knowledge-store search with no match says "No document matches this search." (#156, `b8ff099`).
 - [x] The task queue page has a "Timeout" tile. A task stopped for exceeding `TASK_TIMEOUT` is flagged (`tasks.timed_out`, migration `c5d8e1f3a7b9`) and counted under `timeout` in `GET /tasks/stats/queue` instead of `cancelled` (#156).
+- [x] Deleting a knowledge-store document and cancelling a task (task view and task queue) ask for confirmation first, with the same dialog as deleting a user or an agent (#155, `e237768`).
 - [x] `--uninstall` says that `src/infra/.env`, with the admin password, is still there, and on Windows how to give back the space Docker Desktop's virtual disk keeps; `docs/operations.md` has the steps (#149, `28eeecd`).
 - [x] The command palette (Ctrl+K) is in English, filters its entries by the typed text with a "No results" line, and opens pages without reloading the whole page (#153, `da67727`).
 - [x] An admin can no longer change their own role. The web client kept the role it read at login, so an admin who made themselves a user still saw the admin pages, and the last admin could lock everyone out. `POST /users/update_role` now answers 403 when the target is the caller, and the users admin page does not offer it (#157, `e880503`).

@@ -8,6 +8,7 @@ import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
 import { Modal } from '@mantine/core';
 import { config } from '@/utils/config';
 import { IconTrash } from '@tabler/icons-react';
+import { confirmDanger } from '@/lib/ui/confirm';
 import { UploadProgress } from '@/components/knowledge-store/upload-progress';
 import { AlreadyStoredWarning } from '@/components/knowledge-store/already-stored-warning';
 import { namesAlreadyStored } from '@/lib/knowledge-store/stored-names';
@@ -239,14 +240,28 @@ export default function KnowledgeStorePage() {
     }
   };
 
-  const deleteDocument = async (index: number) => {
-    const response = await fetch(ksUrl(`/${visibleDocuments[index].id}`), {
-      method: 'DELETE',
-      headers: knowledgeStoreHeaders(),
+  const deleteDocument = (index: number) => {
+    const doc = visibleDocuments[index];
+    if (!doc) return;
+    confirmDanger({
+      title: 'Delete Document',
+      message: (
+        <>
+          Delete <span className="text-[var(--text)] font-bold">{doc.title}</span> from the knowledge
+          store? This cannot be undone.
+        </>
+      ),
+      confirmLabel: 'Delete Document',
+      onConfirm: async () => {
+        const response = await fetch(ksUrl(`/${doc.id}`), {
+          method: 'DELETE',
+          headers: knowledgeStoreHeaders(),
+        });
+        if (response.ok || response.status === 404) {
+          getDocuments();
+        }
+      },
     });
-    if (response.ok || response.status === 404) {
-      getDocuments();
-    }
   };
 
   const openDocumentDetail = (doc: Document) => {
