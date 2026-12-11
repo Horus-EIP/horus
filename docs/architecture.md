@@ -126,7 +126,7 @@ The MAS (Multi-Agent System) orchestrator is the central brain of the platform. 
 
 #### 3.2 Agent Service
 
-**Port:** 8001 | **Runtime:** Python 3.11 (image), FastAPI, Uvicorn
+**Port:** 8001 | **Runtime:** Python 3.15 (image), FastAPI, Uvicorn
 
 The Agent Service hosts the AI agents that perform the actual reasoning and document retrieval. It consumes tasks from RabbitMQ, runs them through the RAG pipeline with a ReAct (Reasoning + Acting) loop, and posts results back to the MAS.
 
@@ -531,7 +531,7 @@ A complete example with all variables is available at `src/infra/.env.example`.
 
 | Technology | Version | Usage |
 |---|---|---|
-| Python | 3.11 in the images | MAS Orchestrator, Agent Service, Knowledge Store; CI runs their tests on the same version, read from `src/services/PYTHON_VERSION` |
+| Python | 3.11 for MAS; 3.15 for Agent; 3.14 for Knowledge Store | CI reads their image versions from `src/services/PYTHON_VERSION` or each service's own `PYTHON_VERSION` |
 | TypeScript | 5.9 | Web Client |
 | SQL | -- | Database schema and migrations |
 
@@ -1748,7 +1748,7 @@ Horus is an AI-powered Multi-Agent System (MAS) designed to orchestrate intellig
 | Service | Language | Framework | Key Libraries |
 |---------|----------|-----------|---------------|
 | MAS | Python 3.11 | FastAPI | SQLAlchemy, Pydantic, Pika, FastEmbed (ONNX Runtime) |
-| Agent | Python 3.11 | FastAPI | HTTPX, spaCy; Transformers and Torch in the GPU image only |
+| Agent | Python 3.15 | FastAPI | HTTPX, spaCy; Transformers and Torch in the GPU image only |
 | Knowledge Store | Python 3.11 | FastAPI | ChromaDB, FastEmbed (ONNX Runtime) |
 
 #### 4.2 Frontend
