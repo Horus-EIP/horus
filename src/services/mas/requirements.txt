@@ -1,6 +1,6 @@
 uvicorn
 pika
-fastapi<0.137
+fastapi<0.166
 websockets
 wsproto
 protobuf>=7.36.2
