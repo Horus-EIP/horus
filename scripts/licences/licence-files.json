@@ -39,6 +39,14 @@
    "from": "https://raw.githubusercontent.com/openldap/openldap/OPENLDAP_REL_ENG_2_6_3/LICENSE",
    "notices": [],
    "spdx": "OLDAP-2.8"
+  },
+  "openldap 2.6.9": {
+   "copies": [
+    "LICENSES/components/native/openldap-2.6.9.txt"
+   ],
+   "from": "https://raw.githubusercontent.com/openldap/openldap/OPENLDAP_REL_ENG_2_6_9/LICENSE",
+   "notices": [],
+   "spdx": "OLDAP-2.8"
   }
  },
  "how": "Licence and NOTICE files read from each component's own distribution: the wheel on PyPI (only the needed members, by HTTP range requests) or its sdist when the wheel has none, node_modules or the npm tarball named in package-lock.json for the web client, the cargo registry for the desktop app. When a component whose licence carries a copyright line ships no licence file, the licence file of its repository is used, and the file says so. Native component licence files are fetched from the versioned source URLs in components.yaml. Licence texts from the SPDX licence list v3.29.0.",
@@ -255,6 +263,15 @@
     "LICENSES/components/python/cryptography-50.0.2.LICENSE.BSD.txt"
    ],
    "from": "cryptography-50.0.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0 OR BSD-3-Clause"
+  },
+  "cryptography 51.0.1": {
+   "copies": [
+    "LICENSES/components/python/cryptography-51.0.1.LICENSE.txt",
+    "LICENSES/components/python/cryptography-51.0.1.LICENSE.BSD.txt"
+   ],
+   "from": "cryptography-51.0.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "Apache-2.0 OR BSD-3-Clause"
   },
@@ -1288,6 +1305,14 @@
    "notices": [],
    "spdx": "LGPL-3.0-or-later"
   },
+  "psycopg2-binary 2.9.11": {
+   "copies": [
+    "LICENSES/components/python/psycopg2-binary-2.9.11.txt"
+   ],
+   "from": "psycopg2_binary-2.9.11-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "LGPL-3.0-or-later"
+  },
   "py-rust-stemmers 0.1.8": {
    "copies": [
     "LICENSES/components/python/py-rust-stemmers-0.1.8.txt"
@@ -1766,6 +1791,12 @@
   "tokenizers 0.22.2": {
    "copies": [],
    "from": "tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl, licence from tokenizers-0.22.2.tar.gz",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "tokenizers 0.23.3": {
+   "copies": [],
+   "from": "tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl, licence from tokenizers-0.23.3.tar.gz",
    "notices": [],
    "spdx": "Apache-2.0"
   },

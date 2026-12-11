@@ -14,6 +14,7 @@ SERVICES = REPO / "src" / "services"
 VERSION_FILE = SERVICES / "PYTHON_VERSION"
 PYTHON_SERVICES = ("mas", "agent", "knowledge-store", "llm-mock")
 SERVICE_VERSION_FILES = {
+    "mas": SERVICES / "mas" / "PYTHON_VERSION",
     "agent": SERVICES / "agent" / "PYTHON_VERSION",
     "knowledge-store": SERVICES / "knowledge-store" / "PYTHON_VERSION",
     "llm-mock": SERVICES / "llm-mock" / "PYTHON_VERSION",

@@ -2962,21 +2962,21 @@
      "licence": "GPL-2+",
      "name": "apt",
      "source": "apt",
-     "source_version": "3.0.3",
+     "source_version": "3.0.4",
      "texts": [
       "GPL-2.0-or-later"
      ],
-     "version": "3.0.3"
+     "version": "3.0.4"
     },
     {
      "licence": "GPL-2+",
      "name": "base-files",
      "source": "base-files",
-     "source_version": "13.8+deb13u7",
+     "source_version": "13.8+deb13u8",
      "texts": [
       "GPL-2.0-or-later"
      ],
-     "version": "13.8+deb13u7"
+     "version": "13.8+deb13u8"
     },
     {
      "licence": "GPL-2",
@@ -3168,11 +3168,11 @@
      "licence": "GPL-2+",
      "name": "libapt-pkg7.0",
      "source": "apt",
-     "source_version": "3.0.3",
+     "source_version": "3.0.4",
      "texts": [
       "GPL-2.0-or-later"
      ],
-     "version": "3.0.3"
+     "version": "3.0.4"
     },
     {
      "licence": "GPL-2+, LGPL-2+",
@@ -3226,7 +3226,7 @@
      "licence": "GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+, LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+",
      "name": "libc-bin",
      "source": "glibc",
-     "source_version": "2.41-12+deb13u4",
+     "source_version": "2.41-12+deb13u5",
      "texts": [
       "GPL-2.0-only",
       "GPL-2.0-or-later",
@@ -3235,13 +3235,13 @@
       "LGPL-2.1-or-later",
       "LGPL-3.0-or-later"
      ],
-     "version": "2.41-12+deb13u4"
+     "version": "2.41-12+deb13u5"
     },
     {
      "licence": "GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+, LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+",
      "name": "libc6",
      "source": "glibc",
-     "source_version": "2.41-12+deb13u4",
+     "source_version": "2.41-12+deb13u5",
      "texts": [
       "GPL-2.0-only",
       "GPL-2.0-or-later",
@@ -3250,7 +3250,7 @@
       "LGPL-2.1-or-later",
       "LGPL-3.0-or-later"
      ],
-     "version": "2.41-12+deb13u4"
+     "version": "2.41-12+deb13u5"
     },
     {
      "licence": "GPL-2+, LGPL-2.1+",
@@ -3747,7 +3747,7 @@
     }
    ],
    "recipe": {
-    "from": "python:3.11.17-slim",
+    "from": "python:3.14.10-slim",
     "installs": []
    }
   },

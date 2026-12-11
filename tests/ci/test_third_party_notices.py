@@ -134,7 +134,8 @@ class Images(unittest.TestCase):
     def test_build_stages_are_not_images(self):
         used = notices.used_images()
         self.assertNotIn("builder", used)
-        self.assertIn("python:3.11.17-slim", used)
+        version = (notices.SERVICES["mas"] / "PYTHON_VERSION").read_text(encoding="utf-8").strip()
+        self.assertIn(f"python:{version}-slim", used)
 
 
 class WebClient(unittest.TestCase):

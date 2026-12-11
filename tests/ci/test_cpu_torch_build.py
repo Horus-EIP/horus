@@ -338,7 +338,7 @@ class LockFiles(unittest.TestCase):
                 version = version_file.read_text(encoding="utf-8").strip()
                 for args in service_calls:
                     self.assertEqual(args[args.index("--python-version") + 1], version)
-                    self.assertEqual("--only-binary" in args, service != "mas")
+                    self.assertIn("--only-binary", args)
                     self.assertEqual("--no-binary" in args, service == "agent")
                     if service == "agent":
                         self.assertEqual(args[args.index("--no-binary") + 1], "curated-tokenizers")
