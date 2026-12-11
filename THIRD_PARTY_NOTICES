@@ -2458,15 +2458,15 @@ package-lock.json.
   https://www.npmjs.com/package/bail
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/bail-2.0.2.txt
-- baseline-browser-mapping 2.9.14
+- baseline-browser-mapping 2.11.42
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/baseline-browser-mapping
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- caniuse-lite 1.0.30001764
+- caniuse-lite 1.0.30001830
   Licence: CC-BY-4.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/caniuse-lite
   Licence text (CC-BY-4.0): LICENSES/CC-BY-4.0.txt
-  Its own licence file: LICENSES/components/web/caniuse-lite-1.0.30001764.txt
+  Its own licence file: LICENSES/components/web/caniuse-lite-1.0.30001830.txt
 - ccount 2.0.1
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/ccount

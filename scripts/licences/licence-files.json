@@ -5902,17 +5902,17 @@
       "notices": [],
       "spdx": "MIT"
     },
-    "baseline-browser-mapping 2.9.14": {
+    "baseline-browser-mapping 2.11.42": {
       "copies": [],
-      "from": "node_modules/baseline-browser-mapping (local node_modules)",
+      "from": "baseline-browser-mapping-2.11.42.tgz",
       "notices": [],
       "spdx": "Apache-2.0"
     },
-    "caniuse-lite 1.0.30001764": {
+    "caniuse-lite 1.0.30001830": {
       "copies": [
-        "LICENSES/components/web/caniuse-lite-1.0.30001764.txt"
+        "LICENSES/components/web/caniuse-lite-1.0.30001830.txt"
       ],
-      "from": "node_modules/caniuse-lite (local node_modules)",
+      "from": "caniuse-lite-1.0.30001830.tgz",
       "notices": [],
       "spdx": "CC-BY-4.0"
     },
