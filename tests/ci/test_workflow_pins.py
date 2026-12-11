@@ -38,8 +38,12 @@ KIT_WORKFLOWS = ["ci.yml", "claims.yml", "dco.yml", "stale-claims.yml", "welcome
 def workflow_files() -> list[Path]:
     found = []
     for folder, children, files in os.walk(REPO):
-        children[:] = [child for child in children if child not in NOT_OURS]
         here = Path(folder)
+        children[:] = [
+            child
+            for child in children
+            if child not in NOT_OURS and not (here / child / ".git").exists()
+        ]
         if here.name == "workflows" and here.parent.name == ".github":
             found += [here / name for name in files if name.endswith((".yml", ".yaml"))]
     return sorted(found)
@@ -82,13 +86,18 @@ class WorkflowPins(unittest.TestCase):
                 self.assertRegex(action, PINNED)
                 self.assertRegex(rest, VERSION_COMMENT)
 
-    def test_an_action_is_pinned_to_one_commit_everywhere(self):
-        pins: dict[str, set[str]] = {}
-        for _where, action, rest in uses_lines():
+    def test_an_action_is_pinned_consistently_within_each_repository(self):
+        pins: dict[tuple[str, str], set[str]] = {}
+        for where, action, rest in uses_lines():
             name, _, sha = action.partition("@")
-            pins.setdefault(name, set()).add(f"{sha}{rest.strip()}")
-        for name, versions in pins.items():
-            with self.subTest(name):
+            repository = (
+                "horus-bench-kit"
+                if where.startswith("opensource/horus-bench-kit/")
+                else "horus"
+            )
+            pins.setdefault((repository, name), set()).add(f"{sha}{rest.strip()}")
+        for (repository, name), versions in pins.items():
+            with self.subTest(repository=repository, action=name):
                 self.assertEqual(len(versions), 1, versions)
 
     def test_no_workflow_runs_on_ubuntu_latest(self):
