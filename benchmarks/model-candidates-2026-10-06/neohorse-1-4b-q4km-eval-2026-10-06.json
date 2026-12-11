@@ -1,6 +1,6 @@
 {
   "kind": "horus-eval",
-  "schema_version": 2,
+  "schema_version": 3,
   "label": "neohorse-1-4b-q4km-eval",
   "run": {
     "mode": "chat",
@@ -474,6 +474,12 @@
       "ok": 20
     },
     "fallbacks": {},
+    "truncated": null,
+    "answer_correct_completed": {
+      "n": 20,
+      "correct": 19,
+      "pct": 95.0
+    },
     "source_basis": {
       "cited": 20
     },
@@ -727,6 +733,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp's total revenue in Q4 2025 was **$4.2M**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -811,6 +820,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp's Q4 2025 revenue grew **12%** year-over-year, reaching **$4.2M**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -895,6 +907,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp's total operating expenses in Q4 2025 were **$3.1M**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -980,6 +995,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp reported a net operating income of **$1.1M** for Q4 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1065,6 +1083,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp's full-year revenue for 2025 was **$15.8M**, which beat the board's $15M target by 5.3%.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1150,6 +1171,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp's 2025 full-year revenue of **$15.8M** beat the board target of **$15M** by **5.3%**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1233,6 +1257,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp onboarded three enterprise clients in Q4 2025: **Acme Bank** (Oct 15), **Meridian Holdings** (Nov 3), and **Kestrel Capital** (Dec 1).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1317,6 +1344,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp completed its SOC 2 Type II audit on **November 24, 2025**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1402,6 +1432,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "The Advisory Services segment generated **$1,850,000** in revenue during Q4 2025, representing 44.0% of total company revenue.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1485,6 +1518,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "Asset Management contributed **$1,420,000** to FinCorp's Q4 2025 revenue, representing **33.8%** of the total **$4.2M** revenue for the quarter.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1569,6 +1605,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "The smallest revenue segment in Q4 2025 was **Compliance Consulting**, at **$620,000** (14.8% of total revenue).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1654,6 +1693,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "Travel & Entertainment was **$55K over budget** in Q4 2025, coming in at $265K against a Q4 budget of $210K — an overage of **+26%**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1737,6 +1779,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "The Q4 2025 Travel & Entertainment overage of $55K was approved by **Sarah Johnson**, COO, on **December 12, 2025**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1820,6 +1865,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "The Q4 2025 Technology & Cloud spend was **$410K**, of which **$85K** was for the initial Horus platform deployment.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1904,6 +1952,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp's revenue target for Q1 2026 is **$4.5M**, driven by a full quarter of Acme Bank revenue and expansion of Meridian Holdings to advisory services.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1988,6 +2039,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "The three clients onboarded in Q4 2025 had combined annual contract values of **$2,520,000** ($1,200,000 from Acme Bank, $780,000 from Meridian Holdings, and $540,000 from Kestrel Capital).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2071,6 +2125,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp employees are expected to be in the office at least **3 days per week**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2155,6 +2212,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "FinCorp's standard working hours are Monday to Friday, 9:00 AM to 6:00 PM local time.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2240,6 +2300,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "The core collaboration hours at FinCorp are **10:00 AM to 3:00 PM local time** (Monday to Friday).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2325,6 +2388,9 @@
         "docker_host_swap_peak_used_bytes": null
       },
       "answer": "An employee with 0–2 years of tenure gets **18 annual vacation days**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [

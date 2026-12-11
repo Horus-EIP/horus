@@ -35,6 +35,9 @@ export interface TaskDetail {
   skills: string[];
   createdAt: string;
   completedAt: string | null;
+  /** Who signed off the answer, and when (issue #142); null until approved. */
+  approvedBy?: string | null;
+  approvedAt?: string | null;
   subtasks: Subtask[];
   messages: AgentMessage[];
   delegationChain: DelegationStep[];
