@@ -22,7 +22,7 @@ its files.
 
 1. Python packages, per service
 
-Package sets: the service's requirements lock file, or uv pip compile for Python 3.11 on x86_64-manylinux_2_28 (the images' Python and platform) when there is none. Licences: each package's own metadata (importlib.metadata of a local environment, else the PyPI JSON API for that exact version); components.yaml python_overrides where the metadata has none.
+Package sets: the service's requirements lock file, or uv pip compile for Python 3.11 on x86_64-manylinux_2_28 as a fallback when there is none. Licences: each package's own metadata (importlib.metadata of a local environment, else the PyPI JSON API for that exact version); components.yaml python_overrides where the metadata has none.
 
 1.1 agent (src/services/agent)
 
@@ -1156,12 +1156,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/networkx-3.6.1.txt
-- numpy 1.26.4
-  Licence: BSD License (source: metadata, PyPI)
+- numpy 2.5.5
+  Licence: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (source: metadata, installed environment)
   https://numpy.org
   requirements-gpu.txt, requirements.txt
-  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/numpy-1.26.4.LICENSE.txt, LICENSES/components/python/numpy-1.26.4.LICENSE.txt, LICENSES/components/python/numpy-1.26.4.LICENSE.md.txt, LICENSES/components/python/numpy-1.26.4.random.LICENSE.txt
+  Licence text (BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0): LICENSES/BSD-3-Clause.txt, LICENSES/0BSD.txt, LICENSES/MIT.txt, LICENSES/Zlib.txt, LICENSES/CC0-1.0.txt
+  Its own licence file: LICENSES/components/python/numpy-2.5.5.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.pocketfft.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.lapack_lite.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.random.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.highway.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.dragon4_LICENSE.txt, LICENSES/components/python/numpy-2.5.5.distributions.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.mt19937.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.pcg64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.philox.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.sfc64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.splitmix64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.COPYING.txt, LICENSES/components/python/numpy-2.5.5.x86-simd-sort.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.svml.LICENSE.txt
 - nvidia-cublas 13.1.1.3
   Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
   https://developer.nvidia.com/cuda-zone
@@ -1506,12 +1506,12 @@ The last line of each entry names the requirements files that install it.
   https://github.com/Kludex/python-multipart
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- pyyaml 6.0.3
+- pyyaml 6.0.4
   Licence: MIT (source: metadata, installed environment)
   https://github.com/yaml/pyyaml
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pyyaml-6.0.3.txt
+  Its own licence file: LICENSES/components/python/pyyaml-6.0.4.txt
 - referencing 0.37.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/python-jsonschema/referencing
@@ -1597,12 +1597,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/spacy-3.8.16.txt
-- spacy-curated-transformers 0.3.1
+- spacy-curated-transformers 0.3.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/spacy-curated-transformers
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/spacy-curated-transformers-0.3.1.txt
+  Its own licence file: LICENSES/components/python/spacy-curated-transformers-0.3.0.txt
 - spacy-legacy 3.0.12
   Licence: MIT (source: metadata, installed environment)
   https://spacy.io
@@ -5352,7 +5352,12 @@ The tag is the one the Compose files or Dockerfiles name.
 - python 3.11.17-slim
   Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
   https://docs.python.org/3.11/license.html
-  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/agent/Dockerfile, src/services/knowledge-store/Dockerfile, src/services/llm-mock/Dockerfile, src/services/mas/Dockerfile
+  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/agent/Dockerfile, src/services/llm-mock/Dockerfile, src/services/mas/Dockerfile
+  Licence text (PSF-2.0): LICENSES/PSF-2.0.txt
+- python 3.14.10-slim
+  Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
+  https://docs.python.org/3.11/license.html
+  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/knowledge-store/Dockerfile
   Licence text (PSF-2.0): LICENSES/PSF-2.0.txt
 - rabbitmq 4.1.2-management
   Licence: MPL-2.0 (source: project page, LICENSE at v4.1.2)
@@ -5596,9 +5601,13 @@ file in /usr/share/doc/<package>/.
 - adduser 3.152
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - apt 3.0.3
-  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
+  Licence: GPL-2+. Images: agent, llm-mock, mas.
+- apt 3.0.4
+  Licence: GPL-2+. Images: knowledge-store.
 - base-files 13.8+deb13u7
-  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
+  Licence: GPL-2+. Images: agent, llm-mock, mas.
+- base-files 13.8+deb13u8
+  Licence: GPL-2+. Images: knowledge-store.
 - base-passwd 3.6.7
   Licence: GPL-2. Images: agent, knowledge-store, llm-mock, mas.
 - bash 5.2.37-2+b10 (source bash 5.2.37-2)
@@ -5656,7 +5665,9 @@ file in /usr/share/doc/<package>/.
 - libacl1 2.3.2-2+b1 (source acl 2.3.2-2)
   Licence: GPL-2+, LGPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - libapt-pkg7.0 3.0.3 (source apt)
-  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
+  Licence: GPL-2+. Images: agent, llm-mock, mas.
+- libapt-pkg7.0 3.0.4 (source apt)
+  Licence: GPL-2+. Images: knowledge-store.
 - libassuan9 3.0.2-2 (source libassuan)
   Licence: GPL-2+ with Autoconf-data exception, GPL-2+ with Libtool exception,
   GPL-2.with.nonstandard.Autoconf-data.exception, GPL-3+, GPL-3+ with
@@ -5675,12 +5686,18 @@ file in /usr/share/doc/<package>/.
   agent, knowledge-store, llm-mock, mas.
 - libc-bin 2.41-12+deb13u4 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
-  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent,
-  knowledge-store, llm-mock, mas.
+  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent, llm-mock,
+  mas.
+- libc-bin 2.41-12+deb13u5 (source glibc)
+  Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
+  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: knowledge-store.
 - libc6 2.41-12+deb13u4 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
-  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent,
-  knowledge-store, llm-mock, mas.
+  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent, llm-mock,
+  mas.
+- libc6 2.41-12+deb13u5 (source glibc)
+  Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
+  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: knowledge-store.
 - libcairo2 1.18.4-1+b1 (source cairo 1.18.4-1)
   Licence: LGPL-2.1 or MPL-1.1. Images: knowledge-store.
 - libcap-ng0 0.8.5-4+b1 (source libcap-ng 0.8.5-4)

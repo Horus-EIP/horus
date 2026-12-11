@@ -1,5 +1,5 @@
 # Builder stage
-FROM python:3.15.2-slim AS builder
+FROM python:3.14.10-slim AS builder
 
 WORKDIR /build
 
@@ -35,7 +35,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --timeout=120 --retries=10 --require-hashes -r requirements-image.txt
 
 # Final image
-FROM python:3.15.2-slim
+FROM python:3.14.10-slim
 
 WORKDIR /app
 

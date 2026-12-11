@@ -305,7 +305,7 @@ def refresh_python(pythons: list[str]) -> None:
     data = {
         "how": (
             "Package sets: the service's requirements lock file, or uv pip compile for Python "
-            f"{IMAGE_PYTHON} on {IMAGE_PLATFORM} (the images' Python and platform) when there is none. "
+            f"{IMAGE_PYTHON} on {IMAGE_PLATFORM} as a fallback when there is none. "
             "Licences: each package's own metadata (importlib.metadata of a local environment, "
             "else the PyPI JSON API for that exact version); components.yaml python_overrides "
             "where the metadata has none."

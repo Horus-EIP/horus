@@ -12,8 +12,8 @@ except ImportError:
 REPO = Path(__file__).resolve().parents[2]
 SERVICES = REPO / "src" / "services"
 VERSION_FILE = SERVICES / "PYTHON_VERSION"
-VERSION_FILE_INPUT = "src/services/PYTHON_VERSION"
 PYTHON_SERVICES = ("mas", "agent", "knowledge-store", "llm-mock")
+SERVICE_VERSION_FILES = {"knowledge-store": SERVICES / "knowledge-store" / "PYTHON_VERSION"}
 WORKFLOWS = REPO / ".github" / "workflows"
 JOBS_ON_THE_IMAGE_PYTHON = {
     "ci.yml": (
@@ -32,8 +32,8 @@ PYTHON_FROM = re.compile(r"(?mi)^FROM\s+python:(\S+)")
 needs_yaml = unittest.skipUnless(yaml is not None, "needs PyYAML to read the workflows")
 
 
-def image_python() -> str:
-    return VERSION_FILE.read_text(encoding="utf-8").strip()
+def version_file(service: str) -> Path:
+    return SERVICE_VERSION_FILES.get(service, VERSION_FILE)
 
 
 def setup_python_steps(workflow: str, job: str) -> list[dict]:
@@ -47,7 +47,9 @@ def setup_python_steps(workflow: str, job: str) -> list[dict]:
 
 class ImagePython(unittest.TestCase):
     def test_the_version_file_names_one_exact_version(self):
-        self.assertRegex(VERSION_FILE.read_text(encoding="utf-8"), r"\A\d+\.\d+\.\d+\n?\Z")
+        for path in {VERSION_FILE, *SERVICE_VERSION_FILES.values()}:
+            with self.subTest(path=path):
+                self.assertRegex(path.read_text(encoding="utf-8"), r"\A\d+\.\d+\.\d+\n?\Z")
 
     def test_every_python_image_runs_that_version(self):
         for service in PYTHON_SERVICES:
@@ -56,7 +58,8 @@ class ImagePython(unittest.TestCase):
             )
             with self.subTest(service):
                 self.assertTrue(bases)
-                self.assertEqual(set(bases), {f"{image_python()}-slim"})
+                version = version_file(service).read_text(encoding="utf-8").strip()
+                self.assertEqual(set(bases), {f"{version}-slim"})
 
     @needs_yaml
     def test_the_service_and_installer_test_jobs_read_it(self):
@@ -66,8 +69,13 @@ class ImagePython(unittest.TestCase):
                 with self.subTest(f"{workflow} {job}"):
                     self.assertTrue(steps)
                     for step in steps:
+                        expected = (
+                            version_file("knowledge-store")
+                            if workflow == "ci.yml" and job == "test-knowledge-store"
+                            else VERSION_FILE
+                        )
                         self.assertEqual(
-                            step["with"].get("python-version-file"), VERSION_FILE_INPUT
+                            step["with"].get("python-version-file"), str(expected.relative_to(REPO))
                         )
                         self.assertNotIn("python-version", step["with"])
 
