@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -111,7 +111,7 @@ export function FileAttachments({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const reportError = useRef(onError);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     reportError.current = onError;
   }, [onError]);
 
