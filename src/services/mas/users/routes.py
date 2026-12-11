@@ -62,10 +62,17 @@ async def update_roles(
 ):
     """Change a user's role (admin-only).
 
-    Raises 403 if the user already has the target role, 404 if unknown.
+    Raises 403 if the caller targets their own account, if the user already
+    has the target role, 404 if unknown.
     """
     if user is None:
         raise HTTPException(status_code=401, detail="Authentication Failed")
+
+    # An admin changing their own role would keep a stale role in their web
+    # session and could remove the last admin (issue #157).
+    if user_info.user_id == user.get("username"):
+        logger.warning(f"{user.get('username')} attempted to change their own role")
+        raise HTTPException(status_code=403, detail="Cannot change your own role")
 
     try:
         if user_info.user_id == settings.super_agent_username:
