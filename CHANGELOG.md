@@ -26,6 +26,10 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ## Unreleased
 
+### Added
+
+- [+] Managers and admins approve a completed task's answer from its page (`POST /tasks/{task_id}/approve`, permission `task:approve`); the user role gets 403, and the task shows who approved it and when (#142, `2813c56`).
+
 ### Changed
 
 - [~] Horus evaluation reports use schema version 3 for the additional answer completion and reasoning fields from horus-bench-kit. The historical evaluation reports were regenerated without changing existing measurements (`2f36f09a`).
