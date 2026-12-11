@@ -3019,11 +3019,11 @@ package-lock.json.
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/sharp
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- source-map-js 1.2.1
+- source-map-js 1.3.0
   Licence: BSD-3-Clause (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/source-map-js
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/web/source-map-js-1.2.1.txt
+  Its own licence file: LICENSES/components/web/source-map-js-1.3.0.txt
 - space-separated-tokens 2.0.2
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/space-separated-tokens

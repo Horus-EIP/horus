@@ -6875,11 +6875,11 @@
       "notices": [],
       "spdx": "Apache-2.0"
     },
-    "source-map-js 1.2.1": {
+    "source-map-js 1.3.0": {
       "copies": [
-        "LICENSES/components/web/source-map-js-1.2.1.txt"
+        "LICENSES/components/web/source-map-js-1.3.0.txt"
       ],
-      "from": "node_modules/source-map-js (local node_modules)",
+      "from": "source-map-js-1.3.0.tgz",
       "notices": [],
       "spdx": "BSD-3-Clause"
     },
