@@ -1,4 +1,4 @@
-FROM python:3.15.2-slim
+FROM python:3.15.2-slim AS builder
 
 WORKDIR /app
 
@@ -20,11 +20,21 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 # image) and be patient on slow/flaky networks so a large wheel (torch ~500MB)
 # doesn't abort on pip's default 15s read timeout, and a completed download is
 # reused on the next rebuild instead of re-fetched.
+# The GPU model's tokenizer has no Python 3.15 wheel; compile it in the builder.
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --timeout=120 --retries=10 --require-hashes -r /app/requirements-image.txt
+    if grep -q '^curated-tokenizers==' /app/requirements-image.txt; then \
+        apt-get update && apt-get install -y --no-install-recommends g++; \
+    fi \
+    && pip install --timeout=120 --retries=10 --require-hashes -r /app/requirements-image.txt
 
 # Install OpenTelemetry auto-instrumentation
 RUN opentelemetry-bootstrap --action=install
+
+FROM python:3.15.2-slim
+
+WORKDIR /app
+COPY --from=builder /usr/local /usr/local
+COPY --from=builder /app/ /app/
 
 # Decision LLM is downloaded on first container start by entrypoint.sh into a
 # mounted volume (see compose ``agent_model_cache``). Image stays slim and CI

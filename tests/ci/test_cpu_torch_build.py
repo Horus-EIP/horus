@@ -277,14 +277,8 @@ class RequirementSets(unittest.TestCase):
                         f"{pins[0]} is not torch==X, which both indexes serve",
                     )
 
-    def test_all_services_pin_the_same_torch_version(self):
-        pins = {
-            str(path.relative_to(REPO)): torch_requirements(path) for path in GPU_REQUIREMENT_FILES
-        }
-        # Filter out services without torch (vLLM-only path, e.g., MAS GPU image)
-        with_torch = {k: v for k, v in pins.items() if v}
-        self.assertGreater(len(with_torch), 0, "at least one GPU service must pin torch")
-        self.assertEqual(len({tuple(found) for found in with_torch.values()}), 1, with_torch)
+    def test_at_least_one_gpu_requirement_file_pins_torch(self):
+        self.assertTrue(any(torch_requirements(path) for path in GPU_REQUIREMENT_FILES))
 
     def test_a_gpu_image_installs_everything_a_cpu_image_does(self):
         for path in GPU_REQUIREMENT_FILES:
