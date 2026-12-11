@@ -5581,7 +5581,7 @@ scripts/licences/fetch-gpl-sources.py gathers the exact sources of the system
 packages of any of our images into one archive (docs/operations.md).
 
 The versions below were read with dpkg-query, and from the apk database, in CPU
-images built on 2026-11-27 from this repository; the GPU images install the
+images built on 2026-12-11 from this repository; the GPU images install the
 same system packages. An image built on another day can carry later Debian or
 Alpine security updates, and the script reads the exact list from the image it
 is given. The licence names are those of each package's copyright file (Debian)

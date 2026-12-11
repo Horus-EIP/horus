@@ -1,4 +1,4 @@
-import { vi, describe, it, expect, beforeEach, type Mock } from "vitest";
+import { vi, describe, it, expect, beforeEach } from "vitest";
 import type { TaskEvent } from "@/lib/types";
 
 const { chatApiMock } = vi.hoisted(() => ({
@@ -19,13 +19,13 @@ import {
   type TaskFrameHandlers,
 } from "@/lib/chat/task-events";
 
-function handlers(): { [K in keyof TaskFrameHandlers]: Mock<TaskFrameHandlers[K]> } {
+function handlers() {
   return {
     onStep: vi.fn<TaskFrameHandlers["onStep"]>(),
     onStreamChunk: vi.fn<TaskFrameHandlers["onStreamChunk"]>(),
     onAnswer: vi.fn<TaskFrameHandlers["onAnswer"]>(),
     onProgress: vi.fn<TaskFrameHandlers["onProgress"]>(),
-  };
+  } satisfies TaskFrameHandlers;
 }
 
 function event(seq: number, type: TaskEvent["type"], data: Record<string, unknown>): TaskEvent {
