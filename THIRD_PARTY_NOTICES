@@ -5327,7 +5327,7 @@ The tag is the one the Compose files or Dockerfiles name.
 - python 3.11.17-slim
   Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
   https://docs.python.org/3.11/license.html
-  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/llm-mock/Dockerfile, src/services/mas/Dockerfile
+  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/mas/Dockerfile
   Licence text (PSF-2.0): LICENSES/PSF-2.0.txt
 - python 3.14.10-slim
   Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
@@ -5337,7 +5337,7 @@ The tag is the one the Compose files or Dockerfiles name.
 - python 3.15.2-slim
   Licence: PSF-2.0, and the Debian packages of the image under their own licences (source: project page)
   https://docs.python.org/3.11/license.html
-  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/agent/Dockerfile
+  base image of the MAS, agent, knowledge-store and llm-mock images; used by src/services/agent/Dockerfile, src/services/llm-mock/Dockerfile
   Licence text (PSF-2.0): LICENSES/PSF-2.0.txt
 - rabbitmq 4.1.2-management
   Licence: MPL-2.0 (source: project page, LICENSE at v4.1.2)
@@ -5581,13 +5581,13 @@ file in /usr/share/doc/<package>/.
 - adduser 3.152
   Licence: GPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - apt 3.0.3
-  Licence: GPL-2+. Images: llm-mock, mas.
+  Licence: GPL-2+. Images: mas.
 - apt 3.0.4
-  Licence: GPL-2+. Images: agent, knowledge-store.
+  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock.
 - base-files 13.8+deb13u7
-  Licence: GPL-2+. Images: llm-mock, mas.
+  Licence: GPL-2+. Images: mas.
 - base-files 13.8+deb13u8
-  Licence: GPL-2+. Images: agent, knowledge-store.
+  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock.
 - base-passwd 3.6.7
   Licence: GPL-2. Images: agent, knowledge-store, llm-mock, mas.
 - bash 5.2.37-2+b10 (source bash 5.2.37-2)
@@ -5645,9 +5645,9 @@ file in /usr/share/doc/<package>/.
 - libacl1 2.3.2-2+b1 (source acl 2.3.2-2)
   Licence: GPL-2+, LGPL-2+. Images: agent, knowledge-store, llm-mock, mas.
 - libapt-pkg7.0 3.0.3 (source apt)
-  Licence: GPL-2+. Images: llm-mock, mas.
+  Licence: GPL-2+. Images: mas.
 - libapt-pkg7.0 3.0.4 (source apt)
-  Licence: GPL-2+. Images: agent, knowledge-store.
+  Licence: GPL-2+. Images: agent, knowledge-store, llm-mock.
 - libassuan9 3.0.2-2 (source libassuan)
   Licence: GPL-2+ with Autoconf-data exception, GPL-2+ with Libtool exception,
   GPL-2.with.nonstandard.Autoconf-data.exception, GPL-3+, GPL-3+ with
@@ -5666,18 +5666,18 @@ file in /usr/share/doc/<package>/.
   agent, knowledge-store, llm-mock, mas.
 - libc-bin 2.41-12+deb13u4 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
-  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: llm-mock, mas.
+  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: mas.
 - libc-bin 2.41-12+deb13u5 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
   LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent,
-  knowledge-store.
+  knowledge-store, llm-mock.
 - libc6 2.41-12+deb13u4 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
-  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: llm-mock, mas.
+  LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: mas.
 - libc6 2.41-12+deb13u5 (source glibc)
   Licence: GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+,
   LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+. Images: agent,
-  knowledge-store.
+  knowledge-store, llm-mock.
 - libcairo2 1.18.4-1+b1 (source cairo 1.18.4-1)
   Licence: LGPL-2.1 or MPL-1.1. Images: knowledge-store.
 - libcap-ng0 0.8.5-4+b1 (source libcap-ng 0.8.5-4)

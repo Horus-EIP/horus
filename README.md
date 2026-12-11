@@ -309,7 +309,7 @@ graph TB
 | Auth | JWT + bcrypt, OAuth2 password flow, four roles (admin, manager, user, system) |
 | Install | Python installer (`installer/`), Tauri desktop app (`desktop/`) |
 | Testing | pytest, Vitest, Locust ([TESTING.md](TESTING.md)) |
-| CI/CD | GitHub Actions: service and installer tests on the images' Python (3.15.2 for agent, 3.14.10 for knowledge store, 3.11.17 for the others), signed release images, desktop release |
+| CI/CD | GitHub Actions: service and installer tests on the images' Python (3.15.2 for agent and LLM mock, 3.14.10 for knowledge store, 3.11.17 for the others), signed release images, desktop release |
 
 ## Repository structure
 

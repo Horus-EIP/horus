@@ -163,7 +163,7 @@ These are rules, not suggestions. The reviewer checks them before approving a PR
 
 ## 6. How to run the tests
 
-Install each service's requirements and its `requirements-test.txt` (pytest and the other test tools, kept out of the images) as `.github/workflows/ci.yml` does. CI runs the agent tests on `src/services/agent/PYTHON_VERSION` (3.15.2), the knowledge-store tests on `src/services/knowledge-store/PYTHON_VERSION` (3.14.10), and the other service and installer tests on `src/services/PYTHON_VERSION` (3.11.17). The bench kit runs on 3.10 and 3.13; the other jobs run tools, on Python 3.13.
+Install each service's requirements and its `requirements-test.txt` (pytest and the other test tools, kept out of the images) as `.github/workflows/ci.yml` does. CI runs the agent and LLM mock tests on their service-specific `PYTHON_VERSION` files (3.15.2), the knowledge-store tests on `src/services/knowledge-store/PYTHON_VERSION` (3.14.10), and the other service and installer tests on `src/services/PYTHON_VERSION` (3.11.17). The bench kit runs on 3.10 and 3.13; the other jobs run tools, on Python 3.13.
 
 ```bash
 # Python, from the repository root (each service has its own pytest.ini)
