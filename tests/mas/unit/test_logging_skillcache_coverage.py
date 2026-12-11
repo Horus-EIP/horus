@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import json
 import logging
+import warnings
+from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -124,6 +126,13 @@ class TestJSONFormatter:
         # ``taskName`` record attr that is not in the reserved set, so an
         # "extra" block may exist but must not carry our own fields.)
         assert "user_id" not in payload.get("extra", {})
+
+    def test_timestamp_is_utc_without_deprecation(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            timestamp = json.loads(JSONFormatter().format(_make_record()))["timestamp"]
+        assert timestamp.endswith("Z")
+        assert datetime.fromisoformat(timestamp).tzinfo == UTC
 
     def test_format_omits_extra_block_when_no_custom_fields(self):
         record = _make_record()
