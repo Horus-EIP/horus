@@ -5334,7 +5334,7 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/nginx/nginx
   HTTPS gateway, separate process, unmodified; Alpine base packages retain their own licences; used by src/infra/docker-compose.yml
   Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
-- node 20.20.2-alpine
+- node 24.24.0-alpine
   Licence: MIT, and the Alpine packages of the image under their own licences (source: project page, LICENSE)
   https://github.com/nodejs/node/blob/main/LICENSE
   base image of the web-client image; used by src/services/web-client/Dockerfile
@@ -5876,29 +5876,31 @@ file in /usr/share/doc/<package>/.
   agent, knowledge-store, llm-mock, mas.
 
 
-7.2 Alpine packages (Alpine Linux v3.23)
+7.2 Alpine packages (Alpine Linux v3.25)
 
-- alpine-baselayout 3.7.2-r0 (aport alpine-baselayout at commit 15b3b78187b3)
+- alpine-baselayout 3.8.0-r0 (aport alpine-baselayout at commit 5b1304f9d08f)
   Licence: GPL-2.0-only. Images: web-client.
-- alpine-baselayout-data 3.7.2-r0 (aport alpine-baselayout at commit 15b3b78187b3)
+- alpine-baselayout-data 3.8.0-r0 (aport alpine-baselayout at commit 5b1304f9d08f)
   Licence: GPL-2.0-only. Images: web-client.
-- apk-tools 3.0.6-r0 (aport apk-tools at commit 3812c9da974b)
+- apk-tools 3.0.11-r0 (aport apk-tools at commit 2352a603e541)
   Licence: GPL-2.0-only. Images: web-client.
-- busybox 1.37.0-r30 (aport busybox at commit 1e823a60eb85)
+- busybox 1.38.0-r9 (aport busybox at commit 670c4c332e98)
   Licence: GPL-2.0-only. Images: web-client.
-- busybox-binsh 1.37.0-r30 (aport busybox at commit 1e823a60eb85)
+- busybox-binsh 1.38.0-r9 (aport busybox at commit 670c4c332e98)
   Licence: GPL-2.0-only. Images: web-client.
-- libapk 3.0.6-r0 (aport apk-tools at commit 3812c9da974b)
+- libapk 3.0.11-r0 (aport apk-tools at commit 2352a603e541)
   Licence: GPL-2.0-only. Images: web-client.
-- libgcc 15.2.0-r2 (aport gcc at commit 7fa6e7fd3465)
+- libatomic 15.2.0-r9 (aport gcc at commit 21530a8b7b00)
   Licence: GPL-2.0-or-later, LGPL-2.1-or-later. Images: web-client.
-- libstdc++ 15.2.0-r2 (aport gcc at commit 7fa6e7fd3465)
+- libgcc 15.2.0-r9 (aport gcc at commit 21530a8b7b00)
   Licence: GPL-2.0-or-later, LGPL-2.1-or-later. Images: web-client.
-- musl-utils 1.2.5-r23 (aport musl at commit 8aef0c37b0ad)
+- libstdc++ 15.2.0-r9 (aport gcc at commit 21530a8b7b00)
+  Licence: GPL-2.0-or-later, LGPL-2.1-or-later. Images: web-client.
+- musl-utils 1.2.6-r7 (aport musl at commit 68e3a21a1aa6)
   Licence: GPL-2.0-or-later. Images: web-client.
-- scanelf 1.3.8-r2 (aport pax-utils at commit 3912b4fa8343)
+- scanelf 1.3.11-r0 (aport pax-utils at commit b52be3442ea6)
   Licence: GPL-2.0-only. Images: web-client.
-- ssl_client 1.37.0-r30 (aport busybox at commit 1e823a60eb85)
+- ssl_client 1.38.0-r9 (aport busybox at commit 670c4c332e98)
   Licence: GPL-2.0-only. Images: web-client.
 
 
