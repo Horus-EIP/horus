@@ -1,5 +1,5 @@
 wasabi<1.2.0
-numpy<2.0.0
+numpy<3.0.0
 fastapi[all]==0.128.0
 uvicorn==0.34.0
 chromadb==1.5.2
