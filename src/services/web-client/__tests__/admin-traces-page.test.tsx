@@ -166,7 +166,7 @@ describe("AdminTracesPage loading and query triggers", () => {
     });
 
     // 1. Switch to 'mas'
-    const serviceInput = screen.getAllByRole("textbox")[0];
+    const serviceInput = screen.getAllByRole("combobox")[0];
     fireEvent.click(serviceInput);
     const masOption = screen.getByRole("option", { name: "mas", hidden: true });
     fireEvent.click(masOption);

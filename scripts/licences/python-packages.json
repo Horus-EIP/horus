@@ -27,9 +27,9 @@
     {
      "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "5.0.0"
+     "version": "5.1.0"
     },
     {
      "licence": "BSD",
@@ -617,7 +617,7 @@
      "name": "redis",
      "source": "metadata, PyPI",
      "url": "https://github.com/redis/redis-py",
-     "version": "8.1.0"
+     "version": "8.2.0"
     },
     {
      "licence": "Apache-2.0 AND CNRI-Python",
@@ -876,9 +876,9 @@
     {
      "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "5.0.0"
+     "version": "5.1.0"
     },
     {
      "licence": "BSD",
@@ -1305,7 +1305,7 @@
      "name": "redis",
      "source": "metadata, PyPI",
      "url": "https://github.com/redis/redis-py",
-     "version": "8.1.0"
+     "version": "8.2.0"
     },
     {
      "licence": "Apache-2.0",
