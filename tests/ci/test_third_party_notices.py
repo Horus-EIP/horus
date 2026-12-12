@@ -8,6 +8,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest.mock import patch
 
@@ -632,7 +633,7 @@ class FetchGplSources(unittest.TestCase):
 
         def get(url, **kwargs):
             urls.append(url)
-            if "gitlab.alpinelinux.org" in url:
+            if urllib.parse.urlsplit(url).hostname == "gitlab.alpinelinux.org":
                 raise fetch.urllib.error.HTTPError(url, 404, "not found", None, None)
             return b"pkgname=busybox\n"
 
@@ -657,7 +658,7 @@ class FetchGplSources(unittest.TestCase):
 
         def get(url, **kwargs):
             urls.append(url)
-            if "gitlab.alpinelinux.org" in url:
+            if urllib.parse.urlsplit(url).hostname == "gitlab.alpinelinux.org":
                 raise OSError("Network is unreachable")
             return b"pkgname=busybox\n"
 
@@ -682,7 +683,7 @@ class FetchGplSources(unittest.TestCase):
 
         def get(url, **kwargs):
             requests.append((url, kwargs))
-            if "gitlab.alpinelinux.org" in url:
+            if urllib.parse.urlsplit(url).hostname == "gitlab.alpinelinux.org":
                 raise OSError("timed out")
             return b"pkgname=busybox\n"
 

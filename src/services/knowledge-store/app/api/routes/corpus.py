@@ -321,7 +321,6 @@ def _new_job(dry_run: bool, include_deleted: bool = False) -> dict[str, Any]:
         "state": "running",
         "dry_run": dry_run,
         "include_deleted": include_deleted,
-        "root": str(CORPUS_ROOT),
         "started_at": datetime.now(UTC).isoformat(),
         "finished_at": None,
         "error": None,
@@ -477,25 +476,25 @@ async def _run_scan(job: dict[str, Any]) -> None:
             job["totals"]["eligible"] += 1
             try:
                 await _ingest_one(job, candidate.resolved, rel, candidate)
-            except Exception as exc:  # noqa: BLE001
+            except Exception:  # noqa: BLE001
                 job["totals"]["failed"] += 1
                 _record(
                     job,
                     {
                         "path": rel,
                         "decision": "failed",
-                        "reason": f"{type(exc).__name__}: {exc}",
+                        "reason": "Processing failed; check server logs.",
                         "bytes": candidate.size,
                     },
                 )
-                logger.warning("corpus: %s failed: %s", rel, exc)
+                logger.exception("corpus: file ingestion failed")
 
         job["state"] = "completed"
         logger.info("corpus scan %s complete: %s", job["job_id"], job["totals"])
-    except Exception as exc:  # noqa: BLE001 - the walk itself blew up
+    except Exception:  # noqa: BLE001 - the walk itself blew up
         job["state"] = "failed"
-        job["error"] = f"{type(exc).__name__}: {exc}"
-        logger.error("corpus scan %s failed: %s", job["job_id"], exc)
+        job["error"] = "Corpus scan failed; check server logs."
+        logger.exception("corpus scan %s failed", job["job_id"])
     finally:
         job["finished_at"] = datetime.now(UTC).isoformat()
         _scan_slot.release()
@@ -554,8 +553,8 @@ async def scan_corpus(
         raise HTTPException(
             status_code=404,
             detail=(
-                f"No corpus folder at {CORPUS_ROOT}. Set HORUS_CORPUS_DIR to the folder "
-                "you want indexed and restart the knowledge_store container."
+                "No corpus folder is mounted. Set HORUS_CORPUS_DIR to the folder you "
+                "want indexed and restart the knowledge_store container."
             ),
         )
 
@@ -578,7 +577,6 @@ async def scan_corpus(
         "state": "running",
         "dry_run": dry_run,
         "include_deleted": include_deleted,
-        "root": str(CORPUS_ROOT),
     }
 
 
@@ -635,7 +633,6 @@ async def corpus_status():
     if _job is None:
         return {
             "state": "idle",
-            "root": str(CORPUS_ROOT),
             "mounted": CORPUS_ROOT.is_dir(),
             "allowed_extensions": sorted(ALLOWED_EXTENSIONS),
             "max_file_bytes": MAX_FILE_BYTES,
@@ -673,13 +670,16 @@ async def _run_reindex(job: dict[str, Any]) -> None:
                 outcome = await asyncio.to_thread(
                     reindex.reindex_document, doc_id, file_service.get_embeddings, embed_model
                 )
-            except Exception as exc:
+            except Exception:
                 job["totals"]["failed"] += 1
                 if len(job["failures"]) < MAX_REPORT_ENTRIES:
                     job["failures"].append(
-                        {"doc_id": doc_id, "reason": f"{type(exc).__name__}: {exc}"}
+                        {
+                            "doc_id": doc_id,
+                            "reason": "Re-index failed; check server logs.",
+                        }
                     )
-                logger.warning("re-index: %s failed: %s", doc_id, exc)
+                logger.exception("re-index: document migration failed")
                 continue
             job["totals"][outcome] += 1
         job["state"] = "completed"
@@ -687,10 +687,10 @@ async def _run_reindex(job: dict[str, Any]) -> None:
         if not job["totals"]["failed"]:
             await asyncio.to_thread(reindex.record_embedder_in_collection)
         await asyncio.to_thread(file_service.refresh_document_count)
-    except Exception as exc:
+    except Exception:
         job["state"] = "failed"
-        job["error"] = f"{type(exc).__name__}: {exc}"
-        logger.error("re-index %s failed: %s", job["job_id"], exc)
+        job["error"] = "Re-index failed; check server logs."
+        logger.exception("re-index %s failed", job["job_id"])
     finally:
         job["finished_at"] = datetime.now(UTC).isoformat()
         _scan_slot.release()

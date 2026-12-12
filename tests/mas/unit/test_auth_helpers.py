@@ -9,14 +9,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi import HTTPException
-from jose import JWTError, jwt
+from jose import jwt
 from starlette import status
 
 from auth.auth_tool_functions import (
     authenticate_user,
     create_access_token,
     get_current_user,
-    get_current_user_from_token,
     hash_api_key,
     modify_user_password,
     verify_agent_api_key,
@@ -344,78 +343,6 @@ class TestGetCurrentUser:
 
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
         assert exc_info.value.detail == "Could not validate user"
-
-
-class TestGetCurrentUserFromToken:
-    """Test user info extraction from token string."""
-
-    def setup_method(self):
-        """Set up valid token for tests."""
-        self.valid_payload = {
-            "sub": "testuser",
-            "id": 1,
-            "role": "user",
-            "exp": int((datetime.now() + timedelta(hours=1)).timestamp()),
-        }
-        self.valid_token = jwt.encode(
-            self.valid_payload,
-            settings.jwt_secret_key,
-            algorithm=settings.jwt_algorithm,
-        )
-
-    def test_get_current_user_from_token_success(self):
-        """Test successful user info extraction from token."""
-        result = get_current_user_from_token(self.valid_token)
-
-        assert result["username"] == "testuser"
-        assert result["id"] == 1
-        assert result["payload"] == self.valid_payload
-
-    def test_get_current_user_from_token_rejects_inactive_database_user(self):
-        db = MagicMock()
-        db.query.return_value.filter.return_value.first.return_value = MagicMock(is_active=False)
-
-        with pytest.raises(JWTError, match="User account is inactive"):
-            get_current_user_from_token(self.valid_token, db)
-
-    def test_get_current_user_from_token_invalid_token(self):
-        """Test user info extraction from invalid token."""
-        invalid_token = "invalid.token.here"
-
-        with pytest.raises(Exception):  # JWTError
-            get_current_user_from_token(invalid_token)
-
-    def test_get_current_user_from_token_missing_username(self):
-        """Test user info extraction from token missing username."""
-        payload_without_username = {
-            "id": 1,
-            "role": "user",
-            "exp": int((datetime.now() + timedelta(hours=1)).timestamp()),
-        }
-        token = jwt.encode(
-            payload_without_username,
-            settings.jwt_secret_key,
-            algorithm=settings.jwt_algorithm,
-        )
-
-        with pytest.raises(Exception):  # JWTError
-            get_current_user_from_token(token)
-
-    def test_get_current_user_from_token_missing_user_id(self):
-        """Test user info extraction from token missing user ID."""
-        payload_without_id = {
-            "sub": "testuser",
-            "role": "user",
-            "exp": int((datetime.now() + timedelta(hours=1)).timestamp()),
-        }
-        token = jwt.encode(
-            payload_without_id,
-            settings.jwt_secret_key,
-            algorithm=settings.jwt_algorithm,
-        )
-
-        with pytest.raises(Exception):  # JWTError
-            get_current_user_from_token(token)
 
 
 class TestPasswordHashing:

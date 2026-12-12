@@ -1683,6 +1683,41 @@ services:
 
 All telemetry is stored and processed locally within the deployment.
 
+## CodeQL findings covered by issue #255
+
+The following findings are addressed in code and have focused regression tests unless noted otherwise. CodeQL re-evaluates these changes after they reach the default branch.
+
+| Alert(s) | Disposition |
+| --- | --- |
+| #25 | The smoke WebSocket client creates a `SERVER_AUTH` TLS context, requires TLS 1.2 or newer, and supplies the expected hostname for certificate verification. |
+| #24, #23, #22, #21, #20 | Upload paths accept only single path components and verify the resolved destination stays under `documents/`; delete requests reject path segments and resolved targets outside that root. |
+| #19, #18, #17 | Tests identify the GitLab mirror by the parsed URL hostname, not a substring that could match an attacker-controlled hostname. |
+| #16, #15, #14 | Knowledge Store API failures return generic messages; server-side logs retain exception diagnostics. Corpus responses omit the absolute mount path and exception details. |
+| #13, #12, #11, #1 | Installer output withholds generated passwords; account command output is restricted to known outcome values, and account initialization logs contain no usernames or credential values. |
+| #10, #9 | Account initialization logs report the outcome without interpolating usernames or passwords. |
+| #8, #7, #6, #5, #4, #3 | Installer credential tests use a synthetic fixture string that is not shaped like a usable token; the tests verify it is not logged. |
+| #2 | Writing credentials to the local `.env` file is required for runtime configuration. On POSIX, the installer creates or truncates that file with mode `0600` before writing any secret values; the file is excluded from bundles and credentials are not copied into logs or test artifacts. |
+
+### MAS WebSocket authorization
+
+The chat WebSocket handshake uses the shared JWT validator, which checks token revocation and the user's current active status and role from the database. A role claim embedded in an unexpired JWT cannot preserve administrator access after a role change.
+
+The standard CodeQL suites (CLI 2.27.6) were run locally for Python, JavaScript/TypeScript, Rust, and GitHub Actions. Installer account-status output is now mapped to fixed allowlisted values, unknown subprocess output is not logged, and test files use synthetic fixture data. The only remaining Python result is the intentional storage of runtime credentials in `.env`; no credential value is logged or written to test artifacts. The JavaScript/TypeScript result and the clean Rust and Actions results are recorded separately. SARIF was not uploaded, so hosted alert status is unchanged. CodeQL has no standard suite for shell scripts or general YAML configuration.
+
+| Python CodeQL finding | Disposition |
+| --- | --- |
+| `py/clear-text-storage-sensitive-data` — `installer/horus_install.py:443` | The installer must persist runtime credentials in `.env` for Compose. On POSIX, the file is created or truncated with mode `0600` and that mode is applied before writing; regression tests verify the permissions. This is a documented design disposition rather than a suppressible logging or test-artifact leak. |
+
+| CodeQL suite | Result and disposition |
+| --- | --- |
+| JavaScript/TypeScript | One `js/xss-through-dom` result at `src/services/web-client/coverage/lcov-report/sorter.js:116`; this is ignored, untracked generated LCOV report code, not product source. |
+| Rust | No findings. |
+| GitHub Actions | No findings. |
+
+### Remaining local Compose storage finding
+
+The local installer continues to store runtime credentials in `src/infra/.env`, which Compose requires for this deployment. File-backed Compose secrets would still leave plaintext source files on the host; switching to Docker Swarm, an OS credential store, or an external secret manager would change the deployment contract and is not included here. The resulting CodeQL storage finding is documented rather than suppressed. On POSIX, the installer creates the file with mode `0600`; on other systems it relies on the parent directory's inherited permissions, so keep the workspace private and do not share or commit `.env`.
+
 #### 10.2 If External Services Used
 
 If cloud observability services are configured (e.g., Datadog, New Relic):
