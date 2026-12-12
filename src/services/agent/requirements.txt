@@ -10,10 +10,10 @@ opentelemetry-distro
 opentelemetry-exporter-otlp
 langchain
 langchain-core
-bcrypt==5.0.0
+bcrypt==5.1.0
 spacy
 python-multipart
 pydantic
-redis>=4.2
+redis>=8.2.0
 
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

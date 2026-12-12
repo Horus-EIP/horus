@@ -85,6 +85,31 @@ class LockedRequirements(unittest.TestCase):
             },
         )
 
+    def test_unlocked_requirements_resolve_for_the_service_python(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            services = Path(tmp)
+            agent = services / "agent"
+            agent.mkdir()
+            (services / "PYTHON_VERSION").write_text("3.11.17\n", encoding="utf-8")
+            (agent / "PYTHON_VERSION").write_text("3.15.2\n", encoding="utf-8")
+            requirements = agent / "requirements.txt"
+            requirements.write_text("example\n", encoding="utf-8")
+
+            expected_version = "3.15.2"
+
+            def compile_requirements(command, **kwargs):
+                self.assertEqual(command[command.index("--python-version") + 1], expected_version)
+                Path(command[command.index("-o") + 1]).write_text("example==1.0\n")
+
+            with (
+                patch.object(notices.shutil, "which", return_value="uv"),
+                patch.object(notices.subprocess, "run", side_effect=compile_requirements),
+            ):
+                self.assertEqual(notices.resolve(requirements), {"example": "1.0"})
+                (agent / "PYTHON_VERSION").unlink()
+                expected_version = "3.11.17"
+                self.assertEqual(notices.resolve(requirements), {"example": "1.0"})
+
 
 class Images(unittest.TestCase):
     def test_our_own_images_are_not_listed(self):
@@ -109,7 +134,8 @@ class Images(unittest.TestCase):
     def test_build_stages_are_not_images(self):
         used = notices.used_images()
         self.assertNotIn("builder", used)
-        self.assertIn("python:3.11.17-slim", used)
+        version = (notices.SERVICES["mas"] / "PYTHON_VERSION").read_text(encoding="utf-8").strip()
+        self.assertIn(f"python:{version}-slim", used)
 
 
 class WebClient(unittest.TestCase):

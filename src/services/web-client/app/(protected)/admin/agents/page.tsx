@@ -60,6 +60,7 @@ export default function AdminAgentsPage() {
   }, [notifyError]);
 
   useEffect(() => {
+    // Initial request synchronizes loading state with the agent API.
     void loadAgents();
   }, [loadAgents]);
 
