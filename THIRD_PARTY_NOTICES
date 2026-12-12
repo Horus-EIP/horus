@@ -2200,36 +2200,31 @@ The last line of each entry names the requirements files that install it.
 Licences as each package's package.json declares them, copied by npm into
 package-lock.json.
 
-- @babel/runtime 7.28.6
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/@babel/runtime
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/babel+runtime-7.28.6.txt
-- @floating-ui/core 1.7.3
+- @floating-ui/core 1.8.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@floating-ui/core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/floating-ui+core-1.7.3.txt
-- @floating-ui/dom 1.7.4
+  Its own licence file: LICENSES/components/web/floating-ui+core-1.8.0.txt
+- @floating-ui/dom 1.8.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@floating-ui/dom
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/floating-ui+dom-1.7.4.txt
-- @floating-ui/react 0.27.16
+  Its own licence file: LICENSES/components/web/floating-ui+dom-1.8.0.txt
+- @floating-ui/react 0.27.20
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@floating-ui/react
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/floating-ui+react-0.27.16.txt
-- @floating-ui/react-dom 2.1.6
+  Its own licence file: LICENSES/components/web/floating-ui+react-0.27.20.txt
+- @floating-ui/react-dom 2.1.9
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@floating-ui/react-dom
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/floating-ui+react-dom-2.1.6.txt
-- @floating-ui/utils 0.2.10
+  Its own licence file: LICENSES/components/web/floating-ui+react-dom-2.1.9.txt
+- @floating-ui/utils 0.2.12
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@floating-ui/utils
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/floating-ui+utils-0.2.10.txt
+  Its own licence file: LICENSES/components/web/floating-ui+utils-0.2.12.txt
 - @img/colour 1.1.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@img/colour
@@ -2244,26 +2239,26 @@ package-lock.json.
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@img/sharp-linuxmusl-x64
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- @mantine/charts 8.3.12
+- @mantine/charts 9.9.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@mantine/charts
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/mantine+charts-8.3.12.txt
-- @mantine/core 8.3.12
+  Its own licence file: LICENSES/components/web/mantine+charts-9.9.0.txt
+- @mantine/core 9.9.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@mantine/core
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/mantine+core-8.3.12.txt
-- @mantine/hooks 8.3.12
+  Its own licence file: LICENSES/components/web/mantine+core-9.9.0.txt
+- @mantine/hooks 9.9.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@mantine/hooks
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/mantine+hooks-8.3.12.txt
-- @mantine/modals 8.3.12
+  Its own licence file: LICENSES/components/web/mantine+hooks-9.9.0.txt
+- @mantine/modals 9.9.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@mantine/modals
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/mantine+modals-8.3.12.txt
+  Its own licence file: LICENSES/components/web/mantine+modals-9.9.0.txt
 - @next/env 16.5.1
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@next/env
@@ -2285,6 +2280,21 @@ package-lock.json.
   https://www.npmjs.com/package/@next/swc-linux-x64-musl
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/next+swc-linux-x64-musl-16.5.1.txt
+- @reduxjs/toolkit 2.16.0
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/@reduxjs/toolkit
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/reduxjs+toolkit-2.16.0.txt
+- @standard-schema/spec 1.1.0
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/@standard-schema/spec
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/standard-schema+spec-1.1.0.txt
+- @standard-schema/utils 0.3.0
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/@standard-schema/utils
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/standard-schema+utils-0.3.0.txt
 - @swc/helpers 0.5.24
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@swc/helpers
@@ -2359,11 +2369,11 @@ package-lock.json.
   https://www.npmjs.com/package/@types/d3-scale
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/types+d3-scale-4.0.9.txt
-- @types/d3-shape 3.1.8
+- @types/d3-shape 3.2.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/d3-shape
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/types+d3-shape-3.1.8.txt
+  Its own licence file: LICENSES/components/web/types+d3-shape-3.2.0.txt
 - @types/d3-time 3.0.4
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/d3-time
@@ -2419,6 +2429,11 @@ package-lock.json.
   https://www.npmjs.com/package/@types/unist
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/types+unist-3.0.3.txt
+- @types/use-sync-external-store 0.0.6
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/@types/use-sync-external-store
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/types+use-sync-external-store-0.0.6.txt
 - @ungap/structured-clone 1.3.0
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@ungap/structured-clone
@@ -2487,61 +2502,61 @@ package-lock.json.
   https://www.npmjs.com/package/csstype
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/csstype-3.2.3.txt
-- d3-array 3.2.4
+- d3-array 3.2.5
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-array
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-array-3.2.4.txt
-- d3-color 3.1.0
+  Its own licence file: LICENSES/components/web/d3-array-3.2.5.txt
+- d3-color 3.1.1
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-color
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-color-3.1.0.txt
-- d3-ease 3.0.1
+  Its own licence file: LICENSES/components/web/d3-color-3.1.1.txt
+- d3-ease 3.0.2
   Licence: BSD-3-Clause (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-ease
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/web/d3-ease-3.0.1.txt
-- d3-format 3.1.2
+  Its own licence file: LICENSES/components/web/d3-ease-3.0.2.txt
+- d3-format 3.1.3
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-format
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-format-3.1.2.txt
-- d3-interpolate 3.0.1
+  Its own licence file: LICENSES/components/web/d3-format-3.1.3.txt
+- d3-interpolate 3.0.2
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-interpolate
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-interpolate-3.0.1.txt
-- d3-path 3.1.0
+  Its own licence file: LICENSES/components/web/d3-interpolate-3.0.2.txt
+- d3-path 3.1.1
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-path
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-path-3.1.0.txt
-- d3-scale 4.0.2
+  Its own licence file: LICENSES/components/web/d3-path-3.1.1.txt
+- d3-scale 4.0.3
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-scale
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-scale-4.0.2.txt
-- d3-shape 3.2.0
+  Its own licence file: LICENSES/components/web/d3-scale-4.0.3.txt
+- d3-shape 3.2.1
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-shape
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-shape-3.2.0.txt
-- d3-time 3.1.0
+  Its own licence file: LICENSES/components/web/d3-shape-3.2.1.txt
+- d3-time 3.1.1
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-time
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-time-3.1.0.txt
-- d3-time-format 4.1.0
+  Its own licence file: LICENSES/components/web/d3-time-3.1.1.txt
+- d3-time-format 4.1.1
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-time-format
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-time-format-4.1.0.txt
-- d3-timer 3.0.1
+  Its own licence file: LICENSES/components/web/d3-time-format-4.1.1.txt
+- d3-timer 3.0.2
   Licence: ISC (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/d3-timer
   Licence text (ISC): LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/d3-timer-3.0.1.txt
+  Its own licence file: LICENSES/components/web/d3-timer-3.0.2.txt
 - debug 4.4.3
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/debug
@@ -2576,31 +2591,27 @@ package-lock.json.
   https://www.npmjs.com/package/devlop
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/devlop-1.1.0.txt
-- dom-helpers 5.2.1
+- es-toolkit 1.54.0
   Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/dom-helpers
+  https://www.npmjs.com/package/es-toolkit
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/dom-helpers-5.2.1.txt
+  Its own licence file: LICENSES/components/web/es-toolkit-1.54.0.txt
+  NOTICE: NOTICES/web/es-toolkit-1.54.0.txt
 - estree-util-is-identifier-name 3.0.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/estree-util-is-identifier-name
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/estree-util-is-identifier-name-3.0.0.txt
-- eventemitter3 4.0.7
+- eventemitter3 5.0.4
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/eventemitter3
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/eventemitter3-4.0.7.txt
+  Its own licence file: LICENSES/components/web/eventemitter3-5.0.4.txt
 - extend 3.0.2
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/extend
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/extend-3.0.2.txt
-- fast-equals 5.4.0
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/fast-equals
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/fast-equals-5.4.0.txt
 - file-selector 2.1.2
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/file-selector
@@ -2636,6 +2647,11 @@ package-lock.json.
   https://www.npmjs.com/package/html-url-attributes
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/html-url-attributes-3.0.1.txt
+- immer 11.2.14
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/immer
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/immer-11.2.14.txt
 - inline-style-parser 0.2.7
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/inline-style-parser
@@ -2676,11 +2692,6 @@ package-lock.json.
   https://www.npmjs.com/package/js-tokens
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/js-tokens-4.0.0.txt
-- lodash 4.18.1
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/lodash
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/lodash-4.18.1.txt
 - longest-streak 3.1.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/longest-streak
@@ -2916,21 +2927,21 @@ package-lock.json.
   https://www.npmjs.com/package/react-is
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/react-is-16.13.1.txt
-- react-is 18.3.1
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/react-is
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/react-is-18.3.1.txt
 - react-markdown 10.1.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/react-markdown
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/react-markdown-10.1.0.txt
-- react-number-format 5.4.4
+- react-number-format 5.4.5
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/react-number-format
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/react-number-format-5.4.4.txt
+  Its own licence file: LICENSES/components/web/react-number-format-5.4.5.txt
+- react-redux 9.3.1
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/react-redux
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/react-redux-9.3.1.txt
 - react-remove-scroll 2.7.2
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/react-remove-scroll
@@ -2941,36 +2952,26 @@ package-lock.json.
   https://www.npmjs.com/package/react-remove-scroll-bar
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/react-remove-scroll-bar-2.3.8.txt
-- react-smooth 4.0.4
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/react-smooth
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/react-smooth-4.0.4.txt
 - react-style-singleton 2.2.3
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/react-style-singleton
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/react-style-singleton-2.2.3.txt
-- react-textarea-autosize 8.5.9
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/react-textarea-autosize
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/react-textarea-autosize-8.5.9.txt
-- react-transition-group 4.4.5
-  Licence: BSD-3-Clause (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/react-transition-group
-  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/web/react-transition-group-4.4.5.txt
-- recharts 2.15.4
+- recharts 3.11.3
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/recharts
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/recharts-2.15.4.txt
-- recharts-scale 0.4.5
+  Its own licence file: LICENSES/components/web/recharts-3.11.3.txt
+- redux 5.0.1
   Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/recharts-scale
+  https://www.npmjs.com/package/redux
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/recharts-scale-0.4.5.txt
+  Its own licence file: LICENSES/components/web/redux-5.0.1.txt
+- redux-thunk 3.1.0
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/redux-thunk
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/redux-thunk-3.1.0.txt
 - remark-parse 11.0.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/remark-parse
@@ -2981,6 +2982,11 @@ package-lock.json.
   https://www.npmjs.com/package/remark-rehype
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/remark-rehype-11.1.2.txt
+- reselect 5.2.0
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/reselect
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/reselect-5.2.0.txt
 - scheduler 0.28.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/scheduler
@@ -3025,11 +3031,16 @@ package-lock.json.
   https://www.npmjs.com/package/styled-jsx
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/styled-jsx-5.1.6.txt
-- tabbable 6.4.0
+- tabbable 6.5.3
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/tabbable
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/tabbable-6.4.0.txt
+  Its own licence file: LICENSES/components/web/tabbable-6.5.3.txt
+- tagged-tag 1.0.0
+  Licence: MIT (source: package.json, through package-lock.json)
+  https://www.npmjs.com/package/tagged-tag
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/web/tagged-tag-1.0.0.txt
 - tiny-invariant 1.3.3
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/tiny-invariant
@@ -3050,11 +3061,11 @@ package-lock.json.
   https://www.npmjs.com/package/tslib
   Licence text (0BSD): LICENSES/0BSD.txt
   Its own licence file: LICENSES/components/web/tslib-2.8.1.txt
-- type-fest 4.41.0
+- type-fest 5.10.0
   Licence: (MIT OR CC0-1.0) (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/type-fest
   Licence text ((MIT OR CC0-1.0)): LICENSES/MIT.txt, LICENSES/CC0-1.0.txt
-  Its own licence file: LICENSES/components/web/type-fest-4.41.0.license-cc0.txt, LICENSES/components/web/type-fest-4.41.0.license-mit.txt
+  Its own licence file: LICENSES/components/web/type-fest-5.10.0.license-cc0.txt, LICENSES/components/web/type-fest-5.10.0.license-mit.txt
 - unified 11.0.5
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/unified
@@ -3090,20 +3101,6 @@ package-lock.json.
   https://www.npmjs.com/package/use-callback-ref
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/use-callback-ref-1.3.3.txt
-- use-composed-ref 1.4.0
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/use-composed-ref
-  Licence text (MIT): LICENSES/MIT.txt
-- use-isomorphic-layout-effect 1.2.1
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/use-isomorphic-layout-effect
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/use-isomorphic-layout-effect-1.2.1.txt
-- use-latest 1.3.0
-  Licence: MIT (source: package.json, through package-lock.json)
-  https://www.npmjs.com/package/use-latest
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/use-latest-1.3.0.txt
 - use-sidecar 1.1.3
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/use-sidecar
@@ -3124,11 +3121,11 @@ package-lock.json.
   https://www.npmjs.com/package/vfile-message
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/vfile-message-4.0.3.txt
-- victory-vendor 36.9.2
-  Licence: MIT AND ISC (source: package.json, through package-lock.json)
+- victory-vendor 38.2.0
+  Licence: MIT AND ISC AND BSD-3-Clause (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/victory-vendor
-  Licence text (MIT AND ISC): LICENSES/MIT.txt, LICENSES/ISC.txt
-  Its own licence file: LICENSES/components/web/victory-vendor-36.9.2.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-ease.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-format.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-path.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.d3-voronoi.LICENSE.txt, LICENSES/components/web/victory-vendor-36.9.2.internmap.LICENSE.txt
+  Licence text (MIT AND ISC AND BSD-3-Clause): LICENSES/MIT.txt, LICENSES/ISC.txt, LICENSES/BSD-3-Clause.txt
+  Its own licence file: LICENSES/components/web/victory-vendor-38.2.0.LICENSE.txt, LICENSES/components/web/victory-vendor-38.2.0.LICENSE.txt, LICENSES/components/web/victory-vendor-38.2.0.d3-ease.LICENSE.txt, LICENSES/components/web/victory-vendor-38.2.0.d3-format.LICENSE.txt, LICENSES/components/web/victory-vendor-38.2.0.d3-path.LICENSE.txt, LICENSES/components/web/victory-vendor-38.2.0.d3-voronoi.LICENSE.txt, LICENSES/components/web/victory-vendor-38.2.0.internmap.LICENSE.txt
 - zod 4.6.7
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/zod

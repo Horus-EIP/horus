@@ -5471,49 +5471,41 @@
  },
  "spdx_list": "v3.29.0",
  "web": {
-  "@babel/runtime 7.28.6": {
+  "@floating-ui/core 1.8.0": {
    "copies": [
-    "LICENSES/components/web/babel+runtime-7.28.6.txt"
-   ],
-   "from": "node_modules/@babel/runtime (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "@floating-ui/core 1.7.3": {
-   "copies": [
-    "LICENSES/components/web/floating-ui+core-1.7.3.txt"
+    "LICENSES/components/web/floating-ui+core-1.8.0.txt"
    ],
    "from": "node_modules/@floating-ui/core (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@floating-ui/dom 1.7.4": {
+  "@floating-ui/dom 1.8.0": {
    "copies": [
-    "LICENSES/components/web/floating-ui+dom-1.7.4.txt"
+    "LICENSES/components/web/floating-ui+dom-1.8.0.txt"
    ],
    "from": "node_modules/@floating-ui/dom (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@floating-ui/react 0.27.16": {
+  "@floating-ui/react 0.27.20": {
    "copies": [
-    "LICENSES/components/web/floating-ui+react-0.27.16.txt"
+    "LICENSES/components/web/floating-ui+react-0.27.20.txt"
    ],
    "from": "node_modules/@floating-ui/react (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@floating-ui/react-dom 2.1.6": {
+  "@floating-ui/react-dom 2.1.9": {
    "copies": [
-    "LICENSES/components/web/floating-ui+react-dom-2.1.6.txt"
+    "LICENSES/components/web/floating-ui+react-dom-2.1.9.txt"
    ],
    "from": "node_modules/@floating-ui/react-dom (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@floating-ui/utils 0.2.10": {
+  "@floating-ui/utils 0.2.12": {
    "copies": [
-    "LICENSES/components/web/floating-ui+utils-0.2.10.txt"
+    "LICENSES/components/web/floating-ui+utils-0.2.12.txt"
    ],
    "from": "node_modules/@floating-ui/utils (local node_modules)",
    "notices": [],
@@ -5523,13 +5515,13 @@
    "copies": [
     "LICENSES/components/web/img+colour-1.1.0.txt"
    ],
-   "from": "colour-1.1.0.tgz",
+   "from": "node_modules/@img/colour (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
   "@img/sharp-libvips-linuxmusl-x64 1.3.5": {
    "copies": [],
-   "from": "sharp-libvips-linuxmusl-x64-1.3.5.tgz",
+   "from": "node_modules/@img/sharp-libvips-linuxmusl-x64 (local node_modules)",
    "no_licence_file": true,
    "notice_from": "https://raw.githubusercontent.com/lovell/sharp-libvips/v1.3.5/THIRD-PARTY-NOTICES.md",
    "notices": [
@@ -5539,43 +5531,39 @@
   },
   "@img/sharp-linuxmusl-x64 0.35.6": {
    "copies": [],
-   "from": "sharp-linuxmusl-x64-0.35.6.tgz",
+   "from": "node_modules/@img/sharp-linuxmusl-x64 (local node_modules)",
    "notices": [],
    "spdx": "Apache-2.0"
   },
-  "@mantine/charts 8.3.12": {
+  "@mantine/charts 9.9.0": {
    "copies": [
-    "LICENSES/components/web/mantine+charts-8.3.12.txt"
+    "LICENSES/components/web/mantine+charts-9.9.0.txt"
    ],
    "from": "node_modules/@mantine/charts (local node_modules)",
-   "licence_from": "https://github.com/mantinedev/mantine/blob/master/LICENSE",
    "notices": [],
    "spdx": "MIT"
   },
-  "@mantine/core 8.3.12": {
+  "@mantine/core 9.9.0": {
    "copies": [
-    "LICENSES/components/web/mantine+core-8.3.12.txt"
+    "LICENSES/components/web/mantine+core-9.9.0.txt"
    ],
    "from": "node_modules/@mantine/core (local node_modules)",
-   "licence_from": "https://github.com/mantinedev/mantine/blob/master/LICENSE",
    "notices": [],
    "spdx": "MIT"
   },
-  "@mantine/hooks 8.3.12": {
+  "@mantine/hooks 9.9.0": {
    "copies": [
-    "LICENSES/components/web/mantine+hooks-8.3.12.txt"
+    "LICENSES/components/web/mantine+hooks-9.9.0.txt"
    ],
    "from": "node_modules/@mantine/hooks (local node_modules)",
-   "licence_from": "https://github.com/mantinedev/mantine/blob/master/LICENSE",
    "notices": [],
    "spdx": "MIT"
   },
-  "@mantine/modals 8.3.12": {
+  "@mantine/modals 9.9.0": {
    "copies": [
-    "LICENSES/components/web/mantine+modals-8.3.12.txt"
+    "LICENSES/components/web/mantine+modals-9.9.0.txt"
    ],
    "from": "node_modules/@mantine/modals (local node_modules)",
-   "licence_from": "https://github.com/mantinedev/mantine/blob/master/LICENSE",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5583,7 +5571,7 @@
    "copies": [
     "LICENSES/components/web/next+env-16.5.1.txt"
    ],
-   "from": "env-16.5.1.tgz",
+   "from": "node_modules/@next/env (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5591,7 +5579,7 @@
    "copies": [
     "LICENSES/components/web/next+safe-image-optimization-0.0.5.txt"
    ],
-   "from": "safe-image-optimization-0.0.5.tgz",
+   "from": "node_modules/@next/safe-image-optimization (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5599,7 +5587,7 @@
    "copies": [
     "LICENSES/components/web/next+safe-image-optimization-linux-x64-musl-0.0.5.txt"
    ],
-   "from": "safe-image-optimization-linux-x64-musl-0.0.5.tgz",
+   "from": "node_modules/@next/safe-image-optimization-linux-x64-musl (local node_modules)",
    "notices": [
     "NOTICES/web/next+safe-image-optimization-linux-x64-musl-0.0.5.txt"
    ],
@@ -5609,13 +5597,37 @@
    "copies": [
     "LICENSES/components/web/next+swc-linux-x64-musl-16.5.1.txt"
    ],
-   "from": "swc-linux-x64-musl-16.5.1.tgz",
+   "from": "node_modules/@next/swc-linux-x64-musl (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "@reduxjs/toolkit 2.16.0": {
+   "copies": [
+    "LICENSES/components/web/reduxjs+toolkit-2.16.0.txt"
+   ],
+   "from": "node_modules/@reduxjs/toolkit (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "@standard-schema/spec 1.1.0": {
+   "copies": [
+    "LICENSES/components/web/standard-schema+spec-1.1.0.txt"
+   ],
+   "from": "node_modules/@standard-schema/spec (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "@standard-schema/utils 0.3.0": {
+   "copies": [
+    "LICENSES/components/web/standard-schema+utils-0.3.0.txt"
+   ],
+   "from": "node_modules/@standard-schema/utils (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
   "@swc/helpers 0.5.24": {
    "copies": [],
-   "from": "helpers-0.5.24.tgz",
+   "from": "node_modules/@swc/helpers (local node_modules)",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -5625,7 +5637,7 @@
     "LICENSES/components/web/tabler+icons-3.56.0.license-off.svg.txt",
     "LICENSES/components/web/tabler+icons-3.56.0.license.svg.txt"
    ],
-   "from": "icons-3.56.0.tgz",
+   "from": "node_modules/@tabler/icons (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5633,7 +5645,7 @@
    "copies": [
     "LICENSES/components/web/tabler+icons-react-3.56.0.txt"
    ],
-   "from": "icons-react-3.56.0.tgz",
+   "from": "node_modules/@tabler/icons-react (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5641,7 +5653,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+devtools-event-client-0.5.1.txt"
    ],
-   "from": "devtools-event-client-0.5.1.tgz",
+   "from": "node_modules/@tanstack/devtools-event-client (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5649,7 +5661,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+form-core-1.33.6.txt"
    ],
-   "from": "form-core-1.33.6.tgz",
+   "from": "node_modules/@tanstack/form-core (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5665,7 +5677,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+react-form-1.33.6.txt"
    ],
-   "from": "react-form-1.33.6.tgz",
+   "from": "node_modules/@tanstack/react-form (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5673,7 +5685,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+react-store-0.11.4.txt"
    ],
-   "from": "react-store-0.11.4.tgz",
+   "from": "node_modules/@tanstack/react-store (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5681,7 +5693,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+store-0.11.3.txt"
    ],
-   "from": "store-0.11.3.tgz",
+   "from": "node_modules/@tanstack/store (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5733,9 +5745,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "@types/d3-shape 3.1.8": {
+  "@types/d3-shape 3.2.0": {
    "copies": [
-    "LICENSES/components/web/types+d3-shape-3.1.8.txt"
+    "LICENSES/components/web/types+d3-shape-3.2.0.txt"
    ],
    "from": "node_modules/@types/d3-shape (local node_modules)",
    "notices": [],
@@ -5769,7 +5781,7 @@
    "copies": [
     "LICENSES/components/web/types+estree-1.0.11.txt"
    ],
-   "from": "estree-1.0.11.tgz",
+   "from": "node_modules/@types/estree (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5809,7 +5821,7 @@
    "copies": [
     "LICENSES/components/web/types+react-19.3.3.txt"
    ],
-   "from": "react-19.3.3.tgz",
+   "from": "node_modules/@types/react (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5826,6 +5838,14 @@
     "LICENSES/components/web/types+unist-3.0.3.txt"
    ],
    "from": "node_modules/@types/unist (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "@types/use-sync-external-store 0.0.6": {
+   "copies": [
+    "LICENSES/components/web/types+use-sync-external-store-0.0.6.txt"
+   ],
+   "from": "node_modules/@types/use-sync-external-store (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5855,7 +5875,7 @@
   },
   "baseline-browser-mapping 2.11.44": {
    "copies": [],
-   "from": "baseline-browser-mapping-2.11.44.tgz",
+   "from": "node_modules/baseline-browser-mapping (local node_modules)",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -5863,7 +5883,7 @@
    "copies": [
     "LICENSES/components/web/caniuse-lite-1.0.30001830.txt"
    ],
-   "from": "caniuse-lite-1.0.30001830.tgz",
+   "from": "node_modules/caniuse-lite (local node_modules)",
    "notices": [],
    "spdx": "CC-BY-4.0"
   },
@@ -5938,89 +5958,89 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "d3-array 3.2.4": {
+  "d3-array 3.2.5": {
    "copies": [
-    "LICENSES/components/web/d3-array-3.2.4.txt"
+    "LICENSES/components/web/d3-array-3.2.5.txt"
    ],
    "from": "node_modules/d3-array (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-color 3.1.0": {
+  "d3-color 3.1.1": {
    "copies": [
-    "LICENSES/components/web/d3-color-3.1.0.txt"
+    "LICENSES/components/web/d3-color-3.1.1.txt"
    ],
    "from": "node_modules/d3-color (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-ease 3.0.1": {
+  "d3-ease 3.0.2": {
    "copies": [
-    "LICENSES/components/web/d3-ease-3.0.1.txt"
+    "LICENSES/components/web/d3-ease-3.0.2.txt"
    ],
    "from": "node_modules/d3-ease (local node_modules)",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
-  "d3-format 3.1.2": {
+  "d3-format 3.1.3": {
    "copies": [
-    "LICENSES/components/web/d3-format-3.1.2.txt"
+    "LICENSES/components/web/d3-format-3.1.3.txt"
    ],
    "from": "node_modules/d3-format (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-interpolate 3.0.1": {
+  "d3-interpolate 3.0.2": {
    "copies": [
-    "LICENSES/components/web/d3-interpolate-3.0.1.txt"
+    "LICENSES/components/web/d3-interpolate-3.0.2.txt"
    ],
    "from": "node_modules/d3-interpolate (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-path 3.1.0": {
+  "d3-path 3.1.1": {
    "copies": [
-    "LICENSES/components/web/d3-path-3.1.0.txt"
+    "LICENSES/components/web/d3-path-3.1.1.txt"
    ],
    "from": "node_modules/d3-path (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-scale 4.0.2": {
+  "d3-scale 4.0.3": {
    "copies": [
-    "LICENSES/components/web/d3-scale-4.0.2.txt"
+    "LICENSES/components/web/d3-scale-4.0.3.txt"
    ],
    "from": "node_modules/d3-scale (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-shape 3.2.0": {
+  "d3-shape 3.2.1": {
    "copies": [
-    "LICENSES/components/web/d3-shape-3.2.0.txt"
+    "LICENSES/components/web/d3-shape-3.2.1.txt"
    ],
    "from": "node_modules/d3-shape (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-time 3.1.0": {
+  "d3-time 3.1.1": {
    "copies": [
-    "LICENSES/components/web/d3-time-3.1.0.txt"
+    "LICENSES/components/web/d3-time-3.1.1.txt"
    ],
    "from": "node_modules/d3-time (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-time-format 4.1.0": {
+  "d3-time-format 4.1.1": {
    "copies": [
-    "LICENSES/components/web/d3-time-format-4.1.0.txt"
+    "LICENSES/components/web/d3-time-format-4.1.1.txt"
    ],
    "from": "node_modules/d3-time-format (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
-  "d3-timer 3.0.1": {
+  "d3-timer 3.0.2": {
    "copies": [
-    "LICENSES/components/web/d3-timer-3.0.1.txt"
+    "LICENSES/components/web/d3-timer-3.0.2.txt"
    ],
    "from": "node_modules/d3-timer (local node_modules)",
    "notices": [],
@@ -6080,12 +6100,14 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "dom-helpers 5.2.1": {
+  "es-toolkit 1.54.0": {
    "copies": [
-    "LICENSES/components/web/dom-helpers-5.2.1.txt"
+    "LICENSES/components/web/es-toolkit-1.54.0.txt"
    ],
-   "from": "node_modules/dom-helpers (local node_modules)",
-   "notices": [],
+   "from": "node_modules/es-toolkit (local node_modules)",
+   "notices": [
+    "NOTICES/web/es-toolkit-1.54.0.txt"
+   ],
    "spdx": "MIT"
   },
   "estree-util-is-identifier-name 3.0.0": {
@@ -6096,9 +6118,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "eventemitter3 4.0.7": {
+  "eventemitter3 5.0.4": {
    "copies": [
-    "LICENSES/components/web/eventemitter3-4.0.7.txt"
+    "LICENSES/components/web/eventemitter3-5.0.4.txt"
    ],
    "from": "node_modules/eventemitter3 (local node_modules)",
    "notices": [],
@@ -6109,14 +6131,6 @@
     "LICENSES/components/web/extend-3.0.2.txt"
    ],
    "from": "node_modules/extend (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "fast-equals 5.4.0": {
-   "copies": [
-    "LICENSES/components/web/fast-equals-5.4.0.txt"
-   ],
-   "from": "node_modules/fast-equals (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6132,7 +6146,7 @@
    "copies": [
     "LICENSES/components/web/framer-motion-15.0.2.txt"
    ],
-   "from": "framer-motion-15.0.2.tgz",
+   "from": "node_modules/framer-motion (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6173,6 +6187,14 @@
     "LICENSES/components/web/html-url-attributes-3.0.1.txt"
    ],
    "from": "node_modules/html-url-attributes (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "immer 11.2.14": {
+   "copies": [
+    "LICENSES/components/web/immer-11.2.14.txt"
+   ],
+   "from": "node_modules/immer (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6237,14 +6259,6 @@
     "LICENSES/components/web/js-tokens-4.0.0.txt"
    ],
    "from": "node_modules/js-tokens (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "lodash 4.18.1": {
-   "copies": [
-    "LICENSES/components/web/lodash-4.18.1.txt"
-   ],
-   "from": "node_modules/lodash (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6500,7 +6514,7 @@
    "copies": [
     "LICENSES/components/web/motion-dom-15.0.2.txt"
    ],
-   "from": "motion-dom-15.0.2.tgz",
+   "from": "node_modules/motion-dom (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6508,7 +6522,7 @@
    "copies": [
     "LICENSES/components/web/motion-utils-15.0.0.txt"
    ],
-   "from": "motion-utils-15.0.0.tgz",
+   "from": "node_modules/motion-utils (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6524,7 +6538,7 @@
    "copies": [
     "LICENSES/components/web/nanoid-3.3.20.txt"
    ],
-   "from": "nanoid-3.3.20.tgz",
+   "from": "node_modules/nanoid (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6625,7 +6639,7 @@
     "LICENSES/components/web/next-16.5.1.sha256.LICENSE.txt",
     "LICENSES/components/web/next-16.5.1.ClientRequest.LICENSE.txt"
    ],
-   "from": "next-16.5.1.tgz",
+   "from": "node_modules/next (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6657,7 +6671,7 @@
    "copies": [
     "LICENSES/components/web/postcss-8.5.23.txt"
    ],
-   "from": "postcss-8.5.23.tgz",
+   "from": "node_modules/postcss (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6681,7 +6695,7 @@
    "copies": [
     "LICENSES/components/web/react-19.3.1.txt"
    ],
-   "from": "react-19.3.1.tgz",
+   "from": "node_modules/react (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6689,7 +6703,7 @@
    "copies": [
     "LICENSES/components/web/react-dom-19.3.1.txt"
    ],
-   "from": "react-dom-19.3.1.tgz",
+   "from": "node_modules/react-dom (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6705,7 +6719,7 @@
    "copies": [
     "LICENSES/components/web/react-hot-toast-2.6.1.txt"
    ],
-   "from": "react-hot-toast-2.6.1.tgz",
+   "from": "node_modules/react-hot-toast (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6717,14 +6731,6 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "react-is 18.3.1": {
-   "copies": [
-    "LICENSES/components/web/react-is-18.3.1.txt"
-   ],
-   "from": "node_modules/recharts/node_modules/react-is (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
   "react-markdown 10.1.0": {
    "copies": [
     "LICENSES/components/web/react-markdown-10.1.0.txt"
@@ -6733,11 +6739,19 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "react-number-format 5.4.4": {
+  "react-number-format 5.4.5": {
    "copies": [
-    "LICENSES/components/web/react-number-format-5.4.4.txt"
+    "LICENSES/components/web/react-number-format-5.4.5.txt"
    ],
    "from": "node_modules/react-number-format (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "react-redux 9.3.1": {
+   "copies": [
+    "LICENSES/components/web/react-redux-9.3.1.txt"
+   ],
+   "from": "node_modules/react-redux (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6758,14 +6772,6 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "react-smooth 4.0.4": {
-   "copies": [
-    "LICENSES/components/web/react-smooth-4.0.4.txt"
-   ],
-   "from": "node_modules/react-smooth (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
   "react-style-singleton 2.2.3": {
    "copies": [
     "LICENSES/components/web/react-style-singleton-2.2.3.txt"
@@ -6774,35 +6780,27 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "react-textarea-autosize 8.5.9": {
+  "recharts 3.11.3": {
    "copies": [
-    "LICENSES/components/web/react-textarea-autosize-8.5.9.txt"
-   ],
-   "from": "node_modules/react-textarea-autosize (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "react-transition-group 4.4.5": {
-   "copies": [
-    "LICENSES/components/web/react-transition-group-4.4.5.txt"
-   ],
-   "from": "node_modules/react-transition-group (local node_modules)",
-   "notices": [],
-   "spdx": "BSD-3-Clause"
-  },
-  "recharts 2.15.4": {
-   "copies": [
-    "LICENSES/components/web/recharts-2.15.4.txt"
+    "LICENSES/components/web/recharts-3.11.3.txt"
    ],
    "from": "node_modules/recharts (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "recharts-scale 0.4.5": {
+  "redux 5.0.1": {
    "copies": [
-    "LICENSES/components/web/recharts-scale-0.4.5.txt"
+    "LICENSES/components/web/redux-5.0.1.txt"
    ],
-   "from": "node_modules/recharts-scale (local node_modules)",
+   "from": "node_modules/redux (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "redux-thunk 3.1.0": {
+   "copies": [
+    "LICENSES/components/web/redux-thunk-3.1.0.txt"
+   ],
+   "from": "node_modules/redux-thunk (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6822,11 +6820,19 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "reselect 5.2.0": {
+   "copies": [
+    "LICENSES/components/web/reselect-5.2.0.txt"
+   ],
+   "from": "node_modules/reselect (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "scheduler 0.28.0": {
    "copies": [
     "LICENSES/components/web/scheduler-0.28.0.txt"
    ],
-   "from": "scheduler-0.28.0.tgz",
+   "from": "node_modules/scheduler (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6834,13 +6840,13 @@
    "copies": [
     "LICENSES/components/web/semver-7.8.6.txt"
    ],
-   "from": "semver-7.8.6.tgz",
+   "from": "node_modules/sharp/node_modules/semver (local node_modules)",
    "notices": [],
    "spdx": "ISC"
   },
   "sharp 0.35.6": {
    "copies": [],
-   "from": "sharp-0.35.6.tgz",
+   "from": "node_modules/sharp (local node_modules)",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -6848,7 +6854,7 @@
    "copies": [
     "LICENSES/components/web/source-map-js-1.3.0.txt"
    ],
-   "from": "source-map-js-1.3.0.tgz",
+   "from": "node_modules/source-map-js (local node_modules)",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
@@ -6892,11 +6898,19 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "tabbable 6.4.0": {
+  "tabbable 6.5.3": {
    "copies": [
-    "LICENSES/components/web/tabbable-6.4.0.txt"
+    "LICENSES/components/web/tabbable-6.5.3.txt"
    ],
    "from": "node_modules/tabbable (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "tagged-tag 1.0.0": {
+   "copies": [
+    "LICENSES/components/web/tagged-tag-1.0.0.txt"
+   ],
+   "from": "node_modules/tagged-tag (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6932,10 +6946,10 @@
    "notices": [],
    "spdx": "0BSD"
   },
-  "type-fest 4.41.0": {
+  "type-fest 5.10.0": {
    "copies": [
-    "LICENSES/components/web/type-fest-4.41.0.license-cc0.txt",
-    "LICENSES/components/web/type-fest-4.41.0.license-mit.txt"
+    "LICENSES/components/web/type-fest-5.10.0.license-cc0.txt",
+    "LICENSES/components/web/type-fest-5.10.0.license-mit.txt"
    ],
    "from": "node_modules/type-fest (local node_modules)",
    "notices": [],
@@ -6997,29 +7011,6 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "use-composed-ref 1.4.0": {
-   "copies": [],
-   "from": "node_modules/use-composed-ref (local node_modules)",
-   "no_licence_file": true,
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "use-isomorphic-layout-effect 1.2.1": {
-   "copies": [
-    "LICENSES/components/web/use-isomorphic-layout-effect-1.2.1.txt"
-   ],
-   "from": "node_modules/use-isomorphic-layout-effect (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "use-latest 1.3.0": {
-   "copies": [
-    "LICENSES/components/web/use-latest-1.3.0.txt"
-   ],
-   "from": "node_modules/use-latest (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
   "use-sidecar 1.1.3": {
    "copies": [
     "LICENSES/components/web/use-sidecar-1.1.3.txt"
@@ -7032,7 +7023,7 @@
    "copies": [
     "LICENSES/components/web/use-sync-external-store-1.7.0.txt"
    ],
-   "from": "use-sync-external-store-1.7.0.tgz",
+   "from": "node_modules/use-sync-external-store (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -7052,24 +7043,25 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "victory-vendor 36.9.2": {
+  "victory-vendor 38.2.0": {
    "copies": [
-    "LICENSES/components/web/victory-vendor-36.9.2.LICENSE.txt",
-    "LICENSES/components/web/victory-vendor-36.9.2.d3-ease.LICENSE.txt",
-    "LICENSES/components/web/victory-vendor-36.9.2.d3-format.LICENSE.txt",
-    "LICENSES/components/web/victory-vendor-36.9.2.d3-path.LICENSE.txt",
-    "LICENSES/components/web/victory-vendor-36.9.2.d3-voronoi.LICENSE.txt",
-    "LICENSES/components/web/victory-vendor-36.9.2.internmap.LICENSE.txt"
+    "LICENSES/components/web/victory-vendor-38.2.0.LICENSE.txt",
+    "LICENSES/components/web/victory-vendor-38.2.0.LICENSE.txt",
+    "LICENSES/components/web/victory-vendor-38.2.0.d3-ease.LICENSE.txt",
+    "LICENSES/components/web/victory-vendor-38.2.0.d3-format.LICENSE.txt",
+    "LICENSES/components/web/victory-vendor-38.2.0.d3-path.LICENSE.txt",
+    "LICENSES/components/web/victory-vendor-38.2.0.d3-voronoi.LICENSE.txt",
+    "LICENSES/components/web/victory-vendor-38.2.0.internmap.LICENSE.txt"
    ],
    "from": "node_modules/victory-vendor (local node_modules)",
    "notices": [],
-   "spdx": "MIT AND ISC"
+   "spdx": "MIT AND ISC AND BSD-3-Clause"
   },
   "zod 4.6.7": {
    "copies": [
     "LICENSES/components/web/zod-4.6.7.txt"
    ],
-   "from": "zod-4.6.7.tgz",
+   "from": "node_modules/zod (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
