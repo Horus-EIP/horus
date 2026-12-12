@@ -74,6 +74,7 @@ const AdminUsersPage = () => {
 
   useEffect(() => {
     let ignore = false;
+    // The request only updates state after its response arrives.
     void fetchUsers(() => !ignore);
     return () => {
       ignore = true;

@@ -32,11 +32,11 @@
    "notices": [],
    "spdx": "BSD-4-Clause"
   },
-  "openldap 2.6.3": {
+  "openldap 2.6.9": {
    "copies": [
-    "LICENSES/components/native/openldap-2.6.3.txt"
+    "LICENSES/components/native/openldap-2.6.9.txt"
    ],
-   "from": "https://raw.githubusercontent.com/openldap/openldap/OPENLDAP_REL_ENG_2_6_3/LICENSE",
+   "from": "https://raw.githubusercontent.com/openldap/openldap/OPENLDAP_REL_ENG_2_6_9/LICENSE",
    "notices": [],
    "spdx": "OLDAP-2.8"
   }
@@ -121,12 +121,6 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
-  "async-timeout 5.0.1": {
-   "copies": [],
-   "from": "async_timeout-5.0.1-py3-none-any.whl",
-   "notices": [],
-   "spdx": "Apache-2.0"
-  },
   "attrs 26.1.0": {
    "copies": [
     "LICENSES/components/python/attrs-26.1.0.txt"
@@ -154,6 +148,14 @@
     "LICENSES/components/python/blis-1.3.3.txt"
    ],
    "from": "blis-1.3.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause"
+  },
+  "blis 1.3.4": {
+   "copies": [
+    "LICENSES/components/python/blis-1.3.4.txt"
+   ],
+   "from": "blis-1.3.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
@@ -233,6 +235,14 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "confection 1.3.4": {
+   "copies": [
+    "LICENSES/components/python/confection-1.3.4.txt"
+   ],
+   "from": "confection-1.3.4-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "cryptography 50.0.2": {
    "copies": [
     "LICENSES/components/python/cryptography-50.0.2.LICENSE.txt",
@@ -242,21 +252,18 @@
    "notices": [],
    "spdx": "Apache-2.0 OR BSD-3-Clause"
   },
-  "cuda-bindings 13.4.3": {
-   "copies": [],
-   "from": "cuda_bindings-13.4.3-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+  "cryptography 51.0.1": {
+   "copies": [
+    "LICENSES/components/python/cryptography-51.0.1.LICENSE.txt",
+    "LICENSES/components/python/cryptography-51.0.1.LICENSE.BSD.txt"
+   ],
+   "from": "cryptography-51.0.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
-   "spdx": "Apache-2.0"
+   "spdx": "Apache-2.0 OR BSD-3-Clause"
   },
   "cuda-bindings 13.5.0": {
    "copies": [],
    "from": "cuda_bindings-13.5.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
-   "notices": [],
-   "spdx": "Apache-2.0"
-  },
-  "cuda-pathfinder 1.8.3": {
-   "copies": [],
-   "from": "cuda_pathfinder-1.8.3-py3-none-any.whl",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -269,6 +276,13 @@
   "cuda-toolkit 13.0.3.0": {
    "copies": [],
    "from": "cuda_toolkit-13.0.3.0-py2.py3-none-any.whl",
+   "no_licence_file": true,
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-CUDA-Toolkit-EULA"
+  },
+  "cuda-toolkit 13.2.2": {
+   "copies": [],
+   "from": "cuda_toolkit-13.2.2-py2.py3-none-any.whl",
    "no_licence_file": true,
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-CUDA-Toolkit-EULA"
@@ -294,6 +308,14 @@
     "LICENSES/components/python/cymem-2.0.13.txt"
    ],
    "from": "cymem-2.0.13-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "cymem 2.0.16": {
+   "copies": [
+    "LICENSES/components/python/cymem-2.0.16.txt"
+   ],
+   "from": "cymem-2.0.16-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -633,20 +655,19 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "langgraph-sdk 0.4.6": {
+  "langgraph-sdk 0.4.16": {
    "copies": [
-    "LICENSES/components/python/langgraph-sdk-0.4.6.txt"
+    "LICENSES/components/python/langgraph-sdk-0.4.16.txt"
    ],
-   "from": "langgraph_sdk-0.4.6-py3-none-any.whl",
+   "from": "langgraph_sdk-0.4.16-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
-  "langsmith 0.14.4": {
+  "langsmith 0.16.12": {
    "copies": [
-    "LICENSES/components/python/langsmith-0.14.4.txt"
+    "LICENSES/components/python/langsmith-0.16.12.txt"
    ],
-   "from": "langsmith-0.14.4-py3-none-any.whl, licence from langsmith-0.14.4.tar.gz",
-   "licence_from": "https://github.com/langchain-ai/langsmith-sdk/blob/main/LICENSE",
+   "from": "langsmith-0.16.12-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -701,6 +722,14 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "meteorjson 3.13.0": {
+   "copies": [
+    "LICENSES/components/python/meteorjson-3.13.0.txt"
+   ],
+   "from": "meteorjson-3.13.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "MPL-2.0 AND (Apache-2.0 OR MIT)"
+  },
   "mmh3 5.3.1": {
    "copies": [
     "LICENSES/components/python/mmh3-5.3.1.txt"
@@ -731,22 +760,19 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "murmurhash 1.0.16": {
+   "copies": [
+    "LICENSES/components/python/murmurhash-1.0.16.txt"
+   ],
+   "from": "murmurhash-1.0.16-cp311-cp311-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "networkx 3.6.1": {
    "copies": [
     "LICENSES/components/python/networkx-3.6.1.txt"
    ],
    "from": "networkx-3.6.1-py3-none-any.whl",
-   "notices": [],
-   "spdx": "BSD-3-Clause"
-  },
-  "numpy 1.26.4": {
-   "copies": [
-    "LICENSES/components/python/numpy-1.26.4.LICENSE.txt",
-    "LICENSES/components/python/numpy-1.26.4.LICENSE.txt",
-    "LICENSES/components/python/numpy-1.26.4.LICENSE.md.txt",
-    "LICENSES/components/python/numpy-1.26.4.random.LICENSE.txt"
-   ],
-   "from": "numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
@@ -774,11 +800,50 @@
    "notices": [],
    "spdx": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
   },
+  "numpy 2.5.5": {
+   "copies": [
+    "LICENSES/components/python/numpy-2.5.5.LICENSE.txt",
+    "LICENSES/components/python/numpy-2.5.5.LICENSE.txt",
+    "LICENSES/components/python/numpy-2.5.5.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.pocketfft.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.lapack_lite.LICENSE.txt",
+    "LICENSES/components/python/numpy-2.5.5.random.LICENSE.txt",
+    "LICENSES/components/python/numpy-2.5.5.highway.LICENSE.txt",
+    "LICENSES/components/python/numpy-2.5.5.dragon4_LICENSE.txt",
+    "LICENSES/components/python/numpy-2.5.5.distributions.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.mt19937.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.pcg64.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.philox.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.sfc64.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.splitmix64.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.COPYING.txt",
+    "LICENSES/components/python/numpy-2.5.5.x86-simd-sort.LICENSE.md.txt",
+    "LICENSES/components/python/numpy-2.5.5.svml.LICENSE.txt"
+   ],
+   "from": "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+  },
   "nvidia-cublas 13.1.1.3": {
    "copies": [
     "LICENSES/components/python/nvidia-cublas-13.1.1.3.txt"
    ],
    "from": "nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl",
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cublas 13.4.1.3": {
+   "copies": [],
+   "from": "nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "nvidia-cuda-cccl 13.3.5.0.6": {
+   "copies": [
+    "LICENSES/components/python/nvidia-cuda-cccl-13.3.5.0.6.License.txt",
+    "LICENSES/components/python/nvidia-cuda-cccl-13.3.5.0.6.LICENSE.txt"
+   ],
+   "from": "nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-Proprietary"
   },
@@ -790,6 +855,12 @@
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-Proprietary"
   },
+  "nvidia-cuda-cupti 13.2.86": {
+   "copies": [],
+   "from": "nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "nvidia-cuda-nvrtc 13.0.88": {
    "copies": [
     "LICENSES/components/python/nvidia-cuda-nvrtc-13.0.88.txt"
@@ -798,11 +869,25 @@
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-Proprietary"
   },
+  "nvidia-cuda-nvrtc 13.2.86": {
+   "copies": [],
+   "from": "nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "nvidia-cuda-runtime 13.0.96": {
    "copies": [
     "LICENSES/components/python/nvidia-cuda-runtime-13.0.96.txt"
    ],
    "from": "nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-CUDA-Toolkit-EULA"
+  },
+  "nvidia-cuda-runtime 13.2.86": {
+   "copies": [
+    "LICENSES/components/python/nvidia-cuda-runtime-13.2.86.txt"
+   ],
+   "from": "nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-CUDA-Toolkit-EULA"
   },
@@ -814,6 +899,14 @@
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-cuDNN-SLA"
   },
+  "nvidia-cudnn-cu13 9.26.0.51": {
+   "copies": [
+    "LICENSES/components/python/nvidia-cudnn-cu13-9.26.0.51.txt"
+   ],
+   "from": "nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_x86_64.whl",
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-cuDNN-SLA"
+  },
   "nvidia-cufft 12.0.0.61": {
    "copies": [
     "LICENSES/components/python/nvidia-cufft-12.0.0.61.txt"
@@ -822,6 +915,12 @@
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-Proprietary"
   },
+  "nvidia-cufft 12.2.0.57": {
+   "copies": [],
+   "from": "nvidia_cufft-12.2.0.57-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "nvidia-cufile 1.15.1.6": {
    "copies": [
     "LICENSES/components/python/nvidia-cufile-1.15.1.6.txt"
@@ -829,6 +928,12 @@
    "from": "nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cufile 1.17.1.22": {
+   "copies": [],
+   "from": "nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
   },
   "nvidia-curand 10.4.0.35": {
    "copies": [
@@ -846,6 +951,12 @@
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-Proprietary"
   },
+  "nvidia-cusolver 12.2.0.11": {
+   "copies": [],
+   "from": "nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "nvidia-cusparse 12.6.3.3": {
    "copies": [
     "LICENSES/components/python/nvidia-cusparse-12.6.3.3.txt"
@@ -853,6 +964,12 @@
    "from": "nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
+  "nvidia-cusparse 12.7.10.12": {
+   "copies": [],
+   "from": "nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
   },
   "nvidia-cusparselt-cu13 0.8.1": {
    "copies": [
@@ -894,9 +1011,23 @@
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-NVSHMEM-SLA"
   },
+  "nvidia-nvshmem-cu13 3.7.2": {
+   "copies": [
+    "LICENSES/components/python/nvidia-nvshmem-cu13-3.7.2.txt"
+   ],
+   "from": "nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-NVSHMEM-SLA"
+  },
   "nvidia-nvtx 13.0.85": {
    "copies": [],
    "from": "nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "nvidia-nvtx 13.2.86": {
+   "copies": [],
+   "from": "nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -1024,11 +1155,11 @@
    "notices": [],
    "spdx": "MPL-2.0 AND (Apache-2.0 OR MIT)"
   },
-  "ormsgpack 1.12.2": {
+  "ormsgpack 1.13.1": {
    "copies": [
-    "LICENSES/components/python/ormsgpack-1.12.2.txt"
+    "LICENSES/components/python/ormsgpack-1.13.1.txt"
    ],
-   "from": "ormsgpack-1.12.2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "from": "ormsgpack-1.13.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -1101,6 +1232,14 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "preshed 3.0.16": {
+   "copies": [
+    "LICENSES/components/python/preshed-3.0.16.txt"
+   ],
+   "from": "preshed-3.0.16-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "prometheus-client 0.26.0": {
    "copies": [],
    "from": "prometheus_client-0.26.0-py3-none-any.whl",
@@ -1133,11 +1272,11 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
-  "psycopg2-binary 2.9.10": {
+  "psycopg2-binary 2.9.11": {
    "copies": [
-    "LICENSES/components/python/psycopg2-binary-2.9.10.txt"
+    "LICENSES/components/python/psycopg2-binary-2.9.11.txt"
    ],
-   "from": "psycopg2_binary-2.9.10-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "from": "psycopg2_binary-2.9.11-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "LGPL-3.0-or-later"
   },
@@ -1182,11 +1321,27 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "pydantic 2.14.4": {
+   "copies": [
+    "LICENSES/components/python/pydantic-2.14.4.txt"
+   ],
+   "from": "pydantic-2.14.4-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "pydantic-core 2.46.5": {
    "copies": [
     "LICENSES/components/python/pydantic-core-2.46.5.txt"
    ],
    "from": "pydantic_core-2.46.5-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "pydantic-core 2.50.5": {
+   "copies": [
+    "LICENSES/components/python/pydantic-core-2.50.5.txt"
+   ],
+   "from": "pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1307,6 +1462,14 @@
     "LICENSES/components/python/pyyaml-6.0.3.txt"
    ],
    "from": "pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "pyyaml 6.0.4": {
+   "copies": [
+    "LICENSES/components/python/pyyaml-6.0.4.txt"
+   ],
+   "from": "pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1469,11 +1632,19 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "spacy-curated-transformers 0.3.1": {
+  "spacy 3.8.21": {
    "copies": [
-    "LICENSES/components/python/spacy-curated-transformers-0.3.1.txt"
+    "LICENSES/components/python/spacy-3.8.21.txt"
    ],
-   "from": "spacy_curated_transformers-0.3.1-py2.py3-none-any.whl",
+   "from": "spacy-3.8.21-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "spacy-curated-transformers 0.3.0": {
+   "copies": [
+    "LICENSES/components/python/spacy-curated-transformers-0.3.0.txt"
+   ],
+   "from": "spacy_curated_transformers-0.3.0-py2.py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1507,6 +1678,14 @@
     "LICENSES/components/python/srsly-2.5.4.txt"
    ],
    "from": "srsly-2.5.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "srsly 2.5.6": {
+   "copies": [
+    "LICENSES/components/python/srsly-2.5.6.txt"
+   ],
+   "from": "srsly-2.5.6-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1552,6 +1731,14 @@
    "notices": [],
    "spdx": "Apache-2.0"
   },
+  "thinc 10.0.0": {
+   "copies": [
+    "LICENSES/components/python/thinc-10.0.0.txt"
+   ],
+   "from": "thinc-10.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "thinc 8.3.13": {
    "copies": [
     "LICENSES/components/python/thinc-8.3.13.txt"
@@ -1563,6 +1750,12 @@
   "tokenizers 0.22.2": {
    "copies": [],
    "from": "tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl, licence from tokenizers-0.22.2.tar.gz",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "tokenizers 0.23.3": {
+   "copies": [],
+   "from": "tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl, licence from tokenizers-0.23.3.tar.gz",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -1621,6 +1814,58 @@
    "notices": [],
    "spdx": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT"
   },
+  "torch 2.15.0": {
+   "copies": [
+    "LICENSES/components/python/torch-2.15.0.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.packaging.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.LICENSE.BSD.txt",
+    "LICENSES/components/python/torch-2.15.0.FP16.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.FXdiv.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.NNPACK.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.XNNPACK.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.aiter.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.composable_kernel.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.cpp-httplib.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.cpuinfo.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.LICENSE-MIT.txt",
+    "LICENSES/components/python/torch-2.15.0.cudnn_frontend.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.cutlass.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.fbgemm.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.flash-attention.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.fmt.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.gloo.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.ideep.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.kineto.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.llvm-openmp.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.mimalloc.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.miniz-3.0.2.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.mslk.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.LICENSE.MIT.txt",
+    "LICENSES/components/python/torch-2.15.0.perfetto.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.LICENSE.md.txt",
+    "LICENSES/components/python/torch-2.15.0.protobuf.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.psimd.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.pthreadpool.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.pybind11.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.sleef.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.tensorpipe.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.moodycamel.LICENSE.md.txt",
+    "LICENSES/components/python/torch-2.15.0.mkl-dnn.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.clog.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.asmjit.LICENSE.md.txt",
+    "LICENSES/components/python/torch-2.15.0.cutlass.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.libnop.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.libuv.LICENSE.txt",
+    "LICENSES/components/python/torch-2.15.0.LICENSE-extra.txt",
+    "LICENSES/components/python/torch-2.15.0.LICENSE.uvw.txt",
+    "LICENSES/components/python/torch-2.15.0.ittnotify.LICENSE.BSD.txt",
+    "LICENSES/components/python/torch-2.15.0.dynolog_headers.LICENSE.txt"
+   ],
+   "from": "torch-2.15.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
+  },
   "tqdm 4.70.1": {
    "copies": [
     "LICENSES/components/python/tqdm-4.70.1.txt"
@@ -1634,6 +1879,14 @@
     "LICENSES/components/python/triton-3.8.0.txt"
    ],
    "from": "triton-3.8.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "triton 3.9.0": {
+   "copies": [
+    "LICENSES/components/python/triton-3.9.0.txt"
+   ],
+   "from": "triton-3.9.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1686,11 +1939,11 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "uuid-utils 0.17.1": {
+  "uuid-utils 0.20.0": {
    "copies": [
-    "LICENSES/components/python/uuid-utils-0.17.1.txt"
+    "LICENSES/components/python/uuid-utils-0.20.0.txt"
    ],
-   "from": "uuid_utils-0.17.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "from": "uuid_utils-0.20.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
@@ -1740,6 +1993,14 @@
     "LICENSES/components/python/weasel-1.0.0.txt"
    ],
    "from": "weasel-1.0.0-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "weasel 1.1.0": {
+   "copies": [
+    "LICENSES/components/python/weasel-1.1.0.txt"
+   ],
+   "from": "weasel-1.1.0-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1797,11 +2058,11 @@
    ],
    "spdx": "Apache-2.0"
   },
-  "zstandard 0.25.0": {
+  "zstandard 0.26.0": {
    "copies": [
-    "LICENSES/components/python/zstandard-0.25.0.txt"
+    "LICENSES/components/python/zstandard-0.26.0.txt"
    ],
-   "from": "zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "from": "zstandard-0.26.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
   }
@@ -1826,19 +2087,19 @@
    "notices": [],
    "spdx": "Unlicense OR MIT"
   },
-  "alloc-no-stdlib 2.0.4": {
+  "alloc-no-stdlib 3.0.0": {
    "copies": [
-    "LICENSES/components/rust/alloc-no-stdlib-2.0.4.txt"
+    "LICENSES/components/rust/alloc-no-stdlib-3.0.0.txt"
    ],
-   "from": "alloc-no-stdlib-2.0.4.crate",
+   "from": "alloc-no-stdlib-3.0.0.crate",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
-  "alloc-stdlib 0.2.4": {
+  "alloc-stdlib 0.3.0": {
    "copies": [
-    "LICENSES/components/rust/alloc-stdlib-0.2.4.txt"
+    "LICENSES/components/rust/alloc-stdlib-0.3.0.txt"
    ],
-   "from": "alloc-stdlib-0.2.4.crate",
+   "from": "alloc-stdlib-0.3.0.crate",
    "licence_from": "https://github.com/dropbox/rust-alloc-no-stdlib/blob/master/LICENSE",
    "notices": [],
    "spdx": "BSD-3-Clause"
@@ -1860,20 +2121,28 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "atk 0.18.2": {
+  "async-channel 2.5.0": {
    "copies": [
-    "LICENSES/components/rust/atk-0.18.2.COPYRIGHT.txt",
-    "LICENSES/components/rust/atk-0.18.2.LICENSE.txt"
+    "LICENSES/components/rust/async-channel-2.5.0.txt"
    ],
-   "from": "atk-0.18.2.crate",
+   "from": "async-channel-2.5.0.crate",
+   "notices": [],
+   "spdx": "Apache-2.0 OR MIT"
+  },
+  "atk 0.19.0": {
+   "copies": [
+    "LICENSES/components/rust/atk-0.19.0.COPYRIGHT.txt",
+    "LICENSES/components/rust/atk-0.19.0.LICENSE.txt"
+   ],
+   "from": "atk-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "atk-sys 0.18.2": {
+  "atk-sys 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/atk-sys-0.18.2.txt"
+    "LICENSES/components/rust/atk-sys-0.19.0.txt"
    ],
-   "from": "atk-sys-0.18.2.crate",
+   "from": "atk-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1910,19 +2179,27 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "bit-set 0.8.0": {
+  "base64 0.23.1": {
    "copies": [
-    "LICENSES/components/rust/bit-set-0.8.0.txt"
+    "LICENSES/components/rust/base64-0.23.1.txt"
    ],
-   "from": "bit-set-0.8.0.crate",
+   "from": "base64-0.23.1.crate",
+   "notices": [],
+   "spdx": "MIT OR Apache-2.0"
+  },
+  "bit-set 0.11.1": {
+   "copies": [
+    "LICENSES/components/rust/bit-set-0.11.1.txt"
+   ],
+   "from": "bit-set-0.11.1.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "bit-vec 0.8.0": {
+  "bit-vec 0.10.2": {
    "copies": [
-    "LICENSES/components/rust/bit-vec-0.8.0.txt"
+    "LICENSES/components/rust/bit-vec-0.10.2.txt"
    ],
-   "from": "bit-vec-0.8.0.crate",
+   "from": "bit-vec-0.10.2.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -1942,11 +2219,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "block-buffer 0.10.4": {
+  "block-buffer 0.12.2": {
    "copies": [
-    "LICENSES/components/rust/block-buffer-0.10.4.txt"
+    "LICENSES/components/rust/block-buffer-0.12.2.txt"
    ],
-   "from": "block-buffer-0.10.4.crate",
+   "from": "block-buffer-0.12.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -1959,20 +2236,20 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "brotli 8.0.4": {
+  "brotli 9.1.5": {
    "copies": [
-    "LICENSES/components/rust/brotli-8.0.4.LICENSE.BSD-3-Clause.txt",
-    "LICENSES/components/rust/brotli-8.0.4.LICENSE.MIT.txt"
+    "LICENSES/components/rust/brotli-9.1.5.LICENSE.BSD-3-Clause.txt",
+    "LICENSES/components/rust/brotli-9.1.5.LICENSE.MIT.txt"
    ],
-   "from": "brotli-8.0.4.crate",
+   "from": "brotli-9.1.5.crate",
    "notices": [],
    "spdx": "BSD-3-Clause AND MIT"
   },
-  "brotli-decompressor 5.0.3": {
+  "brotli-decompressor 6.4.2": {
    "copies": [
-    "LICENSES/components/rust/brotli-decompressor-5.0.3.txt"
+    "LICENSES/components/rust/brotli-decompressor-6.4.2.txt"
    ],
-   "from": "brotli-decompressor-5.0.3.crate",
+   "from": "brotli-decompressor-6.4.2.crate",
    "notices": [],
    "spdx": "BSD-3-Clause OR MIT"
   },
@@ -2019,20 +2296,20 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "cairo-rs 0.18.5": {
+  "cairo-rs 0.22.11": {
    "copies": [
-    "LICENSES/components/rust/cairo-rs-0.18.5.COPYRIGHT.txt",
-    "LICENSES/components/rust/cairo-rs-0.18.5.LICENSE.txt"
+    "LICENSES/components/rust/cairo-rs-0.22.11.COPYRIGHT.txt",
+    "LICENSES/components/rust/cairo-rs-0.22.11.LICENSE.txt"
    ],
-   "from": "cairo-rs-0.18.5.crate",
+   "from": "cairo-rs-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "cairo-sys-rs 0.18.2": {
+  "cairo-sys-rs 0.22.9": {
    "copies": [
-    "LICENSES/components/rust/cairo-sys-rs-0.18.2.txt"
+    "LICENSES/components/rust/cairo-sys-rs-0.22.9.txt"
    ],
-   "from": "cairo-sys-rs-0.18.2.crate",
+   "from": "cairo-sys-rs-0.22.9.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2044,27 +2321,27 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "cargo-platform 0.1.9": {
+  "cargo-platform 0.3.3": {
    "copies": [
-    "LICENSES/components/rust/cargo-platform-0.1.9.txt"
+    "LICENSES/components/rust/cargo-platform-0.3.3.txt"
    ],
-   "from": "cargo-platform-0.1.9.crate",
+   "from": "cargo-platform-0.3.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "cargo_metadata 0.19.2": {
+  "cargo_metadata 0.23.1": {
    "copies": [
-    "LICENSES/components/rust/cargo_metadata-0.19.2.txt"
+    "LICENSES/components/rust/cargo_metadata-0.23.1.txt"
    ],
-   "from": "cargo_metadata-0.19.2.crate",
+   "from": "cargo_metadata-0.23.1.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "cargo_toml 0.22.3": {
+  "cargo_toml 1.0.1": {
    "copies": [
-    "LICENSES/components/rust/cargo_toml-0.22.3.txt"
+    "LICENSES/components/rust/cargo_toml-1.0.1.txt"
    ],
-   "from": "cargo_toml-0.22.3.crate",
+   "from": "cargo_toml-1.0.1.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2085,19 +2362,19 @@
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "cfb 0.7.3": {
+  "cfb 0.14.0": {
    "copies": [
-    "LICENSES/components/rust/cfb-0.7.3.txt"
+    "LICENSES/components/rust/cfb-0.14.0.txt"
    ],
-   "from": "cfb-0.7.3.crate",
+   "from": "cfb-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "cfg-expr 0.15.8": {
+  "cfg-expr 0.20.11": {
    "copies": [
-    "LICENSES/components/rust/cfg-expr-0.15.8.txt"
+    "LICENSES/components/rust/cfg-expr-0.20.11.txt"
    ],
-   "from": "cfg-expr-0.15.8.crate",
+   "from": "cfg-expr-0.20.11.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2124,6 +2401,22 @@
    "from": "combine-4.6.8.crate",
    "notices": [],
    "spdx": "MIT"
+  },
+  "concurrent-queue 2.5.0": {
+   "copies": [
+    "LICENSES/components/rust/concurrent-queue-2.5.0.txt"
+   ],
+   "from": "concurrent-queue-2.5.0.crate",
+   "notices": [],
+   "spdx": "Apache-2.0 OR MIT"
+  },
+  "const-oid 0.10.3": {
+   "copies": [
+    "LICENSES/components/rust/const-oid-0.10.3.txt"
+   ],
+   "from": "const-oid-0.10.3.crate",
+   "notices": [],
+   "spdx": "Apache-2.0 OR MIT"
   },
   "cookie 0.18.3": {
    "copies": [
@@ -2166,11 +2459,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "cpufeatures 0.2.17": {
+  "cpufeatures 0.3.2": {
    "copies": [
-    "LICENSES/components/rust/cpufeatures-0.2.17.txt"
+    "LICENSES/components/rust/cpufeatures-0.3.2.txt"
    ],
-   "from": "cpufeatures-0.2.17.crate",
+   "from": "cpufeatures-0.3.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2199,39 +2492,31 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "crypto-common 0.1.7": {
+  "crypto-common 0.2.2": {
    "copies": [
-    "LICENSES/components/rust/crypto-common-0.1.7.txt"
+    "LICENSES/components/rust/crypto-common-0.2.2.txt"
    ],
-   "from": "crypto-common-0.1.7.crate",
+   "from": "crypto-common-0.2.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "cssparser 0.36.0": {
+  "cssparser 0.38.0": {
    "copies": [],
-   "from": "cssparser-0.36.0.crate",
+   "from": "cssparser-0.38.0.crate",
    "notices": [],
    "spdx": "MPL-2.0"
   },
-  "cssparser-macros 0.6.1": {
+  "cssparser-macros 0.7.1": {
    "copies": [],
-   "from": "cssparser-macros-0.6.1.crate",
+   "from": "cssparser-macros-0.7.1.crate",
    "notices": [],
    "spdx": "MPL-2.0"
   },
-  "ctor 0.8.0": {
+  "ctor 1.0.14": {
    "copies": [
-    "LICENSES/components/rust/ctor-0.8.0.txt"
+    "LICENSES/components/rust/ctor-1.0.14.txt"
    ],
-   "from": "ctor-0.8.0.crate",
-   "notices": [],
-   "spdx": "Apache-2.0 OR MIT"
-  },
-  "ctor-proc-macro 0.0.7": {
-   "copies": [
-    "LICENSES/components/rust/ctor-proc-macro-0.0.7.txt"
-   ],
-   "from": "ctor-proc-macro-0.0.7.crate",
+   "from": "ctor-1.0.14.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2316,19 +2601,19 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "digest 0.10.7": {
+  "digest 0.11.3": {
    "copies": [
-    "LICENSES/components/rust/digest-0.10.7.txt"
+    "LICENSES/components/rust/digest-0.11.3.txt"
    ],
-   "from": "digest-0.10.7.crate",
+   "from": "digest-0.11.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "dirs 6.0.0": {
+  "dirs 7.0.0": {
    "copies": [
-    "LICENSES/components/rust/dirs-6.0.0.txt"
+    "LICENSES/components/rust/dirs-7.0.0.txt"
    ],
-   "from": "dirs-6.0.0.crate",
+   "from": "dirs-7.0.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2375,11 +2660,11 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "dom_query 0.27.0": {
+  "dom_query 0.30.0": {
    "copies": [
-    "LICENSES/components/rust/dom_query-0.27.0.txt"
+    "LICENSES/components/rust/dom_query-0.30.0.txt"
    ],
-   "from": "dom_query-0.27.0.crate",
+   "from": "dom_query-0.30.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2404,22 +2689,6 @@
    "from": "dtoa-short-0.3.5.crate",
    "notices": [],
    "spdx": "MPL-2.0"
-  },
-  "dtor 0.3.0": {
-   "copies": [
-    "LICENSES/components/rust/dtor-0.3.0.txt"
-   ],
-   "from": "dtor-0.3.0.crate",
-   "notices": [],
-   "spdx": "Apache-2.0 OR MIT"
-  },
-  "dtor-proc-macro 0.0.6": {
-   "copies": [
-    "LICENSES/components/rust/dtor-proc-macro-0.0.6.txt"
-   ],
-   "from": "dtor-proc-macro-0.0.6.crate",
-   "notices": [],
-   "spdx": "Apache-2.0 OR MIT"
   },
   "dunce 1.0.5": {
    "copies": [
@@ -2468,6 +2737,22 @@
    "from": "erased-serde-0.4.10.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
+  },
+  "event-listener 5.4.2": {
+   "copies": [
+    "LICENSES/components/rust/event-listener-5.4.2.txt"
+   ],
+   "from": "event-listener-5.4.2.crate",
+   "notices": [],
+   "spdx": "Apache-2.0 OR MIT"
+  },
+  "event-listener-strategy 0.5.4": {
+   "copies": [
+    "LICENSES/components/rust/event-listener-strategy-0.5.4.txt"
+   ],
+   "from": "event-listener-strategy-0.5.4.crate",
+   "notices": [],
+   "spdx": "Apache-2.0 OR MIT"
   },
   "fastrand 2.5.0": {
    "copies": [
@@ -2549,11 +2834,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "form_urlencoded 1.2.2": {
+  "form_urlencoded 1.2.3": {
    "copies": [
-    "LICENSES/components/rust/form_urlencoded-1.2.2.txt"
+    "LICENSES/components/rust/form_urlencoded-1.2.3.txt"
    ],
-   "from": "form_urlencoded-1.2.2.crate",
+   "from": "form_urlencoded-1.2.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2629,70 +2914,62 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "gdk 0.18.2": {
+  "gdk 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/gdk-0.18.2.COPYRIGHT.txt",
-    "LICENSES/components/rust/gdk-0.18.2.LICENSE.txt"
+    "LICENSES/components/rust/gdk-0.19.0.COPYRIGHT.txt",
+    "LICENSES/components/rust/gdk-0.19.0.LICENSE.txt"
    ],
-   "from": "gdk-0.18.2.crate",
+   "from": "gdk-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gdk-pixbuf 0.18.5": {
+  "gdk-pixbuf 0.22.11": {
    "copies": [
-    "LICENSES/components/rust/gdk-pixbuf-0.18.5.COPYRIGHT.txt",
-    "LICENSES/components/rust/gdk-pixbuf-0.18.5.LICENSE.txt"
+    "LICENSES/components/rust/gdk-pixbuf-0.22.11.COPYRIGHT.txt",
+    "LICENSES/components/rust/gdk-pixbuf-0.22.11.LICENSE.txt"
    ],
-   "from": "gdk-pixbuf-0.18.5.crate",
+   "from": "gdk-pixbuf-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gdk-pixbuf-sys 0.18.0": {
+  "gdk-pixbuf-sys 0.22.9": {
    "copies": [
-    "LICENSES/components/rust/gdk-pixbuf-sys-0.18.0.txt"
+    "LICENSES/components/rust/gdk-pixbuf-sys-0.22.9.txt"
    ],
-   "from": "gdk-pixbuf-sys-0.18.0.crate",
+   "from": "gdk-pixbuf-sys-0.22.9.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gdk-sys 0.18.2": {
+  "gdk-sys 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/gdk-sys-0.18.2.txt"
+    "LICENSES/components/rust/gdk-sys-0.19.0.txt"
    ],
-   "from": "gdk-sys-0.18.2.crate",
+   "from": "gdk-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gdkwayland-sys 0.18.2": {
+  "gdkwayland-sys 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/gdkwayland-sys-0.18.2.txt"
+    "LICENSES/components/rust/gdkwayland-sys-0.19.0.txt"
    ],
-   "from": "gdkwayland-sys-0.18.2.crate",
+   "from": "gdkwayland-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gdkx11 0.18.2": {
+  "gdkx11 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/gdkx11-0.18.2.COPYRIGHT.txt",
-    "LICENSES/components/rust/gdkx11-0.18.2.LICENSE.txt"
+    "LICENSES/components/rust/gdkx11-0.19.0.COPYRIGHT.txt",
+    "LICENSES/components/rust/gdkx11-0.19.0.LICENSE.txt"
    ],
-   "from": "gdkx11-0.18.2.crate",
+   "from": "gdkx11-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gdkx11-sys 0.18.2": {
+  "gdkx11-sys 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/gdkx11-sys-0.18.2.txt"
+    "LICENSES/components/rust/gdkx11-sys-0.19.0.txt"
    ],
-   "from": "gdkx11-sys-0.18.2.crate",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "generic-array 0.14.7": {
-   "copies": [
-    "LICENSES/components/rust/generic-array-0.14.7.txt"
-   ],
-   "from": "generic-array-0.14.7.crate",
+   "from": "gdkx11-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2720,46 +2997,46 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "gio 0.18.4": {
+  "gio 0.22.11": {
    "copies": [
-    "LICENSES/components/rust/gio-0.18.4.COPYRIGHT.txt",
-    "LICENSES/components/rust/gio-0.18.4.LICENSE.txt"
+    "LICENSES/components/rust/gio-0.22.11.COPYRIGHT.txt",
+    "LICENSES/components/rust/gio-0.22.11.LICENSE.txt"
    ],
-   "from": "gio-0.18.4.crate",
+   "from": "gio-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gio-sys 0.18.1": {
+  "gio-sys 0.22.11": {
    "copies": [
-    "LICENSES/components/rust/gio-sys-0.18.1.txt"
+    "LICENSES/components/rust/gio-sys-0.22.11.txt"
    ],
-   "from": "gio-sys-0.18.1.crate",
+   "from": "gio-sys-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "glib 0.18.5": {
+  "glib 0.22.11": {
    "copies": [
-    "LICENSES/components/rust/glib-0.18.5.COPYRIGHT.txt",
-    "LICENSES/components/rust/glib-0.18.5.LICENSE.txt"
+    "LICENSES/components/rust/glib-0.22.11.COPYRIGHT.txt",
+    "LICENSES/components/rust/glib-0.22.11.LICENSE.txt"
    ],
-   "from": "glib-0.18.5.crate",
+   "from": "glib-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "glib-macros 0.18.5": {
+  "glib-macros 0.22.11": {
    "copies": [
-    "LICENSES/components/rust/glib-macros-0.18.5.COPYRIGHT.txt",
-    "LICENSES/components/rust/glib-macros-0.18.5.LICENSE.txt"
+    "LICENSES/components/rust/glib-macros-0.22.11.COPYRIGHT.txt",
+    "LICENSES/components/rust/glib-macros-0.22.11.LICENSE.txt"
    ],
-   "from": "glib-macros-0.18.5.crate",
+   "from": "glib-macros-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "glib-sys 0.18.1": {
+  "glib-sys 0.22.11": {
    "copies": [
-    "LICENSES/components/rust/glib-sys-0.18.1.txt"
+    "LICENSES/components/rust/glib-sys-0.22.11.txt"
    ],
-   "from": "glib-sys-0.18.1.crate",
+   "from": "glib-sys-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2771,37 +3048,37 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "gobject-sys 0.18.0": {
+  "gobject-sys 0.22.9": {
    "copies": [
-    "LICENSES/components/rust/gobject-sys-0.18.0.txt"
+    "LICENSES/components/rust/gobject-sys-0.22.9.txt"
    ],
-   "from": "gobject-sys-0.18.0.crate",
+   "from": "gobject-sys-0.22.9.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gtk 0.18.2": {
+  "gtk 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/gtk-0.18.2.COPYRIGHT.txt",
-    "LICENSES/components/rust/gtk-0.18.2.LICENSE.txt"
+    "LICENSES/components/rust/gtk-0.19.0.COPYRIGHT.txt",
+    "LICENSES/components/rust/gtk-0.19.0.LICENSE.txt"
    ],
-   "from": "gtk-0.18.2.crate",
+   "from": "gtk-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gtk-sys 0.18.2": {
+  "gtk-sys 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/gtk-sys-0.18.2.txt"
+    "LICENSES/components/rust/gtk-sys-0.19.0.txt"
    ],
-   "from": "gtk-sys-0.18.2.crate",
+   "from": "gtk-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "gtk3-macros 0.18.2": {
+  "gtk3-macros 0.19.0": {
    "copies": [
-    "LICENSES/components/rust/gtk3-macros-0.18.2.COPYRIGHT.txt",
-    "LICENSES/components/rust/gtk3-macros-0.18.2.LICENSE.txt"
+    "LICENSES/components/rust/gtk3-macros-0.19.0.COPYRIGHT.txt",
+    "LICENSES/components/rust/gtk3-macros-0.19.0.LICENSE.txt"
    ],
-   "from": "gtk3-macros-0.18.2.crate",
+   "from": "gtk3-macros-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2821,14 +3098,6 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "heck 0.4.1": {
-   "copies": [
-    "LICENSES/components/rust/heck-0.4.1.txt"
-   ],
-   "from": "heck-0.4.1.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
   "heck 0.5.0": {
    "copies": [
     "LICENSES/components/rust/heck-0.5.0.txt"
@@ -2845,11 +3114,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "html5ever 0.38.0": {
+  "html5ever 0.40.1": {
    "copies": [
-    "LICENSES/components/rust/html5ever-0.38.0.txt"
+    "LICENSES/components/rust/html5ever-0.40.1.txt"
    ],
-   "from": "html5ever-0.38.0.crate",
+   "from": "html5ever-0.40.1.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2883,6 +3152,14 @@
     "LICENSES/components/rust/httparse-1.10.1.txt"
    ],
    "from": "httparse-1.10.1.crate",
+   "notices": [],
+   "spdx": "MIT OR Apache-2.0"
+  },
+  "hybrid-array 0.4.16": {
+   "copies": [
+    "LICENSES/components/rust/hybrid-array-0.4.16.txt"
+   ],
+   "from": "hybrid-array-0.4.16.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2920,11 +3197,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "ico 0.5.0": {
+  "ico 0.6.0": {
    "copies": [
-    "LICENSES/components/rust/ico-0.5.0.txt"
+    "LICENSES/components/rust/ico-0.6.0.txt"
    ],
-   "from": "ico-0.5.0.crate",
+   "from": "ico-0.6.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3024,11 +3301,11 @@
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "infer 0.19.0": {
+  "infer 0.22.0": {
    "copies": [
-    "LICENSES/components/rust/infer-0.19.0.txt"
+    "LICENSES/components/rust/infer-0.22.0.txt"
    ],
-   "from": "infer-0.19.0.crate",
+   "from": "infer-0.22.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3049,19 +3326,19 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "javascriptcore-rs 1.1.2": {
+  "javascriptcore-rs 2.1.0": {
    "copies": [
-    "LICENSES/components/rust/javascriptcore-rs-1.1.2.txt"
+    "LICENSES/components/rust/javascriptcore-rs-2.1.0.txt"
    ],
-   "from": "javascriptcore-rs-1.1.2.crate",
+   "from": "javascriptcore-rs-2.1.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "javascriptcore-rs-sys 1.1.1": {
+  "javascriptcore-rs-sys 2.1.0": {
    "copies": [
-    "LICENSES/components/rust/javascriptcore-rs-sys-1.1.1.txt"
+    "LICENSES/components/rust/javascriptcore-rs-sys-2.1.0.txt"
    ],
-   "from": "javascriptcore-rs-sys-1.1.1.crate",
+   "from": "javascriptcore-rs-sys-2.1.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3154,42 +3431,42 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "json-patch 3.0.1": {
+  "json-patch 5.0.0": {
    "copies": [
-    "LICENSES/components/rust/json-patch-3.0.1.txt"
+    "LICENSES/components/rust/json-patch-5.0.0.txt"
    ],
-   "from": "json-patch-3.0.1.crate",
+   "from": "json-patch-5.0.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "jsonptr 0.6.3": {
+  "jsonptr 0.8.2": {
    "copies": [
-    "LICENSES/components/rust/jsonptr-0.6.3.LICENSE-APACHE.txt",
-    "LICENSES/components/rust/jsonptr-0.6.3.LICENSE-MIT.txt"
+    "LICENSES/components/rust/jsonptr-0.8.2.LICENSE-APACHE.txt",
+    "LICENSES/components/rust/jsonptr-0.8.2.LICENSE-MIT.txt"
    ],
-   "from": "jsonptr-0.6.3.crate",
+   "from": "jsonptr-0.8.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "keyboard-types 0.7.0": {
+  "keyboard-types 0.8.3": {
    "copies": [
-    "LICENSES/components/rust/keyboard-types-0.7.0.txt"
+    "LICENSES/components/rust/keyboard-types-0.8.3.txt"
    ],
-   "from": "keyboard-types-0.7.0.crate",
+   "from": "keyboard-types-0.8.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "libappindicator 0.9.0": {
+  "libappindicator 0.10.0": {
    "copies": [
-    "LICENSES/components/rust/libappindicator-0.9.0.txt"
+    "LICENSES/components/rust/libappindicator-0.10.0.txt"
    ],
-   "from": "libappindicator-0.9.0.crate",
+   "from": "libappindicator-0.10.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "libappindicator-sys 0.9.0": {
+  "libappindicator-sys 0.10.0": {
    "copies": [],
-   "from": "libappindicator-sys-0.9.0.crate",
+   "from": "libappindicator-sys-0.10.0.crate",
    "no_licence_file": true,
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
@@ -3213,11 +3490,11 @@
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "libloading 0.7.4": {
+  "libloading 0.9.1": {
    "copies": [
-    "LICENSES/components/rust/libloading-0.7.4.txt"
+    "LICENSES/components/rust/libloading-0.9.1.txt"
    ],
-   "from": "libloading-0.7.4.crate",
+   "from": "libloading-0.9.1.crate",
    "notices": [],
    "spdx": "ISC"
   },
@@ -3228,6 +3505,14 @@
    "from": "libredox-0.1.21.crate",
    "notices": [],
    "spdx": "MIT"
+  },
+  "link-section 0.19.4": {
+   "copies": [
+    "LICENSES/components/rust/link-section-0.19.4.txt"
+   ],
+   "from": "link-section-0.19.4.crate",
+   "notices": [],
+   "spdx": "Apache-2.0 OR MIT"
   },
   "litemap 0.8.3": {
    "copies": [
@@ -3253,11 +3538,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "markup5ever 0.38.0": {
+  "markup5ever 0.40.0": {
    "copies": [
-    "LICENSES/components/rust/markup5ever-0.38.0.txt"
+    "LICENSES/components/rust/markup5ever-0.40.0.txt"
    ],
-   "from": "markup5ever-0.38.0.crate",
+   "from": "markup5ever-0.40.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -3315,18 +3600,25 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "muda 0.19.3": {
+  "muda 0.22.2": {
    "copies": [
-    "LICENSES/components/rust/muda-0.19.3.LICENSE-MIT.txt",
-    "LICENSES/components/rust/muda-0.19.3.LICENSE.spdx.txt"
+    "LICENSES/components/rust/muda-0.22.2.LICENSE-MIT.txt",
+    "LICENSES/components/rust/muda-0.22.2.LICENSE.spdx.txt"
    ],
-   "from": "muda-0.19.3.crate",
+   "from": "muda-0.22.2.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
   "ndk 0.9.0": {
    "copies": [],
    "from": "ndk-0.9.0.crate",
+   "licence_from": "https://github.com/rust-mobile/ndk/blob/master/LICENSE-APACHE",
+   "notices": [],
+   "spdx": "MIT OR Apache-2.0"
+  },
+  "ndk-context 0.1.1": {
+   "copies": [],
+   "from": "ndk-context-0.1.1.crate",
    "licence_from": "https://github.com/rust-mobile/ndk/blob/master/LICENSE-APACHE",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
@@ -3547,22 +3839,31 @@
    "notices": [],
    "spdx": "MPL-2.0"
   },
-  "pango 0.18.3": {
+  "pango 0.22.9": {
    "copies": [
-    "LICENSES/components/rust/pango-0.18.3.COPYRIGHT.txt",
-    "LICENSES/components/rust/pango-0.18.3.LICENSE.txt"
+    "LICENSES/components/rust/pango-0.22.9.COPYRIGHT.txt",
+    "LICENSES/components/rust/pango-0.22.9.LICENSE.txt"
    ],
-   "from": "pango-0.18.3.crate",
+   "from": "pango-0.22.9.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "pango-sys 0.18.0": {
+  "pango-sys 0.22.11": {
    "copies": [
-    "LICENSES/components/rust/pango-sys-0.18.0.txt"
+    "LICENSES/components/rust/pango-sys-0.22.11.txt"
    ],
-   "from": "pango-sys-0.18.0.crate",
+   "from": "pango-sys-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
+  },
+  "parking 2.2.1": {
+   "copies": [
+    "LICENSES/components/rust/parking-2.2.1.LICENSE-MIT.txt",
+    "LICENSES/components/rust/parking-2.2.1.LICENSE-THIRD-PARTY.txt"
+   ],
+   "from": "parking-2.2.1.crate",
+   "notices": [],
+   "spdx": "Apache-2.0 OR MIT"
   },
   "parking_lot 0.12.5": {
    "copies": [
@@ -3588,43 +3889,43 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "phf 0.13.1": {
+  "phf 0.14.0": {
    "copies": [
-    "LICENSES/components/rust/phf-0.13.1.txt"
+    "LICENSES/components/rust/phf-0.14.0.txt"
    ],
-   "from": "phf-0.13.1.crate",
+   "from": "phf-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "phf_codegen 0.13.1": {
+  "phf_codegen 0.14.0": {
    "copies": [
-    "LICENSES/components/rust/phf_codegen-0.13.1.txt"
+    "LICENSES/components/rust/phf_codegen-0.14.0.txt"
    ],
-   "from": "phf_codegen-0.13.1.crate",
+   "from": "phf_codegen-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "phf_generator 0.13.1": {
+  "phf_generator 0.14.0": {
    "copies": [
-    "LICENSES/components/rust/phf_generator-0.13.1.txt"
+    "LICENSES/components/rust/phf_generator-0.14.0.txt"
    ],
-   "from": "phf_generator-0.13.1.crate",
+   "from": "phf_generator-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "phf_macros 0.13.1": {
+  "phf_macros 0.14.0": {
    "copies": [
-    "LICENSES/components/rust/phf_macros-0.13.1.txt"
+    "LICENSES/components/rust/phf_macros-0.14.0.txt"
    ],
-   "from": "phf_macros-0.13.1.crate",
+   "from": "phf_macros-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "phf_shared 0.13.1": {
+  "phf_shared 0.14.0": {
    "copies": [
-    "LICENSES/components/rust/phf_shared-0.13.1.txt"
+    "LICENSES/components/rust/phf_shared-0.14.0.txt"
    ],
-   "from": "phf_shared-0.13.1.crate",
+   "from": "phf_shared-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3651,14 +3952,6 @@
    "from": "plist-1.10.0.crate",
    "notices": [],
    "spdx": "MIT"
-  },
-  "png 0.17.16": {
-   "copies": [
-    "LICENSES/components/rust/png-0.17.16.txt"
-   ],
-   "from": "png-0.17.16.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
   },
   "png 0.18.1": {
    "copies": [
@@ -3709,45 +4002,11 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "proc-macro-crate 1.3.1": {
-   "copies": [
-    "LICENSES/components/rust/proc-macro-crate-1.3.1.txt"
-   ],
-   "from": "proc-macro-crate-1.3.1.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "proc-macro-crate 2.0.2": {
-   "copies": [
-    "LICENSES/components/rust/proc-macro-crate-2.0.2.txt"
-   ],
-   "from": "proc-macro-crate-2.0.2.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
   "proc-macro-crate 3.5.0": {
    "copies": [
     "LICENSES/components/rust/proc-macro-crate-3.5.0.txt"
    ],
    "from": "proc-macro-crate-3.5.0.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "proc-macro-error 1.0.4": {
-   "copies": [
-    "LICENSES/components/rust/proc-macro-error-1.0.4.LICENSE-APACHE.txt",
-    "LICENSES/components/rust/proc-macro-error-1.0.4.LICENSE-MIT.txt"
-   ],
-   "from": "proc-macro-error-1.0.4.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "proc-macro-error-attr 1.0.4": {
-   "copies": [
-    "LICENSES/components/rust/proc-macro-error-attr-1.0.4.LICENSE-APACHE.txt",
-    "LICENSES/components/rust/proc-macro-error-attr-1.0.4.LICENSE-MIT.txt"
-   ],
-   "from": "proc-macro-error-attr-1.0.4.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -3938,9 +4197,9 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "selectors 0.36.1": {
+  "selectors 0.41.0": {
    "copies": [],
-   "from": "selectors-0.36.1.crate",
+   "from": "selectors-0.41.0.crate",
    "no_licence_file": true,
    "notices": [],
    "spdx": "MPL-2.0"
@@ -3993,11 +4252,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "serde_json 1.0.151": {
+  "serde_json 1.0.157": {
    "copies": [
-    "LICENSES/components/rust/serde_json-1.0.151.txt"
+    "LICENSES/components/rust/serde_json-1.0.157.txt"
    ],
-   "from": "serde_json-1.0.151.crate",
+   "from": "serde_json-1.0.157.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4006,14 +4265,6 @@
     "LICENSES/components/rust/serde_repr-0.1.21.txt"
    ],
    "from": "serde_repr-0.1.21.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "serde_spanned 0.6.9": {
-   "copies": [
-    "LICENSES/components/rust/serde_spanned-0.6.9.txt"
-   ],
-   "from": "serde_spanned-0.6.9.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4057,19 +4308,19 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "servo_arc 0.4.3": {
+  "servo_arc 0.5.0": {
    "copies": [
-    "LICENSES/components/rust/servo_arc-0.4.3.txt"
+    "LICENSES/components/rust/servo_arc-0.5.0.txt"
    ],
-   "from": "servo_arc-0.4.3.crate",
+   "from": "servo_arc-0.5.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "sha2 0.10.9": {
+  "sha2 0.11.3": {
    "copies": [
-    "LICENSES/components/rust/sha2-0.10.9.txt"
+    "LICENSES/components/rust/sha2-0.11.3.txt"
    ],
-   "from": "sha2-0.10.9.crate",
+   "from": "sha2-0.11.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4131,19 +4382,19 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "soup3 0.5.0": {
+  "soup3 0.9.0": {
    "copies": [
-    "LICENSES/components/rust/soup3-0.5.0.txt"
+    "LICENSES/components/rust/soup3-0.9.0.txt"
    ],
-   "from": "soup3-0.5.0.crate",
+   "from": "soup3-0.9.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "soup3-sys 0.5.0": {
+  "soup3-sys 0.9.0": {
    "copies": [
-    "LICENSES/components/rust/soup3-sys-0.5.0.txt"
+    "LICENSES/components/rust/soup3-sys-0.9.0.txt"
    ],
-   "from": "soup3-sys-0.5.0.crate",
+   "from": "soup3-sys-0.9.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -4155,19 +4406,29 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "string_cache 0.9.0": {
+  "static_vcruntime 3.0.0": {
    "copies": [
-    "LICENSES/components/rust/string_cache-0.9.0.txt"
+    "LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE.txt",
+    "LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE-MIT.txt",
+    "LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE-ZLIB.txt"
    ],
-   "from": "string_cache-0.9.0.crate",
+   "from": "static_vcruntime-3.0.0.crate",
+   "notices": [],
+   "spdx": "MIT OR Apache-2.0 OR Zlib"
+  },
+  "string_cache 0.11.0": {
+   "copies": [
+    "LICENSES/components/rust/string_cache-0.11.0.txt"
+   ],
+   "from": "string_cache-0.11.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "string_cache_codegen 0.6.1": {
+  "string_cache_codegen 0.11.2": {
    "copies": [
-    "LICENSES/components/rust/string_cache_codegen-0.6.1.txt"
+    "LICENSES/components/rust/string_cache_codegen-0.11.2.txt"
    ],
-   "from": "string_cache_codegen-0.6.1.crate",
+   "from": "string_cache_codegen-0.11.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4179,20 +4440,12 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "swift-rs 1.0.8": {
+  "swift-rs 1.0.9": {
    "copies": [
-    "LICENSES/components/rust/swift-rs-1.0.8.LICENSE-APACHE.txt",
-    "LICENSES/components/rust/swift-rs-1.0.8.LICENSE-MIT.txt"
+    "LICENSES/components/rust/swift-rs-1.0.9.LICENSE-APACHE.txt",
+    "LICENSES/components/rust/swift-rs-1.0.9.LICENSE-MIT.txt"
    ],
-   "from": "swift-rs-1.0.8.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "syn 1.0.109": {
-   "copies": [
-    "LICENSES/components/rust/syn-1.0.109.txt"
-   ],
-   "from": "syn-1.0.109.crate",
+   "from": "swift-rs-1.0.9.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4226,17 +4479,25 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "system-deps 6.2.2": {
+  "system-deps 7.0.8": {
    "copies": [
-    "LICENSES/components/rust/system-deps-6.2.2.txt"
+    "LICENSES/components/rust/system-deps-7.0.8.txt"
    ],
-   "from": "system-deps-6.2.2.crate",
+   "from": "system-deps-7.0.8.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "tao 0.35.3": {
+  "system-deps 9.0.1": {
+   "copies": [
+    "LICENSES/components/rust/system-deps-9.0.1.txt"
+   ],
+   "from": "system-deps-9.0.1.crate",
+   "notices": [],
+   "spdx": "MIT OR Apache-2.0"
+  },
+  "tao 0.38.0": {
    "copies": [],
-   "from": "tao-0.35.3.crate",
+   "from": "tao-0.38.0.crate",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -4249,73 +4510,73 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "target-lexicon 0.12.16": {
+  "target-lexicon 0.13.5": {
    "copies": [],
-   "from": "target-lexicon-0.12.16.crate",
+   "from": "target-lexicon-0.13.5.crate",
    "notices": [],
    "spdx": "Apache-2.0 WITH LLVM-exception"
   },
-  "tauri 2.11.5": {
+  "tauri 2.13.0": {
    "copies": [
-    "LICENSES/components/rust/tauri-2.11.5.txt"
+    "LICENSES/components/rust/tauri-2.13.0.txt"
    ],
-   "from": "tauri-2.11.5.crate",
+   "from": "tauri-2.13.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "tauri-build 2.6.3": {
+  "tauri-build 2.8.0": {
    "copies": [
-    "LICENSES/components/rust/tauri-build-2.6.3.txt"
+    "LICENSES/components/rust/tauri-build-2.8.0.txt"
    ],
-   "from": "tauri-build-2.6.3.crate",
+   "from": "tauri-build-2.8.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "tauri-codegen 2.6.3": {
+  "tauri-codegen 2.8.0": {
    "copies": [
-    "LICENSES/components/rust/tauri-codegen-2.6.3.txt"
+    "LICENSES/components/rust/tauri-codegen-2.8.0.txt"
    ],
-   "from": "tauri-codegen-2.6.3.crate",
+   "from": "tauri-codegen-2.8.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "tauri-macros 2.6.3": {
+  "tauri-macros 2.8.0": {
    "copies": [
-    "LICENSES/components/rust/tauri-macros-2.6.3.txt"
+    "LICENSES/components/rust/tauri-macros-2.8.0.txt"
    ],
-   "from": "tauri-macros-2.6.3.crate",
+   "from": "tauri-macros-2.8.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "tauri-runtime 2.11.3": {
+  "tauri-runtime 2.13.0": {
    "copies": [
-    "LICENSES/components/rust/tauri-runtime-2.11.3.txt"
+    "LICENSES/components/rust/tauri-runtime-2.13.0.txt"
    ],
-   "from": "tauri-runtime-2.11.3.crate",
+   "from": "tauri-runtime-2.13.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "tauri-runtime-wry 2.11.4": {
+  "tauri-runtime-wry 2.13.0": {
    "copies": [
-    "LICENSES/components/rust/tauri-runtime-wry-2.11.4.txt"
+    "LICENSES/components/rust/tauri-runtime-wry-2.13.0.txt"
    ],
-   "from": "tauri-runtime-wry-2.11.4.crate",
+   "from": "tauri-runtime-wry-2.13.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "tauri-utils 2.9.3": {
+  "tauri-utils 2.11.0": {
    "copies": [
-    "LICENSES/components/rust/tauri-utils-2.9.3.txt"
+    "LICENSES/components/rust/tauri-utils-2.11.0.txt"
    ],
-   "from": "tauri-utils-2.9.3.crate",
+   "from": "tauri-utils-2.11.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "tauri-winres 0.3.6": {
+  "tauri-winres 0.3.7": {
    "copies": [
-    "LICENSES/components/rust/tauri-winres-0.3.6.txt"
+    "LICENSES/components/rust/tauri-winres-0.3.7.txt"
    ],
-   "from": "tauri-winres-0.3.6.crate",
+   "from": "tauri-winres-0.3.7.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -4426,22 +4687,6 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "toml 0.8.2": {
-   "copies": [
-    "LICENSES/components/rust/toml-0.8.2.txt"
-   ],
-   "from": "toml-0.8.2.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "toml 0.9.12+spec-1.1.0": {
-   "copies": [
-    "LICENSES/components/rust/toml-0.9.12+spec-1.1.0.txt"
-   ],
-   "from": "toml-0.9.12+spec-1.1.0.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
   "toml 1.1.4+spec-1.1.0": {
    "copies": [
     "LICENSES/components/rust/toml-1.1.4+spec-1.1.0.txt"
@@ -4450,43 +4695,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "toml_datetime 0.6.3": {
-   "copies": [
-    "LICENSES/components/rust/toml_datetime-0.6.3.txt"
-   ],
-   "from": "toml_datetime-0.6.3.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "toml_datetime 0.7.5+spec-1.1.0": {
-   "copies": [
-    "LICENSES/components/rust/toml_datetime-0.7.5+spec-1.1.0.txt"
-   ],
-   "from": "toml_datetime-0.7.5+spec-1.1.0.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
   "toml_datetime 1.1.1+spec-1.1.0": {
    "copies": [
     "LICENSES/components/rust/toml_datetime-1.1.1+spec-1.1.0.txt"
    ],
    "from": "toml_datetime-1.1.1+spec-1.1.0.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "toml_edit 0.19.15": {
-   "copies": [
-    "LICENSES/components/rust/toml_edit-0.19.15.txt"
-   ],
-   "from": "toml_edit-0.19.15.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "toml_edit 0.20.2": {
-   "copies": [
-    "LICENSES/components/rust/toml_edit-0.20.2.txt"
-   ],
-   "from": "toml_edit-0.20.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4563,12 +4776,12 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "tray-icon 0.24.2": {
+  "tray-icon 0.27.0": {
    "copies": [
-    "LICENSES/components/rust/tray-icon-0.24.2.LICENSE-MIT.txt",
-    "LICENSES/components/rust/tray-icon-0.24.2.LICENSE.spdx.txt"
+    "LICENSES/components/rust/tray-icon-0.27.0.LICENSE-MIT.txt",
+    "LICENSES/components/rust/tray-icon-0.27.0.LICENSE.spdx.txt"
    ],
-   "from": "tray-icon-0.24.2.crate",
+   "from": "tray-icon-0.27.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4598,41 +4811,6 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "unic-char-property 0.9.0": {
-   "copies": [],
-   "from": "unic-char-property-0.9.0.crate",
-   "licence_from": "https://github.com/open-i18n/rust-unic/blob/master/LICENSE-APACHE",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "unic-char-range 0.9.0": {
-   "copies": [],
-   "from": "unic-char-range-0.9.0.crate",
-   "licence_from": "https://github.com/open-i18n/rust-unic/blob/master/LICENSE-APACHE",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "unic-common 0.9.0": {
-   "copies": [],
-   "from": "unic-common-0.9.0.crate",
-   "licence_from": "https://github.com/open-i18n/rust-unic/blob/master/LICENSE-APACHE",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "unic-ucd-ident 0.9.0": {
-   "copies": [],
-   "from": "unic-ucd-ident-0.9.0.crate",
-   "licence_from": "https://github.com/open-i18n/rust-unic/blob/master/LICENSE-APACHE",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "unic-ucd-version 0.9.0": {
-   "copies": [],
-   "from": "unic-ucd-version-0.9.0.crate",
-   "licence_from": "https://github.com/open-i18n/rust-unic/blob/master/LICENSE-APACHE",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
   "unicode-ident 1.0.24": {
    "copies": [
     "LICENSES/components/rust/unicode-ident-1.0.24.LICENSE-MIT.txt",
@@ -4650,19 +4828,19 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "url 2.5.8": {
+  "url 2.5.9": {
    "copies": [
-    "LICENSES/components/rust/url-2.5.8.txt"
+    "LICENSES/components/rust/url-2.5.9.txt"
    ],
-   "from": "url-2.5.8.crate",
+   "from": "url-2.5.9.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "urlpattern 0.3.0": {
+  "urlpattern 0.6.0": {
    "copies": [
-    "LICENSES/components/rust/urlpattern-0.3.0.txt"
+    "LICENSES/components/rust/urlpattern-0.6.0.txt"
    ],
-   "from": "urlpattern-0.3.0.crate",
+   "from": "urlpattern-0.6.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -4804,35 +4982,44 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "web_atoms 0.2.6": {
+  "web-time 1.1.0": {
    "copies": [
-    "LICENSES/components/rust/web_atoms-0.2.6.txt"
+    "LICENSES/components/rust/web-time-1.1.0.LICENSE-APACHE.txt",
+    "LICENSES/components/rust/web-time-1.1.0.LICENSE-MIT.txt"
    ],
-   "from": "web_atoms-0.2.6.crate",
+   "from": "web-time-1.1.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "webkit2gtk 2.0.2": {
+  "web_atoms 0.3.0": {
    "copies": [
-    "LICENSES/components/rust/webkit2gtk-2.0.2.txt"
+    "LICENSES/components/rust/web_atoms-0.3.0.txt"
    ],
-   "from": "webkit2gtk-2.0.2.crate",
+   "from": "web_atoms-0.3.0.crate",
+   "notices": [],
+   "spdx": "MIT OR Apache-2.0"
+  },
+  "webkit2gtk 3.1.0": {
+   "copies": [
+    "LICENSES/components/rust/webkit2gtk-3.1.0.txt"
+   ],
+   "from": "webkit2gtk-3.1.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "webkit2gtk-sys 2.0.2": {
+  "webkit2gtk-sys 3.1.0": {
    "copies": [
-    "LICENSES/components/rust/webkit2gtk-sys-2.0.2.txt"
+    "LICENSES/components/rust/webkit2gtk-sys-3.1.0.txt"
    ],
-   "from": "webkit2gtk-sys-2.0.2.crate",
+   "from": "webkit2gtk-sys-3.1.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
-  "webview2-com 0.38.2": {
+  "webview2-com 0.39.1": {
    "copies": [
-    "LICENSES/components/rust/webview2-com-0.38.2.txt"
+    "LICENSES/components/rust/webview2-com-0.39.1.txt"
    ],
-   "from": "webview2-com-0.38.2.crate",
+   "from": "webview2-com-0.39.1.crate",
    "licence_from": "https://github.com/wravery/webview2-rs/blob/main/LICENSE",
    "notices": [],
    "spdx": "MIT"
@@ -4846,11 +5033,11 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "webview2-com-sys 0.38.2": {
+  "webview2-com-sys 0.39.1": {
    "copies": [
-    "LICENSES/components/rust/webview2-com-sys-0.38.2.txt"
+    "LICENSES/components/rust/webview2-com-sys-0.39.1.txt"
    ],
-   "from": "webview2-com-sys-0.38.2.crate",
+   "from": "webview2-com-sys-0.39.1.crate",
    "licence_from": "https://github.com/wravery/webview2-rs/blob/main/LICENSE",
    "notices": [],
    "spdx": "MIT"
@@ -4887,36 +5074,28 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "window-vibrancy 0.6.0": {
+  "window-vibrancy 0.8.1": {
    "copies": [
-    "LICENSES/components/rust/window-vibrancy-0.6.0.LICENSE-MIT.txt",
-    "LICENSES/components/rust/window-vibrancy-0.6.0.LICENSE.spdx.txt"
+    "LICENSES/components/rust/window-vibrancy-0.8.1.LICENSE-MIT.txt",
+    "LICENSES/components/rust/window-vibrancy-0.8.1.LICENSE.spdx.txt"
    ],
-   "from": "window-vibrancy-0.6.0.crate",
+   "from": "window-vibrancy-0.8.1.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
-  "windows 0.61.3": {
+  "windows 0.62.2": {
    "copies": [
-    "LICENSES/components/rust/windows-0.61.3.txt"
+    "LICENSES/components/rust/windows-0.62.2.txt"
    ],
-   "from": "windows-0.61.3.crate",
+   "from": "windows-0.62.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "windows-collections 0.2.0": {
+  "windows-collections 0.3.2": {
    "copies": [
-    "LICENSES/components/rust/windows-collections-0.2.0.txt"
+    "LICENSES/components/rust/windows-collections-0.3.2.txt"
    ],
-   "from": "windows-collections-0.2.0.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "windows-core 0.61.2": {
-   "copies": [
-    "LICENSES/components/rust/windows-core-0.61.2.txt"
-   ],
-   "from": "windows-core-0.61.2.crate",
+   "from": "windows-collections-0.3.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4928,11 +5107,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "windows-future 0.2.1": {
+  "windows-future 0.3.2": {
    "copies": [
-    "LICENSES/components/rust/windows-future-0.2.1.txt"
+    "LICENSES/components/rust/windows-future-0.3.2.txt"
    ],
-   "from": "windows-future-0.2.1.crate",
+   "from": "windows-future-0.3.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4952,14 +5131,6 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "windows-link 0.1.3": {
-   "copies": [
-    "LICENSES/components/rust/windows-link-0.1.3.txt"
-   ],
-   "from": "windows-link-0.1.3.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
   "windows-link 0.2.1": {
    "copies": [
     "LICENSES/components/rust/windows-link-0.2.1.txt"
@@ -4968,19 +5139,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "windows-numerics 0.2.0": {
+  "windows-numerics 0.3.1": {
    "copies": [
-    "LICENSES/components/rust/windows-numerics-0.2.0.txt"
+    "LICENSES/components/rust/windows-numerics-0.3.1.txt"
    ],
-   "from": "windows-numerics-0.2.0.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "windows-result 0.3.4": {
-   "copies": [
-    "LICENSES/components/rust/windows-result-0.3.4.txt"
-   ],
-   "from": "windows-result-0.3.4.crate",
+   "from": "windows-numerics-0.3.1.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4989,14 +5152,6 @@
     "LICENSES/components/rust/windows-result-0.4.1.txt"
    ],
    "from": "windows-result-0.4.1.crate",
-   "notices": [],
-   "spdx": "MIT OR Apache-2.0"
-  },
-  "windows-strings 0.4.2": {
-   "copies": [
-    "LICENSES/components/rust/windows-strings-0.4.2.txt"
-   ],
-   "from": "windows-strings-0.4.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5048,11 +5203,11 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "windows-threading 0.1.0": {
+  "windows-threading 0.2.1": {
    "copies": [
-    "LICENSES/components/rust/windows-threading-0.1.0.txt"
+    "LICENSES/components/rust/windows-threading-0.2.1.txt"
    ],
-   "from": "windows-threading-0.1.0.crate",
+   "from": "windows-threading-0.2.1.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5184,22 +5339,6 @@
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
-  "winnow 0.5.40": {
-   "copies": [
-    "LICENSES/components/rust/winnow-0.5.40.txt"
-   ],
-   "from": "winnow-0.5.40.crate",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "winnow 0.7.15": {
-   "copies": [
-    "LICENSES/components/rust/winnow-0.7.15.txt"
-   ],
-   "from": "winnow-0.7.15.crate",
-   "notices": [],
-   "spdx": "MIT"
-  },
   "winnow 1.0.4": {
    "copies": [
     "LICENSES/components/rust/winnow-1.0.4.txt"
@@ -5232,12 +5371,12 @@
    "notices": [],
    "spdx": "Unicode-3.0"
   },
-  "wry 0.55.1": {
+  "wry 0.58.2": {
    "copies": [
-    "LICENSES/components/rust/wry-0.55.1.LICENSE-MIT.txt",
-    "LICENSES/components/rust/wry-0.55.1.LICENSE.spdx.txt"
+    "LICENSES/components/rust/wry-0.58.2.LICENSE-MIT.txt",
+    "LICENSES/components/rust/wry-0.58.2.LICENSE.spdx.txt"
    ],
-   "from": "wry-0.55.1.crate",
+   "from": "wry-0.58.2.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -5428,21 +5567,37 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "@next/env 16.4.5": {
+  "@next/env 16.5.1": {
    "copies": [
-    "LICENSES/components/web/next+env-16.4.5.txt"
+    "LICENSES/components/web/next+env-16.5.1.txt"
    ],
    "from": "node_modules/@next/env (local node_modules)",
-   "licence_from": "https://github.com/vercel/next.js/blob/canary/license.md",
    "notices": [],
    "spdx": "MIT"
   },
-  "@next/swc-linux-x64-musl 16.4.5": {
+  "@next/safe-image-optimization 0.0.5": {
    "copies": [
-    "LICENSES/components/web/next+swc-linux-x64-musl-16.4.5.txt"
+    "LICENSES/components/web/next+safe-image-optimization-0.0.5.txt"
+   ],
+   "from": "node_modules/@next/safe-image-optimization (local node_modules)",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "@next/safe-image-optimization-linux-x64-musl 0.0.5": {
+   "copies": [
+    "LICENSES/components/web/next+safe-image-optimization-linux-x64-musl-0.0.5.txt"
+   ],
+   "from": "node_modules/@next/safe-image-optimization-linux-x64-musl (local node_modules)",
+   "notices": [
+    "NOTICES/web/next+safe-image-optimization-linux-x64-musl-0.0.5.txt"
+   ],
+   "spdx": "MIT"
+  },
+  "@next/swc-linux-x64-musl 16.5.1": {
+   "copies": [
+    "LICENSES/components/web/next+swc-linux-x64-musl-16.5.1.txt"
    ],
    "from": "node_modules/@next/swc-linux-x64-musl (local node_modules)",
-   "licence_from": "https://github.com/vercel/next.js/blob/canary/license.md",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5470,41 +5625,41 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "@swc/helpers 0.5.23": {
+  "@swc/helpers 0.5.24": {
    "copies": [],
    "from": "node_modules/@swc/helpers (local node_modules)",
    "notices": [],
    "spdx": "Apache-2.0"
   },
-  "@tabler/icons 3.36.1": {
+  "@tabler/icons 3.56.0": {
    "copies": [
-    "LICENSES/components/web/tabler+icons-3.36.1.LICENSE.txt",
-    "LICENSES/components/web/tabler+icons-3.36.1.license-off.svg.txt",
-    "LICENSES/components/web/tabler+icons-3.36.1.license.svg.txt"
+    "LICENSES/components/web/tabler+icons-3.56.0.LICENSE.txt",
+    "LICENSES/components/web/tabler+icons-3.56.0.license-off.svg.txt",
+    "LICENSES/components/web/tabler+icons-3.56.0.license.svg.txt"
    ],
    "from": "node_modules/@tabler/icons (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@tabler/icons-react 3.36.1": {
+  "@tabler/icons-react 3.56.0": {
    "copies": [
-    "LICENSES/components/web/tabler+icons-react-3.36.1.txt"
+    "LICENSES/components/web/tabler+icons-react-3.56.0.txt"
    ],
    "from": "node_modules/@tabler/icons-react (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@tanstack/devtools-event-client 0.4.0": {
+  "@tanstack/devtools-event-client 0.5.1": {
    "copies": [
-    "LICENSES/components/web/tanstack+devtools-event-client-0.4.0.txt"
+    "LICENSES/components/web/tanstack+devtools-event-client-0.5.1.txt"
    ],
    "from": "node_modules/@tanstack/devtools-event-client (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@tanstack/form-core 1.27.7": {
+  "@tanstack/form-core 1.33.6": {
    "copies": [
-    "LICENSES/components/web/tanstack+form-core-1.27.7.txt"
+    "LICENSES/components/web/tanstack+form-core-1.33.6.txt"
    ],
    "from": "node_modules/@tanstack/form-core (local node_modules)",
    "notices": [],
@@ -5518,35 +5673,27 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "@tanstack/react-form 1.27.7": {
+  "@tanstack/react-form 1.33.6": {
    "copies": [
-    "LICENSES/components/web/tanstack+react-form-1.27.7.txt"
+    "LICENSES/components/web/tanstack+react-form-1.33.6.txt"
    ],
    "from": "node_modules/@tanstack/react-form (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@tanstack/react-store 0.8.0": {
+  "@tanstack/react-store 0.11.4": {
    "copies": [
-    "LICENSES/components/web/tanstack+react-store-0.8.0.txt"
+    "LICENSES/components/web/tanstack+react-store-0.11.4.txt"
    ],
    "from": "node_modules/@tanstack/react-store (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@tanstack/store 0.7.7": {
+  "@tanstack/store 0.11.3": {
    "copies": [
-    "LICENSES/components/web/tanstack+store-0.7.7.txt"
+    "LICENSES/components/web/tanstack+store-0.11.3.txt"
    ],
    "from": "node_modules/@tanstack/store (local node_modules)",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "@tanstack/store 0.8.0": {
-   "copies": [
-    "LICENSES/components/web/tanstack+store-0.8.0.txt"
-   ],
-   "from": "node_modules/@tanstack/react-store/node_modules/@tanstack/store (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5670,9 +5817,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "@types/react 19.2.8": {
+  "@types/react 19.3.3": {
    "copies": [
-    "LICENSES/components/web/types+react-19.2.8.txt"
+    "LICENSES/components/web/types+react-19.3.3.txt"
    ],
    "from": "node_modules/@types/react (local node_modules)",
    "notices": [],
@@ -5953,13 +6100,13 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "es-toolkit 1.53.2": {
+  "es-toolkit 1.54.0": {
    "copies": [
-    "LICENSES/components/web/es-toolkit-1.53.2.txt"
+    "LICENSES/components/web/es-toolkit-1.54.0.txt"
    ],
    "from": "node_modules/es-toolkit (local node_modules)",
    "notices": [
-    "NOTICES/web/es-toolkit-1.53.2.txt"
+    "NOTICES/web/es-toolkit-1.54.0.txt"
    ],
    "spdx": "MIT"
   },
@@ -5995,9 +6142,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "framer-motion 12.26.2": {
+  "framer-motion 15.0.2": {
    "copies": [
-    "LICENSES/components/web/framer-motion-12.26.2.txt"
+    "LICENSES/components/web/framer-motion-15.0.2.txt"
    ],
    "from": "node_modules/framer-motion (local node_modules)",
    "notices": [],
@@ -6363,17 +6510,17 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "motion-dom 12.26.2": {
+  "motion-dom 15.0.2": {
    "copies": [
-    "LICENSES/components/web/motion-dom-12.26.2.txt"
+    "LICENSES/components/web/motion-dom-15.0.2.txt"
    ],
    "from": "node_modules/motion-dom (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "motion-utils 12.24.10": {
+  "motion-utils 15.0.0": {
    "copies": [
-    "LICENSES/components/web/motion-utils-12.24.10.txt"
+    "LICENSES/components/web/motion-utils-15.0.0.txt"
    ],
    "from": "node_modules/motion-utils (local node_modules)",
    "notices": [],
@@ -6395,102 +6542,102 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "next 16.4.5": {
+  "next 16.5.1": {
    "copies": [
-    "LICENSES/components/web/next-16.4.5.license.md.txt",
-    "LICENSES/components/web/next-16.4.5.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.anser.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.assert.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.async-retry.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.async-sema.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.babel.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.browserify-zlib.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.browserslist.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.buffer.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.busboy.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.bytes.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.ci-info.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.cli-select.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.commander.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.comment-json.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.compression.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.conf.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.content-disposition.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.content-type.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.cookie.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.cross-spawn.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.crypto-browserify.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.debug.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.devalue.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.domain-browser.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.edge-runtime.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.events.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.fast-jwt.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.fresh.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.glob.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.https-browserify.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.httpxy.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.icss-utils.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.ignore-loader.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.image-size.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.ipaddr.js.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.is-animated.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.jest-worker.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.json5.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.loader-runner.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.loader-utils2.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.lodash.curry.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.lru-cache.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.nanoid.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.neo-async.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.node-html-parser.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.ora.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.os-browserify.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.path-browserify.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.path-to-regexp.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.picomatch.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.postcss-flexbugs-fixes.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.postcss-modules-extract-imports.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.postcss-modules-local-by-default.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.postcss-modules-scope.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.postcss-preset-env.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.postcss-safe-parser.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.postcss-value-parser.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.process.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.querystring-es3.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.raw-body.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.react-dom-experimental.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.regenerator-runtime.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.safe-stable-stringify.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.semver.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.send.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.serve-handler.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.shell-quote.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.source-map.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.stacktrace-parser.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.stream-browserify.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.stream-http.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.string_decoder.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.superstruct.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.tar.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.terser.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.text-table.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.timers-browserify.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.ua-parser-js.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.vm-browserify.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.web-vitals-attribution.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.webpack-sources1.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.write-file-atomic.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.ws.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.zod-validation-error.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.zod.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.accept.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.triples.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.blob.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.detect-agent.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.nft.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.sha256.LICENSE.txt",
-    "LICENSES/components/web/next-16.4.5.ClientRequest.LICENSE.txt"
+    "LICENSES/components/web/next-16.5.1.license.md.txt",
+    "LICENSES/components/web/next-16.5.1.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.anser.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.assert.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.async-retry.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.async-sema.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.babel.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.browserify-zlib.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.browserslist.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.buffer.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.busboy.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.bytes.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.ci-info.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.cli-select.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.commander.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.comment-json.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.compression.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.conf.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.content-disposition.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.content-type.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.cookie.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.cross-spawn.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.crypto-browserify.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.debug.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.devalue.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.domain-browser.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.edge-runtime.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.events.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.fast-jwt.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.fresh.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.glob.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.https-browserify.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.httpxy.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.icss-utils.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.ignore-loader.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.image-size.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.ipaddr.js.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.is-animated.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.json5.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.loader-runner.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.loader-utils2.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.lodash.curry.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.lru-cache.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.nanoid.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.neo-async.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.node-html-parser.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.ora.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.os-browserify.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.path-browserify.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.path-to-regexp.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.picomatch.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.postcss-flexbugs-fixes.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.postcss-modules-extract-imports.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.postcss-modules-local-by-default.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.postcss-modules-scope.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.postcss-preset-env.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.postcss-safe-parser.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.postcss-value-parser.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.process.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.querystring-es3.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.raw-body.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.react-dom-experimental.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.react-refresh.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.regenerator-runtime.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.safe-stable-stringify.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.semver.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.send.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.serve-handler.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.shell-quote.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.source-map.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.stacktrace-parser.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.stream-browserify.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.stream-http.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.string_decoder.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.superstruct.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.tar.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.terser.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.text-table.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.timers-browserify.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.ua-parser-js.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.vm-browserify.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.web-vitals-attribution.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.webpack-sources1.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.write-file-atomic.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.ws.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.zod-validation-error.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.zod.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.accept.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.triples.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.blob.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.detect-agent.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.nft.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.sha256.LICENSE.txt",
+    "LICENSES/components/web/next-16.5.1.ClientRequest.LICENSE.txt"
    ],
    "from": "node_modules/next (local node_modules)",
    "notices": [],
@@ -6544,17 +6691,17 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "react 19.2.3": {
+  "react 19.3.1": {
    "copies": [
-    "LICENSES/components/web/react-19.2.3.txt"
+    "LICENSES/components/web/react-19.3.1.txt"
    ],
    "from": "node_modules/react (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "react-dom 19.2.3": {
+  "react-dom 19.3.1": {
    "copies": [
-    "LICENSES/components/web/react-dom-19.2.3.txt"
+    "LICENSES/components/web/react-dom-19.3.1.txt"
    ],
    "from": "node_modules/react-dom (local node_modules)",
    "notices": [],
@@ -6568,9 +6715,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "react-hot-toast 2.6.0": {
+  "react-hot-toast 2.6.1": {
    "copies": [
-    "LICENSES/components/web/react-hot-toast-2.6.0.txt"
+    "LICENSES/components/web/react-hot-toast-2.6.1.txt"
    ],
    "from": "node_modules/react-hot-toast (local node_modules)",
    "notices": [],
@@ -6681,9 +6828,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "scheduler 0.27.0": {
+  "scheduler 0.28.0": {
    "copies": [
-    "LICENSES/components/web/scheduler-0.27.0.txt"
+    "LICENSES/components/web/scheduler-0.28.0.txt"
    ],
    "from": "node_modules/scheduler (local node_modules)",
    "notices": [],
@@ -6872,9 +7019,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "use-sync-external-store 1.6.0": {
+  "use-sync-external-store 1.7.0": {
    "copies": [
-    "LICENSES/components/web/use-sync-external-store-1.6.0.txt"
+    "LICENSES/components/web/use-sync-external-store-1.7.0.txt"
    ],
    "from": "node_modules/use-sync-external-store (local node_modules)",
    "notices": [],
