@@ -300,7 +300,7 @@ graph TB
 | Layer | Technologies |
 |-------|-------------|
 | Frontend | TypeScript, Next.js 16, React 19, Tailwind CSS 4, Mantine 8 |
-| Backend | Python 3.11 in the service images, FastAPI, SQLAlchemy 2, Alembic, Pydantic |
+| Backend | Python 3.11 in the service images (3.15 for the agent), FastAPI, SQLAlchemy 2, Alembic, Pydantic |
 | Language model | Qwen3-4B-Instruct-2507: vLLM 0.23.0 (AWQ) on an NVIDIA GPU, llama.cpp llama-server b11382 (Q4_K_M GGUF) on the CPU |
 | Retrieval | ChromaDB 1.5.2, FastEmbed 0.8.1 on ONNX Runtime (BAAI/bge-base-en-v1.5 in the knowledge store, all-MiniLM-L6-v2 for MAS routing), LangChain tools in the agent |
 | Messaging | RabbitMQ 4.1 (pika) |
@@ -309,7 +309,7 @@ graph TB
 | Auth | JWT + bcrypt, OAuth2 password flow, four roles (admin, manager, user, system) |
 | Install | Python installer (`installer/`), Tauri desktop app (`desktop/`) |
 | Testing | pytest, Vitest, Locust ([TESTING.md](TESTING.md)) |
-| CI/CD | GitHub Actions: service and installer tests on the images' Python (`src/services/PYTHON_VERSION`, 3.11.17), signed release images, desktop release |
+| CI/CD | GitHub Actions: service and installer tests on the images' Python (3.15.2 for agent and LLM mock, 3.14.10 for MAS and knowledge store, 3.11.17 for the installer), signed release images, desktop release |
 
 ## Repository structure
 

@@ -124,6 +124,7 @@ export function FileAttachments({
   }, []);
 
   useEffect(() => {
+    // Load the external document list when the picker opens.
     if (picker) void refreshDocs();
   }, [picker, refreshDocs]);
 

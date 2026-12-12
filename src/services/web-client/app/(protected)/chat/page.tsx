@@ -117,6 +117,11 @@ function ChatPageContent() {
   const { user } = useAuth();
   const { error: notifyError, success: notifySuccess, info: notifyInfo } = useNotification();
   const notifyErrorRef = useRef(notifyError);
+  useLayoutEffect(() => {
+    conversationIdRef.current = conversationId;
+    workingTaskIdRef.current = workingTaskId;
+    notifyErrorRef.current = notifyError;
+  }, [conversationId, workingTaskId, notifyError]);
 
   useLayoutEffect(() => {
     conversationIdRef.current = conversationId;
@@ -125,6 +130,7 @@ function ChatPageContent() {
   }, [conversationId, workingTaskId, notifyError]);
 
   useLayoutEffect(() => {
+    // Read the browser token after hydration before opening the socket.
     setAuthToken(getAuthToken());
   }, []);
 
@@ -151,6 +157,7 @@ function ChatPageContent() {
   }, []);
 
   useEffect(() => {
+    // Synchronize request loading state with the conversations API.
     void loadConversations();
     (async () => {
       const res = await agentApi.getAgents();
@@ -341,6 +348,7 @@ function ChatPageContent() {
   useEffect(() => {
     const existing = conversationFromUrl?.trim() ?? '';
     if (existing && /^\d+$/.test(existing)) {
+      // The URL is the external source of the selected conversation.
       setConversationId(existing);
       setHistoryLoading(true);
       return;
@@ -355,6 +363,7 @@ function ChatPageContent() {
 
   useEffect(() => {
     eventLogRef.current = new TaskEventLog();
+    // A changed conversation invalidates the previous socket and task state.
     setTaskProgress(null);
     setIsLoading(false);
     setWorkingTaskId(null);
@@ -365,6 +374,7 @@ function ChatPageContent() {
 
   useEffect(() => {
     if (!conversationId) return;
+    // Keep history loading state in sync with the selected conversation.
     loadHistory();
   }, [conversationId, loadHistory]);
 
@@ -390,6 +400,7 @@ function ChatPageContent() {
 
   useEffect(() => {
     if (!isLoading) {
+      // Clear task details when the active request finishes.
       setWorkingTaskId(null);
       setWorkingTaskDetail(null);
     }

@@ -103,6 +103,7 @@ export default function NewTaskPage() {
   useEffect(() => {
     if (!agentId) return;
     const stillValid = filteredAgents.some((a) => a.id === agentId);
+    // The agent list can change after the selection was made.
     if (!stillValid) setAgentId(null);
   }, [skill, filteredAgents, agentId]);
 
@@ -112,6 +113,7 @@ export default function NewTaskPage() {
   useEffect(() => {
     const trimmed = demand.trim();
     if (trimmed.length < 12) {
+      // Clear the API suggestions when the current demand is too short.
       setSuggestions([]);
       setSuggestionsLoading(false);
       return;
