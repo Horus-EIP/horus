@@ -1,6 +1,7 @@
 import asyncio
 import os
 import shutil
+from pathlib import Path, PureWindowsPath
 
 import pdfplumber
 import pytesseract
@@ -99,8 +100,34 @@ async def save_file(file: UploadFile, dir_name: str) -> str:
     Returns:
         str: The full path to the saved file.
     """
-    path = os.path.join("documents/", dir_name, file.filename)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "wb") as buffer:
+    original_filename = file.filename or ""
+    safe_directory = os.path.basename(dir_name)
+    safe_filename = os.path.basename(original_filename)
+    for label, original, component in (
+        ("directory", dir_name, safe_directory),
+        ("filename", original_filename, safe_filename),
+    ):
+        if (
+            not original
+            or component != original
+            or component in {".", ".."}
+            or "\x00" in component
+            or "/" in component
+            or "\\" in component
+            or Path(component).is_absolute()
+            or PureWindowsPath(component).drive
+        ):
+            raise ValueError(f"Upload {label} must be a single path component")
+
+    documents_root = Path("documents").resolve()
+    directory = (documents_root / safe_directory).resolve()
+    if not directory.is_relative_to(documents_root):
+        raise ValueError("Upload directory must be inside documents")
+    directory.mkdir(parents=True, exist_ok=True)
+
+    destination = (directory / safe_filename).resolve()
+    if not destination.is_relative_to(documents_root):
+        raise ValueError("Upload destination must be inside documents")
+    with destination.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
-    return path
+    return os.path.join("documents", safe_directory, safe_filename)

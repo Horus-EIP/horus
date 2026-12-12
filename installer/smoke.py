@@ -316,7 +316,9 @@ class WSClient:
             raise WebSocketError(f"cannot connect to {host}:{port}: {exc}") from exc
         if secure:
             try:
-                sock = ssl.create_default_context().wrap_socket(sock, server_hostname=host)
+                tls_context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
+                tls_context.minimum_version = ssl.TLSVersion.TLSv1_2
+                sock = tls_context.wrap_socket(sock, server_hostname=host)
             except OSError as exc:
                 sock.close()
                 raise WebSocketError(f"TLS handshake failed: {exc}") from exc

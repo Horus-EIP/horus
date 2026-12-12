@@ -16,6 +16,7 @@ from app.chroma_db import (
 from app.chroma_db.embeddings_client import EmbeddingsUnavailable
 from app.chroma_db.services.corpus_version import current_corpus_version
 from app.chroma_db.services.file_service import (
+    DocumentNotFoundError,
     Passage,
     document_category,
     document_where,
@@ -154,9 +155,9 @@ async def query_knowledge_store(query: str, n_results: int = 1, filters: str | N
     except EmbeddingsUnavailable as e:
         logger.error(f"Query failed, the embeddings server is unavailable: {e}")
         raise HTTPException(status_code=503, detail=EMBEDDINGS_UNAVAILABLE_CODE)
-    except Exception as e:
-        logger.error(f"Query failed: {str(e)}")
-        raise HTTPException(status_code=500, detail="Error querying knowledge store: " + str(e))
+    except Exception:
+        logger.exception("Knowledge store query failed")
+        raise HTTPException(status_code=500, detail="Unable to query the knowledge store.")
 
     documents = results.get("documents")
     if not documents or not isinstance(documents, list) or not documents[0]:
@@ -198,9 +199,11 @@ async def delete_document_store(id: str):
     try:
         outcome = await delete_document(id)
         logger.info(f"Document {id} deleted successfully: {outcome}")
-    except Exception as e:
-        logger.error(f"Failed to delete document {id}: {str(e)}")
-        raise HTTPException(status_code=404, detail=str(e))
+    except DocumentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Document not found.") from exc
+    except Exception:
+        logger.exception("Knowledge store document deletion failed")
+        raise HTTPException(status_code=500, detail="Unable to delete document.")
 
     return {**outcome, "status": "Document deleted"}
 
@@ -233,8 +236,9 @@ async def smart_search(request: SmartSearchRequest):
             passage_where=passage_where(request),
             document_where=document_where(request),
         )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail="Error performing smart search: " + str(e))
+    except Exception:
+        logger.exception("Knowledge store smart search failed")
+        raise HTTPException(status_code=500, detail="Unable to perform smart search.")
 
     if not hits:
         raise HTTPException(status_code=404, detail="No results found")
@@ -260,8 +264,9 @@ async def search_by_entity(entity: str, entity_type: str, n_results: int = 5):
     where_clause = {f"entities_{entity_type}": {"$contains": entity}}
     try:
         hits = await search_documents(entity, n_results, document_where=where_clause)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail="Error searching by entity: " + str(e))
+    except Exception:
+        logger.exception("Knowledge store entity search failed")
+        raise HTTPException(status_code=500, detail="Unable to search by entity.")
 
     if not hits:
         raise HTTPException(status_code=404, detail="No documents found for this entity")
@@ -280,8 +285,9 @@ async def get_categories():
     """Get the list of categories available in the knowledge store with counts."""
     try:
         documents = stored_documents()
-    except Exception as e:
-        raise HTTPException(status_code=500, detail="Error retrieving categories: " + str(e))
+    except Exception:
+        logger.exception("Knowledge store category retrieval failed")
+        raise HTTPException(status_code=500, detail="Unable to retrieve categories.")
 
     counts: dict[str, int] = {}
     for document in documents:
@@ -365,9 +371,9 @@ async def upload_file(file: UploadFile = File(...)):
                 text = f.read()
 
         logger.info(f"Text extracted from {file.filename}, length: {len(text)} chars.")
-    except Exception as e:
-        logger.error(f"Error processing file {file.filename}: {str(e)}")
-        raise HTTPException(status_code=400, detail=f"Processing error: {e}")
+    except Exception:
+        logger.exception("Knowledge store file processing failed")
+        raise HTTPException(status_code=400, detail="File processing failed. Check server logs.")
 
     analysis = _content_analyzer.analyze(text, title=file.filename)
     chunks = _document_chunker.chunk_document(text)

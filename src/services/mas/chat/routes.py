@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query, WebSocket, status
 from licensing.access import require_active_license
 from sqlalchemy.orm import Session
 
-from auth.auth_tool_functions import get_current_user_from_token
+from auth.auth_tool_functions import get_current_user
 from auth.permissions import Permission, Role, check_permission
 from chat.chat_tool_functions import _extract_token_from_ws, delete_client, save_new_client
 from core.logger import get_logger
@@ -44,10 +44,10 @@ async def chat_websocket(
     session_id = None
     try:
         token_str = _extract_token_from_ws(websocket, token)
-        user = get_current_user_from_token(token_str, db)
+        user = get_current_user(token_str, db)
         user_id = user.get("id")
         username = user.get("username")
-        user_role = user.get("payload", {}).get("role")
+        user_role = user.get("role")
 
         if not check_permission(user_role, Permission.TASK_READ):
             logger.warning(

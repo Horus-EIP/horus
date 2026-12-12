@@ -26,7 +26,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 import chat.chat_tool_functions as ctf
 import conversations.conversation_tool_functions as conv_tf
-from auth.auth_tool_functions import get_current_user
+from auth.auth_tool_functions import create_access_token, get_current_user
 from auth.permissions import Permission
 from chat.routes import router as chat_router
 from conversations.routes import router as conv_router
@@ -609,8 +609,8 @@ class TestExtractTokenFromWs:
 
 
 def _token_user(role: str = "user", username: str = "user", uid: str = "3") -> dict:
-    """Shape returned by get_current_user_from_token (note nested payload.role)."""
-    return {"id": uid, "username": username, "payload": {"role": role}}
+    """Shape returned by get_current_user."""
+    return {"id": uid, "username": username, "role": role}
 
 
 class TestChatWebSocketRoute:
@@ -629,7 +629,7 @@ class TestChatWebSocketRoute:
         client = make_client(chat_router)
         # "guest" maps to no role -> check_permission(TASK_READ) is False.
         with patch(
-            "chat.routes.get_current_user_from_token",
+            "chat.routes.get_current_user",
             return_value=_token_user(role="guest"),
         ):
             with pytest.raises(WebSocketDisconnect) as exc:
@@ -642,7 +642,7 @@ class TestChatWebSocketRoute:
 
         client = make_client(chat_router)
         with patch(
-            "chat.routes.get_current_user_from_token",
+            "chat.routes.get_current_user",
             return_value=_token_user(role="user"),
         ):
             with pytest.raises(WebSocketDisconnect) as exc:
@@ -656,7 +656,7 @@ class TestChatWebSocketRoute:
         mock_db.query.return_value.filter.return_value.first.return_value = None
         client = make_client(chat_router)
         with patch(
-            "chat.routes.get_current_user_from_token",
+            "chat.routes.get_current_user",
             return_value=_token_user(role="user"),
         ):
             with pytest.raises(WebSocketDisconnect) as exc:
@@ -678,7 +678,7 @@ class TestChatWebSocketRoute:
         mock_db.query.return_value.filter.return_value.first.side_effect = [conv, None]
         client = make_client(chat_router)
         with patch(
-            "chat.routes.get_current_user_from_token",
+            "chat.routes.get_current_user",
             return_value=_token_user(role=role, username=username),
         ):
             with pytest.raises(WebSocketDisconnect) as exc:
@@ -696,7 +696,7 @@ class TestChatWebSocketRoute:
         client = make_client(chat_router)
         # token decode raising is caught by the outer try -> 1008.
         with patch(
-            "chat.routes.get_current_user_from_token",
+            "chat.routes.get_current_user",
             side_effect=RuntimeError("bad token"),
         ):
             with pytest.raises(WebSocketDisconnect) as exc:
@@ -713,7 +713,7 @@ class TestChatWebSocketRoute:
         fake_delete = MagicMock()
         with (
             patch(
-                "chat.routes.get_current_user_from_token",
+                "chat.routes.get_current_user",
                 return_value=_token_user(role="user", username="user", uid="3"),
             ),
             patch("chat.routes.save_new_client", fake_save),
@@ -737,7 +737,7 @@ class TestChatWebSocketRoute:
         fake_delete = MagicMock()
         with (
             patch(
-                "chat.routes.get_current_user_from_token",
+                "chat.routes.get_current_user",
                 return_value=_token_user(role="user", username="user", uid="3"),
             ),
             patch("chat.routes.save_new_client", MagicMock(return_value=None)),
@@ -755,7 +755,7 @@ class TestChatWebSocketRoute:
         fake_delete = MagicMock()
         with (
             patch(
-                "chat.routes.get_current_user_from_token",
+                "chat.routes.get_current_user",
                 return_value=_token_user(role="admin", username="admin", uid="1"),
             ),
             patch("chat.routes.save_new_client", fake_save),
@@ -765,6 +765,54 @@ class TestChatWebSocketRoute:
                 ws.send_text("hello")
         fake_save.assert_called_once()
         fake_delete.assert_called_once()
+
+    def test_revoked_token_cannot_open_a_websocket(self, make_client, mock_db):
+        from starlette.websockets import WebSocketDisconnect  # noqa: PLC0415
+
+        user = MagicMock(id=3, username="user", role="user", is_active=True)
+        conv = _make_conv(owner_username="user")
+        mock_db.query.return_value.filter.return_value.first.side_effect = [user, conv]
+        token = create_access_token("user", 3, datetime.timedelta(minutes=5), "user")
+        client = make_client(chat_router)
+        fake_save = MagicMock()
+
+        with (
+            patch("auth.auth_tool_functions.redis_db") as redis,
+            patch("chat.routes.save_new_client", fake_save),
+        ):
+            redis.exists.return_value = True
+            with pytest.raises(WebSocketDisconnect) as exc:
+                with client.websocket_connect(f"/chat/1/?token={token}"):
+                    pass
+
+        assert exc.value.code == 1008
+        redis.exists.assert_called_once()
+        assert redis.exists.call_args.args[0].startswith("jwt:blacklist:")
+        mock_db.query.assert_not_called()
+        fake_save.assert_not_called()
+
+    def test_demoted_admin_token_uses_the_current_database_role(self, make_client, mock_db):
+        from starlette.websockets import WebSocketDisconnect  # noqa: PLC0415
+
+        user = MagicMock(id=1, username="admin", role="user", is_active=True)
+        conv = _make_conv(owner_username="someone-else")
+        mock_db.query.return_value.filter.return_value.first.side_effect = [user, conv]
+        token = create_access_token("admin", 1, datetime.timedelta(minutes=5), "admin")
+        client = make_client(chat_router)
+        fake_save = MagicMock()
+
+        with (
+            patch("auth.auth_tool_functions.redis_db") as redis,
+            patch("chat.routes.save_new_client", fake_save),
+        ):
+            redis.exists.return_value = False
+            with pytest.raises(WebSocketDisconnect) as exc:
+                with client.websocket_connect(f"/chat/1/?token={token}"):
+                    pass
+
+        assert exc.value.code == 1008
+        redis.exists.assert_called_once()
+        fake_save.assert_not_called()
 
 
 # =========================================================================== #

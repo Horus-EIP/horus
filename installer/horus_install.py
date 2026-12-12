@@ -413,8 +413,7 @@ def _bootstrap_env(log: Log, infra: Path, reset: bool) -> None:
             f"{key}={generated[key]}" if key in generated else line
             for key, line in _parse_env(text)
         ]
-        env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        _lock_down(env_path)
+        _write_private_text(env_path, "\n".join(lines) + "\n")
         log.ok("Generated src/infra/.env (built-in equivalent of init-env.sh)")
     except OSError as exc:
         raise InstallError(
@@ -436,10 +435,24 @@ def _backup_env(log: Log, env_path: Path) -> Path:
 
 def _lock_down(path: Path) -> None:
     if os.name == "posix":
-        try:
-            path.chmod(0o600)
-        except OSError:
-            pass
+        path.chmod(0o600)
+
+
+def _write_private_text(path: Path, text: str) -> None:
+    if os.name != "posix":
+        path.write_text(text, encoding="utf-8")
+        return
+
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        handle = os.fdopen(fd, "w", encoding="utf-8")
+        fd = -1
+        with handle:
+            handle.write(text)
+    finally:
+        if fd >= 0:
+            os.close(fd)
 
 
 UNSET_MARKER = "#[horus-installer-unset] "
@@ -504,8 +517,7 @@ def apply_env(log: Log, infra: Path, updates: dict[str, str], reset: bool) -> Pa
             out.append(f"{key}={value}")
 
     try:
-        env_path.write_text("\n".join(out) + "\n", encoding="utf-8")
-        _lock_down(env_path)
+        _write_private_text(env_path, "\n".join(out) + "\n")
     except OSError as exc:
         raise InstallError(
             EXIT_ENV_WRITE_FAILED,
@@ -560,7 +572,7 @@ def valkey_password(log: Log, infra: Path) -> str:
 def admin_password(log: Log, infra: Path) -> tuple[str, bool]:
     existing = smoke.read_env(infra / ".env").get(ADMIN_PASSWORD_KEY, "").strip()
     if existing not in SHIPPED_ADMIN_PASSWORDS:
-        log.info(f"Keeping the {ADMIN_PASSWORD_KEY} in src/infra/.env")
+        log.info("Keeping the existing admin password from src/infra/.env")
         return env_line_value(infra, ADMIN_PASSWORD_KEY) or existing, False
     if existing:
         log.ok(
@@ -568,19 +580,19 @@ def admin_password(log: Log, infra: Path) -> tuple[str, bool]:
             "the admin account when it starts; it is shown once, at the end"
         )
     else:
-        log.info(f"Generated a new {ADMIN_PASSWORD_KEY}; it is shown once, at the end")
+        log.info("Generated a new admin password; it is shown once, at the end")
     return generated_admin_password(), True
 
 
 def agent_password(log: Log, infra: Path) -> tuple[str, bool]:
     existing = smoke.read_env(infra / ".env").get(AGENT_PASSWORD_KEY, "").strip()
     if existing not in SHIPPED_AGENT_PASSWORDS:
-        log.info(f"Keeping the {AGENT_PASSWORD_KEY} in src/infra/.env")
+        log.info("Keeping the existing agent password from src/infra/.env")
         return env_line_value(infra, AGENT_PASSWORD_KEY) or existing, False
     if existing:
         log.ok("Replacing the shipped agent password with a generated one.")
     else:
-        log.info(f"Generated a new {AGENT_PASSWORD_KEY}")
+        log.info("Generated a new agent password")
     return generated_agent_password(), True
 
 
@@ -589,12 +601,14 @@ ADMIN_OUTCOME = re.compile(r"^admin-account: (\w+)$")
 ADMIN_USES_ENV = frozenset({"created", "replaced", "matches"})
 ADMIN_REFUSED = frozenset({"shipped", "refused"})
 ADMIN_NOT_ON_ENV = ADMIN_REFUSED | {"differs"}
+ADMIN_OUTCOMES = ADMIN_USES_ENV | ADMIN_NOT_ON_ENV
 
 AGENT_CHECK = ["exec", "-T", "mas", "python", "-m", "db.agent_account"]
 AGENT_OUTCOME = re.compile(r"^agent-account: (\w+)$")
 AGENT_USES_ENV = frozenset({"created", "replaced", "matches"})
 AGENT_REFUSED = frozenset({"shipped", "refused"})
 AGENT_NOT_ON_ENV = AGENT_REFUSED | {"differs"}
+AGENT_OUTCOMES = AGENT_USES_ENV | AGENT_NOT_ON_ENV
 
 
 def admin_account_outcome(log: Log, infra: Path) -> str:
@@ -602,8 +616,10 @@ def admin_account_outcome(log: Log, infra: Path) -> str:
     for line in reversed(res.out.splitlines()):
         match = ADMIN_OUTCOME.match(line.strip())
         if match:
-            log.info(f"admin account: {match.group(1)}")
-            return match.group(1)
+            for known_outcome in ADMIN_OUTCOMES:
+                if match.group(1) == known_outcome:
+                    log.info("admin account: status received")
+                    return known_outcome
     log.info(f"admin account: no outcome (exit {res.code})")
     return ""
 
@@ -613,28 +629,29 @@ def agent_account_outcome(log: Log, infra: Path) -> str:
     for line in reversed(res.out.splitlines()):
         match = AGENT_OUTCOME.match(line.strip())
         if match:
-            log.info(f"agent account: {match.group(1)}")
-            return match.group(1)
+            for known_outcome in AGENT_OUTCOMES:
+                if match.group(1) == known_outcome:
+                    log.info("agent account: status received")
+                    return known_outcome
     log.info(f"agent account: no outcome (exit {res.code})")
     return ""
 
 
 def check_admin_account(log: Log, infra: Path) -> str:
     outcome = admin_account_outcome(log, infra)
-    username = admin_username(infra)
     if outcome == "differs":
         log.warn(
-            f"The password of {username} is not the {ADMIN_PASSWORD_KEY} in src/infra/.env, "
-            "so Horus kept it: it was changed in Horus."
+            "The admin account password in src/infra/.env differs from the stored account "
+            "password, so Horus kept it."
         )
         log.say(
-            f"  The agent signs in with {ADMIN_PASSWORD_KEY}. Put the password of {username} there,"
+            "  The agent signs in with the admin account password. Set that password in src/infra/.env,"
         )
         log.say("  then run  START-HERE (your platform) --start")
     elif outcome in ADMIN_REFUSED:
         log.warn(
-            f"MAS refused the {ADMIN_PASSWORD_KEY} in src/infra/.env: it is empty or "
-            "'admin'. Set a password of your own there, then run "
+            "MAS refused the configured admin password: it is empty or the shipped default. "
+            "Set a password of your own in src/infra/.env, then run "
             "START-HERE (your platform) --start"
         )
     elif outcome not in ADMIN_USES_ENV:
@@ -647,20 +664,19 @@ def check_admin_account(log: Log, infra: Path) -> str:
 
 def check_agent_account(log: Log, infra: Path) -> str:
     outcome = agent_account_outcome(log, infra)
-    username = agent_username(infra)
     if outcome == "differs":
         log.warn(
-            f"The password of {username} is not the {AGENT_PASSWORD_KEY} in src/infra/.env, "
-            "so Horus kept it: it was changed in Horus."
+            "The agent account password in src/infra/.env differs from the stored account "
+            "password, so Horus kept it."
         )
         log.say(
-            f"  The agent signs in with {AGENT_PASSWORD_KEY}. Put the password of {username} there,"
+            "  The agent signs in with the configured agent password. Set that password in src/infra/.env,"
         )
         log.say("  then run  START-HERE (your platform) --start")
     elif outcome in AGENT_REFUSED:
         log.warn(
-            f"MAS refused the {AGENT_PASSWORD_KEY} in src/infra/.env: it is empty or "
-            "'agent'. Set a password of your own there, then run "
+            "MAS refused the configured agent password: it is empty or the shipped default. "
+            "Set a password of your own in src/infra/.env, then run "
             "START-HERE (your platform) --start"
         )
     elif outcome not in AGENT_USES_ENV:
@@ -2942,16 +2958,13 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def show_admin_password(log: Log, infra: Path, password: str | None, outcome: str = "") -> None:
-    stored = f"{ADMIN_PASSWORD_KEY} in {infra / '.env'}"
+    stored = f"admin password in {infra / '.env'}"
     if outcome in ADMIN_NOT_ON_ENV:
         log.say("  Password    not the one in .env; see the warning above")
-    elif password and terminal_output():
-        print(f"  Password    {bold(password)}")
-        log.info("The generated admin password was shown on screen; it is not in this log")
-        log.say("              Shown only this once. It is stored as")
-        log.say(f"              {stored}")
     elif password:
-        log.say(f"  Password    generated, stored as {stored}")
+        log.info("Generated admin password value withheld from installer output")
+        log.say("  Password    generated; value not shown. It is stored as")
+        log.say(f"              {stored}")
     else:
         log.say(f"  Password    the {stored}")
 

@@ -76,6 +76,7 @@ class TestQuery:
         )
         r = client.get("/", params={"query": "x"})
         assert r.status_code == 500
+        assert "boom" not in r.text
 
     def test_query_with_the_embeddings_server_down_returns_a_distinct_503(
         self, client, monkeypatch
@@ -192,6 +193,7 @@ class TestSmartSearchFull:
         )
         r = client.post("/smart-search", json={"query": "x"})
         assert r.status_code == 500
+        assert "boom" not in r.text
 
 
 class TestSearchByEntityFull:
@@ -215,6 +217,7 @@ class TestSearchByEntityFull:
         )
         r = client.get("/search-by-entity", params={"entity": "X", "entity_type": "dates"})
         assert r.status_code == 500
+        assert "boom" not in r.text
 
 
 class TestCategoriesFull:
@@ -245,6 +248,7 @@ class TestCategoriesFull:
         )
         r = client.get("/categories")
         assert r.status_code == 500
+        assert "boom" not in r.text
 
 
 class TestUploadAndChunk:
@@ -264,6 +268,7 @@ class TestUploadAndChunk:
         monkeypatch.setattr(store_mod, "save_file", AsyncMock(side_effect=OSError("disk full")))
         r = client.post("/upload", files={"file": ("x.pdf", b"%PDF", "application/pdf")})
         assert r.status_code == 400
+        assert "disk full" not in r.text
 
     def test_upload_docx_branch(self, client, monkeypatch):
         monkeypatch.setattr(store_mod, "save_file", AsyncMock(return_value="/tmp/x.docx"))
