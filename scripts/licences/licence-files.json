@@ -24,6 +24,14 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
+  "libsasl2 2.1.26": {
+   "copies": [
+    "LICENSES/components/native/libsasl2-2.1.26.txt"
+   ],
+   "from": "https://raw.githubusercontent.com/cyrusimap/cyrus-sasl/cyrus-sasl-2.1.26/COPYING",
+   "notices": [],
+   "spdx": "BSD-4-Clause"
+  },
   "libsasl2 2.1.28": {
    "copies": [
     "LICENSES/components/native/libsasl2-2.1.28.txt"
@@ -31,6 +39,14 @@
    "from": "https://raw.githubusercontent.com/cyrusimap/cyrus-sasl/cyrus-sasl-2.1.28/COPYING",
    "notices": [],
    "spdx": "BSD-4-Clause"
+  },
+  "openldap 2.6.14": {
+   "copies": [
+    "LICENSES/components/native/openldap-2.6.14.txt"
+   ],
+   "from": "https://raw.githubusercontent.com/openldap/openldap/OPENLDAP_REL_ENG_2_6_14/LICENSE",
+   "notices": [],
+   "spdx": "OLDAP-2.8"
   },
   "openldap 2.6.9": {
    "copies": [
@@ -438,6 +454,14 @@
    "from": "fastembed-0.8.1-py3-none-any.whl",
    "notices": [
     "NOTICES/python/fastembed-0.8.1.txt"
+   ],
+   "spdx": "Apache-2.0"
+  },
+  "fastembed 0.9.1": {
+   "copies": [],
+   "from": "fastembed-0.9.1-py3-none-any.whl",
+   "notices": [
+    "NOTICES/python/fastembed-0.9.1.txt"
    ],
    "spdx": "Apache-2.0"
   },
@@ -1283,6 +1307,14 @@
     "LICENSES/components/python/psycopg2-binary-2.9.11.txt"
    ],
    "from": "psycopg2_binary-2.9.11-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "LGPL-3.0-or-later"
+  },
+  "psycopg2-binary 2.9.13": {
+   "copies": [
+    "LICENSES/components/python/psycopg2-binary-2.9.13.txt"
+   ],
+   "from": "psycopg2_binary-2.9.13-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "LGPL-3.0-or-later"
   },
