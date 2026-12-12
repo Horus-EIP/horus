@@ -1760,8 +1760,8 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/asgiref-3.12.1.txt
-- bcrypt 5.0.0
-  Licence: Apache-2.0 (source: metadata, installed environment)
+- bcrypt 5.1.0
+  Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/pyca/bcrypt/
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -1812,12 +1812,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/fastapi-0.136.3.txt
-- fastembed 0.8.1
+- fastembed 0.9.1
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/qdrant/fastembed
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-  NOTICE: NOTICES/python/fastembed-0.8.1.txt
+  NOTICE: NOTICES/python/fastembed-0.9.1.txt
 - filelock 4.0.12
   Licence: MIT (source: metadata, PyPI)
   https://github.com/tox-dev/py-filelock
@@ -2021,12 +2021,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/protobuf-7.36.2.txt
-- psycopg2-binary 2.9.11
+- psycopg2-binary 2.9.13
   Licence: LGPL with exceptions (source: metadata, PyPI)
   https://psycopg.org/
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (LGPL-3.0-or-later): LICENSES/LGPL-3.0-or-later.txt
-  Its own licence file: LICENSES/components/python/psycopg2-binary-2.9.11.txt
+  Its own licence file: LICENSES/components/python/psycopg2-binary-2.9.13.txt
 - py-rust-stemmers 0.1.8
   Licence: MIT (source: project page, LICENSE, no licence in the package metadata)
   https://github.com/qdrant/py-rust-stemmers
@@ -5430,7 +5430,7 @@ Downloaded at install or build time, or by the services on first use.
   embeddings in MAS and the knowledge store (section 1); its wheel ships LICENSE and NOTICE
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - libcom_err 1.42.9
-  Licence: MIT (source: bundled in psycopg2-binary 2.9.11 wheel (libcom_err.so; e2fsprogs 1.42.9))
+  Licence: MIT (source: bundled in psycopg2-binary 2.9.13 wheel (libcom_err.so; e2fsprogs 1.42.9))
   https://e2fsprogs.sourceforge.net/
   Common error description library
   Licence text (MIT): LICENSES/MIT.txt
@@ -5446,35 +5446,35 @@ Downloaded at install or build time, or by the services on first use.
   GCC OpenMP runtime
   Licence text (GPL-3.0-or-later WITH GCC-exception-3.1): LICENSES/GPL-3.0-or-later.txt, LICENSES/GCC-exception-3.1.txt
 - libkeyutils 1.5.8
-  Licence: LGPL-2.1-or-later (source: bundled in psycopg2-binary 2.9.11 wheel (libkeyutils-dfe70bd6.so.1.5; upstream marker keyutils-1.5.8))
+  Licence: LGPL-2.1-or-later (source: bundled in psycopg2-binary 2.9.13 wheel (libkeyutils-dfe70bd6.so.1.5; upstream marker keyutils-1.5.8))
   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git
   LGPL-licensed shared library; the separate keyutils command-line tools are GPL-licensed
   Licence text (LGPL-2.1-or-later): LICENSES/LGPL-2.1-or-later.txt
 - libkrb5 1.15.1
-  Licence: MIT (source: bundled in psycopg2-binary 2.9.11 wheel (MIT Kerberos libraries))
+  Licence: MIT (source: bundled in psycopg2-binary 2.9.13 wheel (MIT Kerberos libraries))
   https://web.mit.edu/kerberos/
   MIT Kerberos libraries
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/native/libkrb5-1.15.1.txt
 - libpcre 8.32
-  Licence: BSD-3-Clause (source: bundled in psycopg2-binary 2.9.11 wheel (PCRE 8.32; libpcre.so))
+  Licence: BSD-3-Clause (source: bundled in psycopg2-binary 2.9.13 wheel (PCRE 8.32; libpcre.so))
   https://www.pcre.org/
   Perl-Compatible Regular Expressions
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/native/libpcre-8.32.txt
 - libpq 5.17
-  Licence: PostgreSQL (source: bundled in psycopg2-binary 2.9.11 wheel (PostgreSQL 17.6; libpq.so.5.17))
+  Licence: PostgreSQL (source: bundled in psycopg2-binary 2.9.13 wheel (PostgreSQL 17.11; libpq.so.5.17))
   https://www.postgresql.org/about/licence/
   PostgreSQL client library
   Licence text (PostgreSQL): LICENSES/PostgreSQL.txt
-- libsasl2 2.1.28
-  Licence: BSD-4-Clause (source: bundled in psycopg2-binary 2.9.11 wheel (Cyrus SASL 2.1.28; libsasl2.so))
+- libsasl2 2.1.26
+  Licence: BSD-4-Clause (source: bundled in psycopg2-binary 2.9.13 wheel (Cyrus SASL 2.1.26; libsasl2.so))
   https://www.cyrusimap.org/sasl/
   Cyrus SASL library
   Licence text (BSD-4-Clause): LICENSES/BSD-4-Clause.txt
-  Its own licence file: LICENSES/components/native/libsasl2-2.1.28.txt
+  Its own licence file: LICENSES/components/native/libsasl2-2.1.26.txt
 - libselinux 2.5
-  Licence: LicenseRef-Public-Domain (source: bundled in psycopg2-binary 2.9.11 wheel (libselinux.so; CentOS 7 libselinux 2.5))
+  Licence: LicenseRef-Public-Domain (source: bundled in psycopg2-binary 2.9.13 wheel (libselinux.so; CentOS 7 libselinux 2.5))
   https://github.com/SELinuxProject/selinux
   SELinux userland library
   Licence text (LicenseRef-Public-Domain): LICENSES/LicenseRef-Public-Domain.txt
@@ -5493,14 +5493,14 @@ Downloaded at install or build time, or by the services on first use.
   https://github.com/microsoft/onnxruntime
   runs the embedding models, through fastembed and chromadb (section 1); its wheel ships ThirdPartyNotices.txt
   Licence text (MIT): LICENSES/MIT.txt
-- openldap 2.6.9
-  Licence: OLDAP-2.8 (source: bundled in psycopg2-binary 2.9.11 wheel (libldap and liblber))
+- openldap 2.6.14
+  Licence: OLDAP-2.8 (source: bundled in psycopg2-binary 2.9.13 wheel (libldap and liblber))
   https://www.openldap.org/software/release/license.html
   OpenLDAP libraries
   Licence text (OLDAP-2.8): LICENSES/OLDAP-2.8.txt
-  Its own licence file: LICENSES/components/native/openldap-2.6.9.txt
-- openssl-bundled 3.5.4
-  Licence: Apache-2.0 (source: bundled in psycopg2-binary 2.9.11 wheel (OpenSSL 3.5.4; libssl.so, libcrypto.so))
+  Its own licence file: LICENSES/components/native/openldap-2.6.14.txt
+- openssl-bundled 3.5.8
+  Licence: Apache-2.0 (source: bundled in psycopg2-binary 2.9.13 wheel (OpenSSL 3.5.8; libssl.so, libcrypto.so))
   https://www.openssl.org/source/license.html
   OpenSSL libraries
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -5892,6 +5892,6 @@ file in /usr/share/doc/<package>/.
 - libkeyutils 1.5.8 (bundled native library)
   Licence: LGPL-2.1-or-later. Source:
   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.5.8.tar.gz
-- psycopg2-binary 2.9.11 (Python, mas)
+- psycopg2-binary 2.9.13 (Python, mas)
   Licence: LGPL-3.0-or-later. Source:
-  https://pypi.org/project/psycopg2-binary/2.9.11/#files
+  https://pypi.org/project/psycopg2-binary/2.9.13/#files

@@ -339,31 +339,31 @@ components:
     version: "5.17"
     licence: PostgreSQL
     spdx: PostgreSQL
-    source: bundled in psycopg2-binary 2.9.11 wheel (PostgreSQL 17.6; libpq.so.5.17)
+    source: bundled in psycopg2-binary 2.9.13 wheel (PostgreSQL 17.11; libpq.so.5.17)
     url: https://www.postgresql.org/about/licence/
     note: PostgreSQL client library
   openssl-bundled:
-    version: 3.5.4
+    version: 3.5.8
     licence: Apache-2.0
     spdx: Apache-2.0
-    source: bundled in psycopg2-binary 2.9.11 wheel (OpenSSL 3.5.4; libssl.so, libcrypto.so)
+    source: bundled in psycopg2-binary 2.9.13 wheel (OpenSSL 3.5.8; libssl.so, libcrypto.so)
     url: https://www.openssl.org/source/license.html
-    source_url: https://www.openssl.org/source/old/3.5/openssl-3.5.4.tar.gz
+    source_url: https://www.openssl.org/source/old/3.5/openssl-3.5.8.tar.gz
     note: OpenSSL libraries
   openldap:
-    version: 2.6.9
+    version: 2.6.14
     licence: OLDAP-2.8
     spdx: OLDAP-2.8
-    source: bundled in psycopg2-binary 2.9.11 wheel (libldap and liblber)
+    source: bundled in psycopg2-binary 2.9.13 wheel (libldap and liblber)
     url: https://www.openldap.org/software/release/license.html
-    source_url: https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.6.9.tgz
-    licence_file_url: https://raw.githubusercontent.com/openldap/openldap/OPENLDAP_REL_ENG_2_6_9/LICENSE
+    source_url: https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.6.14.tgz
+    licence_file_url: https://raw.githubusercontent.com/openldap/openldap/OPENLDAP_REL_ENG_2_6_14/LICENSE
     note: OpenLDAP libraries
   libkrb5:
     version: 1.15.1
     licence: MIT
     spdx: MIT
-    source: bundled in psycopg2-binary 2.9.11 wheel (MIT Kerberos libraries)
+    source: bundled in psycopg2-binary 2.9.13 wheel (MIT Kerberos libraries)
     url: https://web.mit.edu/kerberos/
     source_url: https://web.mit.edu/kerberos/dist/krb5/1.15/krb5-1.15.1.tar.gz
     licence_file_url: https://raw.githubusercontent.com/krb5/krb5/krb5-1.15.1-final/NOTICE
@@ -372,26 +372,26 @@ components:
     version: "8.32"
     licence: BSD-3-Clause
     spdx: BSD-3-Clause
-    source: bundled in psycopg2-binary 2.9.11 wheel (PCRE 8.32; libpcre.so)
+    source: bundled in psycopg2-binary 2.9.13 wheel (PCRE 8.32; libpcre.so)
     url: https://www.pcre.org/
     source_url: https://sourceforge.net/projects/pcre/files/pcre/8.32/pcre-8.32.tar.gz/download
     licence_file_archive_url: https://sourceforge.net/projects/pcre/files/pcre/8.32/pcre-8.32.tar.gz/download
     licence_file_member: LICENCE
     note: Perl-Compatible Regular Expressions
   libsasl2:
-    version: 2.1.28
+    version: 2.1.26
     licence: BSD-4-Clause
     spdx: BSD-4-Clause
-    source: bundled in psycopg2-binary 2.9.11 wheel (Cyrus SASL 2.1.28; libsasl2.so)
+    source: bundled in psycopg2-binary 2.9.13 wheel (Cyrus SASL 2.1.26; libsasl2.so)
     url: https://www.cyrusimap.org/sasl/
-    source_url: https://github.com/cyrusimap/cyrus-sasl/archive/refs/tags/cyrus-sasl-2.1.28.tar.gz
-    licence_file_url: https://raw.githubusercontent.com/cyrusimap/cyrus-sasl/cyrus-sasl-2.1.28/COPYING
+    source_url: https://github.com/cyrusimap/cyrus-sasl/archive/refs/tags/cyrus-sasl-2.1.26.tar.gz
+    licence_file_url: https://raw.githubusercontent.com/cyrusimap/cyrus-sasl/cyrus-sasl-2.1.26/COPYING
     note: Cyrus SASL library
   libselinux:
     version: "2.5"
     licence: LicenseRef-Public-Domain
     spdx: LicenseRef-Public-Domain
-    source: bundled in psycopg2-binary 2.9.11 wheel (libselinux.so; CentOS 7 libselinux 2.5)
+    source: bundled in psycopg2-binary 2.9.13 wheel (libselinux.so; CentOS 7 libselinux 2.5)
     url: https://github.com/SELinuxProject/selinux
     source_url: https://github.com/SELinuxProject/selinux/releases
     note: SELinux userland library
@@ -399,7 +399,7 @@ components:
     version: 1.5.8
     licence: LGPL-2.1-or-later
     spdx: LGPL-2.1-or-later
-    source: bundled in psycopg2-binary 2.9.11 wheel (libkeyutils-dfe70bd6.so.1.5; upstream marker keyutils-1.5.8)
+    source: bundled in psycopg2-binary 2.9.13 wheel (libkeyutils-dfe70bd6.so.1.5; upstream marker keyutils-1.5.8)
     url: https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git
     source_url: https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.5.8.tar.gz
     note: LGPL-licensed shared library; the separate keyutils command-line tools are GPL-licensed
@@ -408,7 +408,7 @@ components:
     version: 1.42.9
     licence: MIT
     spdx: MIT
-    source: bundled in psycopg2-binary 2.9.11 wheel (libcom_err.so; e2fsprogs 1.42.9)
+    source: bundled in psycopg2-binary 2.9.13 wheel (libcom_err.so; e2fsprogs 1.42.9)
     url: https://e2fsprogs.sourceforge.net/
     source_url: https://sourceforge.net/projects/e2fsprogs/files/e2fsprogs/v1.42.9/e2fsprogs-1.42.9.tar.gz/download
     licence_file_url: https://raw.githubusercontent.com/tytso/e2fsprogs/v1.42.9/lib/et/com_err.c
