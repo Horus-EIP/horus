@@ -32,14 +32,6 @@
    "notices": [],
    "spdx": "BSD-4-Clause"
   },
-  "openldap 2.6.3": {
-   "copies": [
-    "LICENSES/components/native/openldap-2.6.3.txt"
-   ],
-   "from": "https://raw.githubusercontent.com/openldap/openldap/OPENLDAP_REL_ENG_2_6_3/LICENSE",
-   "notices": [],
-   "spdx": "OLDAP-2.8"
-  },
   "openldap 2.6.9": {
    "copies": [
     "LICENSES/components/native/openldap-2.6.9.txt"
@@ -128,12 +120,6 @@
    "from": "asgiref-3.12.1-py3-none-any.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
-  },
-  "async-timeout 5.0.1": {
-   "copies": [],
-   "from": "async_timeout-5.0.1-py3-none-any.whl",
-   "notices": [],
-   "spdx": "Apache-2.0"
   },
   "attrs 26.1.0": {
    "copies": [
@@ -790,17 +776,6 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
-  "numpy 1.26.4": {
-   "copies": [
-    "LICENSES/components/python/numpy-1.26.4.LICENSE.txt",
-    "LICENSES/components/python/numpy-1.26.4.LICENSE.txt",
-    "LICENSES/components/python/numpy-1.26.4.LICENSE.md.txt",
-    "LICENSES/components/python/numpy-1.26.4.random.LICENSE.txt"
-   ],
-   "from": "numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
-   "notices": [],
-   "spdx": "BSD-3-Clause"
-  },
   "numpy 2.4.6": {
    "copies": [
     "LICENSES/components/python/numpy-2.4.6.LICENSE.txt",
@@ -1297,14 +1272,6 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
-  "psycopg2-binary 2.9.10": {
-   "copies": [
-    "LICENSES/components/python/psycopg2-binary-2.9.10.txt"
-   ],
-   "from": "psycopg2_binary-2.9.10-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
-   "notices": [],
-   "spdx": "LGPL-3.0-or-later"
-  },
   "psycopg2-binary 2.9.11": {
    "copies": [
     "LICENSES/components/python/psycopg2-binary-2.9.11.txt"
@@ -1678,14 +1645,6 @@
     "LICENSES/components/python/spacy-curated-transformers-0.3.0.txt"
    ],
    "from": "spacy_curated_transformers-0.3.0-py2.py3-none-any.whl",
-   "notices": [],
-   "spdx": "MIT"
-  },
-  "spacy-curated-transformers 0.3.1": {
-   "copies": [
-    "LICENSES/components/python/spacy-curated-transformers-0.3.1.txt"
-   ],
-   "from": "spacy_curated_transformers-0.3.1-py2.py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2132,7 +2091,7 @@
    "copies": [
     "LICENSES/components/rust/alloc-no-stdlib-3.0.0.txt"
    ],
-   "from": "alloc-no-stdlib-3.0.0 (cargo registry)",
+   "from": "alloc-no-stdlib-3.0.0.crate",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
@@ -2140,7 +2099,7 @@
    "copies": [
     "LICENSES/components/rust/alloc-stdlib-0.3.0.txt"
    ],
-   "from": "alloc-stdlib-0.3.0 (cargo registry)",
+   "from": "alloc-stdlib-0.3.0.crate",
    "licence_from": "https://github.com/dropbox/rust-alloc-no-stdlib/blob/master/LICENSE",
    "notices": [],
    "spdx": "BSD-3-Clause"
@@ -2166,7 +2125,7 @@
    "copies": [
     "LICENSES/components/rust/async-channel-2.5.0.txt"
    ],
-   "from": "async-channel-2.5.0 (cargo registry)",
+   "from": "async-channel-2.5.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2175,7 +2134,7 @@
     "LICENSES/components/rust/atk-0.19.0.COPYRIGHT.txt",
     "LICENSES/components/rust/atk-0.19.0.LICENSE.txt"
    ],
-   "from": "atk-0.19.0 (cargo registry)",
+   "from": "atk-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2183,7 +2142,7 @@
    "copies": [
     "LICENSES/components/rust/atk-sys-0.19.0.txt"
    ],
-   "from": "atk-sys-0.19.0 (cargo registry)",
+   "from": "atk-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2224,7 +2183,7 @@
    "copies": [
     "LICENSES/components/rust/base64-0.23.1.txt"
    ],
-   "from": "base64-0.23.1 (cargo registry)",
+   "from": "base64-0.23.1.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2232,7 +2191,7 @@
    "copies": [
     "LICENSES/components/rust/bit-set-0.11.1.txt"
    ],
-   "from": "bit-set-0.11.1 (cargo registry)",
+   "from": "bit-set-0.11.1.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2240,7 +2199,7 @@
    "copies": [
     "LICENSES/components/rust/bit-vec-0.10.2.txt"
    ],
-   "from": "bit-vec-0.10.2 (cargo registry)",
+   "from": "bit-vec-0.10.2.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2264,7 +2223,7 @@
    "copies": [
     "LICENSES/components/rust/block-buffer-0.12.2.txt"
    ],
-   "from": "block-buffer-0.12.2 (cargo registry)",
+   "from": "block-buffer-0.12.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2282,7 +2241,7 @@
     "LICENSES/components/rust/brotli-9.1.5.LICENSE.BSD-3-Clause.txt",
     "LICENSES/components/rust/brotli-9.1.5.LICENSE.MIT.txt"
    ],
-   "from": "brotli-9.1.5 (cargo registry)",
+   "from": "brotli-9.1.5.crate",
    "notices": [],
    "spdx": "BSD-3-Clause AND MIT"
   },
@@ -2290,7 +2249,7 @@
    "copies": [
     "LICENSES/components/rust/brotli-decompressor-6.4.2.txt"
    ],
-   "from": "brotli-decompressor-6.4.2 (cargo registry)",
+   "from": "brotli-decompressor-6.4.2.crate",
    "notices": [],
    "spdx": "BSD-3-Clause OR MIT"
   },
@@ -2342,7 +2301,7 @@
     "LICENSES/components/rust/cairo-rs-0.22.11.COPYRIGHT.txt",
     "LICENSES/components/rust/cairo-rs-0.22.11.LICENSE.txt"
    ],
-   "from": "cairo-rs-0.22.11 (cargo registry)",
+   "from": "cairo-rs-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2350,7 +2309,7 @@
    "copies": [
     "LICENSES/components/rust/cairo-sys-rs-0.22.9.txt"
    ],
-   "from": "cairo-sys-rs-0.22.9 (cargo registry)",
+   "from": "cairo-sys-rs-0.22.9.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2366,7 +2325,7 @@
    "copies": [
     "LICENSES/components/rust/cargo-platform-0.3.3.txt"
    ],
-   "from": "cargo-platform-0.3.3 (cargo registry)",
+   "from": "cargo-platform-0.3.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2374,7 +2333,7 @@
    "copies": [
     "LICENSES/components/rust/cargo_metadata-0.23.1.txt"
    ],
-   "from": "cargo_metadata-0.23.1 (cargo registry)",
+   "from": "cargo_metadata-0.23.1.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2382,7 +2341,7 @@
    "copies": [
     "LICENSES/components/rust/cargo_toml-1.0.1.txt"
    ],
-   "from": "cargo_toml-1.0.1 (cargo registry)",
+   "from": "cargo_toml-1.0.1.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2407,7 +2366,7 @@
    "copies": [
     "LICENSES/components/rust/cfb-0.14.0.txt"
    ],
-   "from": "cfb-0.14.0 (cargo registry)",
+   "from": "cfb-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2415,7 +2374,7 @@
    "copies": [
     "LICENSES/components/rust/cfg-expr-0.20.11.txt"
    ],
-   "from": "cfg-expr-0.20.11 (cargo registry)",
+   "from": "cfg-expr-0.20.11.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2447,7 +2406,7 @@
    "copies": [
     "LICENSES/components/rust/concurrent-queue-2.5.0.txt"
    ],
-   "from": "concurrent-queue-2.5.0 (cargo registry)",
+   "from": "concurrent-queue-2.5.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2455,7 +2414,7 @@
    "copies": [
     "LICENSES/components/rust/const-oid-0.10.3.txt"
    ],
-   "from": "const-oid-0.10.3 (cargo registry)",
+   "from": "const-oid-0.10.3.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2504,7 +2463,7 @@
    "copies": [
     "LICENSES/components/rust/cpufeatures-0.3.2.txt"
    ],
-   "from": "cpufeatures-0.3.2 (cargo registry)",
+   "from": "cpufeatures-0.3.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2537,19 +2496,19 @@
    "copies": [
     "LICENSES/components/rust/crypto-common-0.2.2.txt"
    ],
-   "from": "crypto-common-0.2.2 (cargo registry)",
+   "from": "crypto-common-0.2.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
   "cssparser 0.38.0": {
    "copies": [],
-   "from": "cssparser-0.38.0 (cargo registry)",
+   "from": "cssparser-0.38.0.crate",
    "notices": [],
    "spdx": "MPL-2.0"
   },
   "cssparser-macros 0.7.1": {
    "copies": [],
-   "from": "cssparser-macros-0.7.1 (cargo registry)",
+   "from": "cssparser-macros-0.7.1.crate",
    "notices": [],
    "spdx": "MPL-2.0"
   },
@@ -2557,7 +2516,7 @@
    "copies": [
     "LICENSES/components/rust/ctor-1.0.14.txt"
    ],
-   "from": "ctor-1.0.14 (cargo registry)",
+   "from": "ctor-1.0.14.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2646,7 +2605,7 @@
    "copies": [
     "LICENSES/components/rust/digest-0.11.3.txt"
    ],
-   "from": "digest-0.11.3 (cargo registry)",
+   "from": "digest-0.11.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2654,7 +2613,7 @@
    "copies": [
     "LICENSES/components/rust/dirs-7.0.0.txt"
    ],
-   "from": "dirs-7.0.0 (cargo registry)",
+   "from": "dirs-7.0.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2705,7 +2664,7 @@
    "copies": [
     "LICENSES/components/rust/dom_query-0.30.0.txt"
    ],
-   "from": "dom_query-0.30.0 (cargo registry)",
+   "from": "dom_query-0.30.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2783,7 +2742,7 @@
    "copies": [
     "LICENSES/components/rust/event-listener-5.4.2.txt"
    ],
-   "from": "event-listener-5.4.2 (cargo registry)",
+   "from": "event-listener-5.4.2.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2791,7 +2750,7 @@
    "copies": [
     "LICENSES/components/rust/event-listener-strategy-0.5.4.txt"
    ],
-   "from": "event-listener-strategy-0.5.4 (cargo registry)",
+   "from": "event-listener-strategy-0.5.4.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -2879,7 +2838,7 @@
    "copies": [
     "LICENSES/components/rust/form_urlencoded-1.2.3.txt"
    ],
-   "from": "form_urlencoded-1.2.3 (cargo registry)",
+   "from": "form_urlencoded-1.2.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -2960,7 +2919,7 @@
     "LICENSES/components/rust/gdk-0.19.0.COPYRIGHT.txt",
     "LICENSES/components/rust/gdk-0.19.0.LICENSE.txt"
    ],
-   "from": "gdk-0.19.0 (cargo registry)",
+   "from": "gdk-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2969,7 +2928,7 @@
     "LICENSES/components/rust/gdk-pixbuf-0.22.11.COPYRIGHT.txt",
     "LICENSES/components/rust/gdk-pixbuf-0.22.11.LICENSE.txt"
    ],
-   "from": "gdk-pixbuf-0.22.11 (cargo registry)",
+   "from": "gdk-pixbuf-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2977,7 +2936,7 @@
    "copies": [
     "LICENSES/components/rust/gdk-pixbuf-sys-0.22.9.txt"
    ],
-   "from": "gdk-pixbuf-sys-0.22.9 (cargo registry)",
+   "from": "gdk-pixbuf-sys-0.22.9.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2985,7 +2944,7 @@
    "copies": [
     "LICENSES/components/rust/gdk-sys-0.19.0.txt"
    ],
-   "from": "gdk-sys-0.19.0 (cargo registry)",
+   "from": "gdk-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -2993,7 +2952,7 @@
    "copies": [
     "LICENSES/components/rust/gdkwayland-sys-0.19.0.txt"
    ],
-   "from": "gdkwayland-sys-0.19.0 (cargo registry)",
+   "from": "gdkwayland-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3002,7 +2961,7 @@
     "LICENSES/components/rust/gdkx11-0.19.0.COPYRIGHT.txt",
     "LICENSES/components/rust/gdkx11-0.19.0.LICENSE.txt"
    ],
-   "from": "gdkx11-0.19.0 (cargo registry)",
+   "from": "gdkx11-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3010,7 +2969,7 @@
    "copies": [
     "LICENSES/components/rust/gdkx11-sys-0.19.0.txt"
    ],
-   "from": "gdkx11-sys-0.19.0 (cargo registry)",
+   "from": "gdkx11-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3043,7 +3002,7 @@
     "LICENSES/components/rust/gio-0.22.11.COPYRIGHT.txt",
     "LICENSES/components/rust/gio-0.22.11.LICENSE.txt"
    ],
-   "from": "gio-0.22.11 (cargo registry)",
+   "from": "gio-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3051,7 +3010,7 @@
    "copies": [
     "LICENSES/components/rust/gio-sys-0.22.11.txt"
    ],
-   "from": "gio-sys-0.22.11 (cargo registry)",
+   "from": "gio-sys-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3060,7 +3019,7 @@
     "LICENSES/components/rust/glib-0.22.11.COPYRIGHT.txt",
     "LICENSES/components/rust/glib-0.22.11.LICENSE.txt"
    ],
-   "from": "glib-0.22.11 (cargo registry)",
+   "from": "glib-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3069,7 +3028,7 @@
     "LICENSES/components/rust/glib-macros-0.22.11.COPYRIGHT.txt",
     "LICENSES/components/rust/glib-macros-0.22.11.LICENSE.txt"
    ],
-   "from": "glib-macros-0.22.11 (cargo registry)",
+   "from": "glib-macros-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3077,7 +3036,7 @@
    "copies": [
     "LICENSES/components/rust/glib-sys-0.22.11.txt"
    ],
-   "from": "glib-sys-0.22.11 (cargo registry)",
+   "from": "glib-sys-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3093,7 +3052,7 @@
    "copies": [
     "LICENSES/components/rust/gobject-sys-0.22.9.txt"
    ],
-   "from": "gobject-sys-0.22.9 (cargo registry)",
+   "from": "gobject-sys-0.22.9.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3102,7 +3061,7 @@
     "LICENSES/components/rust/gtk-0.19.0.COPYRIGHT.txt",
     "LICENSES/components/rust/gtk-0.19.0.LICENSE.txt"
    ],
-   "from": "gtk-0.19.0 (cargo registry)",
+   "from": "gtk-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3110,7 +3069,7 @@
    "copies": [
     "LICENSES/components/rust/gtk-sys-0.19.0.txt"
    ],
-   "from": "gtk-sys-0.19.0 (cargo registry)",
+   "from": "gtk-sys-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3119,7 +3078,7 @@
     "LICENSES/components/rust/gtk3-macros-0.19.0.COPYRIGHT.txt",
     "LICENSES/components/rust/gtk3-macros-0.19.0.LICENSE.txt"
    ],
-   "from": "gtk3-macros-0.19.0 (cargo registry)",
+   "from": "gtk3-macros-0.19.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3159,7 +3118,7 @@
    "copies": [
     "LICENSES/components/rust/html5ever-0.40.1.txt"
    ],
-   "from": "html5ever-0.40.1 (cargo registry)",
+   "from": "html5ever-0.40.1.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -3200,7 +3159,7 @@
    "copies": [
     "LICENSES/components/rust/hybrid-array-0.4.16.txt"
    ],
-   "from": "hybrid-array-0.4.16 (cargo registry)",
+   "from": "hybrid-array-0.4.16.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -3242,7 +3201,7 @@
    "copies": [
     "LICENSES/components/rust/ico-0.6.0.txt"
    ],
-   "from": "ico-0.6.0 (cargo registry)",
+   "from": "ico-0.6.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3346,7 +3305,7 @@
    "copies": [
     "LICENSES/components/rust/infer-0.22.0.txt"
    ],
-   "from": "infer-0.22.0 (cargo registry)",
+   "from": "infer-0.22.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3371,7 +3330,7 @@
    "copies": [
     "LICENSES/components/rust/javascriptcore-rs-2.1.0.txt"
    ],
-   "from": "javascriptcore-rs-2.1.0 (cargo registry)",
+   "from": "javascriptcore-rs-2.1.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3379,7 +3338,7 @@
    "copies": [
     "LICENSES/components/rust/javascriptcore-rs-sys-2.1.0.txt"
    ],
-   "from": "javascriptcore-rs-sys-2.1.0 (cargo registry)",
+   "from": "javascriptcore-rs-sys-2.1.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3476,7 +3435,7 @@
    "copies": [
     "LICENSES/components/rust/json-patch-5.0.0.txt"
    ],
-   "from": "json-patch-5.0.0 (cargo registry)",
+   "from": "json-patch-5.0.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -3485,7 +3444,7 @@
     "LICENSES/components/rust/jsonptr-0.8.2.LICENSE-APACHE.txt",
     "LICENSES/components/rust/jsonptr-0.8.2.LICENSE-MIT.txt"
    ],
-   "from": "jsonptr-0.8.2 (cargo registry)",
+   "from": "jsonptr-0.8.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -3493,7 +3452,7 @@
    "copies": [
     "LICENSES/components/rust/keyboard-types-0.8.3.txt"
    ],
-   "from": "keyboard-types-0.8.3 (cargo registry)",
+   "from": "keyboard-types-0.8.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -3501,13 +3460,13 @@
    "copies": [
     "LICENSES/components/rust/libappindicator-0.10.0.txt"
    ],
-   "from": "libappindicator-0.10.0 (cargo registry)",
+   "from": "libappindicator-0.10.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
   "libappindicator-sys 0.10.0": {
    "copies": [],
-   "from": "libappindicator-sys-0.10.0 (cargo registry)",
+   "from": "libappindicator-sys-0.10.0.crate",
    "no_licence_file": true,
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
@@ -3535,7 +3494,7 @@
    "copies": [
     "LICENSES/components/rust/libloading-0.9.1.txt"
    ],
-   "from": "libloading-0.9.1 (cargo registry)",
+   "from": "libloading-0.9.1.crate",
    "notices": [],
    "spdx": "ISC"
   },
@@ -3551,7 +3510,7 @@
    "copies": [
     "LICENSES/components/rust/link-section-0.19.4.txt"
    ],
-   "from": "link-section-0.19.4 (cargo registry)",
+   "from": "link-section-0.19.4.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -3583,7 +3542,7 @@
    "copies": [
     "LICENSES/components/rust/markup5ever-0.40.0.txt"
    ],
-   "from": "markup5ever-0.40.0 (cargo registry)",
+   "from": "markup5ever-0.40.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -3646,7 +3605,7 @@
     "LICENSES/components/rust/muda-0.22.2.LICENSE-MIT.txt",
     "LICENSES/components/rust/muda-0.22.2.LICENSE.spdx.txt"
    ],
-   "from": "muda-0.22.2 (cargo registry)",
+   "from": "muda-0.22.2.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -3659,7 +3618,7 @@
   },
   "ndk-context 0.1.1": {
    "copies": [],
-   "from": "ndk-context-0.1.1 (cargo registry)",
+   "from": "ndk-context-0.1.1.crate",
    "licence_from": "https://github.com/rust-mobile/ndk/blob/master/LICENSE-APACHE",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
@@ -3885,7 +3844,7 @@
     "LICENSES/components/rust/pango-0.22.9.COPYRIGHT.txt",
     "LICENSES/components/rust/pango-0.22.9.LICENSE.txt"
    ],
-   "from": "pango-0.22.9 (cargo registry)",
+   "from": "pango-0.22.9.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3893,7 +3852,7 @@
    "copies": [
     "LICENSES/components/rust/pango-sys-0.22.11.txt"
    ],
-   "from": "pango-sys-0.22.11 (cargo registry)",
+   "from": "pango-sys-0.22.11.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3902,7 +3861,7 @@
     "LICENSES/components/rust/parking-2.2.1.LICENSE-MIT.txt",
     "LICENSES/components/rust/parking-2.2.1.LICENSE-THIRD-PARTY.txt"
    ],
-   "from": "parking-2.2.1 (cargo registry)",
+   "from": "parking-2.2.1.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -3934,7 +3893,7 @@
    "copies": [
     "LICENSES/components/rust/phf-0.14.0.txt"
    ],
-   "from": "phf-0.14.0 (cargo registry)",
+   "from": "phf-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3942,7 +3901,7 @@
    "copies": [
     "LICENSES/components/rust/phf_codegen-0.14.0.txt"
    ],
-   "from": "phf_codegen-0.14.0 (cargo registry)",
+   "from": "phf_codegen-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3950,7 +3909,7 @@
    "copies": [
     "LICENSES/components/rust/phf_generator-0.14.0.txt"
    ],
-   "from": "phf_generator-0.14.0 (cargo registry)",
+   "from": "phf_generator-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3958,7 +3917,7 @@
    "copies": [
     "LICENSES/components/rust/phf_macros-0.14.0.txt"
    ],
-   "from": "phf_macros-0.14.0 (cargo registry)",
+   "from": "phf_macros-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -3966,7 +3925,7 @@
    "copies": [
     "LICENSES/components/rust/phf_shared-0.14.0.txt"
    ],
-   "from": "phf_shared-0.14.0 (cargo registry)",
+   "from": "phf_shared-0.14.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -4240,7 +4199,7 @@
   },
   "selectors 0.41.0": {
    "copies": [],
-   "from": "selectors-0.41.0 (cargo registry)",
+   "from": "selectors-0.41.0.crate",
    "no_licence_file": true,
    "notices": [],
    "spdx": "MPL-2.0"
@@ -4297,7 +4256,7 @@
    "copies": [
     "LICENSES/components/rust/serde_json-1.0.157.txt"
    ],
-   "from": "serde_json-1.0.157 (cargo registry)",
+   "from": "serde_json-1.0.157.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4353,7 +4312,7 @@
    "copies": [
     "LICENSES/components/rust/servo_arc-0.5.0.txt"
    ],
-   "from": "servo_arc-0.5.0 (cargo registry)",
+   "from": "servo_arc-0.5.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4361,7 +4320,7 @@
    "copies": [
     "LICENSES/components/rust/sha2-0.11.3.txt"
    ],
-   "from": "sha2-0.11.3 (cargo registry)",
+   "from": "sha2-0.11.3.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4427,7 +4386,7 @@
    "copies": [
     "LICENSES/components/rust/soup3-0.9.0.txt"
    ],
-   "from": "soup3-0.9.0 (cargo registry)",
+   "from": "soup3-0.9.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -4435,7 +4394,7 @@
    "copies": [
     "LICENSES/components/rust/soup3-sys-0.9.0.txt"
    ],
-   "from": "soup3-sys-0.9.0 (cargo registry)",
+   "from": "soup3-sys-0.9.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -4453,7 +4412,7 @@
     "LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE-MIT.txt",
     "LICENSES/components/rust/static_vcruntime-3.0.0.LICENSE-ZLIB.txt"
    ],
-   "from": "static_vcruntime-3.0.0 (cargo registry)",
+   "from": "static_vcruntime-3.0.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0 OR Zlib"
   },
@@ -4461,7 +4420,7 @@
    "copies": [
     "LICENSES/components/rust/string_cache-0.11.0.txt"
    ],
-   "from": "string_cache-0.11.0 (cargo registry)",
+   "from": "string_cache-0.11.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4469,7 +4428,7 @@
    "copies": [
     "LICENSES/components/rust/string_cache_codegen-0.11.2.txt"
    ],
-   "from": "string_cache_codegen-0.11.2 (cargo registry)",
+   "from": "string_cache_codegen-0.11.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4486,7 +4445,7 @@
     "LICENSES/components/rust/swift-rs-1.0.9.LICENSE-APACHE.txt",
     "LICENSES/components/rust/swift-rs-1.0.9.LICENSE-MIT.txt"
    ],
-   "from": "swift-rs-1.0.9 (cargo registry)",
+   "from": "swift-rs-1.0.9.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4524,7 +4483,7 @@
    "copies": [
     "LICENSES/components/rust/system-deps-7.0.8.txt"
    ],
-   "from": "system-deps-7.0.8 (cargo registry)",
+   "from": "system-deps-7.0.8.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4532,13 +4491,13 @@
    "copies": [
     "LICENSES/components/rust/system-deps-9.0.1.txt"
    ],
-   "from": "system-deps-9.0.1 (cargo registry)",
+   "from": "system-deps-9.0.1.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
   "tao 0.38.0": {
    "copies": [],
-   "from": "tao-0.38.0 (cargo registry)",
+   "from": "tao-0.38.0.crate",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -4553,7 +4512,7 @@
   },
   "target-lexicon 0.13.5": {
    "copies": [],
-   "from": "target-lexicon-0.13.5 (cargo registry)",
+   "from": "target-lexicon-0.13.5.crate",
    "notices": [],
    "spdx": "Apache-2.0 WITH LLVM-exception"
   },
@@ -4561,7 +4520,7 @@
    "copies": [
     "LICENSES/components/rust/tauri-2.13.0.txt"
    ],
-   "from": "tauri-2.13.0 (cargo registry)",
+   "from": "tauri-2.13.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -4569,7 +4528,7 @@
    "copies": [
     "LICENSES/components/rust/tauri-build-2.8.0.txt"
    ],
-   "from": "tauri-build-2.8.0 (cargo registry)",
+   "from": "tauri-build-2.8.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -4577,7 +4536,7 @@
    "copies": [
     "LICENSES/components/rust/tauri-codegen-2.8.0.txt"
    ],
-   "from": "tauri-codegen-2.8.0 (cargo registry)",
+   "from": "tauri-codegen-2.8.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -4585,7 +4544,7 @@
    "copies": [
     "LICENSES/components/rust/tauri-macros-2.8.0.txt"
    ],
-   "from": "tauri-macros-2.8.0 (cargo registry)",
+   "from": "tauri-macros-2.8.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -4593,7 +4552,7 @@
    "copies": [
     "LICENSES/components/rust/tauri-runtime-2.13.0.txt"
    ],
-   "from": "tauri-runtime-2.13.0 (cargo registry)",
+   "from": "tauri-runtime-2.13.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -4601,7 +4560,7 @@
    "copies": [
     "LICENSES/components/rust/tauri-runtime-wry-2.13.0.txt"
    ],
-   "from": "tauri-runtime-wry-2.13.0 (cargo registry)",
+   "from": "tauri-runtime-wry-2.13.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -4609,7 +4568,7 @@
    "copies": [
     "LICENSES/components/rust/tauri-utils-2.11.0.txt"
    ],
-   "from": "tauri-utils-2.11.0 (cargo registry)",
+   "from": "tauri-utils-2.11.0.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -4617,7 +4576,7 @@
    "copies": [
     "LICENSES/components/rust/tauri-winres-0.3.7.txt"
    ],
-   "from": "tauri-winres-0.3.7 (cargo registry)",
+   "from": "tauri-winres-0.3.7.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -4822,7 +4781,7 @@
     "LICENSES/components/rust/tray-icon-0.27.0.LICENSE-MIT.txt",
     "LICENSES/components/rust/tray-icon-0.27.0.LICENSE.spdx.txt"
    ],
-   "from": "tray-icon-0.27.0 (cargo registry)",
+   "from": "tray-icon-0.27.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4873,7 +4832,7 @@
    "copies": [
     "LICENSES/components/rust/url-2.5.9.txt"
    ],
-   "from": "url-2.5.9 (cargo registry)",
+   "from": "url-2.5.9.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -4881,7 +4840,7 @@
    "copies": [
     "LICENSES/components/rust/urlpattern-0.6.0.txt"
    ],
-   "from": "urlpattern-0.6.0 (cargo registry)",
+   "from": "urlpattern-0.6.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5028,7 +4987,7 @@
     "LICENSES/components/rust/web-time-1.1.0.LICENSE-APACHE.txt",
     "LICENSES/components/rust/web-time-1.1.0.LICENSE-MIT.txt"
    ],
-   "from": "web-time-1.1.0 (cargo registry)",
+   "from": "web-time-1.1.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5036,7 +4995,7 @@
    "copies": [
     "LICENSES/components/rust/web_atoms-0.3.0.txt"
    ],
-   "from": "web_atoms-0.3.0 (cargo registry)",
+   "from": "web_atoms-0.3.0.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5044,7 +5003,7 @@
    "copies": [
     "LICENSES/components/rust/webkit2gtk-3.1.0.txt"
    ],
-   "from": "webkit2gtk-3.1.0 (cargo registry)",
+   "from": "webkit2gtk-3.1.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5052,7 +5011,7 @@
    "copies": [
     "LICENSES/components/rust/webkit2gtk-sys-3.1.0.txt"
    ],
-   "from": "webkit2gtk-sys-3.1.0 (cargo registry)",
+   "from": "webkit2gtk-sys-3.1.0.crate",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5060,7 +5019,7 @@
    "copies": [
     "LICENSES/components/rust/webview2-com-0.39.1.txt"
    ],
-   "from": "webview2-com-0.39.1 (cargo registry)",
+   "from": "webview2-com-0.39.1.crate",
    "licence_from": "https://github.com/wravery/webview2-rs/blob/main/LICENSE",
    "notices": [],
    "spdx": "MIT"
@@ -5078,7 +5037,7 @@
    "copies": [
     "LICENSES/components/rust/webview2-com-sys-0.39.1.txt"
    ],
-   "from": "webview2-com-sys-0.39.1 (cargo registry)",
+   "from": "webview2-com-sys-0.39.1.crate",
    "licence_from": "https://github.com/wravery/webview2-rs/blob/main/LICENSE",
    "notices": [],
    "spdx": "MIT"
@@ -5120,7 +5079,7 @@
     "LICENSES/components/rust/window-vibrancy-0.8.1.LICENSE-MIT.txt",
     "LICENSES/components/rust/window-vibrancy-0.8.1.LICENSE.spdx.txt"
    ],
-   "from": "window-vibrancy-0.8.1 (cargo registry)",
+   "from": "window-vibrancy-0.8.1.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -5128,7 +5087,7 @@
    "copies": [
     "LICENSES/components/rust/windows-0.62.2.txt"
    ],
-   "from": "windows-0.62.2 (cargo registry)",
+   "from": "windows-0.62.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5136,7 +5095,7 @@
    "copies": [
     "LICENSES/components/rust/windows-collections-0.3.2.txt"
    ],
-   "from": "windows-collections-0.3.2 (cargo registry)",
+   "from": "windows-collections-0.3.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5152,7 +5111,7 @@
    "copies": [
     "LICENSES/components/rust/windows-future-0.3.2.txt"
    ],
-   "from": "windows-future-0.3.2 (cargo registry)",
+   "from": "windows-future-0.3.2.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5184,7 +5143,7 @@
    "copies": [
     "LICENSES/components/rust/windows-numerics-0.3.1.txt"
    ],
-   "from": "windows-numerics-0.3.1 (cargo registry)",
+   "from": "windows-numerics-0.3.1.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5248,7 +5207,7 @@
    "copies": [
     "LICENSES/components/rust/windows-threading-0.2.1.txt"
    ],
-   "from": "windows-threading-0.2.1 (cargo registry)",
+   "from": "windows-threading-0.2.1.crate",
    "notices": [],
    "spdx": "MIT OR Apache-2.0"
   },
@@ -5417,7 +5376,7 @@
     "LICENSES/components/rust/wry-0.58.2.LICENSE-MIT.txt",
     "LICENSES/components/rust/wry-0.58.2.LICENSE.spdx.txt"
    ],
-   "from": "wry-0.58.2 (cargo registry)",
+   "from": "wry-0.58.2.crate",
    "notices": [],
    "spdx": "Apache-2.0 OR MIT"
   },
@@ -5624,7 +5583,7 @@
    "copies": [
     "LICENSES/components/web/next+env-16.5.1.txt"
    ],
-   "from": "node_modules/@next/env (local node_modules)",
+   "from": "env-16.5.1.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5632,7 +5591,7 @@
    "copies": [
     "LICENSES/components/web/next+safe-image-optimization-0.0.5.txt"
    ],
-   "from": "node_modules/@next/safe-image-optimization (local node_modules)",
+   "from": "safe-image-optimization-0.0.5.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5656,7 +5615,7 @@
   },
   "@swc/helpers 0.5.24": {
    "copies": [],
-   "from": "node_modules/@swc/helpers (local node_modules)",
+   "from": "helpers-0.5.24.tgz",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -5666,7 +5625,7 @@
     "LICENSES/components/web/tabler+icons-3.56.0.license-off.svg.txt",
     "LICENSES/components/web/tabler+icons-3.56.0.license.svg.txt"
    ],
-   "from": "node_modules/@tabler/icons (local node_modules)",
+   "from": "icons-3.56.0.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5674,7 +5633,7 @@
    "copies": [
     "LICENSES/components/web/tabler+icons-react-3.56.0.txt"
    ],
-   "from": "node_modules/@tabler/icons-react (local node_modules)",
+   "from": "icons-react-3.56.0.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5682,7 +5641,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+devtools-event-client-0.5.1.txt"
    ],
-   "from": "node_modules/@tanstack/devtools-event-client (local node_modules)",
+   "from": "devtools-event-client-0.5.1.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5690,7 +5649,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+form-core-1.33.6.txt"
    ],
-   "from": "node_modules/@tanstack/form-core (local node_modules)",
+   "from": "form-core-1.33.6.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5706,7 +5665,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+react-form-1.33.6.txt"
    ],
-   "from": "node_modules/@tanstack/react-form (local node_modules)",
+   "from": "react-form-1.33.6.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5714,7 +5673,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+react-store-0.11.4.txt"
    ],
-   "from": "node_modules/@tanstack/react-store (local node_modules)",
+   "from": "react-store-0.11.4.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5722,7 +5681,7 @@
    "copies": [
     "LICENSES/components/web/tanstack+store-0.11.3.txt"
    ],
-   "from": "node_modules/@tanstack/store (local node_modules)",
+   "from": "store-0.11.3.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -5850,7 +5809,7 @@
    "copies": [
     "LICENSES/components/web/types+react-19.3.3.txt"
    ],
-   "from": "node_modules/@types/react (local node_modules)",
+   "from": "react-19.3.3.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6169,11 +6128,11 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "framer-motion 12.26.2": {
+  "framer-motion 15.0.2": {
    "copies": [
-    "LICENSES/components/web/framer-motion-12.26.2.txt"
+    "LICENSES/components/web/framer-motion-15.0.2.txt"
    ],
-   "from": "node_modules/framer-motion (local node_modules)",
+   "from": "framer-motion-15.0.2.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6537,19 +6496,19 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "motion-dom 12.26.2": {
+  "motion-dom 15.0.2": {
    "copies": [
-    "LICENSES/components/web/motion-dom-12.26.2.txt"
+    "LICENSES/components/web/motion-dom-15.0.2.txt"
    ],
-   "from": "node_modules/motion-dom (local node_modules)",
+   "from": "motion-dom-15.0.2.tgz",
    "notices": [],
    "spdx": "MIT"
   },
-  "motion-utils 12.24.10": {
+  "motion-utils 15.0.0": {
    "copies": [
-    "LICENSES/components/web/motion-utils-12.24.10.txt"
+    "LICENSES/components/web/motion-utils-15.0.0.txt"
    ],
-   "from": "node_modules/motion-utils (local node_modules)",
+   "from": "motion-utils-15.0.0.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6666,7 +6625,7 @@
     "LICENSES/components/web/next-16.5.1.sha256.LICENSE.txt",
     "LICENSES/components/web/next-16.5.1.ClientRequest.LICENSE.txt"
    ],
-   "from": "node_modules/next (local node_modules)",
+   "from": "next-16.5.1.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6722,7 +6681,7 @@
    "copies": [
     "LICENSES/components/web/react-19.3.1.txt"
    ],
-   "from": "node_modules/react (local node_modules)",
+   "from": "react-19.3.1.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6730,7 +6689,7 @@
    "copies": [
     "LICENSES/components/web/react-dom-19.3.1.txt"
    ],
-   "from": "node_modules/react-dom (local node_modules)",
+   "from": "react-dom-19.3.1.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6746,7 +6705,7 @@
    "copies": [
     "LICENSES/components/web/react-hot-toast-2.6.1.txt"
    ],
-   "from": "node_modules/react-hot-toast (local node_modules)",
+   "from": "react-hot-toast-2.6.1.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -6867,7 +6826,7 @@
    "copies": [
     "LICENSES/components/web/scheduler-0.28.0.txt"
    ],
-   "from": "node_modules/scheduler (local node_modules)",
+   "from": "scheduler-0.28.0.tgz",
    "notices": [],
    "spdx": "MIT"
   },
@@ -7073,7 +7032,7 @@
    "copies": [
     "LICENSES/components/web/use-sync-external-store-1.7.0.txt"
    ],
-   "from": "node_modules/use-sync-external-store (local node_modules)",
+   "from": "use-sync-external-store-1.7.0.tgz",
    "notices": [],
    "spdx": "MIT"
   },

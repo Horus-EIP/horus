@@ -117,6 +117,11 @@ function ChatPageContent() {
   const { user } = useAuth();
   const { error: notifyError, success: notifySuccess, info: notifyInfo } = useNotification();
   const notifyErrorRef = useRef(notifyError);
+  useLayoutEffect(() => {
+    conversationIdRef.current = conversationId;
+    workingTaskIdRef.current = workingTaskId;
+    notifyErrorRef.current = notifyError;
+  }, [conversationId, workingTaskId, notifyError]);
 
   useLayoutEffect(() => {
     conversationIdRef.current = conversationId;

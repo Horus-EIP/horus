@@ -2606,11 +2606,11 @@ package-lock.json.
   https://www.npmjs.com/package/file-selector
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/file-selector-2.1.2.txt
-- framer-motion 12.26.2
+- framer-motion 15.0.2
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/framer-motion
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/framer-motion-12.26.2.txt
+  Its own licence file: LICENSES/components/web/framer-motion-15.0.2.txt
 - get-nonce 1.0.1
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/get-nonce
@@ -2836,16 +2836,16 @@ package-lock.json.
   https://www.npmjs.com/package/micromark-util-types
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/micromark-util-types-2.0.2.txt
-- motion-dom 12.26.2
+- motion-dom 15.0.2
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/motion-dom
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/motion-dom-12.26.2.txt
-- motion-utils 12.24.10
+  Its own licence file: LICENSES/components/web/motion-dom-15.0.2.txt
+- motion-utils 15.0.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/motion-utils
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/motion-utils-12.24.10.txt
+  Its own licence file: LICENSES/components/web/motion-utils-15.0.0.txt
 - ms 2.1.3
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/ms
