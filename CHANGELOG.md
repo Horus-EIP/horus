@@ -51,6 +51,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] Addressed the actionable security findings in #255: Knowledge Store file operations are confined to `documents/`, API errors no longer expose internal exception details, chat WebSockets check token revocation and the current account role, and installer output/logging withholds credentials and rejects unknown account statuses. The smoke WebSocket client verifies TLS 1.2+. Added regression tests and documented CodeQL dispositions. One storage finding remains because local Compose needs runtime credentials in `src/infra/.env`: on POSIX the installer creates/truncates it with mode `0600` before writing; elsewhere it relies on the parent directory's permissions. File-backed Compose secrets would also leave plaintext files on the host; encrypted storage would require a broader deployment change.
 - [x] The login and register pages read "a network of intelligent agents that learn", and a knowledge-store search with no match says "No document matches this search." (#156, `b8ff099`).
 - [x] The task queue page has a "Timeout" tile. A task stopped for exceeding `TASK_TIMEOUT` is flagged (`tasks.timed_out`, migration `c5d8e1f3a7b9`) and counted under `timeout` in `GET /tasks/stats/queue` instead of `cancelled` (#156).
 - [x] Deleting a knowledge-store document and cancelling a task (task view and task queue) ask for confirmation first, with the same dialog as deleting a user or an agent (#155, `e237768`).
