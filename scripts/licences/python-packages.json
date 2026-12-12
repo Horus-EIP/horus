@@ -1578,13 +1578,6 @@
      "version": "26.1.0"
     },
     {
-     "licence": "MIT",
-     "name": "backoff",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/litl/backoff",
-     "version": "2.2.1"
-    },
-    {
      "licence": "Apache-2.0",
      "name": "bcrypt",
      "source": "metadata, installed environment",
@@ -1636,9 +1629,9 @@
     {
      "licence": "Apache Software License",
      "name": "chromadb",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/chroma-core/chroma",
-     "version": "1.5.2"
+     "version": "1.5.9"
     },
     {
      "licence": "BSD-3-Clause",
@@ -1687,7 +1680,7 @@
      "name": "cuda-toolkit",
      "source": "project page, no licence in the package metadata",
      "url": "https://docs.nvidia.com/cuda/eula/",
-     "version": "13.0.3.0"
+     "version": "13.2.2"
     },
     {
      "licence": "MIT",
@@ -1716,13 +1709,6 @@
      "source": "metadata, PyPI",
      "url": "https://pypi.org/project/detect-installer/",
      "version": "0.2.1"
-    },
-    {
-     "licence": "Apache License, Version 2.0",
-     "name": "distro",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/python-distro/distro",
-     "version": "1.9.0"
     },
     {
      "licence": "ISC",
@@ -1762,9 +1748,9 @@
     {
      "licence": "MIT",
      "name": "fastapi",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/fastapi/fastapi",
-     "version": "0.128.0"
+     "version": "0.165.2"
     },
     {
      "licence": "MIT",
@@ -1792,7 +1778,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.8.1"
+     "version": "0.9.1"
     },
     {
      "licence": "MIT",
@@ -1858,6 +1844,13 @@
      "version": "1.0.9"
     },
     {
+     "licence": "BSD-3-Clause",
+     "name": "httpcore2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pydantic/httpx2",
+     "version": "2.18.1"
+    },
+    {
      "licence": "MIT",
      "name": "httptools",
      "source": "metadata, PyPI",
@@ -1870,6 +1863,13 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/encode/httpx",
      "version": "0.28.1"
+    },
+    {
+     "licence": "BSD-3-Clause",
+     "name": "httpx2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pydantic/httpx2",
+     "version": "2.18.1"
     },
     {
      "licence": "Apache",
@@ -2000,79 +2000,79 @@
     {
      "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
      "name": "numpy",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://numpy.org",
      "version": "2.5.5"
     },
     {
-     "licence": "LicenseRef-NVIDIA-Proprietary",
+     "licence": "UNKNOWN",
      "name": "nvidia-cublas",
-     "source": "metadata, PyPI",
+     "source": "no licence in the metadata",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "13.1.1.3"
+     "version": "13.4.1.3"
     },
     {
      "licence": "LicenseRef-NVIDIA-Proprietary",
+     "name": "nvidia-cuda-cccl",
+     "source": "metadata, PyPI",
+     "url": "https://developer.nvidia.com/cuda-zone",
+     "version": "13.3.5.0.6"
+    },
+    {
+     "licence": "UNKNOWN",
      "name": "nvidia-cuda-cupti",
-     "source": "metadata, PyPI",
+     "source": "no licence in the metadata",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "13.0.85"
+     "version": "13.2.86"
     },
     {
-     "licence": "LicenseRef-NVIDIA-Proprietary",
+     "licence": "UNKNOWN",
      "name": "nvidia-cuda-nvrtc",
-     "source": "metadata, PyPI",
+     "source": "no licence in the metadata",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "13.0.88"
+     "version": "13.2.86"
     },
     {
      "licence": "LicenseRef-NVIDIA-CUDA-Toolkit-EULA",
      "name": "nvidia-cuda-runtime",
      "source": "project page, no licence in the package metadata",
      "url": "https://docs.nvidia.com/cuda/eula/",
-     "version": "13.0.96"
+     "version": "13.2.86"
     },
     {
      "licence": "LicenseRef-NVIDIA-cuDNN-SLA",
      "name": "nvidia-cudnn-cu13",
      "source": "project page, no licence in the package metadata",
      "url": "https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html",
-     "version": "9.24.0.43"
+     "version": "9.26.0.51"
     },
     {
-     "licence": "LicenseRef-NVIDIA-Proprietary",
+     "licence": "UNKNOWN",
      "name": "nvidia-cufft",
-     "source": "metadata, PyPI",
+     "source": "no licence in the metadata",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "12.0.0.61"
+     "version": "12.2.0.57"
     },
     {
-     "licence": "LicenseRef-NVIDIA-Proprietary",
+     "licence": "UNKNOWN",
      "name": "nvidia-cufile",
-     "source": "metadata, PyPI",
+     "source": "no licence in the metadata",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "1.15.1.6"
+     "version": "1.17.1.22"
     },
     {
-     "licence": "LicenseRef-NVIDIA-Proprietary",
-     "name": "nvidia-curand",
-     "source": "metadata, PyPI",
-     "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "10.4.0.35"
-    },
-    {
-     "licence": "LicenseRef-NVIDIA-Proprietary",
+     "licence": "UNKNOWN",
      "name": "nvidia-cusolver",
-     "source": "metadata, PyPI",
+     "source": "no licence in the metadata",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "12.0.4.66"
+     "version": "12.2.0.11"
     },
     {
-     "licence": "LicenseRef-NVIDIA-Proprietary",
+     "licence": "UNKNOWN",
      "name": "nvidia-cusparse",
-     "source": "metadata, PyPI",
+     "source": "no licence in the metadata",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "12.6.3.3"
+     "version": "12.7.10.12"
     },
     {
      "licence": "NVIDIA Proprietary Software",
@@ -2100,14 +2100,14 @@
      "name": "nvidia-nvshmem-cu13",
      "source": "project page, no licence in the package metadata",
      "url": "https://docs.nvidia.com/nvshmem/api/sla.html",
-     "version": "3.4.5"
+     "version": "3.7.2"
     },
     {
-     "licence": "Apache 2.0",
+     "licence": "UNKNOWN",
      "name": "nvidia-nvtx",
-     "source": "metadata, PyPI",
+     "source": "no licence in the metadata",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "13.0.85"
+     "version": "13.2.86"
     },
     {
      "licence": "BSD-3-Clause",
@@ -2259,37 +2259,30 @@
     {
      "licence": "MIT",
      "name": "pdf2image",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/Belval/pdf2image",
-     "version": "1.17.0"
+     "version": "1.17.1"
     },
     {
      "licence": "MIT",
      "name": "pdfminer-six",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pdfminer/pdfminer.six",
-     "version": "20251230"
+     "version": "20260107"
     },
     {
      "licence": "MIT License",
      "name": "pdfplumber",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/jsvine/pdfplumber",
-     "version": "0.11.9"
+     "version": "0.11.11"
     },
     {
      "licence": "MIT-CMU",
      "name": "pillow",
-     "source": "metadata, installed environment",
-     "url": "https://python-pillow.github.io",
-     "version": "12.3.0"
-    },
-    {
-     "licence": "MIT",
-     "name": "posthog",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/posthog/posthog-python",
-     "version": "5.4.0"
+     "source": "metadata, PyPI",
+     "url": "https://python-pillow.org",
+     "version": "13.0.0"
     },
     {
      "licence": "MIT",
@@ -2380,7 +2373,7 @@
      "name": "pypdfium2",
      "source": "metadata, PyPI",
      "url": "https://github.com/pypdfium2-team/pypdfium2",
-     "version": "5.14.0"
+     "version": "5.15.2"
     },
     {
      "licence": "Apache License Version 2.0",
@@ -2413,9 +2406,9 @@
     {
      "licence": "MIT",
      "name": "python-docx",
-     "source": "metadata, PyPI",
+     "source": "metadata, installed environment",
      "url": "https://github.com/python-openxml/python-docx",
-     "version": "1.1.2"
+     "version": "1.2.0"
     },
     {
      "licence": "BSD-3-Clause",
@@ -2434,8 +2427,8 @@
     {
      "licence": "MIT",
      "name": "pyyaml",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/yaml/pyyaml",
+     "source": "metadata, PyPI",
+     "url": "https://pyyaml.org/",
      "version": "6.0.4"
     },
     {
@@ -2539,7 +2532,7 @@
     {
      "licence": "MIT",
      "name": "spacy-curated-transformers",
-     "source": "metadata, PyPI",
+     "source": "metadata, installed environment",
      "url": "https://github.com/explosion/spacy-curated-transformers",
      "version": "0.3.0"
     },
@@ -2567,9 +2560,9 @@
     {
      "licence": "BSD-3-Clause",
      "name": "starlette",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/Kludex/starlette",
-     "version": "0.50.0"
+     "version": "1.10.0"
     },
     {
      "licence": "BSD",
@@ -2600,11 +2593,11 @@
      "version": "0.22.2"
     },
     {
-     "licence": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT",
+     "licence": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
      "name": "torch",
      "source": "metadata, PyPI",
      "url": "https://pytorch.org",
-     "version": "2.14.1"
+     "version": "2.15.0"
     },
     {
      "licence": "MPL-2.0 AND MIT",
@@ -2618,7 +2611,14 @@
      "name": "triton",
      "source": "metadata, PyPI",
      "url": "https://github.com/triton-lang/triton/",
-     "version": "3.8.0"
+     "version": "3.9.0"
+    },
+    {
+     "licence": "MIT",
+     "name": "truststore",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/sethmlarson/truststore",
+     "version": "0.10.5"
     },
     {
      "licence": "MIT",
@@ -2642,13 +2642,6 @@
      "version": "0.4.4"
     },
     {
-     "licence": "BSD-3-Clause AND TCL",
-     "name": "ujson",
-     "source": "metadata, PyPI",
-     "url": "https://github.com/ultrajson/ultrajson",
-     "version": "6.0.0"
-    },
-    {
      "licence": "MIT",
      "name": "urllib3",
      "source": "metadata, installed environment",
@@ -2659,8 +2652,8 @@
      "licence": "BSD-3-Clause",
      "name": "uvicorn",
      "source": "metadata, PyPI",
-     "url": "https://www.uvicorn.org/",
-     "version": "0.34.0"
+     "url": "https://uvicorn.dev/",
+     "version": "0.56.0"
     },
     {
      "licence": "MIT License",
@@ -2791,13 +2784,6 @@
      "version": "26.1.0"
     },
     {
-     "licence": "MIT",
-     "name": "backoff",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/litl/backoff",
-     "version": "2.2.1"
-    },
-    {
      "licence": "Apache-2.0",
      "name": "bcrypt",
      "source": "metadata, installed environment",
@@ -2849,9 +2835,9 @@
     {
      "licence": "Apache Software License",
      "name": "chromadb",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/chroma-core/chroma",
-     "version": "1.5.2"
+     "version": "1.5.9"
     },
     {
      "licence": "BSD-3-Clause",
@@ -2896,13 +2882,6 @@
      "version": "0.2.1"
     },
     {
-     "licence": "Apache License, Version 2.0",
-     "name": "distro",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/python-distro/distro",
-     "version": "1.9.0"
-    },
-    {
      "licence": "ISC",
      "name": "dnspython",
      "source": "metadata, PyPI",
@@ -2933,9 +2912,9 @@
     {
      "licence": "MIT",
      "name": "fastapi",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/fastapi/fastapi",
-     "version": "0.128.0"
+     "version": "0.165.2"
     },
     {
      "licence": "MIT",
@@ -2963,7 +2942,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.8.1"
+     "version": "0.9.1"
     },
     {
      "licence": "MIT",
@@ -3029,6 +3008,13 @@
      "version": "1.0.9"
     },
     {
+     "licence": "BSD-3-Clause",
+     "name": "httpcore2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pydantic/httpx2",
+     "version": "2.18.1"
+    },
+    {
      "licence": "MIT",
      "name": "httptools",
      "source": "metadata, PyPI",
@@ -3041,6 +3027,13 @@
      "source": "metadata, installed environment",
      "url": "https://github.com/encode/httpx",
      "version": "0.28.1"
+    },
+    {
+     "licence": "BSD-3-Clause",
+     "name": "httpx2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pydantic/httpx2",
+     "version": "2.18.1"
     },
     {
      "licence": "Apache",
@@ -3157,7 +3150,7 @@
     {
      "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
      "name": "numpy",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://numpy.org",
      "version": "2.5.5"
     },
@@ -3311,37 +3304,30 @@
     {
      "licence": "MIT",
      "name": "pdf2image",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/Belval/pdf2image",
-     "version": "1.17.0"
+     "version": "1.17.1"
     },
     {
      "licence": "MIT",
      "name": "pdfminer-six",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pdfminer/pdfminer.six",
-     "version": "20251230"
+     "version": "20260107"
     },
     {
      "licence": "MIT License",
      "name": "pdfplumber",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/jsvine/pdfplumber",
-     "version": "0.11.9"
+     "version": "0.11.11"
     },
     {
      "licence": "MIT-CMU",
      "name": "pillow",
-     "source": "metadata, installed environment",
-     "url": "https://python-pillow.github.io",
-     "version": "12.3.0"
-    },
-    {
-     "licence": "MIT",
-     "name": "posthog",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/posthog/posthog-python",
-     "version": "5.4.0"
+     "source": "metadata, PyPI",
+     "url": "https://python-pillow.org",
+     "version": "13.0.0"
     },
     {
      "licence": "MIT",
@@ -3432,7 +3418,7 @@
      "name": "pypdfium2",
      "source": "metadata, PyPI",
      "url": "https://github.com/pypdfium2-team/pypdfium2",
-     "version": "5.14.0"
+     "version": "5.15.2"
     },
     {
      "licence": "Apache License Version 2.0",
@@ -3465,9 +3451,9 @@
     {
      "licence": "MIT",
      "name": "python-docx",
-     "source": "metadata, PyPI",
+     "source": "metadata, installed environment",
      "url": "https://github.com/python-openxml/python-docx",
-     "version": "1.1.2"
+     "version": "1.2.0"
     },
     {
      "licence": "BSD-3-Clause",
@@ -3486,8 +3472,8 @@
     {
      "licence": "MIT",
      "name": "pyyaml",
-     "source": "metadata, installed environment",
-     "url": "https://github.com/yaml/pyyaml",
+     "source": "metadata, PyPI",
+     "url": "https://pyyaml.org/",
      "version": "6.0.4"
     },
     {
@@ -3605,9 +3591,9 @@
     {
      "licence": "BSD-3-Clause",
      "name": "starlette",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/Kludex/starlette",
-     "version": "0.50.0"
+     "version": "1.10.0"
     },
     {
      "licence": "Apache-2.0",
@@ -3639,6 +3625,13 @@
     },
     {
      "licence": "MIT",
+     "name": "truststore",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/sethmlarson/truststore",
+     "version": "0.10.5"
+    },
+    {
+     "licence": "MIT",
      "name": "typer",
      "source": "metadata, PyPI",
      "url": "https://github.com/fastapi/typer",
@@ -3659,13 +3652,6 @@
      "version": "0.4.4"
     },
     {
-     "licence": "BSD-3-Clause AND TCL",
-     "name": "ujson",
-     "source": "metadata, PyPI",
-     "url": "https://github.com/ultrajson/ultrajson",
-     "version": "6.0.0"
-    },
-    {
      "licence": "MIT",
      "name": "urllib3",
      "source": "metadata, installed environment",
@@ -3676,8 +3662,8 @@
      "licence": "BSD-3-Clause",
      "name": "uvicorn",
      "source": "metadata, PyPI",
-     "url": "https://www.uvicorn.org/",
-     "version": "0.34.0"
+     "url": "https://uvicorn.dev/",
+     "version": "0.56.0"
     },
     {
      "licence": "MIT License",

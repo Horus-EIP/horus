@@ -369,7 +369,11 @@ class CommittedNotices(unittest.TestCase):
 
     def test_every_entry_names_its_licence_text(self):
         text = (REPO / "THIRD_PARTY_NOTICES").read_text(encoding="utf-8")
-        self.assertIn("NOTICE: NOTICES/python/fastembed-0.8.1", text)
+        packages = notices.read_json(notices.PYTHON_DATA)["services"]["knowledge-store"][
+            "requirements.txt"
+        ]
+        fastembed = next(package for package in packages if package["name"] == "fastembed")
+        self.assertIn(f"NOTICE: NOTICES/python/fastembed-{fastembed['version']}.txt", text)
         self.assertIn("NOTICE: NOTICES/python/onnxruntime-1.30.0", text)
         components = text.split("\n7. Source code of GPL and LGPL components")[0]
         self.assertEqual(components.count("  Licence text ("), components.count("\n- "))

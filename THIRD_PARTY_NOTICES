@@ -789,12 +789,6 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/attrs-26.1.0.txt
-- backoff 2.2.1
-  Licence: MIT (source: metadata, installed environment)
-  https://github.com/litl/backoff
-  requirements-gpu.txt, requirements.txt
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/backoff-2.2.1.txt
 - bcrypt 5.0.0
   Licence: Apache-2.0 (source: metadata, installed environment)
   https://github.com/pyca/bcrypt/
@@ -835,8 +829,8 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/charset-normalizer-3.5.2.txt
-- chromadb 1.5.2
-  Licence: Apache Software License (source: metadata, installed environment)
+- chromadb 1.5.9
+  Licence: Apache Software License (source: metadata, PyPI)
   https://github.com/chroma-core/chroma
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -874,7 +868,7 @@ The last line of each entry names the requirements files that install it.
   https://github.com/NVIDIA/cuda-python
   requirements-gpu.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- cuda-toolkit 13.0.3.0
+- cuda-toolkit 13.2.2
   Licence: LicenseRef-NVIDIA-CUDA-Toolkit-EULA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/cuda/eula/
   requirements-gpu.txt
@@ -903,11 +897,6 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (0BSD): LICENSES/0BSD.txt
   Its own licence file: LICENSES/components/python/detect-installer-0.2.1.txt
-- distro 1.9.0
-  Licence: Apache License, Version 2.0 (source: metadata, installed environment)
-  https://github.com/python-distro/distro
-  requirements-gpu.txt, requirements.txt
-  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - dnspython 2.8.0
   Licence: ISC (source: metadata, PyPI)
   https://www.dnspython.org
@@ -937,12 +926,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/en-core-web-trf-3.8.0.txt
-- fastapi 0.128.0
-  Licence: MIT (source: metadata, installed environment)
+- fastapi 0.165.2
+  Licence: MIT (source: metadata, PyPI)
   https://github.com/fastapi/fastapi
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/fastapi-0.128.0.txt
+  Its own licence file: LICENSES/components/python/fastapi-0.165.2.txt
 - fastapi-cli 0.0.32
   Licence: MIT (source: metadata, PyPI)
   https://github.com/fastapi/fastapi-cli
@@ -961,12 +950,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/fastar-0.12.0.txt
-- fastembed 0.8.1
+- fastembed 0.9.1
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/qdrant/fastembed
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-  NOTICE: NOTICES/python/fastembed-0.8.1.txt
+  NOTICE: NOTICES/python/fastembed-0.9.1.txt
 - filelock 4.0.12
   Licence: MIT (source: metadata, PyPI)
   https://github.com/tox-dev/py-filelock
@@ -1016,6 +1005,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/httpcore-1.0.9.txt
+- httpcore2 2.18.1
+  Licence: BSD-3-Clause (source: metadata, PyPI)
+  https://github.com/pydantic/httpx2
+  requirements-gpu.txt, requirements.txt
+  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
+  Its own licence file: LICENSES/components/python/httpcore2-2.18.1.txt
 - httptools 0.8.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/MagicStack/httptools
@@ -1028,6 +1023,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/httpx-0.28.1.txt
+- httpx2 2.18.1
+  Licence: BSD-3-Clause (source: metadata, PyPI)
+  https://github.com/pydantic/httpx2
+  requirements-gpu.txt, requirements.txt
+  Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
+  Its own licence file: LICENSES/components/python/httpx2-2.18.1.txt
 - huggingface-hub 0.36.2
   Licence: Apache (source: metadata, PyPI)
   https://github.com/huggingface/huggingface_hub
@@ -1133,71 +1134,64 @@ The last line of each entry names the requirements files that install it.
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
   Its own licence file: LICENSES/components/python/networkx-3.6.1.txt
 - numpy 2.5.5
-  Licence: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (source: metadata, installed environment)
+  Licence: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (source: metadata, PyPI)
   https://numpy.org
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0): LICENSES/BSD-3-Clause.txt, LICENSES/0BSD.txt, LICENSES/MIT.txt, LICENSES/Zlib.txt, LICENSES/CC0-1.0.txt
   Its own licence file: LICENSES/components/python/numpy-2.5.5.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.pocketfft.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.lapack_lite.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.random.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.highway.LICENSE.txt, LICENSES/components/python/numpy-2.5.5.dragon4_LICENSE.txt, LICENSES/components/python/numpy-2.5.5.distributions.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.mt19937.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.pcg64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.philox.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.sfc64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.splitmix64.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.COPYING.txt, LICENSES/components/python/numpy-2.5.5.x86-simd-sort.LICENSE.md.txt, LICENSES/components/python/numpy-2.5.5.svml.LICENSE.txt
-- nvidia-cublas 13.1.1.3
+- nvidia-cublas 13.4.1.3
+  Licence: UNKNOWN (source: no licence in the metadata)
+  https://developer.nvidia.com/cuda-zone
+  requirements-gpu.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cuda-cccl 13.3.5.0.6
   Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cublas-13.1.1.3.txt
-- nvidia-cuda-cupti 13.0.85
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/nvidia-cuda-cccl-13.3.5.0.6.License.txt, LICENSES/components/python/nvidia-cuda-cccl-13.3.5.0.6.LICENSE.txt
+- nvidia-cuda-cupti 13.2.86
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cuda-cupti-13.0.85.txt
-- nvidia-cuda-nvrtc 13.0.88
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cuda-nvrtc 13.2.86
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cuda-nvrtc-13.0.88.txt
-- nvidia-cuda-runtime 13.0.96
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cuda-runtime 13.2.86
   Licence: LicenseRef-NVIDIA-CUDA-Toolkit-EULA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/cuda/eula/
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-CUDA-Toolkit-EULA): LICENSES/LicenseRef-NVIDIA-CUDA-Toolkit-EULA.txt
-  Its own licence file: LICENSES/components/python/nvidia-cuda-runtime-13.0.96.txt
-- nvidia-cudnn-cu13 9.24.0.43
+  Its own licence file: LICENSES/components/python/nvidia-cuda-runtime-13.2.86.txt
+- nvidia-cudnn-cu13 9.26.0.51
   Licence: LicenseRef-NVIDIA-cuDNN-SLA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-cuDNN-SLA): LICENSES/LicenseRef-NVIDIA-cuDNN-SLA.txt
-  Its own licence file: LICENSES/components/python/nvidia-cudnn-cu13-9.24.0.43.txt
-- nvidia-cufft 12.0.0.61
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/nvidia-cudnn-cu13-9.26.0.51.txt
+- nvidia-cufft 12.2.0.57
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cufft-12.0.0.61.txt
-- nvidia-cufile 1.15.1.6
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cufile 1.17.1.22
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cufile-1.15.1.6.txt
-- nvidia-curand 10.4.0.35
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cusolver 12.2.0.11
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-curand-10.4.0.35.txt
-- nvidia-cusolver 12.0.4.66
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
+- nvidia-cusparse 12.7.10.12
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cusolver-12.0.4.66.txt
-- nvidia-cusparse 12.6.3.3
-  Licence: LicenseRef-NVIDIA-Proprietary (source: metadata, PyPI)
-  https://developer.nvidia.com/cuda-zone
-  requirements-gpu.txt
-  Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
-  Its own licence file: LICENSES/components/python/nvidia-cusparse-12.6.3.3.txt
+  Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - nvidia-cusparselt-cu13 0.8.1
   Licence: NVIDIA Proprietary Software (source: metadata, PyPI)
   https://developer.nvidia.com/cusparselt
@@ -1216,14 +1210,14 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-Proprietary): LICENSES/LicenseRef-NVIDIA-Proprietary.txt
   Its own licence file: LICENSES/components/python/nvidia-nvjitlink-13.5.37.txt
-- nvidia-nvshmem-cu13 3.4.5
+- nvidia-nvshmem-cu13 3.7.2
   Licence: LicenseRef-NVIDIA-NVSHMEM-SLA (source: project page, no licence in the package metadata)
   https://docs.nvidia.com/nvshmem/api/sla.html
   requirements-gpu.txt
   Licence text (LicenseRef-NVIDIA-NVSHMEM-SLA): LICENSES/LicenseRef-NVIDIA-NVSHMEM-SLA.txt
-  Its own licence file: LICENSES/components/python/nvidia-nvshmem-cu13-3.4.5.txt
-- nvidia-nvtx 13.0.85
-  Licence: Apache 2.0 (source: metadata, PyPI)
+  Its own licence file: LICENSES/components/python/nvidia-nvshmem-cu13-3.7.2.txt
+- nvidia-nvtx 13.2.86
+  Licence: UNKNOWN (source: no licence in the metadata)
   https://developer.nvidia.com/cuda-zone
   requirements-gpu.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -1337,35 +1331,29 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0 OR BSD-2-Clause): LICENSES/Apache-2.0.txt, LICENSES/BSD-2-Clause.txt
   Its own licence file: LICENSES/components/python/packaging-26.3.LICENSE.txt, LICENSES/components/python/packaging-26.3.LICENSE.BSD.txt
-- pdf2image 1.17.0
-  Licence: MIT (source: metadata, installed environment)
+- pdf2image 1.17.1
+  Licence: MIT (source: metadata, PyPI)
   https://github.com/Belval/pdf2image
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pdf2image-1.17.0.txt
-- pdfminer-six 20251230
-  Licence: MIT (source: metadata, installed environment)
+  Its own licence file: LICENSES/components/python/pdf2image-1.17.1.txt
+- pdfminer-six 20260107
+  Licence: MIT (source: metadata, PyPI)
   https://github.com/pdfminer/pdfminer.six
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pdfminer-six-20251230.txt
-- pdfplumber 0.11.9
-  Licence: MIT License (source: metadata, installed environment)
+  Its own licence file: LICENSES/components/python/pdfminer-six-20260107.txt
+- pdfplumber 0.11.11
+  Licence: MIT License (source: metadata, PyPI)
   https://github.com/jsvine/pdfplumber
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pdfplumber-0.11.9.txt
-- pillow 12.3.0
-  Licence: MIT-CMU (source: metadata, installed environment)
-  https://python-pillow.github.io
+  Its own licence file: LICENSES/components/python/pdfplumber-0.11.11.txt
+- pillow 13.0.0
+  Licence: MIT-CMU (source: metadata, PyPI)
+  https://python-pillow.org
   requirements-gpu.txt, requirements.txt
   Licence text (MIT-CMU): LICENSES/MIT-CMU.txt
-- posthog 5.4.0
-  Licence: MIT (source: metadata, installed environment)
-  https://github.com/posthog/posthog-python
-  requirements-gpu.txt, requirements.txt
-  Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/posthog-5.4.0.txt
 - preshed 3.0.13
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/preshed
@@ -1438,12 +1426,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
   Its own licence file: LICENSES/components/python/pygments-2.21.0.AUTHORS.txt, LICENSES/components/python/pygments-2.21.0.LICENSE.txt
-- pypdfium2 5.14.0
+- pypdfium2 5.15.2
   Licence: BSD-3-Clause, Apache-2.0, dependency licenses (source: metadata, PyPI)
   https://github.com/pypdfium2-team/pypdfium2
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause AND Apache-2.0): LICENSES/BSD-3-Clause.txt, LICENSES/Apache-2.0.txt
-  Its own licence file: LICENSES/components/python/pypdfium2-5.14.0.BSD-3-Clause.txt, LICENSES/components/python/pypdfium2-5.14.0.CC-BY-4.0.txt, LICENSES/components/python/pypdfium2-5.14.0.agg23.txt, LICENSES/components/python/pypdfium2-5.14.0.fast_float.txt, LICENSES/components/python/pypdfium2-5.14.0.freetype.txt, LICENSES/components/python/pypdfium2-5.14.0.icu.txt, LICENSES/components/python/pypdfium2-5.14.0.lcms.txt, LICENSES/components/python/pypdfium2-5.14.0.libjpeg_turbo.ijg.txt, LICENSES/components/python/pypdfium2-5.14.0.libjpeg_turbo.md.txt, LICENSES/components/python/pypdfium2-5.14.0.libopenjpeg.txt, LICENSES/components/python/pypdfium2-5.14.0.libpng.txt, LICENSES/components/python/pypdfium2-5.14.0.llvm-libc.txt, LICENSES/components/python/pypdfium2-5.14.0.pdfium-binaries.txt, LICENSES/components/python/pypdfium2-5.14.0.pdfium.txt, LICENSES/components/python/pypdfium2-5.14.0.simdutf.txt, LICENSES/components/python/pypdfium2-5.14.0.zlib.txt
+  Its own licence file: LICENSES/components/python/pypdfium2-5.15.2.abseil.txt, LICENSES/components/python/pypdfium2-5.15.2.agg23.txt, LICENSES/components/python/pypdfium2-5.15.2.dragonbox-Apache2-LLVM.txt, LICENSES/components/python/pypdfium2-5.15.2.dragonbox-Boost.txt, LICENSES/components/python/pypdfium2-5.15.2.fast_float.txt, LICENSES/components/python/pypdfium2-5.15.2.freetype.txt, LICENSES/components/python/pypdfium2-5.15.2.harfbuzz.txt, LICENSES/components/python/pypdfium2-5.15.2.icu.txt, LICENSES/components/python/pypdfium2-5.15.2.lcms.txt, LICENSES/components/python/pypdfium2-5.15.2.libjpeg_turbo.ijg.txt, LICENSES/components/python/pypdfium2-5.15.2.libjpeg_turbo.md.txt, LICENSES/components/python/pypdfium2-5.15.2.libopenjpeg.txt, LICENSES/components/python/pypdfium2-5.15.2.libpng.txt, LICENSES/components/python/pypdfium2-5.15.2.libtiff.txt, LICENSES/components/python/pypdfium2-5.15.2.pdfium-binaries.txt, LICENSES/components/python/pypdfium2-5.15.2.pdfium.txt, LICENSES/components/python/pypdfium2-5.15.2.simdutf.txt, LICENSES/components/python/pypdfium2-5.15.2.zlib.txt, LICENSES/components/python/pypdfium2-5.15.2.BSD-3-Clause.txt, LICENSES/components/python/pypdfium2-5.15.2.CC-BY-4.0.txt, LICENSES/components/python/pypdfium2-5.15.2.llvm-libc.txt, LICENSES/components/python/pypdfium2-5.15.2.catapult.txt, LICENSES/components/python/pypdfium2-5.15.2.cpu_features.txt, LICENSES/components/python/pypdfium2-5.15.2.libunwind.txt, LICENSES/components/python/pypdfium2-5.15.2.libgcc_and_libstdc++.txt, LICENSES/components/python/pypdfium2-5.15.2.brotli.txt, LICENSES/components/python/pypdfium2-5.15.2.libyuv.txt, LICENSES/components/python/pypdfium2-5.15.2.musl.txt, LICENSES/components/python/pypdfium2-5.15.2.bigint.txt, LICENSES/components/python/pypdfium2-5.15.2.fdlibm.txt, LICENSES/components/python/pypdfium2-5.15.2.fp16.txt, LICENSES/components/python/pypdfium2-5.15.2.inspector_protocol.txt, LICENSES/components/python/pypdfium2-5.15.2.strongtalk.txt, LICENSES/components/python/pypdfium2-5.15.2.v8.txt
 - pypika 0.51.1
   Licence: Apache License Version 2.0 (source: metadata, installed environment)
   https://github.com/kayak/pypika
@@ -1465,12 +1453,12 @@ The last line of each entry names the requirements files that install it.
   https://github.com/dateutil/dateutil
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- python-docx 1.1.2
-  Licence: MIT (source: metadata, PyPI)
+- python-docx 1.2.0
+  Licence: MIT (source: metadata, installed environment)
   https://github.com/python-openxml/python-docx
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/python-docx-1.1.2.txt
+  Its own licence file: LICENSES/components/python/python-docx-1.2.0.txt
 - python-dotenv 1.2.4
   Licence: BSD-3-Clause (source: metadata, PyPI)
   https://github.com/theskumar/python-dotenv
@@ -1483,8 +1471,8 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
 - pyyaml 6.0.4
-  Licence: MIT (source: metadata, installed environment)
-  https://github.com/yaml/pyyaml
+  Licence: MIT (source: metadata, PyPI)
+  https://pyyaml.org/
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/pyyaml-6.0.4.txt
@@ -1573,7 +1561,7 @@ The last line of each entry names the requirements files that install it.
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/spacy-3.8.16.txt
 - spacy-curated-transformers 0.3.0
-  Licence: MIT (source: metadata, PyPI)
+  Licence: MIT (source: metadata, installed environment)
   https://github.com/explosion/spacy-curated-transformers
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
@@ -1596,12 +1584,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/srsly-2.5.4.txt
-- starlette 0.50.0
-  Licence: BSD-3-Clause (source: metadata, installed environment)
+- starlette 1.10.0
+  Licence: BSD-3-Clause (source: metadata, PyPI)
   https://github.com/Kludex/starlette
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/starlette-0.50.0.txt
+  Its own licence file: LICENSES/components/python/starlette-1.10.0.txt
 - sympy 1.14.0
   Licence: BSD (source: metadata, installed environment)
   https://github.com/sympy/sympy
@@ -1624,24 +1612,30 @@ The last line of each entry names the requirements files that install it.
   https://github.com/huggingface/tokenizers
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- torch 2.14.1
-  Licence: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT (source: metadata, PyPI)
+- torch 2.15.0
+  Licence: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib (source: metadata, PyPI)
   https://pytorch.org
   requirements-gpu.txt
-  Licence text (Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT): LICENSES/Apache-2.0.txt, LICENSES/BSD-2-Clause.txt, LICENSES/BSD-3-Clause.txt, LICENSES/BSL-1.0.txt, LICENSES/MIT.txt, LICENSES/LLVM-exception.txt
-  Its own licence file: LICENSES/components/python/torch-2.14.1.LICENSE.txt, LICENSES/components/python/torch-2.14.1.packaging.LICENSE.txt, LICENSES/components/python/torch-2.14.1.LICENSE.BSD.txt, LICENSES/components/python/torch-2.14.1.FP16.LICENSE.txt, LICENSES/components/python/torch-2.14.1.FXdiv.LICENSE.txt, LICENSES/components/python/torch-2.14.1.NNPACK.LICENSE.txt, LICENSES/components/python/torch-2.14.1.LICENSE.txt, LICENSES/components/python/torch-2.14.1.XNNPACK.LICENSE.txt, LICENSES/components/python/torch-2.14.1.aiter.LICENSE.txt, LICENSES/components/python/torch-2.14.1.composable_kernel.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cpp-httplib.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cpuinfo.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cudnn_frontend.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cutlass.LICENSE.txt, LICENSES/components/python/torch-2.14.1.fbgemm.LICENSE.txt, LICENSES/components/python/torch-2.14.1.flash-attention.LICENSE.txt, LICENSES/components/python/torch-2.14.1.fmt.LICENSE.txt, LICENSES/components/python/torch-2.14.1.gloo.LICENSE.txt, LICENSES/components/python/torch-2.14.1.googletest.LICENSE.txt, LICENSES/components/python/torch-2.14.1.ideep.LICENSE.txt, LICENSES/components/python/torch-2.14.1.kineto.LICENSE.txt, LICENSES/components/python/torch-2.14.1.llvm-openmp.LICENSE.txt, LICENSES/components/python/torch-2.14.1.mimalloc.LICENSE.txt, LICENSES/components/python/torch-2.14.1.miniz-3.0.2.LICENSE.txt, LICENSES/components/python/torch-2.14.1.mslk.LICENSE.txt, LICENSES/components/python/torch-2.14.1.perfetto.LICENSE.txt, LICENSES/components/python/torch-2.14.1.protobuf.LICENSE.txt, LICENSES/components/python/torch-2.14.1.psimd.LICENSE.txt, LICENSES/components/python/torch-2.14.1.pthreadpool.LICENSE.txt, LICENSES/components/python/torch-2.14.1.pybind11.LICENSE.txt, LICENSES/components/python/torch-2.14.1.LICENSE.rst.txt, LICENSES/components/python/torch-2.14.1.sleef.LICENSE.txt, LICENSES/components/python/torch-2.14.1.tensorpipe.LICENSE.txt, LICENSES/components/python/torch-2.14.1.rust.LICENSE.txt, LICENSES/components/python/torch-2.14.1.python.LICENSE.txt, LICENSES/components/python/torch-2.14.1.dart.LICENSE.txt, LICENSES/components/python/torch-2.14.1.mkl-dnn.LICENSE.txt, LICENSES/components/python/torch-2.14.1.clog.LICENSE.txt, LICENSES/components/python/torch-2.14.1.cutlass.LICENSE.txt, LICENSES/components/python/torch-2.14.1.hipify_torch.LICENSE.txt, LICENSES/components/python/torch-2.14.1.utf8_range.LICENSE.txt, LICENSES/components/python/torch-2.14.1.libnop.LICENSE.txt, LICENSES/components/python/torch-2.14.1.libuv.LICENSE.txt, LICENSES/components/python/torch-2.14.1.pybind11.LICENSE.txt, LICENSES/components/python/torch-2.14.1.python.LICENSE.txt, LICENSES/components/python/torch-2.14.1.dynolog_headers.LICENSE.txt, LICENSES/components/python/torch-2.14.1.fmt.LICENSE.txt, LICENSES/components/python/torch-2.14.1.mx.LICENSE.txt
+  Licence text (Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib): LICENSES/Apache-2.0.txt, LICENSES/BSD-2-Clause.txt, LICENSES/BSD-3-Clause.txt, LICENSES/BSL-1.0.txt, LICENSES/ISC.txt, LICENSES/MIT.txt, LICENSES/Zlib.txt, LICENSES/LLVM-exception.txt
+  Its own licence file: LICENSES/components/python/torch-2.15.0.LICENSE.txt, LICENSES/components/python/torch-2.15.0.packaging.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE.BSD.txt, LICENSES/components/python/torch-2.15.0.FP16.LICENSE.txt, LICENSES/components/python/torch-2.15.0.FXdiv.LICENSE.txt, LICENSES/components/python/torch-2.15.0.NNPACK.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE.txt, LICENSES/components/python/torch-2.15.0.XNNPACK.LICENSE.txt, LICENSES/components/python/torch-2.15.0.aiter.LICENSE.txt, LICENSES/components/python/torch-2.15.0.composable_kernel.LICENSE.txt, LICENSES/components/python/torch-2.15.0.cpp-httplib.LICENSE.txt, LICENSES/components/python/torch-2.15.0.cpuinfo.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE-MIT.txt, LICENSES/components/python/torch-2.15.0.cudnn_frontend.LICENSE.txt, LICENSES/components/python/torch-2.15.0.cutlass.LICENSE.txt, LICENSES/components/python/torch-2.15.0.fbgemm.LICENSE.txt, LICENSES/components/python/torch-2.15.0.flash-attention.LICENSE.txt, LICENSES/components/python/torch-2.15.0.fmt.LICENSE.txt, LICENSES/components/python/torch-2.15.0.gloo.LICENSE.txt, LICENSES/components/python/torch-2.15.0.ideep.LICENSE.txt, LICENSES/components/python/torch-2.15.0.kineto.LICENSE.txt, LICENSES/components/python/torch-2.15.0.llvm-openmp.LICENSE.txt, LICENSES/components/python/torch-2.15.0.mimalloc.LICENSE.txt, LICENSES/components/python/torch-2.15.0.miniz-3.0.2.LICENSE.txt, LICENSES/components/python/torch-2.15.0.mslk.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE.MIT.txt, LICENSES/components/python/torch-2.15.0.perfetto.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE.md.txt, LICENSES/components/python/torch-2.15.0.protobuf.LICENSE.txt, LICENSES/components/python/torch-2.15.0.psimd.LICENSE.txt, LICENSES/components/python/torch-2.15.0.pthreadpool.LICENSE.txt, LICENSES/components/python/torch-2.15.0.pybind11.LICENSE.txt, LICENSES/components/python/torch-2.15.0.sleef.LICENSE.txt, LICENSES/components/python/torch-2.15.0.tensorpipe.LICENSE.txt, LICENSES/components/python/torch-2.15.0.moodycamel.LICENSE.md.txt, LICENSES/components/python/torch-2.15.0.mkl-dnn.LICENSE.txt, LICENSES/components/python/torch-2.15.0.clog.LICENSE.txt, LICENSES/components/python/torch-2.15.0.asmjit.LICENSE.md.txt, LICENSES/components/python/torch-2.15.0.cutlass.LICENSE.txt, LICENSES/components/python/torch-2.15.0.libnop.LICENSE.txt, LICENSES/components/python/torch-2.15.0.libuv.LICENSE.txt, LICENSES/components/python/torch-2.15.0.LICENSE-extra.txt, LICENSES/components/python/torch-2.15.0.LICENSE.uvw.txt, LICENSES/components/python/torch-2.15.0.ittnotify.LICENSE.BSD.txt, LICENSES/components/python/torch-2.15.0.dynolog_headers.LICENSE.txt
 - tqdm 4.70.1
   Licence: MPL-2.0 AND MIT (source: metadata, PyPI)
   https://tqdm.github.io
   requirements-gpu.txt, requirements.txt
   Licence text (MPL-2.0 AND MIT): LICENSES/MPL-2.0.txt, LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/tqdm-4.70.1.txt
-- triton 3.8.0
+- triton 3.9.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/triton-lang/triton/
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/triton-3.8.0.txt
+  Its own licence file: LICENSES/components/python/triton-3.9.0.txt
+- truststore 0.10.5
+  Licence: MIT (source: metadata, PyPI)
+  https://github.com/sethmlarson/truststore
+  requirements-gpu.txt, requirements.txt
+  Licence text (MIT): LICENSES/MIT.txt
+  Its own licence file: LICENSES/components/python/truststore-0.10.5.txt
 - typer 0.27.3
   Licence: MIT (source: metadata, PyPI)
   https://github.com/fastapi/typer
@@ -1660,24 +1654,18 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/typing-inspection-0.4.4.txt
-- ujson 6.0.0
-  Licence: BSD-3-Clause AND TCL (source: metadata, PyPI)
-  https://github.com/ultrajson/ultrajson
-  requirements-gpu.txt, requirements.txt
-  Licence text (BSD-3-Clause AND TCL): LICENSES/BSD-3-Clause.txt, LICENSES/TCL.txt
-  Its own licence file: LICENSES/components/python/ujson-6.0.0.txt
 - urllib3 2.8.0
   Licence: MIT (source: metadata, installed environment)
   https://urllib3.readthedocs.io
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/urllib3-2.8.0.txt
-- uvicorn 0.34.0
+- uvicorn 0.56.0
   Licence: BSD-3-Clause (source: metadata, PyPI)
-  https://www.uvicorn.org/
+  https://uvicorn.dev/
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/uvicorn-0.34.0.txt
+  Its own licence file: LICENSES/components/python/uvicorn-0.56.0.txt
 - uvloop 0.23.0
   Licence: MIT License (source: metadata, PyPI)
   https://github.com/MagicStack/uvloop

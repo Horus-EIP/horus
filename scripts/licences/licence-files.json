@@ -225,6 +225,12 @@
    "notices": [],
    "spdx": "Apache-2.0"
   },
+  "chromadb 1.5.9": {
+   "copies": [],
+   "from": "chromadb-1.5.9-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "click 8.5.0": {
    "copies": [
     "LICENSES/components/python/click-8.5.0.txt"
@@ -425,6 +431,14 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "fastapi 0.165.2": {
+   "copies": [
+    "LICENSES/components/python/fastapi-0.165.2.txt"
+   ],
+   "from": "fastapi-0.165.2-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "fastapi-cli 0.0.32": {
    "copies": [
     "LICENSES/components/python/fastapi-cli-0.0.32.txt"
@@ -536,6 +550,14 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
+  "httpcore2 2.18.1": {
+   "copies": [
+    "LICENSES/components/python/httpcore2-2.18.1.txt"
+   ],
+   "from": "httpcore2-2.18.1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause"
+  },
   "httptools 0.8.0": {
    "copies": [
     "LICENSES/components/python/httptools-0.8.0.LICENSE.txt",
@@ -559,6 +581,14 @@
     "LICENSES/components/python/httpx2-2.13.1.txt"
    ],
    "from": "httpx2-2.13.1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause"
+  },
+  "httpx2 2.18.1": {
+   "copies": [
+    "LICENSES/components/python/httpx2-2.18.1.txt"
+   ],
+   "from": "httpx2-2.18.1-py3-none-any.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
@@ -1216,11 +1246,35 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "pdf2image 1.17.1": {
+   "copies": [
+    "LICENSES/components/python/pdf2image-1.17.1.txt"
+   ],
+   "from": "pdf2image-1.17.1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "pdfminer-six 20251230": {
    "copies": [
     "LICENSES/components/python/pdfminer-six-20251230.txt"
    ],
    "from": "pdfminer_six-20251230-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "pdfminer-six 20260107": {
+   "copies": [
+    "LICENSES/components/python/pdfminer-six-20260107.txt"
+   ],
+   "from": "pdfminer_six-20260107-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "pdfplumber 0.11.11": {
+   "copies": [
+    "LICENSES/components/python/pdfplumber-0.11.11.txt"
+   ],
+   "from": "pdfplumber-0.11.11-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1243,6 +1297,12 @@
   "pillow 12.3.0": {
    "copies": [],
    "from": "pillow-12.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "MIT-CMU"
+  },
+  "pillow 13.0.0": {
+   "copies": [],
+   "from": "pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
    "notices": [],
    "spdx": "MIT-CMU"
   },
@@ -1439,6 +1499,47 @@
    "notices": [],
    "spdx": "BSD-3-Clause AND Apache-2.0"
   },
+  "pypdfium2 5.15.2": {
+   "copies": [
+    "LICENSES/components/python/pypdfium2-5.15.2.abseil.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.agg23.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.dragonbox-Apache2-LLVM.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.dragonbox-Boost.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.fast_float.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.freetype.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.harfbuzz.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.icu.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.lcms.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.libjpeg_turbo.ijg.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.libjpeg_turbo.md.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.libopenjpeg.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.libpng.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.libtiff.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.pdfium-binaries.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.pdfium.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.simdutf.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.zlib.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.BSD-3-Clause.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.CC-BY-4.0.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.llvm-libc.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.catapult.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.cpu_features.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.libunwind.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.libgcc_and_libstdc++.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.brotli.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.libyuv.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.musl.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.bigint.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.fdlibm.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.fp16.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.inspector_protocol.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.strongtalk.txt",
+    "LICENSES/components/python/pypdfium2-5.15.2.v8.txt"
+   ],
+   "from": "pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause AND Apache-2.0"
+  },
   "pypika 0.51.1": {
    "copies": [],
    "from": "pypika-0.51.1-py2.py3-none-any.whl",
@@ -1470,6 +1571,14 @@
     "LICENSES/components/python/python-docx-1.1.2.txt"
    ],
    "from": "python_docx-1.1.2-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "python-docx 1.2.0": {
+   "copies": [
+    "LICENSES/components/python/python-docx-1.2.0.txt"
+   ],
+   "from": "python_docx-1.2.0-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -1743,6 +1852,14 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
+  "starlette 1.10.0": {
+   "copies": [
+    "LICENSES/components/python/starlette-1.10.0.txt"
+   ],
+   "from": "starlette-1.10.0-py3-none-any.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause"
+  },
   "starlette 1.7.0": {
    "copies": [
     "LICENSES/components/python/starlette-1.7.0.txt"
@@ -1944,6 +2061,14 @@
    "notices": [],
    "spdx": "MIT"
   },
+  "truststore 0.10.5": {
+   "copies": [
+    "LICENSES/components/python/truststore-0.10.5.txt"
+   ],
+   "from": "truststore-0.10.5-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
   "typer 0.27.3": {
    "copies": [
     "LICENSES/components/python/typer-0.27.3.LICENSE.txt",
@@ -2006,6 +2131,14 @@
     "LICENSES/components/python/uvicorn-0.54.0.txt"
    ],
    "from": "uvicorn-0.54.0-py3-none-any.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause"
+  },
+  "uvicorn 0.56.0": {
+   "copies": [
+    "LICENSES/components/python/uvicorn-0.56.0.txt"
+   ],
+   "from": "uvicorn-0.56.0-py3-none-any.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
