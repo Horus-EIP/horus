@@ -6,7 +6,7 @@ wsproto
 protobuf>=7.36.2
 huggingface_hub>=0.34,<1
 tokenizers<=0.23.3,>=0.23.3
-fastembed==0.8.1
+fastembed==0.9.1
 numpy
 PyYAML>=6.0.1,<7
 python-jose[cryptography]
@@ -14,10 +14,10 @@ cryptography>=51.0.1,<52.0
 python-multipart
 SQLAlchemy>=2.0,<2.2
 alembic>=1.12.0
-psycopg2-binary==2.9.11
+psycopg2-binary==2.9.13
 
 # Cache
-bcrypt==5.0.0
+bcrypt==5.1.0
 redis
 colorama
 rich

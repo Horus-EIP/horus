@@ -3763,9 +3763,9 @@
     {
      "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "5.0.0"
+     "version": "5.1.0"
     },
     {
      "licence": "MPL-2.0",
@@ -3828,7 +3828,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.8.1"
+     "version": "0.9.1"
     },
     {
      "licence": "MIT",
@@ -4094,7 +4094,7 @@
      "name": "psycopg2-binary",
      "source": "metadata, PyPI",
      "url": "https://psycopg.org/",
-     "version": "2.9.11"
+     "version": "2.9.13"
     },
     {
      "licence": "MIT",
@@ -4332,9 +4332,9 @@
     {
      "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "5.0.0"
+     "version": "5.1.0"
     },
     {
      "licence": "MPL-2.0",
@@ -4397,7 +4397,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.8.1"
+     "version": "0.9.1"
     },
     {
      "licence": "MIT",
@@ -4663,7 +4663,7 @@
      "name": "psycopg2-binary",
      "source": "metadata, PyPI",
      "url": "https://psycopg.org/",
-     "version": "2.9.11"
+     "version": "2.9.13"
     },
     {
      "licence": "MIT",
@@ -4901,9 +4901,9 @@
     {
      "licence": "Apache-2.0",
      "name": "bcrypt",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://github.com/pyca/bcrypt/",
-     "version": "5.0.0"
+     "version": "5.1.0"
     },
     {
      "licence": "MPL-2.0",
@@ -4966,7 +4966,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.8.1"
+     "version": "0.9.1"
     },
     {
      "licence": "MIT",
@@ -5232,7 +5232,7 @@
      "name": "psycopg2-binary",
      "source": "metadata, PyPI",
      "url": "https://psycopg.org/",
-     "version": "2.9.11"
+     "version": "2.9.13"
     },
     {
      "licence": "MIT",
