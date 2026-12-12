@@ -1,8 +1,6 @@
-No licence file ships with @mantine/core 8.3.12. This is the licence file of its repository: https://github.com/mantinedev/mantine/blob/master/LICENSE
-
 MIT License
 
-Copyright (c) 2021 Vitaly Rtishchev
+Copyright (c) 2018 Mark Erikson
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
