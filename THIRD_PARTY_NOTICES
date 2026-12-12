@@ -46,8 +46,8 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/anyio-4.15.1.txt
-- bcrypt 5.0.0
-  Licence: Apache-2.0 (source: metadata, installed environment)
+- bcrypt 5.1.0
+  Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/pyca/bcrypt/
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
@@ -523,12 +523,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/pyyaml-6.0.4.txt
-- redis 8.1.0
+- redis 8.2.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/redis/redis-py
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/redis-8.1.0.txt
+  Its own licence file: LICENSES/components/python/redis-8.2.0.txt
 - regex 2026.9.29
   Licence: Apache-2.0 AND CNRI-Python (source: metadata, PyPI)
   https://github.com/mrabarnett/mrab-regex
