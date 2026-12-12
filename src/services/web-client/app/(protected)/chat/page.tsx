@@ -112,14 +112,17 @@ function ChatPageContent() {
   const [taskProgress, setTaskProgress] = useState<TaskProgress | null>(null);
   const eventLogRef = useRef(new TaskEventLog());
   const conversationIdRef = useRef(conversationId);
-  conversationIdRef.current = conversationId;
   const workingTaskIdRef = useRef(workingTaskId);
-  workingTaskIdRef.current = workingTaskId;
 
   const { user } = useAuth();
   const { error: notifyError, success: notifySuccess, info: notifyInfo } = useNotification();
   const notifyErrorRef = useRef(notifyError);
-  notifyErrorRef.current = notifyError;
+
+  useLayoutEffect(() => {
+    conversationIdRef.current = conversationId;
+    workingTaskIdRef.current = workingTaskId;
+    notifyErrorRef.current = notifyError;
+  }, [conversationId, workingTaskId, notifyError]);
 
   useLayoutEffect(() => {
     setAuthToken(getAuthToken());

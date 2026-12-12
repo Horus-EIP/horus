@@ -117,15 +117,19 @@ export default function NewTaskPage() {
       return;
     }
     const myId = ++suggestRequestId.current;
+    let cancelled = false;
     setSuggestionsLoading(true);
     const handle = window.setTimeout(async () => {
       const result = await chatApi.suggestSkills(trimmed, 3);
-      if (myId !== suggestRequestId.current) return;
+      if (cancelled || myId !== suggestRequestId.current) return;
       setSuggestionsLoading(false);
       if (result.ok && result.data) setSuggestions(result.data);
       else setSuggestions([]);
     }, 400);
-    return () => window.clearTimeout(handle);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(handle);
+    };
   }, [demand]);
 
   const validate = (): string | null => {
