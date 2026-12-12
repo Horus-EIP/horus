@@ -19,6 +19,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app.chroma_db.services.file_service import DocumentNotFoundError
+
 
 @pytest.fixture
 def client():
@@ -67,11 +69,22 @@ class TestStoreDelete:
     @patch(
         "app.api.routes.store.delete_document",
         new_callable=AsyncMock,
-        side_effect=ValueError("not found"),
+        side_effect=DocumentNotFoundError("not found"),
     )
     def test_delete_unknown_returns_404(self, _del, client):
         r = client.delete("/ghost-id")
         assert r.status_code == 404
+
+    @patch(
+        "app.api.routes.store.delete_document",
+        new_callable=AsyncMock,
+        side_effect=RuntimeError("internal failure details"),
+    )
+    def test_delete_internal_failure_returns_generic_500(self, _del, client):
+        r = client.delete("/ghost-id")
+
+        assert r.status_code == 500
+        assert r.json()["detail"] == "Unable to delete document."
 
     def test_deleted_document_is_absent_from_later_queries(
         self, client, fake_collection, deleted_sources_file

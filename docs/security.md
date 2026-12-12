@@ -1716,7 +1716,7 @@ The standard CodeQL suites (CLI 2.27.6) were run locally for Python, JavaScript/
 
 ### Remaining local Compose storage finding
 
-The local installer continues to store runtime credentials in `src/infra/.env`, which Compose requires for this deployment. File-backed Compose secrets would still leave plaintext source files on the host; switching to Docker Swarm, an OS credential store, or an external secret manager would change the deployment contract and is not included here. The resulting CodeQL storage finding is documented rather than suppressed. On POSIX, the installer creates the file with mode `0600`; on other systems it relies on the parent directory's inherited permissions, so keep the workspace private and do not share or commit `.env`.
+The local installer continues to store runtime credentials in `src/infra/.env`, which Compose requires for this deployment. File-backed Compose secrets would still leave plaintext source files on the host; switching to Docker Swarm, an OS credential store, or an external secret manager would change the deployment contract and is not included here. The CodeQL `py/clear-text-storage-sensitive-data` finding is dismissed as a documented, accepted risk rather than suppressed in source. On POSIX, the installer creates the file with mode `0600`; on other systems it relies on the parent directory's inherited permissions, so keep the workspace private and do not share or commit `.env`.
 
 #### 10.2 If External Services Used
 

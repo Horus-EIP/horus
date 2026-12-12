@@ -16,6 +16,7 @@ from app.chroma_db import (
 from app.chroma_db.embeddings_client import EmbeddingsUnavailable
 from app.chroma_db.services.corpus_version import current_corpus_version
 from app.chroma_db.services.file_service import (
+    DocumentNotFoundError,
     Passage,
     document_category,
     document_where,
@@ -198,6 +199,8 @@ async def delete_document_store(id: str):
     try:
         outcome = await delete_document(id)
         logger.info(f"Document {id} deleted successfully: {outcome}")
+    except DocumentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Document not found.") from exc
     except Exception:
         logger.exception("Knowledge store document deletion failed")
         raise HTTPException(status_code=500, detail="Unable to delete document.")
