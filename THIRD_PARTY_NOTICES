@@ -2299,16 +2299,16 @@ package-lock.json.
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@swc/helpers
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- @tabler/icons 3.56.0
+- @tabler/icons 3.57.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@tabler/icons
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/tabler+icons-3.56.0.LICENSE.txt, LICENSES/components/web/tabler+icons-3.56.0.license-off.svg.txt, LICENSES/components/web/tabler+icons-3.56.0.license.svg.txt
-- @tabler/icons-react 3.56.0
+  Its own licence file: LICENSES/components/web/tabler+icons-3.57.0.LICENSE.txt, LICENSES/components/web/tabler+icons-3.57.0.license-off.svg.txt, LICENSES/components/web/tabler+icons-3.57.0.license.svg.txt
+- @tabler/icons-react 3.57.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@tabler/icons-react
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/tabler+icons-react-3.56.0.txt
+  Its own licence file: LICENSES/components/web/tabler+icons-react-3.57.0.txt
 - @tanstack/devtools-event-client 0.5.1
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@tanstack/devtools-event-client
@@ -2389,11 +2389,11 @@ package-lock.json.
   https://www.npmjs.com/package/@types/debug
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/types+debug-4.1.13.txt
-- @types/estree 1.0.11
+- @types/estree 1.0.8
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/estree
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/types+estree-1.0.11.txt
+  Its own licence file: LICENSES/components/web/types+estree-1.0.8.txt
 - @types/estree-jsx 1.0.5
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/estree-jsx
@@ -2414,11 +2414,11 @@ package-lock.json.
   https://www.npmjs.com/package/@types/ms
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/types+ms-2.1.0.txt
-- @types/react 19.3.3
+- @types/react 19.2.8
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/react
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/types+react-19.3.3.txt
+  Its own licence file: LICENSES/components/web/types+react-19.2.8.txt
 - @types/unist 2.0.11
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/@types/unist
@@ -2453,11 +2453,11 @@ package-lock.json.
   Licence: Apache-2.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/baseline-browser-mapping
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- caniuse-lite 1.0.30001830
+- caniuse-lite 1.0.30001833
   Licence: CC-BY-4.0 (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/caniuse-lite
   Licence text (CC-BY-4.0): LICENSES/CC-BY-4.0.txt
-  Its own licence file: LICENSES/components/web/caniuse-lite-1.0.30001830.txt
+  Its own licence file: LICENSES/components/web/caniuse-lite-1.0.30001833.txt
 - ccount 2.0.1
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/ccount
@@ -3106,11 +3106,11 @@ package-lock.json.
   https://www.npmjs.com/package/use-sidecar
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/web/use-sidecar-1.1.3.txt
-- use-sync-external-store 1.7.0
+- use-sync-external-store 1.6.0
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/use-sync-external-store
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/web/use-sync-external-store-1.7.0.txt
+  Its own licence file: LICENSES/components/web/use-sync-external-store-1.6.0.txt
 - vfile 6.0.3
   Licence: MIT (source: package.json, through package-lock.json)
   https://www.npmjs.com/package/vfile

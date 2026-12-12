@@ -5631,19 +5631,19 @@
    "notices": [],
    "spdx": "Apache-2.0"
   },
-  "@tabler/icons 3.56.0": {
+  "@tabler/icons 3.57.0": {
    "copies": [
-    "LICENSES/components/web/tabler+icons-3.56.0.LICENSE.txt",
-    "LICENSES/components/web/tabler+icons-3.56.0.license-off.svg.txt",
-    "LICENSES/components/web/tabler+icons-3.56.0.license.svg.txt"
+    "LICENSES/components/web/tabler+icons-3.57.0.LICENSE.txt",
+    "LICENSES/components/web/tabler+icons-3.57.0.license-off.svg.txt",
+    "LICENSES/components/web/tabler+icons-3.57.0.license.svg.txt"
    ],
    "from": "node_modules/@tabler/icons (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
-  "@tabler/icons-react 3.56.0": {
+  "@tabler/icons-react 3.57.0": {
    "copies": [
-    "LICENSES/components/web/tabler+icons-react-3.56.0.txt"
+    "LICENSES/components/web/tabler+icons-react-3.57.0.txt"
    ],
    "from": "node_modules/@tabler/icons-react (local node_modules)",
    "notices": [],
@@ -5777,9 +5777,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "@types/estree 1.0.11": {
+  "@types/estree 1.0.8": {
    "copies": [
-    "LICENSES/components/web/types+estree-1.0.11.txt"
+    "LICENSES/components/web/types+estree-1.0.8.txt"
    ],
    "from": "node_modules/@types/estree (local node_modules)",
    "notices": [],
@@ -5817,9 +5817,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "@types/react 19.3.3": {
+  "@types/react 19.2.8": {
    "copies": [
-    "LICENSES/components/web/types+react-19.3.3.txt"
+    "LICENSES/components/web/types+react-19.2.8.txt"
    ],
    "from": "node_modules/@types/react (local node_modules)",
    "notices": [],
@@ -5879,9 +5879,9 @@
    "notices": [],
    "spdx": "Apache-2.0"
   },
-  "caniuse-lite 1.0.30001830": {
+  "caniuse-lite 1.0.30001833": {
    "copies": [
-    "LICENSES/components/web/caniuse-lite-1.0.30001830.txt"
+    "LICENSES/components/web/caniuse-lite-1.0.30001833.txt"
    ],
    "from": "node_modules/caniuse-lite (local node_modules)",
    "notices": [],
@@ -6671,7 +6671,7 @@
    "copies": [
     "LICENSES/components/web/postcss-8.5.23.txt"
    ],
-   "from": "node_modules/postcss (local node_modules)",
+   "from": "node_modules/next/node_modules/postcss (local node_modules)",
    "notices": [],
    "spdx": "MIT"
   },
@@ -7019,9 +7019,9 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "use-sync-external-store 1.7.0": {
+  "use-sync-external-store 1.6.0": {
    "copies": [
-    "LICENSES/components/web/use-sync-external-store-1.7.0.txt"
+    "LICENSES/components/web/use-sync-external-store-1.6.0.txt"
    ],
    "from": "node_modules/use-sync-external-store (local node_modules)",
    "notices": [],
