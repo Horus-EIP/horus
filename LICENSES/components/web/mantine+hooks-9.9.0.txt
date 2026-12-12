@@ -1,5 +1,3 @@
-No licence file ships with @mantine/hooks 8.3.12. This is the licence file of its repository: https://github.com/mantinedev/mantine/blob/master/LICENSE
-
 MIT License
 
 Copyright (c) 2021 Vitaly Rtishchev
