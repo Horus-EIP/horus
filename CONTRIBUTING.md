@@ -129,7 +129,7 @@ The public repository was made with `git subtree split`, which leaves no trace i
   ruff check src tests scripts installer packaging
   ```
 
-- Web client (Node.js 20 or newer). CI does not run these checks, so run them yourself whenever you change the web client:
+- Web client (Node.js 24 or 26 and newer). CI runs these checks; run them yourself whenever you change the web client:
 
   ```bash
   cd src/services/web-client
