@@ -1,6 +1,6 @@
 import React from "react";
 import { vi, describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import ChatPage from "@/app/(protected)/chat/page";
 import {
@@ -372,6 +372,42 @@ describe("chat page after a WebSocket reconnect", () => {
       screen.getByRole("link", { name: /1_Q4_2025_Financial_Report\.md, page 2/ })
     ).toHaveAttribute("href", "/knowledge-store?doc=doc-q4");
   });
+
+  it.each(["2026-12-05T11:42:00Z", "2026-12-05T11:42:00.123456+00:00"])(
+    "shows a live UTC answer in local time for %s",
+    async (timestamp) => {
+      const localTime = Date.prototype.toLocaleTimeString;
+      // Simulate a UTC+1 browser regardless of the test runner's timezone.
+      const timeFormat = vi.spyOn(Date.prototype, "toLocaleTimeString").mockImplementation(
+        function (this: Date, _locales, options) {
+          return localTime.call(this, "en-GB", {
+            ...options,
+            timeZone: options?.timeZone ?? "Europe/Paris",
+          });
+        }
+      );
+
+      try {
+        await renderWaitingChat();
+
+        latestSocket().deliver({
+          type: "task_complete",
+          content: ANSWER,
+          timestamp,
+          task_id: "root-7",
+          seq: 5,
+          event: "result",
+        });
+
+        const answer = await screen.findByText(ANSWER);
+        const bubble = answer.closest<HTMLElement>("div.min-w-0");
+        if (!bubble) throw new Error("Answer bubble not found");
+        expect(within(bubble).getByText(/(?:^| )12:42$/)).toBeInTheDocument();
+      } finally {
+        timeFormat.mockRestore();
+      }
+    }
+  );
 
   it("shows the sources of an answer found on reconnect", async () => {
     await renderWaitingChat();
