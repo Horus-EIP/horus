@@ -329,11 +329,11 @@ DELETE_CONVERSATION_RESPONSES = {
             "application/json": {
                 "examples": {
                     "not_found": {
-                        "summary": "Conversation ID does not exist or belongs to another user",
+                        "summary": "Conversation ID does not exist or is inaccessible to the caller",
                         "value": {"detail": "Conversation not found"},
                     },
                     "not_owner": {
-                        "summary": "Conversation belongs to another user",
+                        "summary": "Conversation belongs to another user and caller is not an admin or manager",
                         "value": {"detail": "Conversation not found"},
                     },
                     "already_deleted": {
@@ -385,19 +385,19 @@ DELETE_CONVERSATION_RESPONSES = {
 
 LIST_CONVERSATIONS_RESPONSES = {
     200: {
-        "description": "List of user's conversations retrieved successfully",
+        "description": "Visible conversations: all for admins and managers, owned conversations for users",
         "content": {
             "application/json": {
                 "examples": {
                     "multiple_conversations": {
-                        "summary": "User with multiple conversations",
+                        "summary": "Admin or manager listing conversations from multiple owners",
                         "value": [
                             {
                                 "id": 1,
                                 "name": "Chat with AI Assistant",
                                 "created_at": "2025-09-25T10:30:00Z",
                                 "modified_at": "2025-09-25T10:35:00Z",
-                                "owner_username": "user123",
+                                "owner_username": "user456",
                             },
                             {
                                 "id": 2,
@@ -428,7 +428,7 @@ LIST_CONVERSATIONS_RESPONSES = {
                         ],
                     },
                     "no_conversations": {
-                        "summary": "New user with no conversations",
+                        "summary": "No visible conversations",
                         "value": [],
                     },
                 }

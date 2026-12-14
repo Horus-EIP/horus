@@ -1,7 +1,7 @@
 """HTTP routes for conversation CRUD and history access.
 
-Endpoints are RBAC-gated; owner-only except for admin reads. See
-``docs/architecture.md`` for payloads and error codes.
+Endpoints are RBAC-gated. Admins and managers can list and delete all
+conversations; history remains owner/admin only.
 """
 
 from typing import Annotated, Any
@@ -13,7 +13,11 @@ from sqlalchemy.orm import Session
 from auth.auth_tool_functions import PermissionChecker
 from auth.permissions import Permission, Role
 from chat.chat_tool_functions import active_connections
-from conversations.conversation_tool_functions import get_conversations, get_history
+from conversations.conversation_tool_functions import (
+    get_all_conversations,
+    get_conversations,
+    get_history,
+)
 from conversations.openapi_docs import (
     CREATE_CONVERSATION_OPENAPI_EXTRA,
     CREATE_CONVERSATION_RESPONSES,
@@ -122,7 +126,7 @@ async def get_conversation_history(
 @router.delete(
     "/delete-conversation/{chat_id}",
     summary="Delete a conversation",
-    description="Permanently delete a conversation and all its associated messages. Only the owner of the conversation can delete it. Also closes any active WebSocket connections for this conversation. Cascade delete removes all related messages and tasks. Requires TASK_DELETE permission.",
+    description="Permanently delete a conversation and all its associated messages. The owner, an admin, or a manager can delete it. Also closes active WebSocket connections. Cascade delete removes related messages and tasks. Requires TASK_DELETE permission.",
     status_code=200,
     dependencies=[Depends(PermissionChecker(Permission.TASK_DELETE))],
     tags=["Conversations"],
@@ -135,7 +139,7 @@ async def remove_conversation(
 ) -> dict[str, str]:
     """Delete a conversation (cascades messages/tasks, closes live WS).
 
-    Owner/admin only, TASK_DELETE. 409 on FK conflict.
+    Owner/admin/manager only, TASK_DELETE. 409 on FK conflict.
     """
     if user is None:
         raise HTTPException(status_code=401, detail="Authentication failed")
@@ -147,7 +151,10 @@ async def remove_conversation(
     conv_owner = (getattr(conv, "owner_username", "") or "").casefold().strip()
     req_user = (user.get("username") or "").casefold().strip()
 
-    if (not conv_owner or conv_owner != req_user) and user.get("role") != Role.ADMIN.value:
+    if (not conv_owner or conv_owner != req_user) and user.get("role") not in (
+        Role.ADMIN.value,
+        Role.MANAGER.value,
+    ):
         raise HTTPException(status_code=404, detail="Conversation not found")
 
     try:
@@ -200,8 +207,8 @@ async def remove_conversation(
 @router.get("/get-conversations", include_in_schema=False)
 @router.get(
     "/get-conversations/",
-    summary="Get user's conversation list",
-    description="Retrieve all conversations owned by the authenticated user. Returns basic information about each conversation including ID, name, and creation details. Empty list if user has no conversations. Requires USER_READ permission.",
+    summary="Get conversation list",
+    description="Admins and managers see all conversations; users see only their own. Returns IDs, names, owners, and timestamps, newest modified first. The owner may be null if the user was deleted. Requires USER_READ permission.",
     status_code=200,
     dependencies=[Depends(PermissionChecker(Permission.USER_READ))],
     tags=["Conversations"],
@@ -211,12 +218,15 @@ async def get_conversation_list(
     user: Annotated[dict, Depends(PermissionChecker(Permission.USER_READ))],
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
-    """List the caller's conversations (newest first; USER_READ)."""
+    """List conversations visible to the caller (newest modified first; USER_READ)."""
     if user is None:
         raise HTTPException(status_code=401, detail="Authentication Failed")
 
     try:
-        convs = get_conversations(user.get("username"), db)
+        if user.get("role") == Role.MANAGER.value or user.get("role") == Role.ADMIN.value:
+            convs = get_all_conversations(db)
+        else:
+            convs = get_conversations(user.get("username"), db)
         if not convs:
             logger.debug(f"No conversations found for user {user.get('username')}")
         return convs

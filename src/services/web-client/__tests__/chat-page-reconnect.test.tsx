@@ -199,6 +199,26 @@ describe("chat page after a WebSocket reconnect", () => {
     await screen.findByLabelText("Stop generating");
   }
 
+  it("shows and filters conversation owners in the mobile selector", async () => {
+    chatApiMock.getConversations.mockResolvedValue({
+      ok: true,
+      data: [
+        { id: 7, name: "Budget", owner_username: "alice" },
+        { id: 8, name: "Orphan", owner_username: null },
+      ],
+    });
+
+    await renderWaitingChat();
+
+    expect(screen.getByRole("option", { name: /Budget.*alice/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Orphan.*Unknown/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Filter conversations…"), {
+      target: { value: "ALICE" },
+    });
+    expect(screen.getByRole("option", { name: /Budget.*alice/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Orphan.*Unknown/ })).not.toBeInTheDocument();
+  });
+
   it("shows a result that finished while the socket was down, once", async () => {
     await renderWaitingChat();
     chatApiMock.getRunningTasksForConversation.mockResolvedValue({ ok: true, data: [] });
