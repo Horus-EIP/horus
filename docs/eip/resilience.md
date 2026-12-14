@@ -1,6 +1,6 @@
 # Resilience scenarios on the mock stack
 
-Two failure scenarios run on the real stack in mock AI mode (no model, no GPU), with what we expected, what happened, what the user saw, what was logged and how long recovery took. Issue #89.
+The first two failure scenarios ran on the real stack in mock AI mode (no model, no GPU), with what we expected, what happened, what the user saw, what was logged and how long recovery took. Issue #89. The separate restart scenario below records a later mock-stack run for ATP v8 BUG-014.
 
 The expectations were written from the docs and the code before each run (sources are named in each scenario). The results are the real output of the runs below, copied from the terminal and the container logs. Nothing is edited except cut lines, marked `...`, and the login token, which is never written here.
 
@@ -194,15 +194,48 @@ Nothing to recover: no service failed, the stack stayed healthy and the next req
 | Content checked against the type | rejected | a PNG of random bytes is accepted and indexed as text (garbage summary) | **gap** |
 | Rejections logged at the right level | warning or info for a client error | the 413 is logged at ERROR as `Database session error` with a traceback, although it is a validation answer and not a database fault | **misleading log** |
 
+## Scenario C: document lists after service restarts
+
+ATP v8 report 517 (BUG-014, TC-INFRA-008) described empty category and attachment pickers after restarting `mas`, `agent` and `knowledge_store`; report 932 did not reproduce it. This scenario checks the lists through the browser-facing gateway as well as the store itself.
+
+### Expected
+
+After the three services recover, the same documents and categories are available on `/knowledge-store` and in the chat's **Attach files** picker, without restarting the gateway.
+
+### Run and observations
+
+On 4 December 2026, a Linux mock stack built from the working tree (reported version 0.1.3) was run with `docker-compose.yml` and `docker-compose.mock.yml`. It had five existing demo documents; three were uploaded again, giving eight entries. Before the fix, the store directly returned eight documents, but `GET /api/knowledge/file` through the gateway returned 500. The gateway log showed its auth subrequest connecting to an old `mas` IP, while Docker DNS returned the current IP. Restarting the gateway changed that unauthenticated response to 401. This reproduced a stale gateway upstream, not lost document data; it does not establish that the 0.1.2 report had the same cause.
+
+The HTTP and HTTPS gateway templates were changed to resolve Docker upstream names again. With the HTTP gateway recreated, a separate test forced `mas` and `knowledge_store` to get different IPs without restarting the gateway: the unauthenticated gateway request returned 401 instead of 500, and `nginx -t` passed.
+
+The following restart was then run from `src/infra` with the same mock Compose files, without restarting the gateway:
+
+```sh
+export COMPOSE_FILE=docker-compose.yml:docker-compose.mock.yml
+gateway_started=$(docker inspect -f '{{.State.StartedAt}}' gateway)
+docker compose restart mas agent knowledge_store
+docker compose ps mas agent knowledge_store
+test "$gateway_started" = "$(docker inspect -f '{{.State.StartedAt}}' gateway)"
+curl -fsS http://127.0.0.1:8080/categories
+```
+
+Once all three services were healthy, the categories endpoint returned eight documents: accounting 3, hr 2, legal 2 and technical 1. In the authenticated browser, `/knowledge-store` listed the same eight documents with their categories, and **Attach files** listed all eight. The category filter offered all four categories; selecting accounting showed its three documents. This was a manual check.
+
+HTTPS was then enabled on loopback with the existing certificate and the gateway recreated. `nginx -t` passed and an unauthenticated HTTPS request to `/api/knowledge/file` returned 401. Using that certificate as a trust anchor only for the test, authenticated HTTP and HTTPS requests to `/api/knowledge/file` and `/api/knowledge/categories` returned the same eight document IDs, titles and categories and the same four category counts.
+
+### Replay
+
+On a mock stack with at least two documents in different categories, record their names and categories in the authenticated browser before the restart. Run the commands above, wait for the services to become healthy, then reload `/knowledge-store` and compare the list and category filter, and open **Attach files** to compare its list. Do not restart the gateway. A direct store response alone does not check the browser's gateway path. The endpoint returns 401 without a login token, so check the browser while logged in; never record the token in the report.
+
 ## What this shows
 
-Both scenarios end cleanly: no crash, no hang, no data loss, and automatic recovery in about 7 s for the model server. The gaps are in the messages and limits, not in the recovery:
+Scenarios A and B end cleanly: no crash, no hang, no data loss, and automatic recovery in about 7 s for the model server. The gaps are in the messages and limits, not in the recovery:
 
 1. A cut-off model server is reported to the user as a knowledge store failure, with a raw exception line and an internal URL.
 2. `POST /file` has no size limit and does not check the content, and it returns `200` for a rejected file; `docs/validation-and-error-handling.md` describes `400/413/422`.
 3. A client error (413, 400) on `/tasks/new_task/` is logged as `Database session error` at ERROR.
 
-These are findings only. No code was changed for this report; each can become its own issue.
+These are findings from scenarios A and B; each can become its own issue. Scenario C covers a separate gateway fix.
 
 ## Stop and clean up
 
