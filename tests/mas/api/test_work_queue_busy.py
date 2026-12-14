@@ -386,4 +386,6 @@ class TestChainStepInLine:
         (error,) = read_task_events("root")
         assert error["type"] == "error"
         assert error["data"]["reason"] == "dispatch_failed"
-        assert "broker gone" in error["data"]["content"]
+        assert (
+            error["data"]["content"] == "The orchestrator could not hand this request to an agent."
+        )
