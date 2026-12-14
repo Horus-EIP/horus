@@ -51,6 +51,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] Users can open **My Tasks**, create tasks and see their own tasks and results; managers and administrators retain their global queue view. Previously, `/tasks` refused users even though they could create tasks directly (ATP v8, 517 BUG-005, TC-AUTH-013; `120c9b75`).
 - [x] The login and register pages read "a network of intelligent agents that learn", and a knowledge-store search with no match says "No document matches this search." (#156, `b8ff099`).
 - [x] The task queue page has a "Timeout" tile. A task stopped for exceeding `TASK_TIMEOUT` is flagged (`tasks.timed_out`, migration `c5d8e1f3a7b9`) and counted under `timeout` in `GET /tasks/stats/queue` instead of `cancelled` (#156).
 - [x] Deleting a knowledge-store document and cancelling a task (task view and task queue) ask for confirmation first, with the same dialog as deleting a user or an agent (#155, `e237768`).
