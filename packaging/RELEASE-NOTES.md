@@ -101,8 +101,9 @@ Would rather not bypass an OS warning? Fair. Use the browser at
 
 ## If something goes wrong
 
-Send us **`install-log.txt`** and **`horus-profile.json`** from the folder you
-extracted. They contain no passwords and show exactly what happened.
+Send us **`install-log.txt`** from the folder you extracted. Also send
+**`horus-profile.json`** if it was generated during this attempt, not an
+earlier attempt. Review these files for sensitive information before sharing.
 
 To stop, keeping your data: run your `START-HERE` file with `--stop`
 To remove everything: run it with `--uninstall` — this deletes ingested documents.
