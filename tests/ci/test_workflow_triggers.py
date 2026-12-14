@@ -83,6 +83,28 @@ class Triggers(unittest.TestCase):
                 self.assertNotIn("Sprint#1_September2026_Tek5", text)
                 self.assertNotIn("pre-release-fix", text)
 
+    def test_gpu_smoke_only_runs_for_main_pushes_in_the_original_repository(self):
+        job = load("ci.yml")["jobs"]["gpu-smoke"]
+        condition = job["if"]
+        context = run("push", 101)
+        context["github.repository"] = "Horus-EIP/horus"
+        self.assertTrue(evaluate(condition, context))
+        for overrides in (
+            {"github.event_name": "pull_request"},
+            {"github.event_name": "workflow_dispatch"},
+            {"github.ref": "refs/heads/master"},
+            {"github.repository": "another/horus"},
+        ):
+            with self.subTest(overrides):
+                self.assertFalse(evaluate(condition, {**context, **overrides}))
+        self.assertEqual(
+            job["runs-on"],
+            {
+                "group": "horus-gpu-trusted",
+                "labels": ["self-hosted", "linux", "x64", "horus-gpu-8gb"],
+            },
+        )
+
 
 @needs_yaml
 class Concurrency(unittest.TestCase):
@@ -151,6 +173,80 @@ class ForkPullRequests(unittest.TestCase):
             if "pull_request" in triggers(load(path.name))
         ]
         self.assertEqual(running, list(PULL_REQUEST_WORKFLOWS))
+
+
+class GpuRunnerHooks(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        root = Path(self.temp.name)
+        self.bin = root / "bin"
+        self.bin.mkdir()
+        self.state = root / "state"
+        self.log = root / "systemctl.log"
+        systemctl = self.bin / "systemctl"
+        systemctl.write_text(
+            "#!/bin/sh\n"
+            'printf "%s\\n" "$2" >> "$TEST_LOG"\n'
+            'case "$2" in\n'
+            '  show) echo "$TEST_SERVICE_STATE" ;;\n'
+            '  stop) exit "${TEST_STOP_EXIT:-0}" ;;\n'
+            '  start) exit "${TEST_START_EXIT:-0}" ;;\n'
+            "esac\n",
+            encoding="utf-8",
+        )
+        systemctl.chmod(0o755)
+        curl = self.bin / "curl"
+        curl.write_text('#!/bin/sh\nexit "${TEST_HEALTH_EXIT:-0}"\n', encoding="utf-8")
+        curl.chmod(0o755)
+        sleep = self.bin / "sleep"
+        sleep.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        sleep.chmod(0o755)
+        self.env = {
+            **os.environ,
+            "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}",
+            "HORUS_RUNNER_STATE_DIR": str(self.state),
+            "TEST_LOG": str(self.log),
+            "TEST_SERVICE_STATE": "active",
+        }
+
+    def hook(self, name, **env):
+        return subprocess.run(
+            ["bash", str(REPO / "scripts" / "ci" / "gpu-runner" / f"job-{name}.sh")],
+            env={**self.env, **env},
+            text=True,
+            capture_output=True,
+        )
+
+    def test_running_vllm_is_stopped_and_restored(self):
+        self.assertEqual(self.hook("start").returncode, 0)
+        self.assertTrue((self.state / "restart-vllm").exists())
+        self.assertEqual(self.hook("complete").returncode, 0)
+        self.assertFalse((self.state / "restart-vllm").exists())
+        self.assertEqual(self.log.read_text().splitlines(), ["show", "stop", "start"])
+
+    def test_stopped_vllm_is_not_started(self):
+        self.assertEqual(self.hook("start", TEST_SERVICE_STATE="inactive").returncode, 0)
+        self.assertEqual(self.hook("complete").returncode, 0)
+        self.assertEqual(self.log.read_text().splitlines(), ["show"])
+
+    def test_failed_restart_keeps_marker_and_blocks_another_job(self):
+        self.assertEqual(self.hook("start").returncode, 0)
+        self.assertNotEqual(self.hook("complete", TEST_START_EXIT="1").returncode, 0)
+        self.assertTrue((self.state / "restart-vllm").exists())
+        self.assertNotEqual(self.hook("start").returncode, 0)
+        self.assertEqual(self.hook("complete").returncode, 0)
+        self.assertFalse((self.state / "restart-vllm").exists())
+
+    def test_failed_stop_attempts_to_restore_vllm(self):
+        self.assertNotEqual(self.hook("start", TEST_STOP_EXIT="1").returncode, 0)
+        self.assertEqual(self.log.read_text().splitlines(), ["show", "stop", "start"])
+        self.assertFalse((self.state / "restart-vllm").exists())
+
+    def test_unhealthy_vllm_keeps_the_restart_pending(self):
+        self.assertEqual(self.hook("start").returncode, 0)
+        self.assertNotEqual(self.hook("complete", TEST_HEALTH_EXIT="1").returncode, 0)
+        self.assertTrue((self.state / "restart-vllm").exists())
 
 
 @needs_yaml

@@ -33,7 +33,7 @@ RELEASE_UPLOADS = {
     ("desktop-release.yml", "build"),
     ("desktop-release.yml", "bundle"),
     ("images.yml", "bundle"),
-    ("images.yml", "gpu-eval"),
+    ("gpu-release.yml", "gpu-eval"),
 }
 REPORT_UPLOADS = {
     "test-mas": ("coverage-mas", ("coverage-mas.xml", "junit-mas.xml", "htmlcov-mas/")),
@@ -257,7 +257,7 @@ class Workflows(unittest.TestCase):
         names = [step.get("name") or step.get("uses", "") for step in steps]
         check = names.index("Every platform's app arrived")
         download = next(i for i, name in enumerate(names) if "download-artifact" in name)
-        build = names.index("Build the archive")
+        build = names.index("Build the platform archives")
         self.assertLess(download, check)
         self.assertLess(check, build)
         for artifact in ("app-windows-latest", "app-macos-latest", "app-ubuntu-22.04"):

@@ -704,6 +704,57 @@ class ImagePulls(FakeDockerCase):
 
 
 class PrebuiltImagePulls(FakeDockerCase):
+    def test_release_verifies_before_start_and_never_pulls_during_up(self):
+        docker = FakeDocker(config=compose_config(PREBUILT))
+        with (
+            mock.patch.object(horus_install, "is_release_bundle", return_value=True),
+            mock.patch.object(horus_install.image_verification, "verify") as verify,
+        ):
+            _out, raised = self.run_it(docker)
+        self.assertIsNone(raised)
+        verify.assert_called_once()
+        self.assertEqual(docker.built(), [])
+        self.assertEqual(docker.started(), [UP + " --pull never"])
+
+    def test_release_signature_failure_stops_before_starting(self):
+        docker = FakeDocker(config=compose_config(PREBUILT))
+        failure = InstallError(EXIT_COMPOSE_PULL_FAILED, "bad signature", "", "")
+        with (
+            mock.patch.object(horus_install, "is_release_bundle", return_value=True),
+            mock.patch.object(horus_install.image_verification, "verify", side_effect=failure),
+        ):
+            _out, raised = self.run_it(docker)
+        self.assertIs(raised, failure)
+        self.assertEqual(docker.started(), [])
+
+    def test_release_without_compose_config_fails_closed(self):
+        docker = FakeDocker(config=None)
+        with mock.patch.object(horus_install, "is_release_bundle", return_value=True):
+            _out, raised = self.run_it(docker)
+        self.assertIsNotNone(raised)
+        self.assertEqual(docker.pulled(), [])
+        self.assertEqual(docker.started(), [])
+
+    def test_release_never_builds_even_if_a_caller_requests_it(self):
+        with mock.patch.object(horus_install, "is_release_bundle", return_value=True):
+            command = horus_install.start_command(self.tmp, build=True)
+        self.assertIn("--no-build", command)
+        self.assertEqual(command[-2:], ["--pull", "never"])
+        self.assertNotIn("--build", command)
+
+    def test_release_retry_still_cannot_pull_or_build(self):
+        docker = FakeDocker(
+            config=compose_config(PREBUILT),
+            ups=[(1, horus_install.DEPENDENCY_ABORT), (0, "")],
+        )
+        with (
+            mock.patch.object(horus_install, "is_release_bundle", return_value=True),
+            mock.patch.object(horus_install.image_verification, "verify"),
+        ):
+            _out, raised = self.run_it(docker)
+        self.assertIsNone(raised)
+        self.assertEqual(docker.started(), [UP + " --pull never", UP + " --pull never"])
+
     def test_an_install_pulls_our_images_first_and_never_builds(self):
         docker = FakeDocker(config=compose_config({**PULLABLE, **PREBUILT}))
         _out, raised = self.run_it(docker)

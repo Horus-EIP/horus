@@ -103,9 +103,10 @@ them: push a tag, or run it from the Actions tab.
 Every script passes `--locked`, so the committed `Cargo.lock` (431 packages) is
 authoritative: a build fails rather than quietly resolving a different tree.
 
-An **AppImage is deliberately not built**: it embeds WebKitGTK, 70-100 MB, which
-exceeds the whole 50 MB archive budget on its own. The `.deb` links the system
-`webkit2gtk` and is a few MB. Non-Debian Linux uses the documented browser path.
+An **AppImage is deliberately not built**: it embeds WebKitGTK, adding 70-100 MB.
+The `.deb` links the system `webkit2gtk` and is a few MB. Non-Debian Linux uses
+the documented browser path. The platform-specific release ZIP budget is
+250 MiB, including the bundled Cosign executables.
 
 `npx tauri info` works without Rust and will say what is missing.
 
