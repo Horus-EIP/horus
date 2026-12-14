@@ -62,6 +62,7 @@ from tasks.agent_answers import (
 from tasks.decomposition import get_manager_agent, manager_announce_plan, manager_review_step
 from tasks.idempotency import IDEMPOTENCY_KEY_MAX_LENGTH, claim_task_id, release_task_id
 from tasks.openapi_docs import (
+    APPROVE_TASK_RESPONSES,
     CANCEL_TASK_RESPONSES,
     CREATE_TASK_OPENAPI_EXTRA,
     CREATE_TASK_RESPONSES,
@@ -563,8 +564,10 @@ def _build_files_payload(task: "TaskForm") -> list[dict]:
 def get_task_queue_stats(db: Session, user: dict) -> dict[str, Any]:
     """Aggregate task counts by status from the database."""
 
-    query = db.query(Task.status, func.count(Task.id)).filter(Task.parent_task_id.is_(None))
-    rows = root_tasks_visible_to(user, query).group_by(Task.status).all()
+    query = db.query(Task.status, Task.timed_out, func.count(Task.id)).filter(
+        Task.parent_task_id.is_(None)
+    )
+    rows = root_tasks_visible_to(user, query).group_by(Task.status, Task.timed_out).all()
 
     counts = {
         "queued": 0,
@@ -573,8 +576,9 @@ def get_task_queue_stats(db: Session, user: dict) -> dict[str, Any]:
         "completed": 0,
         "failed": 0,
         "cancelled": 0,
+        "timeout": 0,
     }
-    for status, n in rows:
+    for status, timed_out, n in rows:
         sv = status.value if isinstance(status, TaskStatus) else str(status)
         key = {
             TaskStatus.QUEUED.value: "queued",
@@ -584,8 +588,10 @@ def get_task_queue_stats(db: Session, user: dict) -> dict[str, Any]:
             TaskStatus.FAILED.value: "failed",
             TaskStatus.CANCELED.value: "cancelled",
         }.get(sv)
+        if key == "cancelled" and timed_out:
+            key = "timeout"
         if key is not None:
-            counts[key] = int(n)
+            counts[key] += int(n)
     counts["total"] = sum(counts.values())
     return counts
 
@@ -626,7 +632,8 @@ def list_tasks(
     summary="Get task queue statistics",
     description=(
         "Retrieve task counts by status (queued, pending, running, completed, failed, "
-        "cancelled) and their total. Counts top-level tasks only, like "
+        "cancelled, timeout) and their total. A task stopped for exceeding TASK_TIMEOUT counts "
+        "under timeout, not cancelled. Counts top-level tasks only, like "
         "``/tasks/list``: subtasks of a chain are excluded. Requires "
         "VIEW_ANALYTICS permission."
     ),
@@ -771,6 +778,52 @@ def get_task_detail(
         "history": tr.history if tr else [],
         "future_actions": tr.future_actions if tr else [],
         "subtasks": subtasks_out,
+        "approved_by": getattr(task, "approved_by", None),
+        "approved_at": _isoformat_or_none(getattr(task, "approved_at", None)),
+    }
+
+
+@router.post(
+    "/{task_id}/approve",
+    summary="Approve a finished task's answer",
+    description=(
+        "Records that a manager or an admin approved the answer of a completed "
+        "top-level task: who and when. The task itself does not change. Approving "
+        "an approved task changes nothing. Requires TASK_APPROVE, which the user "
+        "role does not have."
+    ),
+    status_code=200,
+    responses=APPROVE_TASK_RESPONSES,
+)
+def approve_task(
+    task_id: str,
+    user: Annotated[dict, Depends(PermissionChecker(Permission.TASK_APPROVE))],
+    db: Session = Depends(get_db),
+):
+    task = db.query(Task).filter(Task.id == task_id).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    if not may_read_task(user, task, db):
+        raise HTTPException(status_code=403, detail=TASK_READ_REFUSED)
+    if task.parent_task_id is not None:
+        raise HTTPException(status_code=409, detail="Approve the task the subtask belongs to")
+    if _task_status_value(task.status) != TaskStatus.COMPLETED.value:
+        raise HTTPException(status_code=409, detail="Only a completed task can be approved")
+
+    if task.approved_by is None:
+        task.approved_by = user.get("username")
+        task.approved_at = datetime.now(UTC)
+        db.commit()
+        db.refresh(task)
+        message = "Task approved."
+        logger.info("Task approved", task_id=task.id, approved_by=task.approved_by)
+    else:
+        message = "Task was already approved."
+    return {
+        "task_id": task.id,
+        "approved_by": task.approved_by,
+        "approved_at": _isoformat_or_none(task.approved_at),
+        "message": message,
     }
 
 
