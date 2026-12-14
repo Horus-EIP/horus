@@ -1245,7 +1245,7 @@ class TestMainAgainstAStack:
         assert sampler.args == (10.0, "mas", "llm")
         assert (sampler.starts, sampler.windows) == (1, 2)
         assert report["resources"] == {"stack_peak_mem_bytes": 7 * 2**30}
-        assert report["schema_version"] == 2
+        assert report["schema_version"] == 3
         assert report["llama_cpp"]["build"] == "b11382"
         assert report["llama_cpp"]["server"]["settings"]["cache_type_v"] == "f16"
         assert report["model"]["file"] == "qwen3-4b-instruct-2507-Q4_K_M.gguf"

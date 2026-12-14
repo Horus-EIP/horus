@@ -1,4 +1,4 @@
-LicenseRef-Public-Domain: text of https://raw.githubusercontent.com/SELinuxProject/selinux/master/libselinux/LICENSE, retrieved on 2026-11-11.
+LicenseRef-Public-Domain: text of https://raw.githubusercontent.com/SELinuxProject/selinux/master/libselinux/LICENSE, retrieved on 2026-12-12.
 
 This library (libselinux) is public domain software, i.e. not copyrighted.
 
