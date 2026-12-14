@@ -378,3 +378,100 @@ class TestNewTaskStoresSkills:
         assert root.agent_id == "manager-id"
         assert root.skills_required == ["financial_analysis", "writing"]
         assert first_step.skills_required == ["financial_analysis", "writing"]
+
+
+class TestApproveTask:
+    """Issue #142: approving a finished task's answer is for managers and admins."""
+
+    def _completed(self, db, task_id="t1", **kwargs):
+        task = _add_task(db, task_id=task_id, **kwargs)
+        task.status = "completed"
+        db.commit()
+        return task
+
+    @pytest.mark.parametrize("role", ["as_manager", "as_admin"])
+    def test_a_manager_or_an_admin_approves_a_completed_task(
+        self, make_db_client, task_db, role, request
+    ):
+        self._completed(task_db)
+        approver = request.getfixturevalue(role)
+
+        response = make_db_client(current_user=approver).post("/tasks/t1/approve")
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["approved_by"] == approver["username"]
+        assert body["approved_at"]
+        assert body["message"] == "Task approved."
+        stored = _stored_task(task_db, "t1")
+        assert stored.approved_by == approver["username"]
+        assert stored.approved_at is not None
+        assert stored.status == "completed"
+
+    def test_the_user_role_may_not_approve_even_its_own_task(
+        self, make_db_client, task_db, as_user
+    ):
+        task = self._completed(task_db)
+        task.owner_username = as_user["username"]
+        task_db.commit()
+
+        response = make_db_client(current_user=as_user).post("/tasks/t1/approve")
+
+        assert response.status_code == 403
+        assert _stored_task(task_db, "t1").approved_by is None
+
+    def test_an_agent_may_not_approve(self, make_db_client, task_db, as_agent):
+        self._completed(task_db)
+
+        response = make_db_client(current_user=as_agent).post("/tasks/t1/approve")
+
+        assert response.status_code == 403
+
+    @pytest.mark.parametrize("status", ["queued", "pending", "running", "failed", "canceled"])
+    def test_only_a_completed_task_can_be_approved(
+        self, make_db_client, task_db, as_manager, status
+    ):
+        _add_task(task_db, task_id="t1", status=status)
+
+        response = make_db_client(current_user=as_manager).post("/tasks/t1/approve")
+
+        assert response.status_code == 409
+        assert _stored_task(task_db, "t1").approved_by is None
+
+    def test_a_subtask_is_not_approved_on_its_own(self, make_db_client, task_db, as_manager):
+        self._completed(task_db, task_id="root", agent_id="manager")
+        self._completed(task_db, task_id="sub-1", parent_task_id="root")
+
+        response = make_db_client(current_user=as_manager).post("/tasks/sub-1/approve")
+
+        assert response.status_code == 409
+        assert response.json()["detail"] == "Approve the task the subtask belongs to"
+
+    def test_an_unknown_task_is_404(self, make_db_client, as_manager):
+        response = make_db_client(current_user=as_manager).post("/tasks/missing/approve")
+
+        assert response.status_code == 404
+
+    def test_approving_again_keeps_the_first_approval(
+        self, make_db_client, task_db, as_manager, as_admin
+    ):
+        self._completed(task_db)
+        first = make_db_client(current_user=as_manager).post("/tasks/t1/approve").json()
+
+        again = make_db_client(current_user=as_admin).post("/tasks/t1/approve")
+
+        assert again.status_code == 200
+        assert again.json()["approved_by"] == "manager"
+        assert again.json()["approved_at"] == first["approved_at"]
+        assert again.json()["message"] == "Task was already approved."
+
+    def test_the_task_detail_shows_the_approval(self, make_db_client, task_db, as_manager):
+        self._completed(task_db)
+        client = make_db_client(current_user=as_manager)
+        assert client.get("/tasks/t1").json()["approved_by"] is None
+
+        client.post("/tasks/t1/approve")
+
+        body = client.get("/tasks/t1").json()
+        assert body["approved_by"] == "manager"
+        assert body["approved_at"]
