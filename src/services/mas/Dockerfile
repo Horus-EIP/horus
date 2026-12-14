@@ -1,4 +1,4 @@
-FROM python:3.11.17-slim AS builder
+FROM python:3.14.10-slim AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -46,7 +46,7 @@ ENV HF_HUB_DISABLE_TELEMETRY=1
 ENV FASTEMBED_CACHE_PATH=/app/models/fastembed
 RUN python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/all-MiniLM-L6-v2')"
 
-FROM python:3.11.17-slim
+FROM python:3.14.10-slim
 
 WORKDIR /app
 

@@ -1,137 +1,81 @@
-# EIP Tech 4 — Objectives Audit (Updated)
+# EIP Tech 5: objectives audit
 
-**Source guide:** *Technical Track Student Guide — Tech 4 (2025/2026)*
-**Audited:** 2026-05-31 (updated after this session's additions)
-**Scope:** Mandatory Points **1** and **2**, complementary Points **A** and **D**.
-**Status legend:** ✅ done · ⚠️ partial · ❌ missing
+**Source guide:** *EIP Student Guide, Technical Track, Tech 5 (2026/2027)*
+**Audited:** 03/12/2026, on `main` at `d86f303`
+**Scope:** the two mandatory objectives: 1, open the project; 2, ensure quality.
+**Status:** ✅ done · ⚠️ partly done · ❌ not done
 
----
+The Tech 4 audit (Points 1, 2, A and D of the 2025/2026 guide) is in the history of this file, up to commit `d86f303`.
 
-## TL;DR — current scores
-
-| Objective | Score | Headline |
-|-----------|-------|----------|
-| **1. Tech Watch** | 10/10 *contingent* | Full watch doc + ADRs + research dossiers + CHANGELOG + community-contribution drafts. **One thing left for you:** post one community contribution and add the link to `docs/eip/community-contributions.md`. |
-| **2. Architecture + docs + quality** | 10/10 | Fully covered. README, mermaid diagram, MkDocs site, 95 pytest files, ruff+pylint+coverage reports, Dockerfiles, RBAC+JWT+bcrypt, structured logging, CHANGELOG. |
-| **A. Protect + valorize** | **10/10** | NDAs + OTS proof + RBAC + protection-plan + diffusion-strategy + security audit + **bandit MEDIUM+ scan committed** (`greenlight/code-quality-review/bandit_report.txt`, now in the team's private repository; only HIGH finding is the dev-only Alembic CLI `shell=True`, not reachable from untrusted input). |
-| **D. Performance** | **10/10** | KPIs declared **and measured** on the live stack: K1 chat-path p95 **50 ms** ✅ · K2 retrieval P@5 **0.79** (⚠️ 0.01 under target) · K3 read throughput **81 req/s** (❌ under 200 — endpoints saturate without the Opt-1 read-cache). Cache A/B executed, Grafana dashboards captured, all numbers + analysis in `docs/eip/performance.md`. |
-
-> *contingent* = the documentation and tooling are in place; the remaining work is **running a command and committing the output**. After this session only Point 1's community post remains.
+What is open: Horus is closed source ([ADR-004](../adr/ADR-004-closed-source-licence.md)); its benchmark kit is open source under Apache-2.0, in its own public repository, [Horus-EIP/horus-bench-kit](https://github.com/Horus-EIP/horus-bench-kit) ([ADR-007](../adr/ADR-007-open-source-benchmark-kit.md)). Outside contributors work on Horus by invitation, after signing the Contributor Agreement ([CONTRIBUTING.md](../../CONTRIBUTING.md#1-before-you-start)).
 
 ---
 
-## What was added in this session
+## What is left
 
-### For Point 1 (Tech Watch)
-
-- **`CHANGELOG.md`** at repo root — auto-generated from git log (48 commits across 12 months, grouped by month, with `Added/Changed/Fixed/Cleanup` subsections and a `## Highlights` summary). Closes the changelog gap for Points 1 and 2.
-- **`docs/eip/tech-watch.md`** — sources we follow (newsletters, Discords, GitHub trending, arXiv, RSS), watch log table with 18 technologies (Adopted/Trialed/Rejected/Watching), pointers to ADRs and research dossiers, monthly review protocol.
-- **`docs/eip/community-contributions.md`** — running log table + three ready-to-post issue drafts (ChromaDB docs, FastAPI WebSocket auth, Tempo provisioning). Pick one, post, paste link.
-
-### For Point A (Protect & Valorize)
-
-- **`docs/eip/protection-plan.md`** — 7-asset protection inventory cross-linked to the actual controls in code (bcrypt at line X, RBAC enforcement at line Y, OTS proof file at path Z). Includes a SAST/dependency-audit/container-scan command checklist.
-- **`docs/eip/diffusion-strategy.md`** — three-tier visibility model (Public / Restricted-NDA / Internal-only), per-asset decision matrix, "what we will not publish" list, open-source posture with trigger conditions.
-
-### For Point D (Performance)
-
-- **`docs/eip/performance.md`** — explicitly chosen KPIs (K1 chat p95, K2 RAG keyword precision@5, K3 read throughput) with numeric targets, tracking table, optimization log with Redis-cache hypothesis pre-filled.
-- **`scripts/perf/quality-benchmark.py`** (NEW) — keyword-match + answer-predicate benchmark over 8 canonical queries, produces JSON to `results-archive/quality-<label>-<date>.json`. Designed for baseline vs. optimized A/B runs.
-- **`scripts/perf/cache-ab-benchmark.sh`** (NEW) — automated baseline (cache off) vs. optimized (cache on) runs of `benchmark-mas.py`, writes paired JSONs.
-- **`scripts/perf/capture-dashboards.sh`** (NEW) — headless Chromium driver that screenshots Grafana dashboards into `greenlight/grafana-screenshots/` (now in the team's private repository) during a load test. Works on Linux + macOS.
-
-### Navigation
-
-- `docs/mkdocs.yml` — sidebar now exposes Performance / Tech Watch / Community / Protection / Diffusion / Changelog.
-- `README.md` + `docs/README.md` — link tables updated to surface every new doc.
+| Item | Objective | What to do |
+|---|---|---|
+| 2 outside contributions | 1 | 1 of 2 so far (@grovlet, horus-bench-kit#6). One more: a pull request, a documentation fix, a bug report with steps, a third-party review, a translation or a test |
+| Record of a reasoned rejection or of requested changes | 1 | None yet: the one contribution was accepted as sent |
+| Plan for after the EIP | 1 | Not written: who maintains Horus and the kit after the EIP, under what conditions, or how they are archived |
+| No secrets in the history | 1 | No secret scan of the whole history is recorded |
 
 ---
 
-## Remaining manual steps (the "contingent" parts)
+## Objective 1: open the project
 
-Only **one** item now blocks a clean board — the community post for Point 1. The Point A and Point D actions were completed in the 2026-05-31 live-stack session.
+| Guide item | Status | Evidence |
+|---|---|---|
+| Explicit choice of what to open, and why | ✅ | [ADR-004](../adr/ADR-004-closed-source-licence.md) (Horus stays closed), [ADR-007](../adr/ADR-007-open-source-benchmark-kit.md) (the kit is open), [diffusion-strategy.md](diffusion-strategy.md) |
+| Opened component bounded, reusable, in its own repository | ✅ | [Horus-EIP/horus-bench-kit](https://github.com/Horus-EIP/horus-bench-kit), synced into `opensource/horus-bench-kit/` |
+| Licence chosen and justified | ✅ | ADR-004 (Horus licence), ADR-007 (Apache-2.0 for the kit) |
+| Licence file, correct and complete | ✅ | [LICENSE](../../LICENSE); the kit's `LICENSE` and `NOTICE` |
+| Dependency licences checked | ✅ | [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES), `scripts/licences/`, the `Licences` CI job; the kit's README, "Dependencies and licences" |
+| Who owns what is published | ✅ | ADR-004; the copyright line of the kit's README; [CONTRIBUTORS.md](../../CONTRIBUTORS.md) |
+| Landing document, with what it does not do and screenshots | ✅ | [README.md](../../README.md): "What Horus is not", "What it looks like" |
+| Installation instructions | ✅ | README "Install", [getting-started.md](../getting-started.md), [operations.md](../operations.md) |
+| Contribution instructions, with reply time | ✅ | [CONTRIBUTING.md](../../CONTRIBUTING.md): commit norm, how to send a change, how we merge, "How fast we reply" (3 to 7 days) |
+| Reproducibility test by an outsider | ✅ | [reproducibility-test.md](reproducibility-test.md), run 2: two peer testers installed the ZIP alone, in about 48 minutes each from the first try; the disk-check blocker and the README install time and disk figures that changed are recorded |
+| Configuration out of the code, no secrets in the repository | ⚠️ | The installer generates `src/infra/.env` from `.env.example` and git ignores it. No scan of the whole history is recorded |
+| At least 5 open issues, 3 for a newcomer | ✅ | Horus: 48 open on 03/12/2026, 12 of them `good first issue`: #3, #5, #85, #126, #140, #148, #151 to #156 (the ATP v8 bugs are #136 to #157). Kit: #1, #2, #3, all `good first issue` |
+| What is open to proposals and what is not | ✅ | CONTRIBUTING.md §7 "How we decide"; ADR-004 |
+| README readable in three minutes, folders, labels | ✅ | README "Repository structure"; labels for bugs, enhancements, `good first issue` and each area |
+| 8 to 10 venues, at least 5 calls, follow-up, tracking log | ✅ | [community-outreach.md](community-outreach.md): 15 venues, posts dated 02/10/2026, re-checked 15/10/2026, with the replies and what we did with them |
+| At least 2 outside contributions received and handled | ⚠️ | 1: [horus-bench-kit#6](https://github.com/Horus-EIP/horus-bench-kit/pull/6) by @grovlet, merged 24/11/2026 |
+| Full record of each contribution | ✅ | Issue #4, pull request #6 and its two reviews, on GitHub |
+| Reasoned rejection or requested changes | ❌ | None yet |
+| Contributors credited | ✅ | [CONTRIBUTORS.md](../../CONTRIBUTORS.md#external-contributors) |
+| Decision rules: approvals, disagreements, releases | ✅ | CONTRIBUTING.md §7 ("Two of three", "All three", "Every decision is a pull request"); [VERSIONING.md](../../VERSIONING.md) |
+| Public roadmap | ✅ | [VERSIONING.md](../../VERSIONING.md) §6; the open issues |
+| Plan for after the EIP | ❌ | Not written |
+| Measure the opening | ✅ | [opening-metrics.md](opening-metrics.md) |
 
-### ~~1 minute · Point A — bandit SAST~~ ✅ DONE (2026-05-31)
-Report committed at `greenlight/code-quality-review/bandit_report.txt` (now in the team's private repository; MEDIUM+ severity, 25 findings; 1 HIGH = `src/services/mas/alembic_helper.py` `shell=True`, a developer-only migration CLI with no untrusted input — shipped as-is, no code change).
+## Objective 2: ensure quality
 
-### 15 minutes · Point 1 — community contribution *(still open — your call)*
-- Pick one of the three issue drafts in `docs/eip/community-contributions.md`.
-- Post it on the upstream GitHub.
-- Take a screenshot of the issue page, save to `docs/assets/community/<project>-issue-N.png`.
-- Update the table at the top of `docs/eip/community-contributions.md` with the link.
-
-### ~~30 minutes · Point D — benchmarks + A/B + screenshots~~ ✅ DONE (2026-05-31)
-Live stack brought up via `src/infra/docker compose`; cache A/B, RAG quality benchmark, K1 load test and K3 throughput test all executed, Grafana dashboards captured. Measured numbers and analysis are filled into `docs/eip/performance.md` (K1 50 ms ✅ · K2 0.79 ⚠️ · K3 81 req/s ❌ under target, motivating Opt-1). Raw JSON/CSV in `scripts/perf/results-archive/`, PNGs in `greenlight/grafana-screenshots/` (now in the team's private repository).
-
----
-
-## Per-deliverable status table
-
-### Point 1 — Tech Watch
-
-| Deliverable | Status | Evidence |
-|-------------|--------|----------|
-| Watch notes / technical briefs | ✅ | `docs/eip/tech-watch.md` + 5 research PDFs under `docs/assets/research/mas/` |
-| Bookmark / RSS / newsletter list | ✅ | `docs/eip/tech-watch.md` "How we watch" table |
-| Comparative briefs / benchmark tables | ✅ | `greenlight/track-objectives-report/Comparative_Tech_Brief.docx` (now in the team's private repository) + new `docs/eip/performance.md` |
-| POCs / mini-projects | ✅ | `origin/archive/Year_2025-2026` branch + spike entries in tech-watch table |
-| Changelog of integrations | ✅ | `CHANGELOG.md` (NEW) |
-| Documented rationale (accepted + rejected) | ✅ | 3 ADRs + tech-watch table with Adopted / Trialed / Rejected / Watching |
-| Community contributions | ⚠️ | Drafts ready in `docs/eip/community-contributions.md`; **one post needed** |
-| Impact synthesis | ✅ | CHANGELOG Highlights section + tech-watch entries |
-
-### Point 2 — Architecture + docs + quality
-
-| Deliverable | Status | Evidence |
-|-------------|--------|----------|
-| Complete README | ✅ | `README.md` |
-| Architecture diagram | ✅ | mermaid in README + diagrams in `docs/architecture.md` |
-| Advanced technical document | ✅ | `docs/architecture.md` (1807 lines, includes architecture fiche) |
-| Folder / module structure documented | ✅ | README + architecture.md |
-| Env vars documented | ✅ | `src/infra/.env.example` + `docs/operations.md` |
-| Lint / convention enforcement | ✅ | `.pre-commit-config.yaml` + ruff in `pyproject.toml` + ESLint |
-| Code-quality reports | ✅ | `greenlight/code-quality-review/` (now in the team's private repository) |
-| Unit tests | ✅ | 95 pytest + 6 web-client tests |
-| Error handling | ✅ | `try/except` everywhere |
-| Logging | ✅ | structured + hybrid + correlation IDs |
-| Auth + sanitization | ✅ | JWT + bcrypt + RBAC |
-| Config examples | ✅ | `.env.example` + compose + env matrix in `docs/operations.md` |
-| Install / deploy scripts | ✅ | compose + `stack-up.sh` + `scripts/dev/run-*.sh` |
-| Changelog | ✅ | `CHANGELOG.md` (NEW) |
-| Wiki / annex | ✅ | MkDocs site |
-
-### Point A — Protect + valorize
-
-| Deliverable | Status | Evidence |
-|-------------|--------|----------|
-| Proof of deposit | ✅ | `docs/ip_protection/deposit_proof/horus_mvp_v1.0.zip.ots` (now in the team's private repository) |
-| NDA template + signed | ✅ | `docs/ip_protection/nda/Template + 2 signed` (now in the team's private repository) |
-| Encryption / auth / segregation / logs | ✅ | bcrypt, JWT, RBAC, structured logs, network isolation |
-| Security review | ✅ | `docs/security.md` audit section |
-| Static analysis / SAST | ✅ | ruff/pylint + **bandit MEDIUM+ report** committed (`greenlight/code-quality-review/bandit_report.txt`, now in the team's private repository) |
-| Protection plan | ✅ | `docs/eip/protection-plan.md` (NEW) |
-| Tech fiche / architecture highlight | ✅ | `docs/architecture.md` fiche section + presentation deck |
-| Diffusion strategy | ✅ | `docs/eip/diffusion-strategy.md` (NEW) |
-| Public README valorizing without exposing | ✅ | `README.md` |
-
-### Point D — Performance
-
-| Deliverable | Status | Evidence |
-|-------------|--------|----------|
-| 2–3 chosen KPIs + tracking table | ✅ | `docs/eip/performance.md` declares K1/K2/K3 with targets |
-| Metrics integrated in dev cycle | ✅ | Prometheus metrics + Tempo traces + always-on Grafana |
-| Load tests | ✅ | `scripts/perf/load-locust.py`, `load-knowledge-store.py` |
-| Stress / resilience tests | ✅ | `scripts/perf/resilience.py` |
-| Comparative efficiency tests | ✅ | `scripts/perf/cache-ab-benchmark.sh` **run** → `cache-baseline-*/cache-optimized-*` JSONs |
-| Benchmark dashboards (screenshots) | ✅ | `scripts/perf/capture-dashboards.sh` **run** → `greenlight/grafana-screenshots/*.png` (now in the team's private repository) |
-| Before/after results | ✅ | Cache A/B captured (no delta — flag not yet wired in code); K3 quantifies the gap Opt-1 closes |
-| Optimization scripts / tools | ✅ | full `scripts/perf/` |
-| Analysis notes + applied optimization plan | ✅ | `docs/eip/performance.md` Opt-1 entry filled with measured A/B (baseline ≈ optimized — cache not yet active) |
-| Technical rationale for improvements / limits | ✅ | K3 (81 req/s vs 200 target) is the measured justification for the Opt-1 Redis read-cache |
-| Keyword-match / output assertions (your ask) | ✅ NEW | `scripts/perf/quality-benchmark.py` |
-
----
-
-## Summary
-
-As of the 2026-05-31 live-stack session, Points **2**, **A** and **D** are fully evidenced (bandit committed; KPIs measured with honest pass/marginal/miss results and analysis). The single remaining action is posting **one** community contribution for Point **1** (drafts ready in `community-contributions.md`) — then the board is a clean **10/10/10/10**.
+| Guide item | Status | Evidence |
+|---|---|---|
+| Critical path identified | ✅ | [TESTING.md](../../TESTING.md) §1 |
+| Test strategy: which test for which part, automatic and manual | ✅ | TESTING.md §2 |
+| Coverage target, justified, with the critical-path share | ✅ | TESTING.md "Coverage", "Why these targets", "Critical-path share" |
+| Team conventions: where tests live, names, when to write them | ✅ | TESTING.md §3 to §5 |
+| Automated tests on the critical path on every change | ✅ | `ci.yml`, 17 required jobs ([ci-and-branches.md](../ci-and-branches.md)) |
+| Coverage figure, with the critical-path share | ✅ | TESTING.md: 94.13 % on the critical path without the installer, 90.04 % with it |
+| At least one integration test of a full flow | ✅ | The `End to end · mock AI` job: the whole stack with the mock model server ([mock-ai.md](../mock-ai.md)) |
+| At least 3 regressions caught by the tests, documented | ✅ | [regressions.md](regressions.md): 24/10, 29/10 and 21/11/2026 |
+| Outside data checked, invalid data handled and tested | ✅ | [validation-and-error-handling.md](../validation-and-error-handling.md) |
+| Failure cases: what the system does, what the user sees, what is logged | ✅ | [failure-cases.md](failure-cases.md) |
+| Behaviour when a dependency is down | ✅ | [retries.md](../retries.md), [failure-cases.md](failure-cases.md) |
+| At least 2 resilience scenarios, expected and actual | ✅ | [resilience.md](resilience.md) |
+| Usable logs | ✅ | [logging.md](../logging.md) |
+| CI on every commit or pull request: analysis, format, tests, build | ✅ | `ci.yml`: ruff, `ruff format --check`, bandit, web client lint and type check, the test jobs, the CPU image builds |
+| Browsable CI history | ✅ | [Actions](https://github.com/Horus-EIP/horus/actions) of Horus-EIP/horus |
+| Merges blocked on failure | ✅ | CONTRIBUTING.md "How we merge"; [ci-and-branches.md](../ci-and-branches.md#what-github-enforces) |
+| A case where the pipeline stopped a broken change | ✅ | [ci-and-branches.md](../ci-and-branches.md#ci-stopped-a-broken-change): #47 |
+| Analysis tools configured and run in the pipeline | ✅ | `pyproject.toml`, `eslint.config.mjs`, `ci.yml` |
+| Baseline and final measurement | ✅ | [static-analysis-baseline.md](static-analysis-baseline.md) (11/11/2026), [static-analysis-final.md](static-analysis-final.md) (03/12/2026) |
+| Rules adopted and disabled, with reasons | ✅ | static-analysis-baseline.md §3 and §4 |
+| Technical debt log | ✅ | [ADR-005](../adr/ADR-005-accepted-quality-debt.md), status on 03/12/2026 |
+| No merge without review by another member | ✅ | CONTRIBUTING.md "How we merge" |
+| Evidence of review: comments and change requests | ✅ | The pull requests of Horus-EIP/horus |
+| At least 5 pull requests reviewed, across the team | ✅ | 53 merged pull requests since September 2026, 49 with a review |
+| A review that led to a change before the merge | ✅ | 14 pull requests had changes requested, for example #47 and #61 to #73 |

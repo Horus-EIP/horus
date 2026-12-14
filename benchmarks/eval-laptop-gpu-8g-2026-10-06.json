@@ -1,6 +1,6 @@
 {
   "kind": "horus-eval",
-  "schema_version": 2,
+  "schema_version": 3,
   "label": "eval-laptop-gpu-8g",
   "run": {
     "mode": "chat",
@@ -419,6 +419,12 @@
       "ok": 100
     },
     "fallbacks": {},
+    "truncated": null,
+    "answer_correct_completed": {
+      "n": 100,
+      "correct": 96,
+      "pct": 96.0
+    },
     "source_basis": {
       "cited": 84,
       "retrieval": 6
@@ -683,6 +689,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "$4.2M",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -761,6 +770,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp's Q4 2025 revenue grew by 12% year-over-year.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -839,6 +851,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "$3.1M",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -917,6 +932,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp reported a net operating income of $1.1M for Q4 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -995,6 +1013,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp's full-year revenue for 2025 was $15.8M.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1073,6 +1094,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp's 2025 full-year revenue beat the board target by 5.3%.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1151,6 +1175,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp onboarded Acme Bank, Meridian Holdings, and Kestrel Capital in Q4 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1229,6 +1256,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp completed its SOC 2 Type II audit on November 24, 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1307,6 +1337,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The Advisory Services segment generated $1,850,000 in revenue during Q4 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1384,6 +1417,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "33.8% of FinCorp's Q4 2025 revenue came from Asset Management.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1462,6 +1498,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The smallest revenue segment in Q4 2025 was Compliance Consulting, with $620,000, or 14.8% of total revenue.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1541,6 +1580,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Travel & Entertainment was $55K over budget.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1617,6 +1659,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Sarah Johnson, COO, approved the Q4 2025 Travel & Entertainment overage on December 12, 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1694,6 +1739,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The Horus platform deployment accounted for $85,000 of the Q4 2025 Technology & Cloud spend of $410,000.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1772,6 +1820,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "$4.5M",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1850,6 +1901,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The combined annual contract value of the three clients onboarded in Q4 2025 is $2,520,000 ($1,200,000 for Acme Bank, $780,000 for Meridian Holdings, and $540,000 for Kestrel Capital).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -1927,6 +1981,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp employees are expected to be in the office at least 3 days per week under the hybrid policy.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2005,6 +2062,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp's standard working hours are Monday to Friday, 9:00 AM to 6:00 PM local time.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2083,6 +2143,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The core collaboration hours at FinCorp are 10:00 AM to 3:00 PM local time.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2161,6 +2224,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "An employee with 0–2 years of tenure gets 18 annual vacation days, as stated in Section 3. Paid Time Off of the Employee Handbook (S1).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2237,6 +2303,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "An employee with 6+ years of tenure gets 12 sick days per year, as stated in Section 3. Paid Time Off of the Employee Handbook (S1).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2313,6 +2382,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Unused vacation days can be carried over up to a maximum of 5 days into the next calendar year.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2390,6 +2462,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Salaries are reviewed annually, effective April 1 each year.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2468,6 +2543,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp covers 70% of dependents' health insurance costs.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2546,6 +2624,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp matches up to 6% of base salary for retirement contributions.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2624,6 +2705,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The notice period for senior managers is 60 days, as stated in Section 8 of the Employee Handbook (S1 and S4).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2701,6 +2785,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp's HR Director is Rachel Garcia.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2779,6 +2866,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "A fully remote work arrangement requires written approval from the department head and from Sarah Johnson (COO).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2856,6 +2946,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The executive team has a 90-day notice period for termination. Exit interviews are conducted by Rachel Garcia within 5 business days of notice.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -2935,6 +3028,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "An employee with 6+ years of tenure gets 10 more annual vacation days than one with 0–2 years. This is stated in Section 3.3 of the Employee Handbook: 6+ years earn 28 days, while 0–2 years earn 18 days. 28 - 18 = 10.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3011,6 +3107,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp's Data Protection Officer (DPO) is Michael Brown.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3089,6 +3188,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp must respond to a Data Subject Access Request within 30 calendar days, as required by GDPR (Compliance Guidelines §2.2).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3166,6 +3268,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "A personal data breach must be reported to the supervisory authority within **72 hours** of discovery, as per GDPR obligation in Compliance Guidelines §2.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3243,6 +3348,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The annual ROPA review is due on February 15, 2026.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3320,6 +3428,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The DPIA for the Horus AI platform is due on March 31, 2026, and is owned by Michael Brown and Priya Patel.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3398,6 +3509,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The annual GDPR training for all staff is owned by Rachel Garcia and is due on March 31, 2026.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3478,6 +3592,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The Anti-Money Laundering (AML) policy requires enhanced due diligence for transactions above $10,000.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3556,6 +3673,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Suspicious Activity Reports (SAR) must be filed within 30 days of detection, as per the Anti-Money Laundering (AML) section in the Compliance Guidelines (S5).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3633,6 +3753,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The insider-trading window opens **2 business days after each earnings release**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3710,6 +3833,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Executives and senior managers must obtain pre-clearance from the Compliance Officer (Michael Brown) for all trades.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3786,6 +3912,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The MiCA mitigation plan is owned by Michael Brown and reviewed by John Smith (CFO) and Sarah Johnson (COO).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3865,6 +3994,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The four data classification levels are: Public, Internal, Confidential, and Restricted.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -3942,6 +4074,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The email address for privacy and GDPR questions is privacy@fincorp.com.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4018,6 +4153,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The regulatory regimes that apply to FinCorp in the United States are SEC registration, FINRA membership, and SOX (Sarbanes-Oxley).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4096,6 +4234,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The hotel limit per night in the US is $250.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4173,6 +4314,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The hotel limit per night in the EU is $300.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4251,6 +4395,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The hotel limit per night in Singapore is $200.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4329,6 +4476,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Receipts are mandatory for any expense of $25 or more.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4406,6 +4556,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Expense reports must be submitted within 30 days of the expense being incurred, as stated in the Expense Policy (S1).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4484,6 +4637,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Approved expense reimbursements are paid on the 15th of each month for reports submitted by the 5th.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4561,6 +4717,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The limit for a domestic flight is $800, in economy class.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4639,6 +4798,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Business class is allowed on international flights only for flights greater than 8 hours, and requires VP+ approval.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4717,6 +4879,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The dinner limit per person is $75.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4793,6 +4958,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The per-person limit for a client entertainment dinner is $150.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4870,6 +5038,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The annual professional development and training budget per employee is $2,500.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -4947,6 +5118,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The CFO (John Smith) must approve an expense between $2,001 and $5,000.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5024,6 +5198,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "An expense above $25,000 requires approval from both the COO (Sarah Johnson) and the CFO (John Smith).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5102,6 +5279,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "A corporate credit card must be reconciled within 45 days of the end of the month before it is suspended.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5180,6 +5360,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The conference attendance limit is $3,000 per event. A $3,500 event exceeds this limit and is not within policy. Pre-approval is required, and since the expense exceeds $2,000 but is below $5,000, it requires approval from the Department Head. However, because it exceeds the per-event cap, it also requires written pre-approval from COO Sarah Johnson (as per the overage rule for amounts above $2,000 and up to $5,000).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5256,6 +5439,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The total daily meal allowance for one person is $140: $25 for breakfast, $40 for lunch, and $75 for dinner.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5332,6 +5518,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The minimum password length is 14 characters, as specified in Section 2.1 of the IT Security Policy.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5409,6 +5598,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The policy states that passwords cannot be reused for the last 12 passwords.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5486,6 +5678,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Passwords for privileged accounts must be rotated every 90 days, as specified in Section 2.1 of the IT Security Policy (S2).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5563,6 +5758,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Passwords for standard accounts must be rotated every 180 days, as specified in Section 2.1 of the IT Security Policy.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5640,6 +5838,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "No, SMS-based multi-factor authentication (MFA) is not allowed for any FinCorp account. The IT Security Policy mandates that hardware tokens (e.g., YubiKey) are required for privileged accounts, and SMS-based MFA is explicitly prohibited.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5718,6 +5919,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Hardware tokens (YubiKey) are required for privileged accounts.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5795,6 +5999,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "All access must be revoked within 4 hours of termination notification.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5872,6 +6079,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "A suspected security incident must be reported to the IT Security team within 1 hour of discovery, as per Section 6.1 of the IT Security Policy.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -5949,6 +6159,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The email address used to report security incidents is security@fincorp.com.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -6025,6 +6238,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The response SLA for a P1 critical incident is 15 minutes.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -6103,6 +6319,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Restricted data must be encrypted at rest using AES-256 and in transit using TLS 1.2+.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -6181,6 +6400,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Horus platform audit logs are retained for 12 months.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -6259,6 +6481,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Alice Chen runs FinCorp's quarterly phishing simulations.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -6337,6 +6562,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The incident severity for a lost device with no sensitive data is P4 — Low, as it involves a policy violation (loss of a non-sensitive device). The response SLA for P4 is 24 hours.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -6415,6 +6643,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Both the Employee Handbook and the Expense Reimbursement Policy are owned by Sarah Johnson, Chief Operating Officer.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -6494,6 +6725,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The approval for the Q4 2025 Travel & Entertainment overage was signed by **Sarah Johnson**, the Chief Operating Officer (COO). Under the Expense Policy, approval from the COO is required for overages **above $5,000**. This is confirmed in the policy documents (S2, S4, S6) and the financial report (S3, S7).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -6580,6 +6814,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp spent $410,000 on Technology & Cloud in Q4 2025. The DPIA for the Horus AI platform is owned by Michael Brown and Priya Patel.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -6667,6 +6904,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The minimum password length is not specified in the provided documents.  \n\nAn employee with 0–2 years of tenure is entitled to **18 vacation days per year**.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -6754,6 +6994,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The HR Director is Rachel Garcia, and the individual responsible for running the quarterly phishing simulations is Alice Chen.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -6839,6 +7082,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "FinCorp spent $265,000 on Travel & Entertainment in Q4 2025. The per-person limit for a client entertainment dinner is $150.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -6916,6 +7162,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Compliance Consulting generated **$620,000** in revenue during Q4 2025, as reported in the Q4 2025 Financial Report (S5).  \n\nA Data Subject Access Request must be responded to within **30 calendar days**, as specified in the Compliance Guidelines (S5, Section 2.3) and confirmed in the IT Security Policy (S6, Section 6.3) under GDPR obligations.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 3,
       "retrieved_sources": [
         [
@@ -7008,6 +7257,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The economy class fare limit for an international flight is $2,500. Performance bonuses are paid quarterly.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 5,
       "retrieved_sources": [
         [
@@ -7112,6 +7364,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "John Smith signed the Q4 2025 Financial Report. Under the Expense Policy, he approves expenses between $2,001 and $5,000, and jointly with the COO for amounts above $5,000.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 1,
       "retrieved_sources": [
         [
@@ -7191,6 +7446,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The response SLA for a P2 incident (confirmed malware or privileged account compromise) is **1 hour**, as specified in the IT Security Policy under Section 6.2 Response SLAs. The annual GDPR training is due on **April 30, 2026**, as stated in the Compliance Guidelines.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 4,
       "retrieved_sources": [
         [
@@ -7286,6 +7544,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -7367,6 +7628,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -7448,6 +7712,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -7529,6 +7796,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -7609,6 +7879,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -7690,6 +7963,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -7771,6 +8047,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -7852,6 +8131,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -7933,6 +8215,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -8014,6 +8299,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "The documents don't contain this information.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 2,
       "retrieved_sources": [
         [
@@ -8091,6 +8379,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Hello! What can I help you with?",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 0,
       "retrieved_sources": [],
       "cited_sources": null,
@@ -8153,6 +8444,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "Hello! I'm doing well, thanks for asking. What can I help you with?",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 0,
       "retrieved_sources": [],
       "cited_sources": null,
@@ -8210,6 +8504,9 @@
       "llm": null,
       "resources": null,
       "answer": "You're welcome! Have a good day.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 0,
       "retrieved_sources": [],
       "cited_sources": null,
@@ -8272,6 +8569,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "2 + 2 = 4",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 0,
       "retrieved_sources": [],
       "cited_sources": null,
@@ -8334,6 +8634,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "12 multiplied by 7 = 84",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 0,
       "retrieved_sources": [],
       "cited_sources": null,
@@ -8396,6 +8699,9 @@
         "docker_host_swap_peak_used_bytes": 6602752
       },
       "answer": "100 divided by 4 = 25",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
       "retrieval_steps": 0,
       "retrieved_sources": [],
       "cited_sources": null,

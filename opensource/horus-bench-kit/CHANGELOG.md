@@ -7,8 +7,10 @@ Every release of horus-bench-kit, newest first. Versions follow [Semantic Versio
 ### Added
 
 - The files of the public repository: CONTRIBUTING.md (claiming an issue, branches, the commit norm, the sign-off, pull requests), CODE_OF_CONDUCT.md (Contributor Covenant 2.1), SECURITY.md (private vulnerability reporting), issue forms, a pull request template and CODEOWNERS.
-- GitHub workflows: CI runs the tests on Python 3.10 and 3.13 and builds the zip; a check that every commit of a pull request is signed off by its author; a bot that assigns an issue to whoever claims it in a comment, reminds them after 7 days without activity and frees the issue after 14; a welcome on a newcomer's issue or pull request. Their tests are in `tests/github/`.
+- GitHub workflows: CI runs the tests on Python 3.10 and 3.13 and builds the zip; a check that every commit of a pull request is signed off by its author; a bot that assigns any open issue to whoever claims it in a comment, reminds them after 7 days without activity and frees the issue after 14; a welcome on a newcomer's issue or pull request. Their tests are in `tests/github/`.
 - `.github/rulesets/main.json`, the default branch's protection to import, and `.github/labels.json`, the repository's labels.
+- `hbk-eval run` flags answers cut by the token limit (finish reason `length`, streamed or not): each record gets `finish_reason`, `truncated` and `reasoning_chars`, the question's line says `[cut at the token limit]` or `[cut while thinking]`, and the run ends with a warning that counts them. An empty answer is called cut only when the server says so. The summary gets `truncated` and `answer_correct_completed`, the automatic rate without the cut answers, and `hbk-eval compare` shows both. The report keeps `schema_version` 1: the keys are new, and older reports read as before.
+- `hbk-eval run --reasoning-effort LEVEL` sends `reasoning_effort` with each request, and `--extra-body JSON` adds server-specific fields such as `chat_template_kwargs`. Neither is sent by default; both are recorded in `run.settings`.
 
 ### Changed
 

@@ -1,61 +1,67 @@
-# EIP Tech 4 — Jury Deliverables
+# EIP Tech 5: jury deliverables
 
-This folder is the **single index** for everything the EIP Technical Track jury will look at. Each Markdown file here corresponds directly to a numbered/lettered objective in the *Technical Track Student Guide — Tech 4 (2025/2026)*.
-
-If you arrived here from the MkDocs sidebar or a jury hand-out, start with [objectives-audit.md](objectives-audit.md) — it scores us against every required deliverable.
+This folder is the index of what the EIP Technical Track jury looks at, for the *EIP Student Guide, Technical Track, Tech 5 (2026/2027)*. Start with [objectives-audit.md](objectives-audit.md): it checks every item of the guide and links its evidence.
 
 ---
 
-## Map: objective → document
+## Map: objective → documents
 
 | Objective | What the guide asks for | Where it lives |
-|-----------|--------------------------|----------------|
-| **1 — Tech Watch** | Active monitoring, comparative briefs, POCs, decision rationale, community engagement | [tech-watch.md](tech-watch.md) + [community-contributions.md](community-contributions.md) + [../adr/](../adr/) + [../assets/research/](../assets/research/) + [../../CHANGELOG.md](../../CHANGELOG.md) |
-| **2 — Structure, document, harden the architecture** | Clear architecture, complete README, quality + reliability + minimal security | [../README.md](../README.md) + [../architecture.md](../architecture.md) + [../operations.md](../operations.md) + [../../CONTRIBUTING.md](../../CONTRIBUTING.md) + [../contributing.md](../contributing.md) + [../security.md](../security.md) + the code-quality reports (in the team's private repository) |
-| **A — Protect and valorize the technology** | Legal protection, technical protection, security review, valorization | [protection-plan.md](protection-plan.md) + [diffusion-strategy.md](diffusion-strategy.md) + [../security.md](../security.md) + the NDAs and the OpenTimestamps proof (in the team's private repository) |
-| **D — Measure, test, optimize performance** | KPIs, load/stress tests, before/after, dashboards, analysis | [performance.md](performance.md) + [../../scripts/perf/](../../scripts/perf/) + the Grafana screenshots (in the team's private repository) |
+|---|---|---|
+| **1. Open the project:** open source, documentation and community | What to open and why, the licence, documentation for newcomers, a reproducibility test, issues for newcomers, calls for contributions, outside contributions, governance and what comes next, measuring the opening | [ADR-004](../adr/ADR-004-closed-source-licence.md) and [ADR-007](../adr/ADR-007-open-source-benchmark-kit.md) + [Horus-EIP/horus-bench-kit](https://github.com/Horus-EIP/horus-bench-kit) + [README](../../README.md) + [CONTRIBUTING.md](../../CONTRIBUTING.md) + [CONTRIBUTORS.md](../../CONTRIBUTORS.md) + [VERSIONING.md](../../VERSIONING.md) + [reproducibility-test.md](reproducibility-test.md) + [community-outreach.md](community-outreach.md) + [opening-metrics.md](opening-metrics.md) |
+| **2. Ensure quality:** testing, robustness and ownership of the code | Testing policy, coverage, regressions caught, input validation and failure handling, resilience scenarios, CI, code-quality measurement, technical debt, code review | [TESTING.md](../../TESTING.md) + [regressions.md](regressions.md) + [failure-cases.md](failure-cases.md) + [resilience.md](resilience.md) + [validation-and-error-handling.md](../validation-and-error-handling.md) + [retries.md](../retries.md) + [logging.md](../logging.md) + [ci-and-branches.md](../ci-and-branches.md) + [static-analysis-baseline.md](static-analysis-baseline.md) + [static-analysis-final.md](static-analysis-final.md) + [ADR-005](../adr/ADR-005-accepted-quality-debt.md) |
 
 ---
 
 ## Files in this folder
 
+### Tech 5
+
 | File | What it is | Status |
-|------|------------|--------|
-| [objectives-audit.md](objectives-audit.md) | **Start here.** Scorecard of every required deliverable across the four objectives, with file:line evidence and a checklist of what (if anything) remains to run. | Live — re-run after each milestone |
-| [tech-watch.md](tech-watch.md) | Sources we follow, technologies evaluated (adopted / trialed / rejected / watching), review cadence. | Live |
-| [community-contributions.md](community-contributions.md) | Log of upstream contributions + three ready-to-post issue drafts. | Add real link before jury |
-| [protection-plan.md](protection-plan.md) | Seven-asset protection inventory, legal + technical layers, SAST checklist. | Run bandit before jury |
-| [diffusion-strategy.md](diffusion-strategy.md) | Three-tier visibility model (public / NDA / internal), per-asset decision matrix, open-source posture. | Live |
-| [reproducibility-test.md](reproducibility-test.md) | Protocol and form for someone outside Epitech who installs Horus from the readme and the installer (B-39). | Fill in after the test |
-| [failure-cases.md](failure-cases.md) | Table of failure cases: what the system does, what the user sees, what is logged, and which test covers it (read from the code). | Live |
-| [resilience.md](resilience.md) | Two failure scenarios run on the mock stack (model server cut off during a question, malformed and oversized uploads): expected, actual, what the user saw, what was logged, recovery. | Live |
-| [licensing-issuer-operations.md](licensing-issuer-operations.md) | Offline issuer roles, encrypted key custody and backup, restore drills, signing, rotation and compromise response. The current key still requires maintainer approval and offline provisioning. | Procedure drafted; complete ceremony before production issuance |
-| [performance.md](performance.md) | KPIs (K1 chat p95, K2 RAG precision@5, K3 read throughput) with targets, benchmark scripts, optimization log. | Fill in numbers after the A/B run |
-| [code-vs-docs-audit.md](code-vs-docs-audit.md) | Historical audit (May 2026) of documentation drift against the codebase. Findings were addressed. Kept as evidence of process rigor. | Archived — already acted upon |
-| `Technical-Track-Student-Guide-Tech-4.pdf`, in the team's private repository | Official EIP guide we are graded against, Epitech's document; the objectives audit cross-refers to it. | Reference |
+|---|---|---|
+| [objectives-audit.md](objectives-audit.md) | **Start here.** Every item of the Tech 5 guide, its status and its evidence, and what is left. | Live: update before each mentor session and before the defence |
+| [reproducibility-test.md](reproducibility-test.md) | Protocol and form for someone outside Epitech who installs Horus from the README and the installer, and the runs so far. | Run 2 (ATP v8 peer testers, 26 to 29/11/2026) done; a run watched with a timer is still to do |
+| [community-outreach.md](community-outreach.md) | Where we called for contributions, with each post, its date and the replies. | Live |
+| [opening-metrics.md](opening-metrics.md) | Traffic of the two repositories, outsiders who interacted and contributions received, in dated snapshots. | Live: add a snapshot before each session |
+| [regressions.md](regressions.md) | Regressions found by the acceptance tests and caught by CI, with the failing test or job, the fix and the runs. | Live |
+| [failure-cases.md](failure-cases.md) | Table of failure cases: what the system does, what the user sees, what is logged, and which test covers it. | Live |
+| [resilience.md](resilience.md) | Two failure scenarios run on the mock stack: expected, actual, what the user saw, what was logged, recovery. | Live |
+| [static-analysis-baseline.md](static-analysis-baseline.md) | What each analysis tool reported on 11/11/2026, the rules adopted and the rules disabled. | Frozen snapshot |
+| [static-analysis-final.md](static-analysis-final.md) | The same tools on 03/12/2026, compared with the baseline, and what was fixed in between. | Frozen snapshot |
+| [licensing-issuer-operations.md](licensing-issuer-operations.md) | Offline issuer roles, encrypted key custody and backup, restore drills, signing, rotation and compromise response. | Procedure drafted; complete the ceremony before production issuance |
+| [licensing-rules.md](licensing-rules.md), [licensing-development.md](licensing-development.md), [license-key-format.md](license-key-format.md) | How the licence key works, for users and for developers. | Live |
+
+### From Tech 4 (2025/2026), kept as evidence
+
+| File | What it is |
+|---|---|
+| [tech-watch.md](tech-watch.md) | Sources we follow and technologies evaluated. |
+| [community-contributions.md](community-contributions.md) | Log of upstream contributions and ready-to-post drafts. |
+| [protection-plan.md](protection-plan.md) | Protection inventory, legal and technical layers. |
+| [diffusion-strategy.md](diffusion-strategy.md) | What is public, what is under NDA and what stays internal. |
+| [performance.md](performance.md) | KPIs, benchmark scripts and the optimisation log. |
+| [code-vs-docs-audit.md](code-vs-docs-audit.md) | Audit of documentation drift, May 2026. Archived: already acted upon. |
+
+The Tech 4 objectives audit is in the history of [objectives-audit.md](objectives-audit.md).
 
 ---
 
-## Files referenced from here that live elsewhere
+## Files that live elsewhere
 
-These are working artifacts the jury will want to see, but they belong in the locations where the team naturally uses them:
-
-| Artifact | Why it's not in this folder | Where to find it |
-|----------|----------------------------|------------------|
-| `CHANGELOG.md` | Convention dictates root-of-repo so GitHub renders it; tooling expects it there | [../../CHANGELOG.md](../../CHANGELOG.md) |
-| `CONTRIBUTING.md` | At the root of the repo, so GitHub shows it next to issues and pull requests | [../../CONTRIBUTING.md](../../CONTRIBUTING.md) |
-| ADRs | Industry-standard pattern is one file per decision under `docs/adr/` | [../adr/](../adr/) |
-| Research dossiers (5 PDFs) | Binary assets grouped with presentation slides | [../assets/research/mas/](../assets/research/mas/) |
-| Signed NDAs + OpenTimestamps proof | Confidential, with personal data | `docs/ip_protection/`, in the team's private repository |
-| Performance benchmark scripts | Run from the repo, not read like prose | [../../scripts/perf/](../../scripts/perf/) |
-| Code-quality reports (ruff, pylint, coverage) | Generated outputs grouped with greenlight materials | `greenlight/code-quality-review/`, in the team's private repository |
-| Greenlight slide deck + tech brief | EIP milestone-specific artifacts | `greenlight/`, in the team's private repository |
-| Comparative tech brief (`.docx`) | Word format for jury hand-out, not for the web site | `greenlight/track-objectives-report/Comparative_Tech_Brief.docx`, in the team's private repository |
+| Artifact | Where |
+|---|---|
+| `CHANGELOG.md`, `CONTRIBUTING.md`, `CONTRIBUTORS.md`, `TESTING.md`, `VERSIONING.md` | Repository root, where GitHub shows them |
+| ADRs, one per decision | [../adr/](../adr/) |
+| The open-source benchmark kit | [Horus-EIP/horus-bench-kit](https://github.com/Horus-EIP/horus-bench-kit), synced into `opensource/horus-bench-kit/` |
+| CI history | [Actions](https://github.com/Horus-EIP/horus/actions) of Horus-EIP/horus |
+| Signed NDAs and Contributor Agreements, the OpenTimestamps proof | The team's private folder: they hold personal data |
+| ATP results and tester feedback | Kept outside this repository: they hold the testers' names |
+| The EIP guides we are graded against | The team's private repository: they are Epitech's documents |
 
 ---
 
 ## Maintenance
 
-- Review and update [objectives-audit.md](objectives-audit.md) before every EIP milestone (greenlight, beta, final defence).
-- The four `.md` files in this folder are *living* documents — keep them current as the project evolves.
-- `code-vs-docs-audit.md` is a frozen snapshot; do not edit, generate a new one if needed.
+- Update [objectives-audit.md](objectives-audit.md) before each mentor session (deliverables go to the mentor 48 hours before) and before the defence.
+- Add a dated snapshot to [opening-metrics.md](opening-metrics.md) at the same time: GitHub keeps traffic for 14 days only.
+- The static-analysis reports and `code-vs-docs-audit.md` are frozen; write a new report rather than editing one.
