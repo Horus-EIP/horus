@@ -47,6 +47,7 @@ export default function AdminLicensePage() {
   }, []);
 
   useEffect(() => {
+    // Initial request synchronizes loading state with the licence API.
     void loadLicenseInfo();
   }, [loadLicenseInfo]);
 

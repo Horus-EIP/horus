@@ -21,7 +21,7 @@ Five kinds of file live here, told apart by their `kind`:
 
 Never edit a measured number by hand. Re-run instead.
 
-The generic engine of these tools is the open-source [horus-bench-kit](../opensource/horus-bench-kit/README.md) (Apache-2.0), in `opensource/horus-bench-kit/`: scoring, test-set checks, report building, llama-bench, machine facts, the JSON contract checker, the comparison table and the candidate runner. The Horus scripts are thin wrappers that give it the Horus defaults, kinds, rows and texts (`scripts/eval/horus_eval_profile.py`, `scripts/benchmarks/horus_profile.py`), and they find the kit in this checkout, so nothing has to be installed. The kit's [FORMATS.md](../opensource/horus-bench-kit/docs/FORMATS.md) documents every key of the generic formats; this page keeps what is specific to Horus. The `Sync benchmark kit` workflow checks the standalone repository daily and opens or updates a Horus pull request when its contents change; it can also be run manually from GitHub Actions. Configure the `HORUS_SYNC_TOKEN` repository secret with a fine-grained token limited to Horus and `Contents: read/write`, `Pull requests: read/write`; using this token for the push and PR lets the normal Horus CI run on the generated pull request.
+The generic engine of these tools is the open-source [horus-bench-kit](../opensource/horus-bench-kit/README.md) (Apache-2.0), in `opensource/horus-bench-kit/`: scoring, test-set checks, report building, llama-bench, machine facts, the JSON contract checker, the comparison table and the candidate runner. The Horus scripts are thin wrappers that give it the Horus defaults, kinds, rows and texts (`scripts/eval/horus_eval_profile.py`, `scripts/benchmarks/horus_profile.py`), and they find the kit in this checkout, so nothing has to be installed. The kit's [FORMATS.md](../opensource/horus-bench-kit/docs/FORMATS.md) documents every key of the generic formats; this page keeps what is specific to Horus. The `Sync benchmark kit` workflow checks the standalone repository daily and opens or updates a Horus pull request when its contents change; it can also be run manually from GitHub Actions. Updates to an open sync PR preserve its commits and use a non-force push; a concurrent branch update or an unrelated existing branch makes the push fail rather than overwrite work. Configure the `HORUS_SYNC_TOKEN` repository secret with a fine-grained token limited to Horus and `Contents: read/write`, `Pull requests: read/write`; using this token for the push and PR lets the normal Horus CI run on the generated pull request.
 
 ## File names
 
@@ -185,7 +185,7 @@ The table is the kit's `hbk-compare` with the Horus rows, the `horus-eval` and `
 ```json
 {
   "kind": "horus-eval",
-  "schema_version": 2,
+  "schema_version": 3,
   "label": "eval-cpu16-standard",
   "run": {},
   "testset": {},
@@ -198,9 +198,9 @@ The table is the kit's `hbk-compare` with the Horus rows, the `horus-eval` and `
 }
 ```
 
-Schema version 2 added `llama_cpp.server`, `model.sha256_source`, the detected `machine` fields, the per-question `dispatch_s`, `routing_decision`, `llm` and `resources`, the cgroup, page cache, llama-server, restart, start-of-questions, ADR-006 `P` and Docker-host swap fields of `resources`, and `summary.dispatch_s`, `summary.routing` and `summary.llm`. Version 1 files still compare.
+Schema version 2 added `llama_cpp.server`, `model.sha256_source`, the detected `machine` fields, the per-question `dispatch_s`, `routing_decision`, `llm` and `resources`, the cgroup, page cache, llama-server, restart, start-of-questions, ADR-006 `P` and Docker-host swap fields of `resources`, and `summary.dispatch_s`, `summary.routing` and `summary.llm`. Version 3 adds the per-question `finish_reason`, `truncated` and `reasoning_chars` fields, and `summary.truncated` and `summary.answer_correct_completed`. Versions 1 and 2 still compare.
 
-`horus-eval` is the kit's evaluation report extended through a profile ([Extending the evaluation report](../opensource/horus-bench-kit/docs/FORMATS.md#extending-the-evaluation-report)): the kit's core keys keep their places, and Horus adds the four stack sections above, 17 outcome fields per question, three summary sections, the agent's fallback texts and the MAS watchdog rule. `run-eval.py --resummarize` refuses another kind, and a `schema_version` newer than 2.
+`horus-eval` is the kit's evaluation report extended through a profile ([Extending the evaluation report](../opensource/horus-bench-kit/docs/FORMATS.md#extending-the-evaluation-report)): the kit's core keys keep their places, and Horus adds the four stack sections above, 17 outcome fields per question, three summary sections, the agent's fallback texts and the MAS watchdog rule. `run-eval.py --resummarize` refuses another kind, and a `schema_version` newer than 3.
 
 `llama_cpp.build` and every `model` field are `null` when neither the options nor a running `llm` container gave them (for example on the vLLM GPU path).
 
