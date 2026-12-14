@@ -55,6 +55,13 @@ sys.modules["spacy.lang.en.stop_words"] = _stop_words
 _chromadb = types.ModuleType("chromadb")
 _chromadb.__spec__ = types.SimpleNamespace(origin="mock", submodule_search_locations=[])
 _chromadb.PersistentClient = MagicMock()
+for _collection in (
+    _chromadb.PersistentClient.return_value.get_collection.return_value,
+    _chromadb.PersistentClient.return_value.create_collection.return_value,
+):
+    _collection.get = MagicMock()
+    _collection.add = MagicMock()
+    _collection.query = MagicMock()
 
 _query_result = {
     "ids": [["test_id"]],
