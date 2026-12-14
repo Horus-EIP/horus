@@ -18,7 +18,7 @@ This repository’s canonical remote is the project GitHub org; avoid unapproved
 
 ### CI pipeline
 
-Continuous integration is defined in **`.github/workflows/ci.yml`** at the repository root. It runs on every pull request, on pushes to `main` and to the Epitech repository's `master`, and by hand. A new commit on a pull request cancels that pull request's run still in progress; a run on a branch or by hand has a concurrency group of its own, so it is never cancelled or held back. The coverage summary job runs when a test job fails but not in a cancelled run (`!cancelled()`), so a superseded run ends at once. `ci.yml` and `eval-testset.yml` only read the repository and use no secret; pull requests run on GitHub-hosted runners. The service and installer test jobs use the Python of the images, read from `src/services/PYTHON_VERSION` (3.11.17), which `tests/ci/test_image_python.py` checks against every `FROM python:` line. The bench-kit job runs on 3.10 and 3.13; the other test jobs run tools on Python **3.13**. Every action in every workflow file of the repository, nested ones included, is pinned by its full commit SHA, with its version in a comment, at a release that runs on Node 24. Linux jobs use fixed GitHub runner images except for the `main`-only GPU smoke job described below.
+Continuous integration is defined in **`.github/workflows/ci.yml`** at the repository root. It runs on every pull request, on pushes to `main` and to the Epitech repository's `master`, and by hand. A new commit on a pull request cancels that pull request's run still in progress; a run on a branch or by hand has a concurrency group of its own, so it is never cancelled or held back. The coverage summary job runs when a test job fails but not in a cancelled run (`!cancelled()`), so a superseded run ends at once. `ci.yml` and `eval-testset.yml` only read the repository and use no secret, so a pull request from a fork, which gets a read-only token and no secrets, runs every job; `tests/ci/test_workflow_triggers.py` checks the triggers, the concurrency group and this. The agent and LLM mock test jobs use their service-specific `PYTHON_VERSION` files (3.15.2), MAS and the knowledge store use their own files (3.14.10), and the installer test job uses `src/services/PYTHON_VERSION` (3.11.17). `tests/ci/test_image_python.py` checks the versions against the image bases. The bench-kit job runs on 3.10 and 3.13; the other jobs run tools, on Python **3.13**. Every action in every workflow file of the repository, nested ones included, is pinned by its full commit SHA, with its version in a comment, at a release that runs on Node 24, and every Linux job names its runner image, `ubuntu-24.04` (`ubuntu-22.04` in `desktop-release.yml`), so that GitHub moving `ubuntu-latest` does not change CI mid-sprint. `tests/ci/test_workflow_pins.py` checks both.
 
 **Summary**
 
@@ -88,7 +88,7 @@ cosign verify \
 python scripts/licences/fetch-gpl-sources.py ghcr.io/horus-eip/horus-knowledge-store:0.1.2-cpu --out gpl-sources
 ```
 
-When a Dockerfile's base image or the system packages of its final stage change, build the four CPU images and run `scripts/licences/third_party_notices.py --refresh system --image mas=IMAGE --image agent=IMAGE --image knowledge-store=IMAGE --image web-client=IMAGE` so that the list in `THIRD_PARTY_NOTICES` follows; `--check` fails until then.
+When a Dockerfile's base image or the system packages of its final stage change, build the five CPU images and run `scripts/licences/third_party_notices.py --refresh system --image mas=IMAGE --image agent=IMAGE --image knowledge-store=IMAGE --image web-client=IMAGE --image llm-mock=IMAGE` so that the list in `THIRD_PARTY_NOTICES` follows; `--check` fails until then.
 
 **Installer.** The platform-specific release ZIPs contain runtime configuration,
 not the service sources. They require a prebuilt install and include pinned
@@ -144,7 +144,9 @@ On a machine without an NVIDIA GPU, add the CPU overlay. The installer does this
 docker compose -f docker-compose.yml -f docker-compose.cpu.yml up --build -d
 ```
 
-The mas, agent and knowledge-store folders each hold two requirement sets: `requirements.txt`, the CPU set, with no torch, transformers or sentence-transformers (both embedders run on FastEmbed and ONNX Runtime), and `requirements-gpu.txt`, which is `-r requirements.txt` plus the in-process model stack and one pinned `torch==X`. Each Dockerfile picks the set from the build argument `TORCH_INDEX_URL`. The overlay sets it to `https://download.pytorch.org/whl/cpu` for mas, agent and knowledge_store, and that exact value installs `requirements.txt`: no torch at all. Without the overlay, the argument defaults to `https://pypi.org/simple`, and any value other than the CPU index installs `requirements-gpu.txt`: its pinned torch first, from that index (the CUDA build the GPU profiles use), then the rest of the set, which keeps that torch. The three GPU sets pin the same torch version; change them together. `src/services/mas/requirements-cpu.txt` is only `-r requirements.txt`, kept for scripts that name it.
+The mas, agent and knowledge-store folders each hold two requirement sets: `requirements.txt`, the CPU set, with no torch, transformers or sentence-transformers (both embedders run on FastEmbed and ONNX Runtime), and `requirements-gpu.txt`, which is `-r requirements.txt` plus the in-process model stack and, where needed, one pinned `torch==X`. Each Dockerfile picks the set from the build argument `TORCH_INDEX_URL`. The overlay sets it to `https://download.pytorch.org/whl/cpu` for mas, agent and knowledge_store, and that exact value installs `requirements.txt`: no torch at all. Without the overlay, the argument defaults to `https://pypi.org/simple`, and any value other than the CPU index installs `requirements-gpu.txt`: its pinned torch first, from that index (the CUDA build the GPU profiles use), then the rest of the set, which keeps that torch. The agent pins torch 2.15 for Python 3.15; the knowledge store retains its own pin. `src/services/mas/requirements-cpu.txt` is only `-r requirements.txt`, kept for scripts that name it.
+
+`scripts/dev/lock-requirements.sh` resolves the knowledge store for its own Python version and manylinux 2.28, using wheels. ONNX Runtime does not yet publish Python 3.15 wheels, so the knowledge store remains on Python 3.14.
 
 #### The CPU model server
 
@@ -211,6 +213,30 @@ Agent workers use a separate MAS login (`SUPER_AGENT_USERNAME`, default `agent`,
 `--uninstall` runs `docker compose down --volumes --rmi all`, with `--remove-orphans` under the same rule. `--volumes` deletes the volumes the compose files declare now, for the services whose profile is on. Two kinds stay: a volume only an older version declared, and a volume only a service whose profile is off uses. The installer looks for the four it knows, by their Compose labels under the project name `docker compose config` resolves, so another project's volumes are never found: `<project>_redis_data` (Redis before Valkey), `<project>_redisinsight_data`, `<project>_pgadmin_data` and `<project>_vllm_hf_cache`, the GPU model weights, which a reinstall downloads again. The last two are left out when a service that is on uses them, as vLLM does on a GPU profile: `down --volumes` deletes them then. Before the stack comes down it lists the ones it found, each with its size (`docker system df --verbose`) and what it holds, asks one question for all of them, and deletes them after the stack is down if you answer yes. `--non-interactive`, or a run without a terminal, deletes nothing and prints the `docker volume rm` command. Without `COMPOSE_PROJECT_NAME` it looks for none. Any other volume of the project still there at the end is printed with its `docker volume rm` command.
 
 `down` leaves the containers of services whose profile is off: `pgadmin` (`dev-tools`) and, after a switch to a CPU profile, the old `vllm` (`gpu`), with the network and the images they hold. So once `down` succeeds, the installer lists every container whose `com.docker.compose.project` label is the project name `docker compose config` resolves, removes them with `docker rm --force --volumes`, and runs the same `down` once more to free the network and the images. It does this only when `COMPOSE_PROJECT_NAME` is set, so a folder-named project, which another checkout can share, is never touched; containers of other projects and containers outside Compose do not carry the label. It does not use `COMPOSE_PROFILES` (`tests/ci` forbids it in the installer). Their named volumes, `pgadmin_data` and `vllm_hf_cache`, are in the question above.
+
+After `Horus removed.` the installer says two more things:
+
+- **`src/infra/.env` is still there.** It holds the generated admin password (`SUPER_USER_PASSWORD`), the agent password and the other secrets of the install. A reinstall from the same folder reuses them; if you are not reinstalling, delete the file, or the whole folder.
+- **On Windows, the disk space is not back yet.** Docker Desktop stores images and volumes in a WSL virtual disk, `docker_data.vhdx` (under `%LOCALAPPDATA%\Docker\wsl\disk\` on recent versions). WSL never shrinks it, so after an uninstall `docker system df` shows about 2 GB while the file can stay near 90 GB. Two ways to get the space back:
+  - **Docker Desktop, Troubleshoot (bug icon), "Clean / Purge data".** The quickest, but it deletes all Docker data on the machine, other projects included.
+  - **Compact the disk**, which keeps your other Docker data. Quit Docker Desktop, then in a PowerShell or Command Prompt run as administrator:
+
+    ```
+    wsl --shutdown
+    diskpart
+    ```
+
+    and in `diskpart` (use the path of your `docker_data.vhdx`):
+
+    ```
+    select vdisk file="%LOCALAPPDATA%\Docker\wsl\disk\docker_data.vhdx"
+    attach vdisk readonly
+    compact vdisk
+    detach vdisk
+    exit
+    ```
+
+    `diskpart` does not expand `%LOCALAPPDATA%`: type the full path, for example `C:\Users\<you>\AppData\Local\Docker\wsl\disk\docker_data.vhdx`. Start Docker Desktop again afterwards.
 
 ---
 
