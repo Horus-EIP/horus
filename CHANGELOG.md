@@ -51,6 +51,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] Finance answers now preserve the original request through multi-agent chains, apply policy-comparison safeguards only to policy-compliance questions, cite all retrieved evidence supporting numeric answers, and compute smallest/largest revenue segments from table rows even when chunk boundaries split the table. The full 101-question evaluation passed on the remote Qwen 8B VM: 101/101 answers, 91/91 required sources, and 101/101 routes; `cross-11` completed in 49.641 s. (`d01800ef`).
 - [x] The login and register pages read "a network of intelligent agents that learn", and a knowledge-store search with no match says "No document matches this search." (#156, `b8ff099`).
 - [x] The task queue page has a "Timeout" tile. A task stopped for exceeding `TASK_TIMEOUT` is flagged (`tasks.timed_out`, migration `c5d8e1f3a7b9`) and counted under `timeout` in `GET /tasks/stats/queue` instead of `cancelled` (#156).
 - [x] Deleting a knowledge-store document and cancelling a task (task view and task queue) ask for confirmation first, with the same dialog as deleting a user or an agent (#155, `e237768`).

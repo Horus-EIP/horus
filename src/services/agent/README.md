@@ -23,6 +23,8 @@ The default (`general`) agent type uses `RAGPipeline`, which chains:
 
 The pipeline also supports a **ReAct** reasoning mode (`ReactAgent`) that performs multi-step THOUGHT, ACTION, OBSERVATION loops for complex queries.
 
+For single-shot chained tasks, retrieval searches the assigned task and the original user demand separately when both are available. Results are interleaved and deduplicated by chunk ID before the context budget is applied; the full chain transcript still goes to the answering model. Each retrieval query is capped at 2,000 characters. Without both fields, the existing query or attachment-demand fallback is used.
+
 ### Answer contract
 
 Every RAG answer is one JSON object (`ai_agents/answer_contract.py`):
@@ -32,6 +34,11 @@ Every RAG answer is one JSON object (`ai_agents/answer_contract.py`):
 ```
 
 The retrieved passages are shown to the model with short labels (`[S1] title, page 3`); attached files are labelled first, in the order they were attached. The model only writes `status` (`ok` or `not_found`), `answer` and the labels it used. On the OpenAI-compatible backend (llama-server, vLLM) the request carries `response_format: {"type": "json_schema", ...}` whose `sources` items are an enum of the labels it was given, so the model can only cite retrieved passages; with no passage to cite the schema has no `sources`. The in-process transformers backend (and an injected model) is asked for the same JSON in the prompt and read leniently: a code fence, text around the object, trailing commas, a status such as `"found"`, or a source given by its `chunk_id` are accepted. The agent then turns each label into the passage's `doc_id`, `chunk_id`, `title` and `page`, and drops a cited label or id that was not retrieved. The answer text is NFKC-normalised (full-width digits, `。`), an answer that is a self-correction spiral fails, and an `ok` answer that cites nothing and reads like a refusal (the phrases the response cache already refuses to store, such as "does not contain this information") counts as `not_found`.
+
+The answer prompt permits a partial answer when only some requested facts are present,
+and asks the model to identify missing evidence. For policy comparisons it asks for
+relevant limits and dates, comparable units and periods, and no unsupported compliance
+or approval conclusions. These instructions do not guarantee factual correctness.
 
 | `status` | Sent to MAS as | `reason` |
 |---|---|---|
@@ -82,6 +89,12 @@ Every prompt puts what never changes first and what changes last, so llama-serve
 | `instruction` (`decide` without context, the writer) | a one-line instruction | the request |
 
 No system message holds a timestamp, an id or the request, so two calls for one identity send byte-identical system messages (`tests/agent/unit/test_prompt_layout.py`). The request appears once: a chain step's request carries the whole chain transcript, and repeating it before and after the passages doubled it.
+
+With `AGENT_LOG_LEVEL=DEBUG`, the agent logs the prepared RAG context length and
+document/chunk IDs, then the vLLM input length before and after fitting and whether
+it was truncated. These diagnostics do not log document or question text.
+Other existing DEBUG logs can include user queries; see [logging rules](../../../docs/logging.md#known-gaps)
+before enabling DEBUG.
 
 ### Prompt tokens
 

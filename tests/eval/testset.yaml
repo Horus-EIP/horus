@@ -1,4 +1,4 @@
-version: 1.0.0
+version: 2.0.0
 corpus_dir: ../../demo_assets
 corpus:
   1_Q4_2025_Financial_Report.md: 7e3a592933a1b6d8f2d69c3132c23371d2dbfaf8be553c140c4798fb810c7880
@@ -744,6 +744,37 @@ items:
     answer_patterns:
       - '\b(1|one)\s+hour\b'
       - 'April\s+30(th)?,?\s+2026|\b30(th)?\s+(of\s+)?April,?\s+2026|\b2026-04-30\b'
+  - id: cross-11
+    category: multi_hop
+    difficulty: hard
+    question: "Compare our Q4 spend against what the expense policy allows and flag anything out of policy."
+    expected_answer: >-
+      Travel & Entertainment was $265,000 against a $210,000 budget, a $55,000
+      overage approved by Sarah Johnson on December 12, 2025. The policy limits
+      client entertainment dinners to $150 per person and requires written
+      pre-approval for expenses exceeding category limits. The aggregate figures
+      are insufficient to determine whether individual expenses violated the
+      policy. The policy took effect on January 1, 2026, after Q4 2025.
+    expected_source:
+      - 1_Q4_2025_Financial_Report.md
+      - 4_Expense_Policy.md
+    answer_patterns:
+      - '\b265,000\b|\b265\s*k\b'
+      - '\b210,000\b|\b210\s*k\b'
+      - '\b55,000\b|\b55\s*k\b'
+      - '\b150\b'
+      - 'Sarah\s+Johnson'
+      - 'pre[-\s]?approv'
+      - 'insufficient|not enough|cannot (?:be )?determined|can.t (?:be )?determined|unable to determine'
+      - 'January\s+1(st)?,?\s+2026|\b1(st)?\s+(of\s+)?January,?\s+2026|\b2026-01-01\b'
+    evidence_patterns:
+      - '\b265,000\b|\b265\s*k\b'
+      - '\b210,000\b|\b210\s*k\b'
+      - '\b55,000\b|\b55\s*k\b'
+      - '\b150\b'
+      - 'Sarah\s+Johnson'
+      - 'pre[-\s]?approv'
+      - 'January\s+1,?\s+2026'
   - id: none-01
     category: not_in_corpus
     difficulty: medium
