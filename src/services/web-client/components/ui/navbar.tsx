@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   IconBell,
@@ -8,6 +9,12 @@ import {
   IconSearch,
   IconSun,
 } from "@tabler/icons-react";
+
+const PALETTE_ENTRIES = [
+  { label: "Go to Dashboard", href: "/dashboard" },
+  { label: "Open Chat", href: "/chat" },
+  { label: "Knowledge Store", href: "/knowledge-store" },
+];
 
 type NavbarProps = {
   onToggleSidebar: () => void;
@@ -17,12 +24,24 @@ type NavbarProps = {
 export default function Navbar({ onToggleSidebar, sidebarOpen }: NavbarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const closePalette = () => {
+    setOpen(false);
+    setQuery("");
+  };
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const entries = PALETTE_ENTRIES.filter((it) =>
+    it.label.toLowerCase().includes(normalizedQuery)
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((s) => !s);
+        setQuery("");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -64,35 +83,38 @@ export default function Navbar({ onToggleSidebar, sidebarOpen }: NavbarProps) {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 grid place-items-start bg-black/40 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 grid place-items-start bg-black/40 p-4 backdrop-blur-sm" onClick={closePalette}>
           <div className="mx-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-[var(--bgSoft)] p-2 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 px-3 py-2">
               <IconSearch size={18} stroke={1.25} />
               <input
                 autoFocus
-                placeholder="Busque páginas, agentes, tarefas…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search pages…"
+                aria-label="Search pages"
                 className="w-full bg-transparent outline-none text-sm"
               />
             </div>
             <div className="mt-2 max-h-[50vh] overflow-y-auto text-sm">
-              <p className="px-3 py-2 text-[var(--textSoft)]">Sugestões</p>
-              <ul className="grid gap-1 p-1">
-                {[
-                  { label: "Go to Dashboard", href: "/dashboard" },
-                  { label: "Open Chat", href: "/chat" },
-                  { label: "Knowledge Store", href: "/knowledge-store" },
-                ].map((it) => (
-                  <li key={it.href}>
-                    <a
-                      className="block rounded-lg px-3 py-2 hover:bg-white/5"
-                      href={it.href}
-                      onClick={() => setOpen(false)}
-                    >
-                      {it.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <p className="px-3 py-2 text-[var(--textSoft)]">Suggestions</p>
+              {entries.length === 0 ? (
+                <p className="px-3 py-2 text-[var(--textSoft)]">No results</p>
+              ) : (
+                <ul className="grid gap-1 p-1">
+                  {entries.map((it) => (
+                    <li key={it.href}>
+                      <Link
+                        className="block rounded-lg px-3 py-2 hover:bg-white/5"
+                        href={it.href}
+                        onClick={closePalette}
+                      >
+                        {it.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </div>
