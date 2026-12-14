@@ -26,9 +26,39 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ## Unreleased
 
+### Added
+
+- [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
+- [+] Managers and admins approve a completed task's answer from its page (`POST /tasks/{task_id}/approve`, permission `task:approve`); the user role gets 403, and the task shows who approved it and when (#142, `2813c56`).
+
+### Changed
+
+- [~] **Python service images:** the agent and LLM mock images use Python 3.15.2; MAS and Knowledge Store use Python 3.14.10. The latter two remain on 3.14 rather than the 3.15.2 originally proposed by Dependabot (#220, `d7b3aab0`; #224, `a0718353`; #225, `dd0f53c1`; #229, `f4e80012`).
+- [~] **Agent dependencies:** updated bcrypt to 5.1.0 and pytest to 9.2.0; raised the Redis requirement to `>=8.2.0` and the OpenTelemetry API upper bound to `<1.47` (#246, `a89c140a`; #238, `027c2a38`; #240, `f7cc7f82`).
+- [~] **MAS dependencies:** updated FastEmbed to 0.9.1, psycopg2-binary to 2.9.13, bcrypt to 5.1.0, pytest to 9.2.0 and mypy to 2.4.1. The dependency constraints now require protobuf `>=7.36.2`, cryptography `>=51.0.1,<52.0` and tokenizers 0.23.3, and permit FastAPI versions below 0.166 (#223, `8326bde6`; #227, `bea3a500`; #230, `0e97d0c6`; #232, `536ce225`; #233, `ecc6045f`).
+- [~] **Knowledge Store dependencies:** updated FastAPI to 0.165.2, Uvicorn to 0.56.0, ChromaDB to 1.5.9, FastEmbed to 0.9.1, pdfplumber to 0.11.11, pdf2image to 1.17.1, python-docx to 1.2.0, pytest to 9.2.0 and GPU PyTorch to 2.15.0. The requirements also allow NumPy below 3 and require prometheus-client `>=0.26.0` and PyYAML `>=6.0.4,<7` (#234, `4980cceb`; #236, `1ccdd6d1`; #237, `af49b36a`; #239, `ee7cb852`).
+- [~] **LLM mock tests:** updated pytest to 9.2.0 (#226, `3380a251`).
+- [~] **Web runtime and framework:** the container uses Node 26.14.0; Next.js moved through 16.4.5 to 16.5.1, and React and React DOM to 19.3.1 (#231, `14d23f7d`; #212, `3b3dea4a`; #241, `7f883b1b`).
+- [~] **Web UI:** updated Mantine charts, core, hooks and modals to 9.9.0 with Recharts 3.11.3, framer-motion to 15.0.2, Tabler icons to 3.56.0, React Form to 1.33.6 and react-hot-toast to 2.6.1 (#243, `1ff4883b`; #242, `4bcf486e`; #241, `7f883b1b`).
+- [~] **Web build and tests:** updated Vite through 7.3.8 to 8.4.2, Vitest and its mocker to 5.1.2, TypeScript ESLint to 8.75.0, and the Playwright, Testing Library, Tailwind CSS, Autoprefixer, ESLint and Prettier dependencies. The web development tools require Node 24 or 26 and later (#163, `e6d16e2d`; #164, `0ce89fec`; #165, `cb40aba2`; #217, `7aa1efc7`; #241, `7f883b1b`; #244, `2ba7f31d`).
+- [~] **Web validation and tooling:** updated Zod to 4.6.7, Babel core to 7.29.17, Rollup to 4.70.0, browserslist to 4.29.6, source-map-js to 1.3.0 and ajv to 6.15.0 (#162, `7bc764df`; #194, `ba92f981`; #191, `9758a940`; #183, `fbc2aec7`; #161, `d6528f35`; #193, `34a3bd6f`).
+- [~] **Web transitive dependencies:** updated postcss-selector-parser to 7.2.1, @humanfs/node to 0.16.8, cross-spawn to 7.1.2 and flatted to 3.6.1 in the affected dependency trees (#167, `119e4814`; #248, `b4f7ab78`; #178, `a5e51670`; #249, `de56697a`; #179, `251fedd4`; #252, `3087f9ea`; #192, `bfcb4d0d`; #247, `586e24f9`).
+- [~] **More web transitive updates:** updated minimatch in its 9.x, 11.x and 3.x dependency trees, brace-expansion in its 2.x and 1.x trees, js-yaml through 4.3.2 to 4.3.3, and ws through 8.23.1 to 8.23.2 (#169, `12229a4f`; #217, `7aa1efc7`; #250, `7033c1ba`; #182, `b7813c69`; #254, `b1403fc0`; #181, `90c13bba`; #253, `49fdeefa`; #176, `56babdc8`; #251, `73eb0031`).
+- [~] **Desktop:** updated the Tauri CLI to 2.13.0, refreshed the Rust Tauri, tauri-build, serde_json and url dependency group, and updated the cookie crate to 0.18.3 (#221, `7595eda1`; #228, `85b5dac9`; #160, `de889f31`).
+- [~] **CI actions:** updated setup-python to 7.1.0, setup-node to 7.2.0, upload-artifact to 7.0.2, download-artifact to 8.0.2, docker/login-action to 4.8.0 and cosign-installer to 4.1.4 (#222, `ad09e9d9`).
+- [~] Refreshed dependency lock files, third-party notices and licence inventories alongside the corresponding updates, including native MAS and Rust desktop dependencies (#223, `8326bde6`; #228, `85b5dac9`; #234, `4980cceb`; #246, `a89c140a`).
+- [~] Horus evaluation reports use schema version 3 for the additional answer completion and reasoning fields from horus-bench-kit. The historical evaluation reports were regenerated without changing existing measurements (`2f36f09a`).
+
 ### Fixed
 
 - [x] On Windows, the disk check measures the drive that holds Docker's data. It always measured `%LOCALAPPDATA%\Docker\wsl\disk` on C:, so the install stopped with exit 14 when C: was short even though the disk image was on another drive with room (ATP v8, BUG-001 and BUG-009), and testers could only go on with `--skip-disk-check`. `installer/preflight.py` now reads `DataFolder` (the "Disk image location") from Docker Desktop's `settings-store.json` or `settings.json` under `%APPDATA%\Docker`, and uses the default folder only when no other location is set. The message names the folder it measured (#138, `3313d07`).
+- [x] The login and register pages read "a network of intelligent agents that learn", and a knowledge-store search with no match says "No document matches this search." (#156, `b8ff099`).
+- [x] The task queue page has a "Timeout" tile. A task stopped for exceeding `TASK_TIMEOUT` is flagged (`tasks.timed_out`, migration `c5d8e1f3a7b9`) and counted under `timeout` in `GET /tasks/stats/queue` instead of `cancelled` (#156).
+- [x] Deleting a knowledge-store document and cancelling a task (task view and task queue) ask for confirmation first, with the same dialog as deleting a user or an agent (#155, `e237768`).
+- [x] `--uninstall` says that `src/infra/.env`, with the admin password, is still there, and on Windows how to give back the space Docker Desktop's virtual disk keeps; `docs/operations.md` has the steps (#149, `28eeecd`).
+- [x] The command palette (Ctrl+K) is in English, filters its entries by the typed text with a "No results" line, and opens pages without reloading the whole page (#153, `da67727`).
+- [x] An admin can no longer change their own role. The web client kept the role it read at login, so an admin who made themselves a user still saw the admin pages, and the last admin could lock everyone out. `POST /users/update_role` now answers 403 when the target is the caller, and the users admin page does not offer it (#157, `e880503`).
+- [x] Error and success toasts shown while a dialog is open (Create user, Register agent) are drawn above the dialog and its blurred backdrop (#154, `f00ccaf`).
 - [x] The knowledge store release images pass the licence check again. Debian security updates moved `libfreetype6` to `2.13.3+dfsg-1+deb13u2` and `libgpgme11t64` and `libgpgmepp6t64` to `1.24.2-3+deb13u1`, so `Release images` stopped on `knowledge_store` for `v0.1.3` and 0.1.3 has no prebuilt knowledge store image. `scripts/licences/system-packages.json` and Section 7 of `THIRD_PARTY_NOTICES` are refreshed from the images (#132, `9fe9368`).
 
 ## 0.1.3 - 2026-11-27
