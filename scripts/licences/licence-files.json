@@ -59,6 +59,12 @@
  },
  "how": "Licence and NOTICE files read from each component's own distribution: the wheel on PyPI (only the needed members, by HTTP range requests) or its sdist when the wheel has none, node_modules or the npm tarball named in package-lock.json for the web client, the cargo registry for the desktop app. When a component whose licence carries a copyright line ships no licence file, the licence file of its repository is used, and the file says so. Native component licence files are fetched from the versioned source URLs in components.yaml. Licence texts from the SPDX licence list v3.29.0.",
  "python": {
+  "accelerate 1.15.0": {
+   "copies": [],
+   "from": "accelerate-1.15.0-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "agent-detector 2.0.0": {
    "copies": [
     "LICENSES/components/python/agent-detector-2.0.0.txt"
@@ -136,6 +142,20 @@
    "from": "asgiref-3.12.1-py3-none-any.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
+  },
+  "asgiref 3.13.0": {
+   "copies": [
+    "LICENSES/components/python/asgiref-3.13.0.txt"
+   ],
+   "from": "asgiref-3.13.0-py3-none-any.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause"
+  },
+  "async-timeout 5.0.1": {
+   "copies": [],
+   "from": "async_timeout-5.0.1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
   },
   "attrs 26.1.0": {
    "copies": [
@@ -289,9 +309,21 @@
    "notices": [],
    "spdx": "Apache-2.0 OR BSD-3-Clause"
   },
+  "cuda-bindings 13.4.3": {
+   "copies": [],
+   "from": "cuda_bindings-13.4.3-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "cuda-bindings 13.5.0": {
    "copies": [],
    "from": "cuda_bindings-13.5.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "cuda-pathfinder 1.8.3": {
+   "copies": [],
+   "from": "cuda_pathfinder-1.8.3-py3-none-any.whl",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -527,6 +559,12 @@
    "from": "h11-0.16.0-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
+  },
+  "hf-transfer 0.1.9": {
+   "copies": [],
+   "from": "hf_transfer-0.1.9-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
   },
   "hf-xet 1.7.0": {
    "copies": [],
@@ -1164,9 +1202,47 @@
    "notices": [],
    "spdx": "Apache-2.0"
   },
+  "opentelemetry-instrumentation-aiohttp-client 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_aiohttp_client-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-aiohttp-server 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_aiohttp_server-0.66b1-py3-none-any.whl, licence from opentelemetry_instrumentation_aiohttp_server-0.66b1.tar.gz",
+   "no_licence_file": true,
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "opentelemetry-instrumentation-asgi 0.66b1": {
    "copies": [],
    "from": "opentelemetry_instrumentation_asgi-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-asyncio 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_asyncio-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-click 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_click-0.66b1-py3-none-any.whl, licence from opentelemetry_instrumentation_click-0.66b1.tar.gz",
+   "no_licence_file": true,
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-dbapi 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_dbapi-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-exceptions 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_exceptions-0.66b1-py3-none-any.whl",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -1176,9 +1252,105 @@
    "notices": [],
    "spdx": "Apache-2.0"
   },
+  "opentelemetry-instrumentation-grpc 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_grpc-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-httpx 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_httpx-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-jinja2 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_jinja2-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "opentelemetry-instrumentation-logging 0.66b1": {
    "copies": [],
    "from": "opentelemetry_instrumentation_logging-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-pika 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_pika-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-psycopg2 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_psycopg2-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-redis 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_redis-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-requests 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_requests-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-sqlalchemy 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_sqlalchemy-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-sqlite3 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_sqlite3-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-starlette 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_starlette-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-structlog 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_structlog-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-threading 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_threading-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-tortoiseorm 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_tortoiseorm-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-urllib 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_urllib-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-urllib3 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_urllib3-0.66b1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "opentelemetry-instrumentation-wsgi 0.66b1": {
+   "copies": [],
+   "from": "opentelemetry_instrumentation_wsgi-0.66b1-py3-none-any.whl",
    "notices": [],
    "spdx": "Apache-2.0"
   },
@@ -1305,6 +1477,39 @@
    "from": "pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
    "notices": [],
    "spdx": "MIT-CMU"
+  },
+  "pip 24.0": {
+   "copies": [
+    "LICENSES/components/python/pip-24.0.txt"
+   ],
+   "from": "pip-24.0-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
+  },
+  "pip 26.3.1": {
+   "copies": [
+    "LICENSES/components/python/pip-26.3.1.AUTHORS.txt",
+    "LICENSES/components/python/pip-26.3.1.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.cachecontrol.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.distlib.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.LICENSE.md.txt",
+    "LICENSES/components/python/pip-26.3.1.COPYING.txt",
+    "LICENSES/components/python/pip-26.3.1.packaging.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.LICENSE.BSD.txt",
+    "LICENSES/components/python/pip-26.3.1.pkg_resources.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.platformdirs.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.pygments.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.pyproject_hooks.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.resolvelib.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.rich.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.tomli.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.truststore.LICENSE.txt",
+    "LICENSES/components/python/pip-26.3.1.urllib3.LICENSE.txt"
+   ],
+   "from": "pip-26.3.1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
   },
   "posthog 5.4.0": {
    "copies": [
@@ -1717,6 +1922,18 @@
    "notices": [],
    "spdx": "Apache-2.0"
   },
+  "safetensors 0.8.0": {
+   "copies": [],
+   "from": "safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
+  "sentencepiece 0.2.2": {
+   "copies": [],
+   "from": "sentencepiece-0.2.2-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl, licence from sentencepiece-0.2.2.tar.gz",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "sentry-sdk 2.71.0": {
    "copies": [
     "LICENSES/components/python/sentry-sdk-2.71.0.txt"
@@ -2037,6 +2254,12 @@
    "notices": [],
    "spdx": "MPL-2.0 AND MIT"
   },
+  "transformers 4.57.6": {
+   "copies": [],
+   "from": "transformers-4.57.6-py3-none-any.whl",
+   "notices": [],
+   "spdx": "Apache-2.0"
+  },
   "triton 3.8.0": {
    "copies": [
     "LICENSES/components/python/triton-3.8.0.txt"
@@ -2204,6 +2427,14 @@
    "from": "websockets-17.2-py3-none-any.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
+  },
+  "wheel 0.46.3": {
+   "copies": [
+    "LICENSES/components/python/wheel-0.46.3.txt"
+   ],
+   "from": "wheel-0.46.3-py3-none-any.whl",
+   "notices": [],
+   "spdx": "MIT"
   },
   "wrapt 2.5.0": {
    "copies": [
