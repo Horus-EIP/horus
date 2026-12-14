@@ -62,7 +62,6 @@ IMAGE_SOURCES = {
 }
 OFFER_LIBRARIES = ("psycopg2-binary", "@img/sharp-libvips-")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-IMAGE_PYTHON = "3.11"
 IMAGE_PLATFORM = "x86_64-manylinux_2_28"
 OWN_IMAGES = re.compile(r"(^|/)horus-[a-z-]+(:|$)")
 VARIABLE_DEFAULT = re.compile(r"\$\{[A-Z0-9_]+:-([^}]+)\}")
@@ -208,6 +207,10 @@ def resolve(requirements: Path) -> dict[str, str]:
     uv = shutil.which("uv")
     if uv is None:
         raise SystemExit(f"{requirements}: no lock file and no uv on PATH to resolve it")
+    version_file = requirements.parent / "PYTHON_VERSION"
+    if not version_file.is_file():
+        version_file = requirements.parent.parent / "PYTHON_VERSION"
+    image_python = version_file.read_text(encoding="utf-8").strip()
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "resolved.txt"
         subprocess.run(
@@ -217,7 +220,7 @@ def resolve(requirements: Path) -> dict[str, str]:
                 "compile",
                 str(requirements),
                 "--python-version",
-                IMAGE_PYTHON,
+                image_python,
                 "--python-platform",
                 IMAGE_PLATFORM,
                 "--no-header",
@@ -304,8 +307,8 @@ def refresh_python(pythons: list[str]) -> None:
             ]
     data = {
         "how": (
-            "Package sets: the service's requirements lock file, or uv pip compile for Python "
-            f"{IMAGE_PYTHON} on {IMAGE_PLATFORM} (the images' Python and platform) when there is none. "
+            "Package sets: the service's requirements lock file, or uv pip compile for its image Python "
+            f"on {IMAGE_PLATFORM} when there is none. "
             "Licences: each package's own metadata (importlib.metadata of a local environment, "
             "else the PyPI JSON API for that exact version); components.yaml python_overrides "
             "where the metadata has none."
