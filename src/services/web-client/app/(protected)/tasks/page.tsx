@@ -6,12 +6,14 @@ import { useNotification } from "@/contexts/notification-context";
 import { useAuth } from "@/components/auth/auth-provider";
 import { isTaskInProgress } from "@/lib/tasks/agent-activity";
 import Link from 'next/link';
+import { confirmDanger } from '@/lib/ui/confirm';
 import {
   IconClock,
   IconPlayerPlay,
   IconCheck,
   IconX,
   IconBan,
+  IconHourglassOff,
   IconPlus,
   IconRefresh,
   IconChevronRight,
@@ -104,7 +106,7 @@ export default function TasksPage() {
     }
   }, [notifyError]);
 
-  const handleCancelRow = async (id: string) => {
+  const cancelRow = async (id: string) => {
     if (cancellingId) return;
     setCancellingId(id);
     const res = await chatApi.cancelTask(id, 'Cancelled from task queue');
@@ -116,8 +118,20 @@ export default function TasksPage() {
     void loadAll();
   };
 
+  const handleCancelRow = (id: string, title: string) => {
+    if (cancellingId) return;
+    confirmDanger({
+      title: 'Cancel Task',
+      message: `Cancel "${title}"? Its agents stop working on it.`,
+      confirmLabel: 'Cancel Task',
+      cancelLabel: 'Keep Task',
+      onConfirm: () => cancelRow(id),
+    });
+  };
+
   useEffect(() => {
     const ac = new AbortController();
+    // Synchronize loading state with the initial queue request.
     loadAll(ac.signal);
     // Auto-refresh every 10 seconds.
     const interval = setInterval(() => loadAll(ac.signal), 10000);
@@ -184,7 +198,7 @@ export default function TasksPage() {
       ) : stats ? (
         <>
           {/* Stats Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             <StatCard
               title="Pending"
               value={stats.pending + (stats.queued ?? 0)}
@@ -218,6 +232,13 @@ export default function TasksPage() {
               value={stats.cancelled}
               icon={<IconBan className="w-6 h-6 text-gray-400" />}
               color="bg-gray-500/20"
+              bgColor="bg-[var(--bgSoft)]/70"
+            />
+            <StatCard
+              title="Timeout"
+              value={stats.timeout ?? 0}
+              icon={<IconHourglassOff className="w-6 h-6 text-orange-400" />}
+              color="bg-orange-500/20"
               bgColor="bg-[var(--bgSoft)]/70"
             />
           </div>
@@ -365,7 +386,7 @@ export default function TasksPage() {
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          void handleCancelRow(t.id);
+                          handleCancelRow(t.id, title);
                         }}
                         disabled={cancellingId === t.id}
                         className="shrink-0 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full font-medium bg-red-500/20 text-red-300 ring-1 ring-red-500/30 hover:bg-red-500/30 disabled:opacity-50 cursor-pointer transition"

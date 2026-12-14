@@ -13,6 +13,10 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ id: currentTaskId }),
 }));
 
+vi.mock("@/components/auth/auth-provider", () => ({
+  useAuth: () => ({ user: { id: 3, username: "user", role: "user", is_active: true } }),
+}));
+
 const makeRawTask = (id: string, query = "Do something"): TaskDetails => ({
   task_id: id,
   conversation_id: 1,
