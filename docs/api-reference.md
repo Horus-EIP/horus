@@ -433,7 +433,7 @@ Retrieve the top-level tasks (the subtasks of a multi-agent chain are left out).
 
 #### GET /tasks/stats/queue
 
-Retrieve task counts by status (queued, pending, running, completed, failed, cancelled) and their total. Only top-level tasks are counted, like `GET /tasks/list`: the subtasks of a multi-agent chain are excluded. Managers and admins see global counts; other callers see counts only for tasks they can list (their own tasks and tasks in conversations they own).
+Retrieve task counts by status (queued, pending, running, completed, failed, cancelled, timeout) and their total. A task stopped for exceeding `TASK_TIMEOUT` counts under `timeout`, not `cancelled`. Only top-level tasks are counted, like `GET /tasks/list`: the subtasks of a multi-agent chain are excluded. Managers and admins see global counts; other callers see counts only for tasks they can list (their own tasks and tasks in conversations they own).
 
 **Auth:** JWT Bearer (requires `analytics:view` permission)
 
@@ -449,6 +449,7 @@ Retrieve task counts by status (queued, pending, running, completed, failed, can
   "completed": 150,
   "failed": 1,
   "cancelled": 0,
+  "timeout": 0,
   "total": 159
 }
 ```
@@ -763,6 +764,44 @@ Called once by an agent worker when it starts, after it registered. A task still
 ```json
 {"failed": ["3f6c2a9e-1b7d-4c8e-9a51-6e0b2d4f8c13"]}
 ```
+
+---
+
+#### POST /tasks/{task_id}/approve
+
+Sign off the answer of a completed top-level task: records who approved it and when, in `approved_by` and `approved_at`, which `GET /tasks/{task_id}` returns. The task itself does not change. Approving an approved task changes nothing and returns the first approval.
+
+**Auth:** JWT Bearer (requires `task:approve` permission: managers and admins; the user and agent roles get `403`). The approver must also be allowed to read the task, as for `GET /tasks/{task_id}`.
+
+**Path parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| task_id | string (UUID) | ID of the task to approve. |
+
+**Request:** No body.
+
+**Response 200:**
+
+```json
+{
+  "task_id": "task-uuid-1234",
+  "approved_by": "manager",
+  "approved_at": "2026-12-05T18:00:00+00:00",
+  "message": "Task approved."
+}
+```
+
+`message` is `Task was already approved.` when it was.
+
+**Errors:**
+
+| Code | Detail |
+|------|--------|
+| `401` | `Authentication Failed` |
+| `403` | `Insufficient permissions`, or the task-read refusal |
+| `404` | `Task not found` |
+| `409` | `Only a completed task can be approved`, or `Approve the task the subtask belongs to` |
 
 ---
 

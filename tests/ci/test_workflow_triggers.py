@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -148,6 +151,122 @@ class ForkPullRequests(unittest.TestCase):
             if "pull_request" in triggers(load(path.name))
         ]
         self.assertEqual(running, list(PULL_REQUEST_WORKFLOWS))
+
+
+@needs_yaml
+class BenchmarkKitSync(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.remote = self.root / "remote.git"
+        self.work = self.root / "work"
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.git(self.root, "init", "--bare", str(self.remote))
+        self.git(self.root, "init", "-b", "main", str(self.work))
+        self.git(self.work, "config", "user.name", "Test")
+        self.git(self.work, "config", "user.email", "test@example.invalid")
+        (self.work / "opensource" / "horus-bench-kit").mkdir(parents=True)
+        (self.work / "opensource" / "horus-bench-kit" / "kit.txt").write_text("old")
+        self.git(self.work, "add", ".")
+        self.git(self.work, "commit", "-m", "main")
+        self.git(self.work, "remote", "add", "origin", str(self.remote))
+        self.git(self.work, "push", "-u", "origin", "main")
+        self.kit = self.work / "standalone-bench-kit"
+        self.git(self.root, "init", "-b", "main", str(self.kit))
+        self.git(self.kit, "config", "user.name", "Test")
+        self.git(self.kit, "config", "user.email", "test@example.invalid")
+        (self.kit / "kit.txt").write_text("new")
+        self.git(self.kit, "add", ".")
+        self.git(self.kit, "commit", "-m", "kit")
+        gh = self.bin / "gh"
+        gh.write_text(
+            "#!/bin/sh\n"
+            'if [ "$2" = list ]; then printf "%s" "$TEST_PR"; '
+            'elif [ "$2" = create ]; then touch "$TEST_PR_CREATED"; '
+            "else exit 1; fi\n"
+        )
+        gh.chmod(0o755)
+        self.env = {
+            **os.environ,
+            "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}",
+            "REPOSITORY": "example/horus",
+            "TEST_PR_CREATED": str(self.root / "pr-created"),
+        }
+        self.script = load("sync-bench-kit.yml")["jobs"]["sync"]["steps"][-1]["run"]
+
+    def git(self, cwd, *args):
+        return subprocess.run(
+            ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    def sync(self, pr, check=True):
+        return subprocess.run(
+            ["bash", "-e", "-c", self.script],
+            cwd=self.work,
+            env={**self.env, "TEST_PR": pr},
+            check=check,
+            capture_output=True,
+            text=True,
+        )
+
+    def fresh_checkout(self):
+        self.git(self.work, "checkout", "main")
+        self.git(self.work, "branch", "-D", "automation/sync-horus-bench-kit")
+
+    def test_existing_pr_keeps_fixes_and_updates_only_when_kit_changes(self):
+        self.sync("")
+        self.assertTrue((self.root / "pr-created").exists())
+        (self.work / "fix.txt").write_text("keep this fix")
+        self.git(self.work, "add", "fix.txt")
+        self.git(self.work, "commit", "-m", "fix")
+        fix = self.git(self.work, "rev-parse", "HEAD")
+        self.git(self.work, "push", "origin", "automation/sync-horus-bench-kit")
+        self.fresh_checkout()
+
+        self.sync("135")
+        self.assertEqual(self.git(self.work, "rev-parse", "HEAD"), fix)
+        self.assertEqual((self.work / "fix.txt").read_text(), "keep this fix")
+
+        self.fresh_checkout()
+        (self.kit / "kit.txt").write_text("newer")
+        self.git(self.kit, "commit", "-am", "new kit")
+        self.sync("135")
+        self.git(self.work, "merge-base", "--is-ancestor", fix, "HEAD")
+        self.assertEqual((self.work / "fix.txt").read_text(), "keep this fix")
+        self.assertEqual((self.work / "opensource/horus-bench-kit/kit.txt").read_text(), "newer")
+        self.assertEqual(
+            self.git(self.work, "rev-parse", "HEAD"),
+            self.git(
+                self.root,
+                "--git-dir",
+                str(self.remote),
+                "rev-parse",
+                "refs/heads/automation/sync-horus-bench-kit",
+            ),
+        )
+
+    def test_unrelated_remote_branch_is_not_overwritten(self):
+        self.sync("")
+        (self.work / "fix.txt").write_text("keep this fix")
+        self.git(self.work, "add", "fix.txt")
+        self.git(self.work, "commit", "-m", "fix")
+        self.git(self.work, "push", "origin", "automation/sync-horus-bench-kit")
+        original = self.git(self.work, "rev-parse", "HEAD")
+        self.fresh_checkout()
+        result = self.sync("", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(
+            self.git(
+                self.root,
+                "--git-dir",
+                str(self.remote),
+                "rev-parse",
+                "refs/heads/automation/sync-horus-bench-kit",
+            ),
+            original,
+        )
 
 
 if __name__ == "__main__":
