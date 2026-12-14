@@ -1639,6 +1639,57 @@ class UninstallPointsOutTheMonitoringImages(UninstallCase):
         self.assertNotIn("docker image rm", out)
 
 
+class UninstallSaysWhatItLeavesOnDisk(UninstallCase):
+    """Issue #149: the .env with the admin password, and Docker Desktop's disk on Windows."""
+
+    def run_on(self, platform: str) -> tuple[int, str]:
+        with mock.patch.object(horus_install.sys, "platform", platform):
+            return self.uninstall(self.docker())
+
+    def test_says_the_env_file_is_still_there_and_holds_the_admin_password(self):
+        code, out = self.run_on("linux")
+        self.assertEqual(code, EXIT_OK)
+        self.assertIn(f"{self.infra / '.env'} is still there.", out)
+        self.assertIn("generated admin password", out)
+        self.assertTrue((self.infra / ".env").exists(), "the uninstall must not delete .env")
+
+    def test_says_nothing_about_the_env_file_once_it_is_gone(self):
+        docker = self.docker()
+        horus_install._stream = docker.stream
+        horus_install.run = docker.run
+        (self.infra / ".env").unlink()
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            horus_install.point_out_env_file(self.log, self.infra)
+        self.assertEqual(buf.getvalue(), "")
+
+    def test_on_windows_says_how_to_give_back_docker_desktops_disk_space(self):
+        code, out = self.run_on("win32")
+        self.assertEqual(code, EXIT_OK)
+        self.assertIn("docker_data.vhdx", out)
+        self.assertIn('"Clean / Purge data"', out)
+        self.assertIn("deletes ALL Docker data", out)
+        self.assertIn('"Uninstall" in docs/operations.md', out)
+        self.assertLess(out.index("Horus removed."), out.index("docker_data.vhdx"))
+
+    def test_off_windows_says_nothing_about_the_virtual_disk(self):
+        _code, out = self.run_on("linux")
+        self.assertNotIn("docker_data.vhdx", out)
+        _code, out = self.run_on("darwin")
+        self.assertNotIn("docker_data.vhdx", out)
+
+    def test_the_operations_guide_has_the_steps_the_message_points_to(self):
+        guide = (REPO_ROOT / "docs" / "operations.md").read_text(encoding="utf-8")
+        for step in (
+            "docker_data.vhdx",
+            '"Clean / Purge data"',
+            "wsl --shutdown",
+            "compact vdisk",
+            "SUPER_USER_PASSWORD",
+        ):
+            self.assertIn(step, guide)
+
+
 class UninstallRemovesEveryContainerOfTheProject(UninstallCase):
     def test_the_containers_of_turned_off_profiles_go_after_the_down(self):
         docker = self.docker(containers=LEFT_CONTAINERS)

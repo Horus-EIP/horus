@@ -80,6 +80,22 @@ class TestUserUpdateRole:
         assert response.status_code == 403
         mock_db.query.assert_not_called()
 
+    @pytest.mark.parametrize("new_role", ["user", "manager", "admin"])
+    def test_admin_cannot_change_their_own_role(self, make_client, mock_db, as_admin, new_role):
+        # Issue #157: the web client keeps the role read at login, and the
+        # last admin could lock everyone out, so self-changes are refused.
+        client = make_client(router, current_user=as_admin)
+
+        response = client.post(
+            "/users/update_role",
+            json={"user_id": as_admin["username"], "new_role": new_role},
+        )
+
+        assert response.status_code == 403
+        assert response.json()["detail"] == "Cannot change your own role"
+        mock_db.query.assert_not_called()
+        mock_db.commit.assert_not_called()
+
     @pytest.mark.parametrize("bad_role", ["root", "", "ADMIN", "xx"])
     def test_update_role_rejects_invalid_role_string(
         self, make_client, mock_db, as_admin, bad_role
