@@ -51,6 +51,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] Knowledge Store document details now display extracted people, organizations, amounts and dates. Document analysis recognizes the five demo document types and produces an extractive summary when no summarization model is available; existing documents need to be re-imported to refresh their analysis (ATP v8: 525 BUG-002 and BUG-013, 952 BUG-002; `17519332`).
 - [x] The login and register pages read "a network of intelligent agents that learn", and a knowledge-store search with no match says "No document matches this search." (#156, `b8ff099`).
 - [x] The task queue page has a "Timeout" tile. A task stopped for exceeding `TASK_TIMEOUT` is flagged (`tasks.timed_out`, migration `c5d8e1f3a7b9`) and counted under `timeout` in `GET /tasks/stats/queue` instead of `cancelled` (#156).
 - [x] Deleting a knowledge-store document and cancelling a task (task view and task queue) ask for confirmation first, with the same dialog as deleting a user or an agent (#155, `e237768`).
