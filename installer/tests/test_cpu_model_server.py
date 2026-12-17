@@ -167,6 +167,37 @@ class CpuOverlayRunsLlamaServer(unittest.TestCase):
         self.assertEqual(tuple(interpolate(v, raised) for v in limits), ("8g", "8g"))
         self.assertEqual(interpolate(self.llm["mem_limit"], self.cpu_env), "6g")
 
+    def test_model_fetch_limit_is_independent_and_swap_follows_memory(self):
+        memory = self.fetch["mem_limit"]
+        swap = self.fetch["memswap_limit"]
+        self.assertEqual(interpolate(memory, {}), interpolate(swap, {}))
+        env = {"LLM_MODEL_MEM_LIMIT": "2g", "LLM_SERVER_MEM_LIMIT": "6g"}
+        self.assertEqual(interpolate(memory, env), "2g")
+        self.assertEqual(interpolate(swap, env), "2g")
+        env["LLM_MODEL_MEMSWAP_LIMIT"] = "3g"
+        self.assertEqual(interpolate(swap, env), "3g")
+
+    def test_support_service_limits_are_independent_and_swap_follows_memory(self):
+        names = {
+            "gateway": "GATEWAY",
+            "rabbitmq": "RABBITMQ",
+            "web-client": "WEB_CLIENT",
+            "postgres": "POSTGRES",
+            "redis": "REDIS",
+        }
+        for service, prefix in names.items():
+            with self.subTest(service=service):
+                spec = self.base["services"][service]
+                self.assertNotIn("mem_limit", self.overlay["services"].get(service, {}))
+                self.assertEqual(
+                    interpolate(spec["mem_limit"], {}), interpolate(spec["memswap_limit"], {})
+                )
+                env = {f"{prefix}_MEM_LIMIT": "2g", "MAS_MEM_LIMIT": "9g"}
+                self.assertEqual(interpolate(spec["mem_limit"], env), "2g")
+                self.assertEqual(interpolate(spec["memswap_limit"], env), "2g")
+                env[f"{prefix}_MEMSWAP_LIMIT"] = "3g"
+                self.assertEqual(interpolate(spec["memswap_limit"], env), "3g")
+
     def test_the_healthcheck_probes_health_with_a_long_start_period(self):
         check = self.llm["healthcheck"]
         self.assertEqual(check["test"][:2], ["CMD", "curl"])

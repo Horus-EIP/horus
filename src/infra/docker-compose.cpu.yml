@@ -53,6 +53,8 @@ services:
     image: ${LLM_SERVER_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-b11382}
     container_name: llm_model
     logging: *logging
+    mem_limit: ${LLM_MODEL_MEM_LIMIT:-1g}
+    memswap_limit: ${LLM_MODEL_MEMSWAP_LIMIT:-${LLM_MODEL_MEM_LIMIT:-1g}}
     entrypoint: ["/bin/sh", "/opt/horus/fetch-model.sh"]
     environment:
       - LLM_GGUF_FILE=${LLM_GGUF_FILE:-qwen3-4b-instruct-2507-Q4_K_M.gguf}
