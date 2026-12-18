@@ -579,7 +579,7 @@ class InstallWritesTheTuning(unittest.TestCase):
         self.log.close(0)
         text = (self.repo / "install-log.txt").read_text(encoding="utf-8")
         self.assertIn("forces a profile this machine is not supported for", text)
-        self.assertIn("13.5 GiB", text)
+        self.assertIn("generation speed below the required 90% margin", text)
 
     def test_the_profile_json_records_the_model_file_it_installs(self):
         _, written = self.install("cpu-standard", "nvidia-16gb")

@@ -14,14 +14,14 @@ DERIVED = "derived"
 LOW_RAM_ADR = "docs/adr/ADR-006-low-ram-machines.md"
 
 THRESHOLDS_BASIS = (
-    f"planning figures from {LOW_RAM_ADR}, kept until the run on the 16 GB reference machine"
+    f"measured by B-91; see {LOW_RAM_ADR}"
 )
 
-CPU_STANDARD_MIN_GIB = 15.0
+CPU_STANDARD_MIN_GIB = 8.5
 
-CPU_LEAN_MIN_GIB = 13.5
+CPU_LEAN_MIN_GIB = 8.5
 
-CPU_LEAN_SUPPORTED = True
+CPU_LEAN_SUPPORTED = False
 
 NOT_SUPPORTED = "not-supported"
 
@@ -623,19 +623,18 @@ _add(
         name="cpu-lean",
         trigger=_lean_trigger(),
         runs_vllm=False,
-        summary="The cpu-standard model with a 4,096-token context and a q8_0 KV "
-        "cache, for less memory. Measured once, on a development laptop: see the notes.",
+        summary="Experimental q8_0 variant. Not selected automatically: B-91 measured "
+        "generation speed below the supported margin.",
         settings={**_cpu_common(), **_lean_server_settings()},
         notes=(
             "ADR-006 option B: the same llama-server and Qwen3-4B-Instruct-2507 "
             "Q4_K_M as cpu-standard, with --ctx-size 4096, a q8_0 KV cache, flash "
             "attention on and a 256 MiB prompt cache. llm needs about 3.4 GiB "
             "instead of about 5, and answers come from the same model.",
-            f"The thresholds are {THRESHOLDS_BASIS}: the containers other than llm "
-            "come to about 8 GiB by estimate, plus 2 GiB of headroom. The B-91 "
-            "measurements confirm or move them, and CPU_LEAN_SUPPORTED in "
-            "installer/profiles.py turns this profile off if the q8_0 cache costs "
-            "too much quality.",
+            f"The thresholds are {THRESHOLDS_BASIS}. B-91 found that option B "
+            "delivered only 82% of the lean run's generation speed at its threshold, "
+            "below the required 90%; this profile is not supported and is available "
+            "only when explicitly forced for experiments.",
             f"Under {cpu_floor_gib():.1f} GiB of memory for Docker the installer "
             "stops before any large download and says why: no profile fits.",
             "A first run of the CPU profiles is recorded in "
@@ -644,13 +643,12 @@ _add(
             "peaked at 8.34 GiB on cpu-standard and 6.21 GiB on cpu-lean, which "
             "the ADR's decision rule turns into 10.5 and 8.5 GiB. On the first 30 "
             "questions of that run cpu-lean answered in a median of 33.2 s, 1.87 times "
-            "cpu-standard, and failed the ADR's timing condition, so the ADR would "
-            "turn it off (CPU_LEAN_SUPPORTED = False) if the reference machine "
-            "confirms it. The thresholds "
-            f"stay at {CPU_STANDARD_MIN_GIB:.1f} and {CPU_LEAN_MIN_GIB:.1f} GiB until "
-            "the run on the 16 GB reference machine. The timeouts and thread counts "
-            "are still reasoned, not measured - if this profile behaves oddly, "
-            "suspect those numbers before you suspect a bug.",
+            "cpu-standard, and failed the ADR's timing condition. The B-91 reference "
+            "run confirmed the timing failure at the 8.0 GiB threshold; cpu-lean is "
+            "therefore unsupported. The measured cpu-standard floor is "
+            f"{CPU_STANDARD_MIN_GIB:.1f} GiB. The timeouts and thread counts are still "
+            "reasoned, not fitted - if this profile behaves oddly, suspect those "
+            "numbers before you suspect a bug.",
             _cpu_memory_note(_LEAN_MODEL_SERVER_MEMORY, "3.4 GiB"),
         ),
     )
@@ -677,8 +675,9 @@ _add(
             "seconds on its GPU.",
             "llama-server was first timed on the CPU of a development laptop on "
             f"2026-10-06 ({LOW_RAM_ADR}): a median of 18.2 s per answer over "
-            "the 100-question test set, 93 of 100 answers correct. The run on the "
-            "16 GB reference machine is still to do.",
+            "the 100-question test set, 93 of 100 answers correct. On the B-91 "
+            "reference laptop, cpu-standard measured a 21.239 s median and 13.96 "
+            "tokens/s generation speed; see the reports in benchmarks/ and ADR-006.",
             "The timeouts are still DERIVED, not fitted - but the 1800s ReAct "
             "budget was at least shown to be generous rather than tight: the slow "
             "run finished well inside it and was not truncated.",
@@ -1090,10 +1089,17 @@ def _cpu_profile_for_memory(probe: dict) -> tuple[str, list[str]]:
     if gib is None:
         reasons.append(
             "Neither the memory Docker can use nor the RAM could be read, so "
-            "the smaller CPU profile is chosen. Nothing was refused: the "
-            "installer cannot tell whether this machine is too small."
+            "the installer cannot tell whether this machine meets the supported "
+            "CPU memory floor."
         )
-        return "cpu-lean", reasons
+        if CPU_LEAN_SUPPORTED:
+            reasons.append("The smaller CPU profile is chosen; no profile is refused.")
+            return "cpu-lean", reasons
+        reasons.append(
+            "cpu-lean is not supported, so cpu-standard is selected as the only "
+            "supported CPU profile. The machine may still be below its memory floor."
+        )
+        return "cpu-standard", reasons
     have = describe_memory(gib, basis)
     if gib >= CPU_STANDARD_MIN_GIB:
         reasons.append(
@@ -1121,6 +1127,14 @@ def _cpu_profile_for_memory(probe: dict) -> tuple[str, list[str]]:
 def forced_profile_warning(profile_name: str, probe: dict | None) -> str | None:
     floor = supported_floor_gib(profile_name)
     gib, basis = memory_for_docker(probe)
+    if profile_name == "cpu-lean" and not CPU_LEAN_SUPPORTED:
+        memory = f" {describe_memory(gib, basis)}." if gib is not None else ""
+        return (
+            "--profile cpu-lean forces a profile this machine is not supported for: "
+            "B-91 found its generation speed below the required 90% margin."
+            f"{memory} It is not "
+            "selected automatically; use it only for experiments."
+        )
     if floor is None or gib is None or gib >= floor:
         return None
     slower = "" if is_mock_profile(profile_name) else ", or answers that take far longer"

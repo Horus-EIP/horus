@@ -367,11 +367,9 @@ class MemoryDecision(unittest.TestCase):
 
     def test_the_adr_006_thresholds_apply_to_the_memory_docker_can_use(self):
         cases = (
-            (16.0, "cpu-standard"),
-            (15.0, "cpu-standard"),
-            (14.99, "cpu-lean"),
-            (13.5, "cpu-lean"),
-            (13.49, profiles.NOT_SUPPORTED),
+            (14.99, "cpu-standard"),
+            (8.5, "cpu-standard"),
+            (8.49, profiles.NOT_SUPPORTED),
             (7.6, profiles.NOT_SUPPORTED),
         )
         for docker, expected in cases:
@@ -386,16 +384,16 @@ class MemoryDecision(unittest.TestCase):
 
     def test_without_docker_memory_the_ram_decides_and_says_so(self):
         name, reasons = profiles.select_profile(probe_of(ram=14.0, docker=None))
-        self.assertEqual(name, "cpu-lean")
+        self.assertEqual(name, "cpu-standard")
         self.assertIn("Docker did not say how much memory it can use", " ".join(reasons))
 
     def test_a_machine_whose_memory_cannot_be_read_is_never_refused(self):
-        self.assertEqual(self.chosen(ram=None, docker=None), "cpu-lean")
+        self.assertEqual(self.chosen(ram=None, docker=None), "cpu-standard")
 
     def test_turning_the_lean_profile_off_refuses_everything_under_cpu_standard(self):
         with mock.patch.object(profiles, "CPU_LEAN_SUPPORTED", False):
-            self.assertEqual(self.chosen(ram=64, docker=14.0), profiles.NOT_SUPPORTED)
-            self.assertEqual(self.chosen(ram=64, docker=15.2), "cpu-standard")
+            self.assertEqual(self.chosen(ram=64, docker=8.49), profiles.NOT_SUPPORTED)
+            self.assertEqual(self.chosen(ram=64, docker=8.5), "cpu-standard")
             self.assertEqual(profiles.cpu_floor_gib(), profiles.CPU_STANDARD_MIN_GIB)
 
     def test_a_usable_gpu_is_not_held_to_the_cpu_thresholds(self):
@@ -411,7 +409,7 @@ class MemoryDecision(unittest.TestCase):
     def test_the_simulated_machines_land_where_the_adr_says(self):
         expected = {
             "linux-cpu-8gb": profiles.NOT_SUPPORTED,
-            "laptop-cpu-14gb": "cpu-lean",
+            "laptop-cpu-14gb": "cpu-standard",
             "linux-cpu-16gb": "cpu-standard",
             "windows-cpu-16gb": profiles.NOT_SUPPORTED,
             "old-cpu-no-avx2": "cpu-standard",
@@ -422,12 +420,11 @@ class MemoryDecision(unittest.TestCase):
                 probe = dict(horus_install.SIMULATIONS[simulation])
                 self.assertEqual(profiles.select_profile(probe)[0], name)
 
-    def test_the_reasons_quote_the_adr_and_say_the_figures_are_still_planning_figures(self):
+    def test_the_reasons_quote_the_adr_and_say_the_threshold_is_measured(self):
         _, reasons = profiles.select_profile(probe_of(ram=64, docker=14.0))
         text = " ".join(reasons)
         self.assertIn(profiles.LOW_RAM_ADR, text)
-        self.assertIn("planning figures", text)
-        self.assertIn("until the run on the 16 GB reference machine", text)
+        self.assertIn("measured by B-91", text)
         self.assertNotIn("not measured", text)
 
     def test_the_cpu_notes_quote_the_first_laptop_run_and_keep_the_thresholds(self):
@@ -435,10 +432,8 @@ class MemoryDecision(unittest.TestCase):
         self.assertIn("benchmarks/cpu-laptop-2026-10-06.json", notes)
         self.assertIn("8.34 GiB on cpu-standard and 6.21 GiB on cpu-lean", notes)
         self.assertIn("10.5 and 8.5 GiB", notes)
-        self.assertIn(
-            f"stay at {profiles.CPU_STANDARD_MIN_GIB:.1f} and {profiles.CPU_LEAN_MIN_GIB:.1f} GiB",
-            notes,
-        )
+        self.assertIn("reference laptop", notes)
+        self.assertIn("8.5 GiB", notes)
         self.assertNotIn("benchmarked", notes)
         self.assertNotIn("has not been timed", notes)
 
@@ -465,12 +460,13 @@ class MemoryDecision(unittest.TestCase):
 
 class ForcedProfiles(unittest.TestCase):
     def test_a_profile_forced_below_its_floor_is_warned(self):
-        warning = profiles.forced_profile_warning("cpu-standard", probe_of(ram=64, docker=14.0))
-        self.assertIn("cpu-standard needs 15.0 GiB", warning)
-        self.assertIn("Docker can use 14.0 GiB", warning)
+        warning = profiles.forced_profile_warning("cpu-standard", probe_of(ram=64, docker=8.0))
+        self.assertIn("Docker can use 8.0 GiB", warning)
 
-    def test_a_profile_forced_on_enough_memory_is_not(self):
-        self.assertIsNone(profiles.forced_profile_warning("cpu-lean", probe_of(docker=14.0)))
+    def test_forcing_the_unsupported_lean_profile_is_warned_even_above_the_floor(self):
+        warning = profiles.forced_profile_warning("cpu-lean", probe_of(docker=14.0))
+        self.assertIn("B-91 found its generation speed", warning)
+        self.assertIn("generation speed", warning)
         self.assertIsNone(profiles.forced_profile_warning("cpu-standard", probe_of(docker=16)))
 
     def test_cpu_lean_is_held_to_cpu_standard_once_it_is_turned_off(self):
@@ -490,7 +486,7 @@ class RefusalScreen(TempDir):
 
     def test_windows_with_room_gets_the_wsl_sizes_from_the_adr(self):
         advice = " ".join(self.refusal(system="Windows", ram=31.8, docker=12.0).alternatives)
-        self.assertIn("memory=14GB (cpu-lean) or memory=16GB (cpu-standard)", advice)
+        self.assertIn("memory=9GB under [wsl2]", advice)
         self.assertIn(f"{unsupported.WINDOWS_PRACTICAL_RAM_GB} GB of RAM", advice)
 
     def test_a_windows_machine_without_the_room_is_not_told_to_raise_wsl(self):
@@ -520,10 +516,10 @@ class RefusalScreen(TempDir):
         self.assertIn(profiles.THRESHOLDS_BASIS, " ".join(refused.need))
         self.assertEqual(refused.code, EXIT_HARDWARE_NOT_SUPPORTED)
 
-    def test_trying_anyway_calls_the_thresholds_planning_figures(self):
+    def test_trying_anyway_says_the_lean_profile_failed_the_timing_rule(self):
         last = self.refusal(ram=7.6, docker=7.6).alternatives[-1]
-        self.assertIn("these thresholds are still planning figures", last)
-        self.assertNotIn("not measured", last)
+        self.assertIn("B-91 found this profile too slow", last)
+        self.assertIn("experiments", last)
 
     def test_the_report_emits_the_event_before_the_screen(self):
         stream = io.StringIO()
