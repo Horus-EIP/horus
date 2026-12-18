@@ -13,9 +13,7 @@ DERIVED = "derived"
 
 LOW_RAM_ADR = "docs/adr/ADR-006-low-ram-machines.md"
 
-THRESHOLDS_BASIS = (
-    f"measured by B-91; see {LOW_RAM_ADR}"
-)
+THRESHOLDS_BASIS = f"measured by B-91; see {LOW_RAM_ADR}"
 
 CPU_STANDARD_MIN_GIB = 8.5
 
