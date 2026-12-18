@@ -71,6 +71,60 @@ def llama_server_env(monkeypatch):
 
 
 class TestPromptTokensPerCall:
+    def test_cached_tokens_are_logged_for_a_non_streamed_response(self, llama_server_env):
+        usage = {
+            "prompt_tokens": 1880,
+            "completion_tokens": 96,
+            "prompt_tokens_details": {"cached_tokens": 512},
+        }
+        with (
+            patch.object(prompt_tokens.logger, "info") as info,
+            patch("requests.post", return_value=completion("{}", usage)),
+        ):
+            remote_agent().complete("q", "user", "rules")
+        info.assert_any_call(
+            "HORUS_PROMPT_CACHE call=%s source=%s prompt_tokens=%d cached_tokens=%s",
+            "answer", "usage", 1880, 512,
+        )
+
+    def test_cached_tokens_are_logged_for_a_stream(self, llama_server_env):
+        llama_server_env.setenv("AGENT_STREAM_TOKENS", "1")
+        events = [
+            {"choices": [{"index": 0, "delta": {"content": "{}"}}]},
+            {
+                "choices": [],
+                "usage": {
+                    "prompt_tokens": 733,
+                    "completion_tokens": 3,
+                    "prompt_tokens_details": {"cached_tokens": 171},
+                },
+            },
+        ]
+        response = MagicMock()
+        response.iter_lines.return_value = [
+            *(f"data: {json.dumps(event)}".encode() for event in events),
+            b"data: [DONE]",
+        ]
+        post = MagicMock()
+        post.return_value.__enter__.return_value = response
+        with (
+            patch.object(prompt_tokens.logger, "info") as info,
+            patch("requests.post", post),
+            patch("ai_agents.step_emitter.emit_step", MagicMock()),
+        ):
+            remote_agent().complete("q", "user", "rules")
+        info.assert_any_call(
+            "HORUS_PROMPT_CACHE call=%s source=%s prompt_tokens=%d cached_tokens=%s",
+            "answer", "usage", 733, 171,
+        )
+
+    def test_missing_or_invalid_cache_counts_are_not_treated_as_zero(self):
+        assert prompt_tokens.cached_prompt_tokens({"usage": {}}, 100) is None
+        assert prompt_tokens.cached_prompt_tokens(
+            {"usage": {"prompt_tokens_details": {"cached_tokens": 101}}}, 100
+        ) is None
+        assert prompt_tokens.cached_prompt_tokens({"timings": {"cache_n": 0}}, 100) == 0
+
     def test_the_usage_block_of_a_llama_server_answer_is_recorded_under_the_call(
         self, llama_server_env
     ):

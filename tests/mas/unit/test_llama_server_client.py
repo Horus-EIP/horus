@@ -224,6 +224,31 @@ def test_the_prompt_tokens_llama_server_reports_are_recorded_under_the_call(llam
     assert prompt_token_sample("sum", labels) == sum_before + 640
 
 
+def test_cache_tokens_are_logged_from_the_server_response(llama_server_env):
+    server = FakeUrlopen(llama_server_completion("Summary."))
+    with patch("urllib.request.urlopen", server), patch.object(llm_setup.logger, "info") as info:
+        llm_setup.ask_llm([{"role": "user", "content": "Summarise."}], 512, call="aggregate")
+    assert any(
+        entry.args
+        == (
+            "HORUS_PROMPT_CACHE call=%s source=%s prompt_tokens=%d cached_tokens=%s",
+            "aggregate",
+            "usage",
+            640,
+            512,
+        )
+        for entry in info.call_args_list
+    )
+
+
+def test_cache_count_rejects_missing_or_invalid_values():
+    assert llm_setup.cached_prompt_tokens({"usage": {}}, 100) is None
+    assert llm_setup.cached_prompt_tokens(
+        {"usage": {"prompt_tokens_details": {"cached_tokens": 101}}}, 100
+    ) is None
+    assert llm_setup.cached_prompt_tokens({"timings": {"cache_n": 0}}, 100) == 0
+
+
 def test_the_constrained_router_call_is_recorded_under_its_schema_name(llama_server_env):
     labels = {"call": "task_route", "source": "usage"}
     count_before = prompt_token_sample("count", labels)

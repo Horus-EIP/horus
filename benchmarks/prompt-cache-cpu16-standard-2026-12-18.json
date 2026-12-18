@@ -1,0 +1,1275 @@
+{
+  "summary": [
+    {
+      "service": "agent",
+      "call": "answer",
+      "calls": 114,
+      "median_prompt_tokens": 1580.0,
+      "median_cached_tokens": 321.5,
+      "cached_pct": 27.56
+    },
+    {
+      "service": "mas",
+      "call": "aggregate",
+      "calls": 6,
+      "median_prompt_tokens": 297.0,
+      "median_cached_tokens": 56.0,
+      "cached_pct": 18.55
+    },
+    {
+      "service": "mas",
+      "call": "announce",
+      "calls": 6,
+      "median_prompt_tokens": 304.0,
+      "median_cached_tokens": 70.5,
+      "cached_pct": 25.66
+    },
+    {
+      "service": "mas",
+      "call": "plan",
+      "calls": 6,
+      "median_prompt_tokens": 505.0,
+      "median_cached_tokens": 242.0,
+      "cached_pct": 47.87
+    },
+    {
+      "service": "mas",
+      "call": "review",
+      "calls": 6,
+      "median_prompt_tokens": 457.0,
+      "median_cached_tokens": 229.0,
+      "cached_pct": 37.57
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "calls": 36,
+      "median_prompt_tokens": 214.0,
+      "median_cached_tokens": 196.0,
+      "cached_pct": 76.48
+    }
+  ],
+  "calls": [
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1532,
+      "cached_tokens": 8
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1701,
+      "cached_tokens": 679
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1723,
+      "cached_tokens": 850
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1773,
+      "cached_tokens": 665
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1773,
+      "cached_tokens": 665
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1630,
+      "cached_tokens": 1356
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1692,
+      "cached_tokens": 850
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1720,
+      "cached_tokens": 933
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1659,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1857,
+      "cached_tokens": 679
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1722,
+      "cached_tokens": 679
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1854,
+      "cached_tokens": 679
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1907,
+      "cached_tokens": 328
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1582,
+      "cached_tokens": 640
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1919,
+      "cached_tokens": 640
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1630,
+      "cached_tokens": 328
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1667,
+      "cached_tokens": 328
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1538,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1605,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1606,
+      "cached_tokens": 498
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1338,
+      "cached_tokens": 8
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1291,
+      "cached_tokens": 704
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1497,
+      "cached_tokens": 525
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1609,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1616,
+      "cached_tokens": 1342
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1587,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1580,
+      "cached_tokens": 322
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1225,
+      "cached_tokens": 8
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1523,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1484,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1232,
+      "cached_tokens": 515
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1346,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1491,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1508,
+      "cached_tokens": 8
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1544,
+      "cached_tokens": 266
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1297,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1490,
+      "cached_tokens": 517
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1302,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1488,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1409,
+      "cached_tokens": 776
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1580,
+      "cached_tokens": 528
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1225,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1365,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1471,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1541,
+      "cached_tokens": 274
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1531,
+      "cached_tokens": 530
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1659,
+      "cached_tokens": 8
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1659,
+      "cached_tokens": 817
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1772,
+      "cached_tokens": 321
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1570,
+      "cached_tokens": 602
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1481,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1608,
+      "cached_tokens": 8
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1657,
+      "cached_tokens": 609
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1649,
+      "cached_tokens": 824
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1593,
+      "cached_tokens": 1319
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1660,
+      "cached_tokens": 1319
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1650,
+      "cached_tokens": 321
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1580,
+      "cached_tokens": 601
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1574,
+      "cached_tokens": 314
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1528,
+      "cached_tokens": 314
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1597,
+      "cached_tokens": 823
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1602,
+      "cached_tokens": 321
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1449,
+      "cached_tokens": 8
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1450,
+      "cached_tokens": 274
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1459,
+      "cached_tokens": 762
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1407,
+      "cached_tokens": 1006
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1499,
+      "cached_tokens": 531
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1509,
+      "cached_tokens": 754
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1359,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1501,
+      "cached_tokens": 266
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1452,
+      "cached_tokens": 518
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1255,
+      "cached_tokens": 274
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1540,
+      "cached_tokens": 526
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1690,
+      "cached_tokens": 509
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1450,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1361,
+      "cached_tokens": 992
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1542,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1468,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1658,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1784,
+      "cached_tokens": 266
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1648,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1502,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1780,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1326,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1534,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1945,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1605,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1765,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1975,
+      "cached_tokens": 266
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1600,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1638,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1507,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1314,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1500,
+      "cached_tokens": 5
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1524,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1531,
+      "cached_tokens": 1256
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1718,
+      "cached_tokens": 8
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1630,
+      "cached_tokens": 665
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1619,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1619,
+      "cached_tokens": 1618
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1560,
+      "cached_tokens": 4
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1560,
+      "cached_tokens": 1058
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1617,
+      "cached_tokens": 498
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1603,
+      "cached_tokens": 1370
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1491,
+      "cached_tokens": 498
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1491,
+      "cached_tokens": 1490
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1628,
+      "cached_tokens": 850
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1628,
+      "cached_tokens": 850
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1496,
+      "cached_tokens": 763
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1496,
+      "cached_tokens": 1001
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1628,
+      "cached_tokens": 1126
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1628,
+      "cached_tokens": 1617
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1675,
+      "cached_tokens": 665
+    },
+    {
+      "service": "agent",
+      "call": "answer",
+      "source": "usage",
+      "prompt_tokens": 1644,
+      "cached_tokens": 1176
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 214,
+      "cached_tokens": 4
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 222,
+      "cached_tokens": 4
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 217,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 210,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 211,
+      "cached_tokens": 198
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 209,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 214,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 209,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 212,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 217,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 227,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 210,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 211,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 219,
+      "cached_tokens": 199
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 217,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 215,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 210,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 212,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 214,
+      "cached_tokens": 197
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 215,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 211,
+      "cached_tokens": 4
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 215,
+      "cached_tokens": 4
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 214,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 210,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 227,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 215,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 236,
+      "cached_tokens": 197
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 233,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "plan",
+      "source": "usage",
+      "prompt_tokens": 514,
+      "cached_tokens": 4
+    },
+    {
+      "service": "mas",
+      "call": "announce",
+      "source": "usage",
+      "prompt_tokens": 332,
+      "cached_tokens": 5
+    },
+    {
+      "service": "mas",
+      "call": "review",
+      "source": "usage",
+      "prompt_tokens": 513,
+      "cached_tokens": 5
+    },
+    {
+      "service": "mas",
+      "call": "aggregate",
+      "source": "usage",
+      "prompt_tokens": 423,
+      "cached_tokens": 5
+    },
+    {
+      "service": "mas",
+      "call": "plan",
+      "source": "usage",
+      "prompt_tokens": 507,
+      "cached_tokens": 7
+    },
+    {
+      "service": "mas",
+      "call": "announce",
+      "source": "usage",
+      "prompt_tokens": 308,
+      "cached_tokens": 5
+    },
+    {
+      "service": "mas",
+      "call": "review",
+      "source": "usage",
+      "prompt_tokens": 465,
+      "cached_tokens": 288
+    },
+    {
+      "service": "mas",
+      "call": "aggregate",
+      "source": "usage",
+      "prompt_tokens": 288,
+      "cached_tokens": 5
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 215,
+      "cached_tokens": 4
+    },
+    {
+      "service": "mas",
+      "call": "plan",
+      "source": "usage",
+      "prompt_tokens": 496,
+      "cached_tokens": 477
+    },
+    {
+      "service": "mas",
+      "call": "announce",
+      "source": "usage",
+      "prompt_tokens": 299,
+      "cached_tokens": 136
+    },
+    {
+      "service": "mas",
+      "call": "review",
+      "source": "usage",
+      "prompt_tokens": 436,
+      "cached_tokens": 229
+    },
+    {
+      "service": "mas",
+      "call": "aggregate",
+      "source": "usage",
+      "prompt_tokens": 212,
+      "cached_tokens": 108
+    },
+    {
+      "service": "mas",
+      "call": "plan",
+      "source": "usage",
+      "prompt_tokens": 513,
+      "cached_tokens": 477
+    },
+    {
+      "service": "mas",
+      "call": "announce",
+      "source": "usage",
+      "prompt_tokens": 320,
+      "cached_tokens": 136
+    },
+    {
+      "service": "mas",
+      "call": "review",
+      "source": "usage",
+      "prompt_tokens": 476,
+      "cached_tokens": 229
+    },
+    {
+      "service": "mas",
+      "call": "aggregate",
+      "source": "usage",
+      "prompt_tokens": 351,
+      "cached_tokens": 5
+    },
+    {
+      "service": "mas",
+      "call": "plan",
+      "source": "usage",
+      "prompt_tokens": 500,
+      "cached_tokens": 7
+    },
+    {
+      "service": "mas",
+      "call": "announce",
+      "source": "usage",
+      "prompt_tokens": 300,
+      "cached_tokens": 5
+    },
+    {
+      "service": "mas",
+      "call": "review",
+      "source": "usage",
+      "prompt_tokens": 448,
+      "cached_tokens": 5
+    },
+    {
+      "service": "mas",
+      "call": "aggregate",
+      "source": "usage",
+      "prompt_tokens": 242,
+      "cached_tokens": 107
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 222,
+      "cached_tokens": 4
+    },
+    {
+      "service": "mas",
+      "call": "plan",
+      "source": "usage",
+      "prompt_tokens": 503,
+      "cached_tokens": 480
+    },
+    {
+      "service": "mas",
+      "call": "announce",
+      "source": "usage",
+      "prompt_tokens": 300,
+      "cached_tokens": 190
+    },
+    {
+      "service": "mas",
+      "call": "review",
+      "source": "usage",
+      "prompt_tokens": 449,
+      "cached_tokens": 291
+    },
+    {
+      "service": "mas",
+      "call": "aggregate",
+      "source": "usage",
+      "prompt_tokens": 306,
+      "cached_tokens": 108
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 210,
+      "cached_tokens": 198
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 210,
+      "cached_tokens": 201
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 213,
+      "cached_tokens": 198
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 208,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 209,
+      "cached_tokens": 196
+    },
+    {
+      "service": "mas",
+      "call": "task_route",
+      "source": "usage",
+      "prompt_tokens": 214,
+      "cached_tokens": 201
+    }
+  ],
+  "evaluation": "benchmarks/eval-cpu16-standard-b99-cache-2026-12-18.json",
+  "started_at": "2026-12-18T15:07:10Z",
+  "finished_at": "2026-12-18T15:56:01Z"
+}

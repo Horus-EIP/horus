@@ -46,11 +46,36 @@ def estimate_prompt_tokens(messages: list) -> int:
     return -(-characters // CONSERVATIVE_CHARS_PER_TOKEN)
 
 
-def record_prompt_tokens(call: str, tokens: int, source: PromptTokenSource) -> None:
+def cached_prompt_tokens(response: dict, prompt_tokens: int) -> int | None:
+    usage = response.get("usage")
+    details = usage.get("prompt_tokens_details") if isinstance(usage, dict) else None
+    cached = details.get("cached_tokens") if isinstance(details, dict) else None
+    if cached is None:
+        timings = response.get("timings")
+        cached = timings.get("cache_n") if isinstance(timings, dict) else None
+    if (
+        not isinstance(cached, int)
+        or isinstance(cached, bool)
+        or not 0 <= cached <= prompt_tokens
+    ):
+        return None
+    return cached
+
+
+def record_prompt_tokens(
+    call: str, tokens: int, source: PromptTokenSource, cached_tokens: int | None = None
+) -> None:
     budget = prompt_token_budget()
     over_budget = observe_prompt_tokens(call, source.value, tokens, budget)
     logger.info(
         "LLM prompt tokens", call=call, prompt_tokens=tokens, source=source.value, budget=budget
+    )
+    logger.info(
+        "HORUS_PROMPT_CACHE call=%s source=%s prompt_tokens=%d cached_tokens=%s",
+        call,
+        source.value,
+        tokens,
+        cached_tokens if cached_tokens is not None else "unknown",
     )
     if over_budget:
         logger.warning(
@@ -362,7 +387,9 @@ def _post_chat_completion(body: dict, call: str) -> str:
     with urllib.request.urlopen(req, timeout=_vllm_timeout()) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     content = (data["choices"][0]["message"].get("content") or "").strip()
-    record_prompt_tokens(call, *_served_prompt_tokens(data, body["messages"]))
+    tokens, source = _served_prompt_tokens(data, body["messages"])
+    cached = cached_prompt_tokens(data, tokens) if source == PromptTokenSource.USAGE else None
+    record_prompt_tokens(call, tokens, source, cached)
     return content
 
 
