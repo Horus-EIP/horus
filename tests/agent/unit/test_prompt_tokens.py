@@ -84,7 +84,10 @@ class TestPromptTokensPerCall:
             remote_agent().complete("q", "user", "rules")
         info.assert_any_call(
             "HORUS_PROMPT_CACHE call=%s source=%s prompt_tokens=%d cached_tokens=%s",
-            "answer", "usage", 1880, 512,
+            "answer",
+            "usage",
+            1880,
+            512,
         )
 
     def test_cached_tokens_are_logged_for_a_stream(self, llama_server_env):
@@ -115,14 +118,20 @@ class TestPromptTokensPerCall:
             remote_agent().complete("q", "user", "rules")
         info.assert_any_call(
             "HORUS_PROMPT_CACHE call=%s source=%s prompt_tokens=%d cached_tokens=%s",
-            "answer", "usage", 733, 171,
+            "answer",
+            "usage",
+            733,
+            171,
         )
 
     def test_missing_or_invalid_cache_counts_are_not_treated_as_zero(self):
         assert prompt_tokens.cached_prompt_tokens({"usage": {}}, 100) is None
-        assert prompt_tokens.cached_prompt_tokens(
-            {"usage": {"prompt_tokens_details": {"cached_tokens": 101}}}, 100
-        ) is None
+        assert (
+            prompt_tokens.cached_prompt_tokens(
+                {"usage": {"prompt_tokens_details": {"cached_tokens": 101}}}, 100
+            )
+            is None
+        )
         assert prompt_tokens.cached_prompt_tokens({"timings": {"cache_n": 0}}, 100) == 0
 
     def test_the_usage_block_of_a_llama_server_answer_is_recorded_under_the_call(

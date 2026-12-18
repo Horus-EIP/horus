@@ -168,7 +168,9 @@ def test_cache_report_uses_exact_medians_and_weighted_cache_share(tmp_path):
     write_metrics(before, exposition("agent", {}), exposition("mas", {}))
     write_metrics(
         after,
-        exposition("agent", {"answer": [100, 300, 200]}).replace('source="estimate"', 'source="usage"'),
+        exposition("agent", {"answer": [100, 300, 200]}).replace(
+            'source="estimate"', 'source="usage"'
+        ),
         exposition("mas", {"route": [50]}),
     )
     logs = {
@@ -198,7 +200,10 @@ def test_cache_report_rejects_missing_cache_data_and_lost_log_lines(tmp_path):
     write_metrics(after, exposition("agent", {"answer": [100]}), exposition("mas", {}))
     with pytest.raises(ValueError, match="lack response usage"):
         prompt_cache_script.summarize(
-            {"agent": "HORUS_PROMPT_CACHE call=answer source=usage prompt_tokens=100 cached_tokens=unknown", "mas": ""},
+            {
+                "agent": "HORUS_PROMPT_CACHE call=answer source=usage prompt_tokens=100 cached_tokens=unknown",
+                "mas": "",
+            },
             before,
             after,
         )

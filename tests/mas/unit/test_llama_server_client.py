@@ -243,9 +243,12 @@ def test_cache_tokens_are_logged_from_the_server_response(llama_server_env):
 
 def test_cache_count_rejects_missing_or_invalid_values():
     assert llm_setup.cached_prompt_tokens({"usage": {}}, 100) is None
-    assert llm_setup.cached_prompt_tokens(
-        {"usage": {"prompt_tokens_details": {"cached_tokens": 101}}}, 100
-    ) is None
+    assert (
+        llm_setup.cached_prompt_tokens(
+            {"usage": {"prompt_tokens_details": {"cached_tokens": 101}}}, 100
+        )
+        is None
+    )
     assert llm_setup.cached_prompt_tokens({"timings": {"cache_n": 0}}, 100) == 0
 
 

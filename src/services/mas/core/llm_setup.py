@@ -53,11 +53,7 @@ def cached_prompt_tokens(response: dict, prompt_tokens: int) -> int | None:
     if cached is None:
         timings = response.get("timings")
         cached = timings.get("cache_n") if isinstance(timings, dict) else None
-    if (
-        not isinstance(cached, int)
-        or isinstance(cached, bool)
-        or not 0 <= cached <= prompt_tokens
-    ):
+    if not isinstance(cached, int) or isinstance(cached, bool) or not 0 <= cached <= prompt_tokens:
         return None
     return cached
 

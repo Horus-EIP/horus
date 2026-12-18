@@ -14,7 +14,7 @@ MARKER = re.compile(
     r"HORUS_PROMPT_CACHE call=(\S+) source=(\w+) "
     r"prompt_tokens=(\d+) cached_tokens=(\d+|unknown)"
 )
-SAMPLE = re.compile(r'^(\w+)\{([^}]*)\}\s+(\S+)')
+SAMPLE = re.compile(r"^(\w+)\{([^}]*)\}\s+(\S+)")
 LABEL = re.compile(r'(\w+)="((?:[^"\\]|\\.)*)"')
 
 
@@ -56,13 +56,15 @@ def summarize(logs: dict[str, str], before: Path, after: Path) -> dict:
             if cached_tokens is not None and cached_tokens > prompt_tokens:
                 raise ValueError(f"{service}/{call}: cached tokens exceed prompt tokens")
             observed[(call, source)] += 1
-            records.append({
-                "service": service,
-                "call": call,
-                "source": source,
-                "prompt_tokens": prompt_tokens,
-                "cached_tokens": cached_tokens,
-            })
+            records.append(
+                {
+                    "service": service,
+                    "call": call,
+                    "source": source,
+                    "prompt_tokens": prompt_tokens,
+                    "cached_tokens": cached_tokens,
+                }
+            )
         if observed != expected:
             raise ValueError(
                 f"{service}: logged calls do not match Prometheus deltas: "
@@ -83,14 +85,16 @@ def summarize(logs: dict[str, str], before: Path, after: Path) -> dict:
         total = sum(prompts)
         if total <= 0:
             raise ValueError(f"{service}/{call}: total prompt tokens is zero")
-        summaries.append({
-            "service": service,
-            "call": call,
-            "calls": len(rows),
-            "median_prompt_tokens": statistics.median(prompts),
-            "median_cached_tokens": statistics.median(cached),
-            "cached_pct": round(100 * sum(cached) / total, 2),
-        })
+        summaries.append(
+            {
+                "service": service,
+                "call": call,
+                "calls": len(rows),
+                "median_prompt_tokens": statistics.median(prompts),
+                "median_cached_tokens": statistics.median(cached),
+                "cached_pct": round(100 * sum(cached) / total, 2),
+            }
+        )
     return {"summary": summaries, "calls": records}
 
 
@@ -99,7 +103,9 @@ def main() -> int:
         description="Summarize per-call llama-server prompt cache usage for an evaluation."
     )
     parser.add_argument("--report", type=Path, required=True, help="completed run-eval JSON report")
-    parser.add_argument("--before", type=Path, required=True, help="metrics snapshot before the run")
+    parser.add_argument(
+        "--before", type=Path, required=True, help="metrics snapshot before the run"
+    )
     parser.add_argument("--after", type=Path, required=True, help="metrics snapshot after the run")
     parser.add_argument("--out", type=Path, required=True, help="output JSON file")
     parser.add_argument("--agent-container", default="agent")
@@ -108,13 +114,25 @@ def main() -> int:
     try:
         report = json.loads(args.report.read_text())
         run = report["run"]
-        if run.get("completed") is not True or not run.get("started_at") or not run.get("finished_at"):
+        if (
+            run.get("completed") is not True
+            or not run.get("started_at")
+            or not run.get("finished_at")
+        ):
             raise ValueError("Evaluation report is incomplete or has no timestamps")
         logs = {}
         for service in ("agent", "mas"):
             container = getattr(args, f"{service}_container")
             result = subprocess.run(
-                ["docker", "logs", "--since", run["started_at"], "--until", run["finished_at"], container],
+                [
+                    "docker",
+                    "logs",
+                    "--since",
+                    run["started_at"],
+                    "--until",
+                    run["finished_at"],
+                    container,
+                ],
                 capture_output=True,
                 text=True,
                 check=True,
