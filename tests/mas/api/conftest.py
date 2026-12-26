@@ -21,6 +21,7 @@ from sqlalchemy.pool import StaticPool
 
 from auth.auth_tool_functions import get_current_user, verify_agent_api_key
 from db.database import Base, get_db
+from db.models import Users
 
 # --------------------------------------------------------------------------- #
 # Database
@@ -30,7 +31,15 @@ from db.database import Base, get_db
 @pytest.fixture
 def mock_db() -> MagicMock:
     """A MagicMock standing in for a SQLAlchemy ``Session``."""
-    return MagicMock()
+    db = MagicMock()
+
+    def refresh(obj):
+        # A real refresh() reloads the server-side defaults a mock never sets.
+        if isinstance(obj, Users):
+            obj.id, obj.role, obj.is_active = 7, "user", True
+
+    db.refresh.side_effect = refresh
+    return db
 
 
 # --------------------------------------------------------------------------- #
