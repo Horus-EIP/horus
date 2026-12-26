@@ -1819,12 +1819,12 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "sqlalchemy 2.1.4": {
+  "sqlalchemy 2.1.10": {
    "copies": [
-    "LICENSES/components/python/sqlalchemy-2.1.4.AUTHORS.txt",
-    "LICENSES/components/python/sqlalchemy-2.1.4.LICENSE.txt"
+    "LICENSES/components/python/sqlalchemy-2.1.10.AUTHORS.txt",
+    "LICENSES/components/python/sqlalchemy-2.1.10.LICENSE.txt"
    ],
-   "from": "sqlalchemy-2.1.4-py3-none-any.whl",
+   "from": "sqlalchemy-2.1.10-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },

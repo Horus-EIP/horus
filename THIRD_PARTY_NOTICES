@@ -2109,12 +2109,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/six-1.17.0.txt
-- sqlalchemy 2.1.4
+- sqlalchemy 2.1.10
   Licence: MIT (source: metadata, PyPI)
   https://www.sqlalchemy.org
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/sqlalchemy-2.1.4.AUTHORS.txt, LICENSES/components/python/sqlalchemy-2.1.4.LICENSE.txt
+  Its own licence file: LICENSES/components/python/sqlalchemy-2.1.10.AUTHORS.txt, LICENSES/components/python/sqlalchemy-2.1.10.LICENSE.txt
 - starlette 1.7.0
   Licence: BSD-3-Clause (source: metadata, PyPI)
   https://github.com/Kludex/starlette

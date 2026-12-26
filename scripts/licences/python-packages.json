@@ -4213,7 +4213,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
@@ -4782,7 +4782,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
@@ -5351,7 +5351,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
