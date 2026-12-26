@@ -4083,11 +4083,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",
@@ -4652,11 +4652,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",
@@ -5221,11 +5221,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",

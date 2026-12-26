@@ -2003,12 +2003,12 @@ The last line of each entry names the requirements files that install it.
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (ISC): LICENSES/ISC.txt
   Its own licence file: LICENSES/components/python/prometheus-fastapi-instrumentator-8.1.0.txt
-- protobuf 7.36.2
-  Licence: 3-Clause BSD License (source: metadata, PyPI)
+- protobuf 7.37.1
+  Licence: BSD-3-Clause (source: metadata, PyPI)
   https://developers.google.com/protocol-buffers/
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/protobuf-7.36.2.txt
+  Its own licence file: LICENSES/components/python/protobuf-7.37.1.txt
 - psycopg2-binary 2.9.13
   Licence: LGPL with exceptions (source: metadata, PyPI)
   https://psycopg.org/
