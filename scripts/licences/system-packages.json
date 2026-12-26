@@ -2419,7 +2419,7 @@
      "licence": "GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+, LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+",
      "name": "libc-bin",
      "source": "glibc",
-     "source_version": "2.41-12+deb13u5",
+     "source_version": "2.41-12+deb13u6",
      "texts": [
       "GPL-2.0-only",
       "GPL-2.0-or-later",
@@ -2428,13 +2428,13 @@
       "LGPL-2.1-or-later",
       "LGPL-3.0-or-later"
      ],
-     "version": "2.41-12+deb13u5"
+     "version": "2.41-12+deb13u6"
     },
     {
      "licence": "GPL-2, GPL-2+, GPL-2+-with-link-exception, GPL-3+, LGPL-2+, LGPL-2.1+, LGPL-2.1+-with-link-exception, LGPL-3+",
      "name": "libc6",
      "source": "glibc",
-     "source_version": "2.41-12+deb13u5",
+     "source_version": "2.41-12+deb13u6",
      "texts": [
       "GPL-2.0-only",
       "GPL-2.0-or-later",
@@ -2443,7 +2443,7 @@
       "LGPL-2.1-or-later",
       "LGPL-3.0-or-later"
      ],
-     "version": "2.41-12+deb13u5"
+     "version": "2.41-12+deb13u6"
     },
     {
      "licence": "GPL-2+, LGPL-2.1+",
@@ -2805,12 +2805,12 @@
      "licence": "GPL-1, GPL-2+",
      "name": "login.defs",
      "source": "shadow",
-     "source_version": "1:4.17.4-2",
+     "source_version": "1:4.17.5-0+deb13u1",
      "texts": [
       "GPL-1.0-only",
       "GPL-2.0-or-later"
      ],
-     "version": "1:4.17.4-2"
+     "version": "1:4.17.5-0+deb13u1"
     },
     {
      "licence": "GPL-2.0-only",
@@ -2851,12 +2851,12 @@
      "licence": "GPL-1, GPL-2+",
      "name": "passwd",
      "source": "shadow",
-     "source_version": "1:4.17.4-2",
+     "source_version": "1:4.17.5-0+deb13u1",
      "texts": [
       "GPL-1.0-only",
       "GPL-2.0-or-later"
      ],
-     "version": "1:4.17.4-2"
+     "version": "1:4.17.5-0+deb13u1"
     },
     {
      "licence": "DONT-CHANGE-THE-GPL, GPL-3+-WITH-BISON-EXCEPTION",
@@ -2940,7 +2940,7 @@
     }
    ],
    "recipe": {
-    "from": "python:3.15.2-slim",
+    "from": "python:3.15.3-slim",
     "installs": []
    }
   },
