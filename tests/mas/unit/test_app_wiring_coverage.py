@@ -53,13 +53,19 @@ def _collect_route_paths(app):
     single ``_IncludedRouter`` placeholder per inclusion that resolves its
     children lazily and has no ``.path`` of its own.  We handle both: take
     ``.path`` when present, otherwise expand the placeholder via its
-    ``effective_candidates()`` (each yields the fully-prefixed child path).
+    ``effective_route_contexts()`` (each has the fully-prefixed child path).
+    Older placeholders without it expose ``effective_candidates()`` instead;
+    from FastAPI 0.168.5 a candidate no longer carries the path itself.
     """
     paths = set()
     for route in app.routes:
         path = getattr(route, "path", None)
         if path is not None:
             paths.add(path)
+            continue
+        contexts = getattr(route, "effective_route_contexts", None)
+        if callable(contexts):
+            paths.update(context.path for context in contexts() if getattr(context, "path", None))
             continue
         candidates = getattr(route, "effective_candidates", None)
         if callable(candidates):
