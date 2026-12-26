@@ -28,6 +28,20 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Added
 
+- [+] Release-candidate GPU evaluations can use the trusted VM runner after
+  validating that the tagged commit is on `main` (`ae0b086`).
+- [+] A main-branch GPU smoke job checks NVIDIA access on the host and in
+  Docker using a restricted self-hosted runner group. Pull requests remain on
+  GitHub-hosted runners; the GPU runner pauses vLLM during a job and restores
+  it afterward (`f4386060`).
+
+### Changed
+
+- [~] Beta releases use platform-specific ZIPs without service source. They pull
+  prebuilt GHCR images and verify Horus image signatures and release commits
+  with bundled Cosign before starting; testers need private package access
+  (B-66, `1d326bb5`, `b1900edf`, `cd63e384`). A full ZIP installation
+  remains to be validated.
 - [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
 - [+] Managers and admins approve a completed task's answer from its page (`POST /tasks/{task_id}/approve`, permission `task:approve`); the user role gets 403, and the task shows who approved it and when (#142, `2813c56`).
 
