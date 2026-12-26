@@ -278,6 +278,43 @@ class TestCreatingATask:
     ):
         assert (await _post(mas_client, OTHER, None)).status_code == 202
 
+    @pytest.mark.regression
+    async def test_tc_auth_013_user_can_find_their_standalone_task_and_result(
+        self, tasks, mas_client, stays_queued
+    ):
+        """Regression TC-AUTH-013 (ATP v8, 517 BUG-005).
+
+        A user could create a standalone task but could not find it on /tasks.
+        Check that the API exposes the created task and result only to its owner
+        and privileged roles, not to another user.
+        """
+        response = await _post(mas_client, OWNER, None)
+
+        assert response.status_code == 202
+        task_id = response.json()["task_id"]
+        tasks.expire_all()
+        task = tasks.get(Task, task_id)
+        assert task is not None
+        assert task.owner_username == OWNER["username"]
+        assert task.result is not None
+        task.status = "completed"
+        task.result.result_data = "Q4 revenue result"
+        tasks.commit()
+
+        for user in (OWNER, MANAGER, ADMIN):
+            listed = await _get(mas_client, user, "/tasks/list")
+            detail = await _get(mas_client, user, f"/tasks/{task_id}")
+            assert listed.status_code == 200
+            assert task_id in {row["id"] for row in listed.json()}
+            assert detail.status_code == 200
+            assert detail.json()["result"] == "Q4 revenue result"
+
+        listed = await _get(mas_client, OTHER, "/tasks/list")
+        detail = await _get(mas_client, OTHER, f"/tasks/{task_id}")
+        assert listed.status_code == 200
+        assert task_id not in {row["id"] for row in listed.json()}
+        assert detail.status_code == 403
+
     async def test_a_replayed_idempotency_key_does_not_get_around_the_check(
         self, tasks, mas_client, stays_queued
     ):
