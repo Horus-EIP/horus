@@ -1,0 +1,56 @@
+[
+  {
+    "service": "agent",
+    "call": "answer",
+    "calls": 114,
+    "average_prompt_tokens": 1568.0,
+    "calls_over_budget": 0,
+    "budget": 4096,
+    "within_budget": true
+  },
+  {
+    "service": "mas",
+    "call": "aggregate",
+    "calls": 6,
+    "average_prompt_tokens": 303.7,
+    "calls_over_budget": 0,
+    "budget": 4096,
+    "within_budget": true
+  },
+  {
+    "service": "mas",
+    "call": "announce",
+    "calls": 6,
+    "average_prompt_tokens": 309.8,
+    "calls_over_budget": 0,
+    "budget": 4096,
+    "within_budget": true
+  },
+  {
+    "service": "mas",
+    "call": "plan",
+    "calls": 6,
+    "average_prompt_tokens": 505.5,
+    "calls_over_budget": 0,
+    "budget": 4096,
+    "within_budget": true
+  },
+  {
+    "service": "mas",
+    "call": "review",
+    "calls": 6,
+    "average_prompt_tokens": 464.5,
+    "calls_over_budget": 0,
+    "budget": 4096,
+    "within_budget": true
+  },
+  {
+    "service": "mas",
+    "call": "task_route",
+    "calls": 36,
+    "average_prompt_tokens": 215.2,
+    "calls_over_budget": 0,
+    "budget": 4096,
+    "within_budget": true
+  }
+]

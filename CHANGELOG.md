@@ -28,6 +28,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Added
 
+- [+] **Full-stack prompt-cache measurement (B-99):** agent and MAS log prompt and cached-token counts per LLM call; `scripts/perf/prompt-cache.py` reports medians and cache reuse and checks the logs against Prometheus counters. On the 16 GB `cpu-standard` run, all call averages stayed under the 4,096-token budget; agent answer calls reused 27.56% of their prompt tokens. Reports and measurement conditions are in `benchmarks/` (`d0bee661`).
 - [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
 - [+] Managers and admins approve a completed task's answer from its page (`POST /tasks/{task_id}/approve`, permission `task:approve`); the user role gets 403, and the task shows who approved it and when (#142, `2813c56`).
 
