@@ -609,8 +609,8 @@ class TestExtractTokenFromWs:
 
 
 def _token_user(role: str = "user", username: str = "user", uid: str = "3") -> dict:
-    """Shape returned by get_current_user_from_token (note nested payload.role)."""
-    return {"id": uid, "username": username, "payload": {"role": role}}
+    """Shape returned by get_current_user_from_token."""
+    return {"id": uid, "username": username, "role": role}
 
 
 class TestChatWebSocketRoute:
