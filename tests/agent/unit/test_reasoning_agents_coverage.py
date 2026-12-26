@@ -21,7 +21,7 @@ from __future__ import annotations
 import asyncio
 import json
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 
@@ -1268,6 +1268,169 @@ class TestGenerateResponseReact:
 
 
 class TestProcessTask:
+    @pytest.mark.parametrize("with_attachment", [False, True])
+    async def test_chain_retrieval_uses_original_demand_and_assigned_task(self, with_attachment):
+        pipe, retrieval, decision = _pipeline()
+        shared = {"chunk_id": "shared:0", "doc_id": "shared", "title": "shared", "text": "Shared"}
+        attached = {"chunk_id": "attached:0", "doc_id": "attached", "text": "Attached duplicate"}
+        retrieval.fetch = AsyncMock(
+            side_effect=[
+                {
+                    "passages": [
+                        shared,
+                        {"chunk_id": "finance:0", "title": "finance", "text": "Finance"},
+                        attached,
+                    ]
+                },
+                {
+                    "passages": [
+                        {"chunk_id": "policy:1", "title": "policy", "text": "Policy"},
+                        shared,
+                        attached,
+                    ]
+                },
+            ]
+        )
+        _answers(decision, "answer", sources=["S2", "S3"] if with_attachment else ["S1", "S2"])
+        task = {
+            "task_id": "T-chain",
+            "query": "Full chain transcript",
+            "demand": "Full chain transcript",
+            "original_demand": "Compare quarterly spending against the policy",
+            "retrieval_query": "Find the applicable expense limits",
+        }
+        if with_attachment:
+            task["attached_context"] = "[S1] Attached file"
+            task["files"] = [{"filename": "attached.md", "doc_id": "attached"}]
+
+        result = await pipe.process_task(task)
+
+        assert retrieval.fetch.await_args_list == [
+            call("Find the applicable expense limits"),
+            call("Compare quarterly spending against the policy"),
+        ]
+        assert _request(decision) == "Full chain transcript"
+        passages = _passages(decision)
+        assert passages.index("Shared") < passages.index("Policy") < passages.index("Finance")
+        assert passages.count("Shared") == 1
+        assert passages.count("Attached duplicate") == (0 if with_attachment else 1)
+        assert [source["chunk_id"] for source in result["agent_answer"]["sources"]] == [
+            "shared:0",
+            "policy:1",
+        ]
+
+    @pytest.mark.parametrize("failure_index", [0, 1])
+    async def test_failure_of_either_chain_search_is_not_treated_as_success(self, failure_index):
+        pipe, retrieval, decision = _pipeline()
+        results = [
+            {"passages": [{"chunk_id": "a", "text": "some evidence"}]},
+            {"passages": [{"chunk_id": "b", "text": "other evidence"}]},
+        ]
+        results[failure_index] = {"error": "knowledge store unavailable"}
+        retrieval.fetch = AsyncMock(side_effect=results)
+
+        answer = await pipe.generate_response(
+            "chain transcript", retrieval_query="specialist", original_demand="question"
+        )
+
+        assert answer.status is AnswerStatus.FAILED
+        assert answer.reason == "retrieval_error"
+        decision.complete.assert_not_called()
+
+    async def test_chain_search_failure_with_attachment_keeps_only_the_attachment(self, caplog):
+        pipe, retrieval, decision = _pipeline()
+        retrieval.fetch = AsyncMock(
+            side_effect=[
+                {"passages": [{"chunk_id": "a", "text": "Other source"}]},
+                {"error": "knowledge store unavailable"},
+            ]
+        )
+        _answers(decision, "answer")
+
+        await pipe.generate_response(
+            "request",
+            retrieval_query="specialist",
+            original_demand="question",
+            attached_context="[S1] Attached content",
+        )
+
+        assert _passages(decision) == "[S1] Attached content"
+        assert "Retrieval beside the attached files failed" in caplog.text
+
+    async def test_each_chain_search_has_its_own_length_cap(self):
+        pipe, retrieval, decision = _pipeline()
+        retrieval.fetch = AsyncMock(return_value={"data": "context"})
+        _answers(decision, "answer")
+
+        await pipe.generate_response(
+            "chain transcript", retrieval_query="a" * 2100, original_demand="b" * 2100
+        )
+
+        assert retrieval.fetch.await_args_list == [call("a" * 2000), call("b" * 2000)]
+        assert _request(decision) == "chain transcript"
+
+    async def test_interleaving_keeps_both_searches_in_a_limited_context(self, monkeypatch):
+        monkeypatch.setenv("AGENT_MAX_CONTEXT_CHARS", "1500")
+        pipe, retrieval, decision = _pipeline()
+        retrieval.fetch = AsyncMock(
+            side_effect=[
+                {
+                    "passages": [
+                        {"chunk_id": "a", "text": "A" * 600},
+                        {"chunk_id": "b", "text": "B" * 600},
+                    ]
+                },
+                {"passages": [{"chunk_id": "c", "text": "C" * 600}]},
+            ]
+        )
+        _answers(decision, "answer")
+
+        await pipe.generate_response(
+            "transcript", retrieval_query="task", original_demand="question"
+        )
+
+        assert "A" * 600 in _passages(decision)
+        assert "C" * 600 in _passages(decision)
+        assert "B" * 600 not in _passages(decision)
+
+    async def test_matching_original_and_retrieval_queries_are_not_duplicated(self):
+        pipe, retrieval, decision = _pipeline()
+        retrieval.fetch = AsyncMock(return_value={"data": "context"})
+        _answers(decision, "answer")
+
+        await pipe.process_task(
+            {"query": "chain", "original_demand": "question", "retrieval_query": "question"}
+        )
+
+        retrieval.fetch.assert_awaited_once_with("question")
+
+    @pytest.mark.parametrize("with_attachment", [False, True])
+    @pytest.mark.parametrize("has_focused_query", [False, True])
+    async def test_retrieval_fallbacks_without_both_chain_fields(
+        self, with_attachment, has_focused_query
+    ):
+        pipe, retrieval, decision = _pipeline()
+        retrieval.fetch = AsyncMock(return_value={"data": "context", "passages": []})
+        _answers(decision, "answer")
+        task = {"query": "full query", "demand": "attachment demand"}
+        if with_attachment:
+            task["attached_context"] = "[S1] Attached file"
+        if has_focused_query:
+            task["retrieval_query"] = "focused query"
+        else:
+            task["original_demand"] = "original question"
+
+        await pipe.process_task(task)
+
+        expected = (
+            "focused query"
+            if has_focused_query
+            else "attachment demand"
+            if with_attachment
+            else "full query"
+        )
+        retrieval.fetch.assert_awaited_once_with(expected)
+
     async def test_tool_operation_dispatches_to_registry(self):
         reg = MagicMock()
         reg.has.return_value = True

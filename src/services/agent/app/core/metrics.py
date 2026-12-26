@@ -59,13 +59,13 @@ rag_query_results = Histogram(
 model_inference_total = Counter(
     "agent_model_inferences_total",
     "Total number of model inferences",
-    ["model_name", "device", "status"],  # device: cpu, cuda
+    ["model_name", "device", "status"],  # device: cpu, cuda, or remote
 )
 
 model_inference_duration = Histogram(
     "agent_model_inference_duration_seconds",
     "Time spent on model inference",
-    ["model_name", "device"],
+    ["model_name", "device"],  # device: cpu, cuda, or remote
     buckets=LONG_RUNNING_BUCKETS,
 )
 

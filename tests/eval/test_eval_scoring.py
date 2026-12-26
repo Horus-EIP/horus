@@ -4,6 +4,8 @@ from eval_scoring import (
     answer_correct,
     detect_fallback,
     final_status,
+    missing_patterns,
+    source_check,
 )
 
 SPIRAL_FALLBACK = (
@@ -54,6 +56,88 @@ class TestShippedPatterns:
         assert not answer_correct(by_id["fin-14"], "Facilities cost $185,000.")
         assert not answer_correct(by_id["cross-02"], "Sarah Johnson approved $265,000.")
         assert answer_correct(by_id["fin-14"], "The Horus deployment cost $85K.")
+
+    def test_q4_expense_comparison_requires_both_figures_and_policy_context(self, items):
+        item = next(item for item in items if item["id"] == "cross-11")
+        assert answer_correct(item, item["expected_answer"])
+        assert not answer_correct(
+            item,
+            "Travel & Entertainment was $265,000 against $210,000, $55,000 over budget. "
+            "Sarah Johnson approved it. There were no policy violations.",
+        )
+        assert not answer_correct(
+            item,
+            "The policy limit is $150 per person and requires pre-approval by Sarah Johnson. "
+            "It took effect January 1, 2026. There is insufficient detail to determine violations.",
+        )
+
+    def test_q4_actual_answer_reports_missing_policy_facts(self, items):
+        item = next(item for item in items if item["id"] == "cross-11")
+        answer = (
+            "The Q4 2025 Travel & Entertainment spend of $265,000 exceeds the budgeted "
+            "amount of $210,000 by $55,000, representing a +26% overage. This overage "
+            "was approved by Sarah Johnson, COO, on December 12, 2025, due to three "
+            "back-to-back client closings requiring in-person travel. No other expense "
+            "categories appear to be out of policy based on the provided data."
+        )
+
+        assert not answer_correct(item, answer)
+        assert missing_patterns(item["answer_patterns"], answer) == [
+            item["answer_patterns"][3],
+            item["answer_patterns"][5],
+            item["answer_patterns"][6],
+            item["answer_patterns"][7],
+        ]
+
+    def test_q4_patterns_accept_an_alternative_complete_answer(self, items):
+        item = next(item for item in items if item["id"] == "cross-11")
+        answer = (
+            "Travel & Entertainment cost $265K against a $210K budget, a $55K overage "
+            "approved by Sarah Johnson. Client entertainment dinners are limited to $150 "
+            "per person, and exceeding a category limit requires preapproval. There is "
+            "not enough detail to assess individual expenses. The policy took effect "
+            "on 1 January 2026, after Q4 2025."
+        )
+
+        assert answer_correct(item, answer)
+        assert missing_patterns(item["answer_patterns"], answer) == []
+
+    @pytest.mark.parametrize(
+        ("omitted", "pattern_index"),
+        [
+            ("$150 per person", 3),
+            ("written pre-approval", 5),
+            ("insufficient", 6),
+            ("January 1, 2026", 7),
+        ],
+    )
+    def test_q4_policy_fact_cannot_be_omitted(self, items, omitted, pattern_index):
+        item = next(item for item in items if item["id"] == "cross-11")
+        incomplete = item["expected_answer"].replace(omitted, "")
+
+        assert missing_patterns(item["answer_patterns"], incomplete) == [
+            item["answer_patterns"][pattern_index]
+        ]
+        assert not answer_correct(item, incomplete)
+
+    def test_q4_retrieval_is_not_a_substitute_for_citing_both_sources(self, items):
+        item = next(item for item in items if item["id"] == "cross-11")
+        report, policy = item["expected_source"]
+        retrieved = [[report, policy]]
+
+        assert source_check(item, retrieved_sources=retrieved)["source_correct_auto"] is True
+        assert (
+            source_check(item, retrieved_sources=retrieved, cited_sources=[report])[
+                "source_correct_auto"
+            ]
+            is False
+        )
+        assert (
+            source_check(item, retrieved_sources=retrieved, cited_sources=[report, policy])[
+                "source_correct_auto"
+            ]
+            is True
+        )
 
 
 class TestFallbackDetection:
