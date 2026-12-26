@@ -1718,12 +1718,12 @@ The last line of each entry names the requirements files that install it.
 
 The last line of each entry names the requirements files that install it.
 
-- alembic 1.20.0
-  Licence: MIT (source: metadata, installed environment)
+- alembic 1.20.1
+  Licence: MIT (source: metadata, PyPI)
   https://alembic.sqlalchemy.org
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/alembic-1.20.0.txt
+  Its own licence file: LICENSES/components/python/alembic-1.20.1.txt
 - annotated-doc 0.0.5
   Licence: MIT (source: metadata, PyPI)
   https://github.com/fastapi/annotated-doc
