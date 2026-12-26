@@ -85,6 +85,10 @@ _SMALL_TALK_PHRASES = (
     r"what\s+are\s+you",
     r"what(?:'s|\s+is)\s+your\s+name",
     r"what\s+can\s+you\s+do",
+    r"what\s+(?:else\s+)?can\s+you\s+help\s+(?:me\s+)?with",
+    r"how\s+can\s+you\s+help(?:\s+me)?",
+    r"what\s+do\s+you\s+do",
+    r"what\s+are\s+your\s+(?:capabilities|skills|features)",
     r"are\s+you\s+there",
     r"i(?:'m|\s+am)\s+new\s+here",
     r"ok(?:ay)?",
@@ -95,6 +99,12 @@ _SMALL_TALK_PHRASES = (
     r"nice",
     r"perfect",
     r"got\s+it",
+    r"(?:that|this|it)(?:'s|\s+is|\s+was|\s+has\s+been)?\s+(?:really\s+|very\s+|super\s+)?"
+    r"(?:helpful|useful|clear)",
+    r"(?:that|this|it)\s+(?:really\s+)?(?:helped|helps)(?:\s+(?:a\s+lot|me))?",
+    r"(?:that\s+)?makes\s+sense",
+    r"understood",
+    r"noted",
     r"sounds\s+good",
     r"alright",
     r"all\s+right",
@@ -126,7 +136,9 @@ _BINARY_WORD_OPERATORS = (
     r"minus",
     r"times",
     r"multiplied\s+by",
+    r"multiply\s+by",
     r"divided\s+by",
+    r"divide\s+by",
     r"over",
     r"modulo",
     r"mod",
@@ -147,7 +159,7 @@ def _any_of(phrases) -> str:
 
 
 _ADDRESSEE_WORD = _any_of(_ADDRESSEE_WORDS)
-_TRAILING_ADDRESSEES = rf"(?:\s+{_ADDRESSEE_WORD})*"
+_TRAILING_ADDRESSEES = rf"(?:\s+to\s+(?:you|ya|u))?(?:\s+{_ADDRESSEE_WORD})*"
 
 _CLAUSE_SEPARATOR = re.compile(r"[!?;:\n]+|(?<!\d)[.,]|[.,](?!\d)")
 _NON_WORD = re.compile(r"[^\w\s']")
