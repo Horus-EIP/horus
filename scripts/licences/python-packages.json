@@ -3728,9 +3728,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
@@ -4297,9 +4297,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
@@ -4866,9 +4866,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
