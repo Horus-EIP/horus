@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 import time
 
 import pytest
@@ -86,6 +87,10 @@ def client(monkeypatch, legacy_store, deleted_sources_file):
 
 def _reindex(client: TestClient) -> dict:
     assert client.post("/corpus/reindex", headers=HEADERS).status_code == 202
+    return _wait_reindex(client)
+
+
+def _wait_reindex(client: TestClient) -> dict:
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
         status = client.get("/corpus/reindex", headers=HEADERS).json()
@@ -103,6 +108,29 @@ def _policy_chunks(collection) -> list[dict]:
 
 
 class TestReindexEndpoint:
+    def test_reindex_remains_running_until_finalization_finishes(self, client, monkeypatch):
+        started = threading.Event()
+        release = threading.Event()
+        record_embedder = reindex.record_embedder_in_collection
+
+        def finish_index():
+            started.set()
+            if not release.wait(10):
+                raise TimeoutError("re-index finalization was not released")
+            record_embedder()
+
+        monkeypatch.setattr(reindex, "record_embedder_in_collection", finish_index)
+        assert client.post("/corpus/reindex", headers=HEADERS).status_code == 202
+        try:
+            assert started.wait(10)
+            assert client.get("/corpus/reindex", headers=HEADERS).json()["state"] == "running"
+            assert client.post("/corpus/reindex", headers=HEADERS).status_code == 409
+        finally:
+            release.set()
+
+        assert _wait_reindex(client)["state"] == "completed"
+        assert _reindex(client)["state"] == "completed"
+
     def test_whole_file_entries_become_chunks_that_record_the_embed_model(
         self, client, legacy_store
     ):

@@ -6,6 +6,8 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -60,6 +62,40 @@ class TestKeywordClassification:
         result = analyzer.analyze(text)
         assert result["auto_type"] == "standard"
 
+    @pytest.mark.parametrize(
+        ("filename", "expected_type"),
+        [
+            ("1_Q4_2025_Financial_Report.md", "financial_report"),
+            ("2_Employee_Handbook.md", "handbook"),
+            ("3_Compliance_Guidelines.md", "policy"),
+            ("4_Expense_Policy.md", "policy"),
+            ("5_IT_Security_Policy.md", "policy"),
+        ],
+    )
+    def test_demo_document_types(self, filename, expected_type):
+        analyzer = ContentAnalyzer(init_llm=False)
+        path = Path(__file__).resolve().parents[3] / "demo_assets" / filename
+
+        assert (
+            analyzer._detect_document_type(path.read_text(encoding="utf-8"), filename)
+            == expected_type
+        )
+
+    def test_contract_title_takes_priority_over_policy_mentions(self):
+        analyzer = ContentAnalyzer(init_llm=False)
+
+        assert (
+            analyzer._detect_document_type(
+                "The policy applies to both parties.", "Service_Contract.md"
+            )
+            == "contract"
+        )
+
+    def test_between_alone_does_not_make_a_contract(self):
+        analyzer = ContentAnalyzer(init_llm=False)
+
+        assert analyzer._detect_document_type("Meet between noon and one.") == "standard"
+
 
 class TestLLMClassification:
     """Tests for LLM-based classification (mocked)."""
@@ -93,6 +129,31 @@ class TestLLMClassification:
 class TestSummaryGeneration:
     """Tests for summary generation."""
 
+    def test_extracts_a_representative_summary_from_the_financial_report(self):
+        analyzer = ContentAnalyzer(init_llm=False)
+        path = Path(__file__).resolve().parents[3] / "demo_assets" / "1_Q4_2025_Financial_Report.md"
+        text = path.read_text(encoding="utf-8")
+
+        summary = analyzer._extractive_summary(text)
+
+        assert "$4.2M" in summary
+        assert "Prepared by" not in summary
+        assert "SOC 2 Type II audit" in summary
+        assert text.index("SOC 2") > 400
+
+    def test_extracts_bullet_points_with_their_section_context(self):
+        analyzer = ContentAnalyzer(init_llm=False)
+        text = (
+            "## Rules\n\nThe policy covers employee expenses.\n\n"
+            "## Non-Reimbursable Items\n\n- Alcohol is not reimbursable.\n"
+            "- Personal expenses are not reimbursable.\n"
+            "- Traffic fines are not reimbursable.\n"
+        )
+
+        summary = analyzer._extractive_summary(text)
+
+        assert "Non-Reimbursable Items: " in summary
+
     def test_llm_summary_when_available(self):
         """LLM summary used when pipeline available."""
         analyzer = ContentAnalyzer(init_llm=False)
@@ -123,6 +184,57 @@ class TestSummaryGeneration:
 
 class TestEntityExtraction:
     """Tests for entity extraction."""
+
+    def test_regex_amounts_keep_currency_and_magnitude(self):
+        analyzer = ContentAnalyzer(init_llm=False)
+
+        result = analyzer._extract_entities_regex("Revenue was $4.2M and the fee was EUR 300.")
+
+        assert result["amounts"] == ["$4.2M", "EUR 300"]
+
+    def test_spacy_entities_drop_markdown_headings_and_invalid_values(self):
+        analyzer = ContentAnalyzer(init_llm=False)
+        text = (
+            "### Revenue Breakdown\n"
+            "**Prepared by:** Finance Department.\n"
+            "John Smith works at Acme Bank. FinCorp paid $4.2M on January 18, 2026. "
+            "FileVault / BitLocker provides encryption. "
+            "The COO approved it. The Q4 2026 review is annual. "
+            "An annual review follows."
+        )
+        candidates = [
+            ("PERSON", "Breakdown"),
+            ("PERSON", "John Smith"),
+            ("ORG", "Revenue Breakdown"),
+            ("ORG", "Acme Bank"),
+            ("ORG", "FinCorp"),
+            ("ORG", "Finance Department"),
+            ("ORG", "FileVault"),
+            ("ORG", "COO"),
+            ("MONEY", "###"),
+            ("MONEY", "8"),
+            ("MONEY", "$4.2M"),
+            ("DATE", "annual"),
+            ("DATE", "Q4 2026"),
+            ("DATE", "January 18, 2026"),
+        ]
+        entities = [
+            SimpleNamespace(
+                label_=label,
+                text=value,
+                start_char=text.index(value),
+            )
+            for label, value in candidates
+        ]
+
+        result = analyzer._extract_entities_spacy(SimpleNamespace(text=text, ents=entities))
+
+        assert result == {
+            "people": ["John Smith"],
+            "companies": ["Acme Bank", "FinCorp"],
+            "amounts": ["$4.2M"],
+            "dates": ["January 18, 2026"],
+        }
 
     def test_extract_amounts(self):
         """Amounts extracted from text."""
