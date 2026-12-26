@@ -617,7 +617,7 @@
      "name": "redis",
      "source": "metadata, PyPI",
      "url": "https://github.com/redis/redis-py",
-     "version": "8.2.0"
+     "version": "8.2.1"
     },
     {
      "licence": "Apache-2.0 AND CNRI-Python",
@@ -1305,7 +1305,7 @@
      "name": "redis",
      "source": "metadata, PyPI",
      "url": "https://github.com/redis/redis-py",
-     "version": "8.2.0"
+     "version": "8.2.1"
     },
     {
      "licence": "Apache-2.0",
@@ -1750,7 +1750,7 @@
      "name": "fastapi",
      "source": "metadata, PyPI",
      "url": "https://github.com/fastapi/fastapi",
-     "version": "0.165.2"
+     "version": "0.168.3"
     },
     {
      "licence": "MIT",
@@ -1778,7 +1778,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.9.1"
+     "version": "0.10.0"
     },
     {
      "licence": "MIT",
@@ -2653,7 +2653,7 @@
      "name": "uvicorn",
      "source": "metadata, PyPI",
      "url": "https://uvicorn.dev/",
-     "version": "0.56.0"
+     "version": "0.58.0"
     },
     {
      "licence": "MIT License",
@@ -2914,7 +2914,7 @@
      "name": "fastapi",
      "source": "metadata, PyPI",
      "url": "https://github.com/fastapi/fastapi",
-     "version": "0.165.2"
+     "version": "0.168.3"
     },
     {
      "licence": "MIT",
@@ -2942,7 +2942,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.9.1"
+     "version": "0.10.0"
     },
     {
      "licence": "MIT",
@@ -3663,7 +3663,7 @@
      "name": "uvicorn",
      "source": "metadata, PyPI",
      "url": "https://uvicorn.dev/",
-     "version": "0.56.0"
+     "version": "0.58.0"
     },
     {
      "licence": "MIT License",
@@ -3728,9 +3728,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
@@ -4083,11 +4083,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",
@@ -4171,7 +4171,7 @@
      "name": "pyyaml",
      "source": "metadata, installed environment",
      "url": "https://github.com/yaml/pyyaml",
-     "version": "6.0.3"
+     "version": "6.0.5"
     },
     {
      "licence": "MIT",
@@ -4213,7 +4213,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
@@ -4297,9 +4297,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
@@ -4652,11 +4652,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",
@@ -4740,7 +4740,7 @@
      "name": "pyyaml",
      "source": "metadata, installed environment",
      "url": "https://github.com/yaml/pyyaml",
-     "version": "6.0.3"
+     "version": "6.0.5"
     },
     {
      "licence": "MIT",
@@ -4782,7 +4782,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
@@ -4866,9 +4866,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
@@ -5221,11 +5221,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",
@@ -5309,7 +5309,7 @@
      "name": "pyyaml",
      "source": "metadata, installed environment",
      "url": "https://github.com/yaml/pyyaml",
-     "version": "6.0.3"
+     "version": "6.0.5"
     },
     {
      "licence": "MIT",
@@ -5351,7 +5351,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
