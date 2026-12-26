@@ -617,7 +617,7 @@
      "name": "redis",
      "source": "metadata, PyPI",
      "url": "https://github.com/redis/redis-py",
-     "version": "8.2.0"
+     "version": "8.2.1"
     },
     {
      "licence": "Apache-2.0 AND CNRI-Python",
@@ -1305,7 +1305,7 @@
      "name": "redis",
      "source": "metadata, PyPI",
      "url": "https://github.com/redis/redis-py",
-     "version": "8.2.0"
+     "version": "8.2.1"
     },
     {
      "licence": "Apache-2.0",
