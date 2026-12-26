@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import re
 import shutil
 import subprocess
@@ -113,6 +114,14 @@ class AdminPassword(InfraCase):
         self.assertNotIn(password, self.out.getvalue())
         self.assertNotIn(password, self.events.getvalue())
 
+    @unittest.skipUnless(os.name == "posix", "POSIX file modes are required")
+    def test_env_writer_sets_private_permissions_before_storing_a_password(self):
+        path = self.infra / ".env"
+
+        horus_install._write_private_text(path, f"{KEY}={CHOSEN}\n")
+
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
 
 class AgentPassword(InfraCase):
     key = horus_install.AGENT_PASSWORD_KEY
@@ -217,16 +226,24 @@ class TheAdminAccountCheck(InfraCase):
         self.assertEqual(self.outcome("No module named db.admin_account\n", code=1)[0], "")
         self.assertIn("Could not check the admin account", self.out.getvalue())
 
+    def test_an_unrecognized_outcome_is_not_logged(self):
+        unknown = "value-that-must-not-be-logged"
+        self.assertEqual(self.outcome(f"admin-account: {unknown}\n")[0], "")
+        self.assertNotIn(unknown, self.out.getvalue())
+        self.assertNotIn(unknown, self.log_text())
+
     def test_a_password_changed_in_horus_is_reported_with_the_fix(self):
         self.write_env("SUPER_USER_USERNAME=root\n")
         self.outcome("admin-account: differs\n")
         said = self.out.getvalue()
-        self.assertIn("The password of root is not the SUPER_USER_PASSWORD", said)
+        self.assertIn("The admin account password in src/infra/.env differs", said)
+        self.assertNotIn("SUPER_USER_PASSWORD", said)
+        self.assertNotIn("root", said)
         self.assertIn("--start", said)
 
     def test_a_refused_password_is_reported_with_the_fix(self):
         self.outcome("admin-account: refused\n")
-        self.assertIn("MAS refused the SUPER_USER_PASSWORD", self.out.getvalue())
+        self.assertIn("MAS refused the configured admin password", self.out.getvalue())
 
 
 class TheAgentAccountCheck(InfraCase):
@@ -259,14 +276,20 @@ class TheAgentAccountCheck(InfraCase):
         self.outcome("No module named db.agent_account\n", code=1)
         self.assertIn("Could not check the agent account", self.out.getvalue())
 
+    def test_an_unrecognized_outcome_is_not_logged(self):
+        unknown = "value-that-must-not-be-logged"
+        self.assertEqual(self.outcome(f"agent-account: {unknown}\n")[0], "")
+        self.assertNotIn(unknown, self.out.getvalue())
+        self.assertNotIn(unknown, self.log_text())
+
     def test_a_refused_agent_password_is_reported_as_agent_password(self):
         self.outcome("agent-account: refused\n")
-        self.assertIn("SUPER_AGENT_PASSWORD", self.out.getvalue())
-        self.assertIn("'agent'", self.out.getvalue())
+        self.assertIn("MAS refused the configured agent password", self.out.getvalue())
+        self.assertIn("shipped default", self.out.getvalue())
         self.assertNotIn("SUPER_USER_PASSWORD", self.out.getvalue())
 
 
-class TheEndOfTheInstallShowsThePasswordOnce(InfraCase):
+class TheEndOfTheInstallDoesNotShowThePassword(InfraCase):
     def succeed(self, password: str | None, terminal: bool = True, outcome: str = "") -> str:
         self.write_env("SUPER_USER_USERNAME=root\n")
         with (
@@ -289,28 +312,31 @@ class TheEndOfTheInstallShowsThePasswordOnce(InfraCase):
         self.assertIn("not the one in .env; see the warning above", out)
         self.assertNotIn("the SUPER_USER_PASSWORD in", out)
 
-    def test_a_generated_password_is_shown_with_the_login_name_and_where_it_is(self):
+    def test_a_generated_password_is_withheld_and_its_storage_location_is_shown(self):
         out = self.succeed(CHOSEN)
         self.assertIn("Sign in as  root", out)
-        self.assertIn(f"Password    {CHOSEN}", out)
-        self.assertIn("Shown only this once", out)
+        self.assertNotIn(CHOSEN, out)
+        self.assertIn("Password    generated; value not shown.", out)
         self.assertIn(str(self.infra / ".env"), out)
 
     def test_it_never_reaches_the_log_or_the_events(self):
         self.succeed(CHOSEN)
         self.assertNotIn(CHOSEN, self.log_text())
         self.assertNotIn(CHOSEN, self.events.getvalue())
+        self.assertNotIn(CHOSEN, self.out.getvalue())
 
     def test_output_that_is_not_a_terminal_only_says_where_it_is(self):
         out = self.succeed(CHOSEN, terminal=False)
         self.assertNotIn(CHOSEN, out)
-        self.assertIn("generated, stored as SUPER_USER_PASSWORD in", out)
+        self.assertIn("generated; value not shown.", out)
+        self.assertIn("admin password in", out)
+        self.assertNotIn(KEY, out)
 
     def test_a_password_the_admin_set_is_never_shown(self):
         self.write_env(f"SUPER_USER_USERNAME=root\n{KEY}={CHOSEN}\n")
         out = self.succeed(None)
         self.assertNotIn(CHOSEN, out)
-        self.assertIn("the SUPER_USER_PASSWORD in", out)
+        self.assertIn("the admin password in", out)
 
 
 class InstallChecksTheAdminAccount(InfraCase):

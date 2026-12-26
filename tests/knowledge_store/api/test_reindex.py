@@ -79,6 +79,7 @@ def client(monkeypatch, legacy_store, deleted_sources_file):
     monkeypatch.setattr(corpus, "_scan_task", None)
     monkeypatch.setattr(corpus, "_reindex_job", None)
     monkeypatch.setattr(corpus, "_reindex_task", None)
+    monkeypatch.setattr(corpus, "_scan_slot", asyncio.Semaphore(1))
     monkeypatch.setenv(corpus.CORPUS_TOKEN_ENV, TOKEN)
     with TestClient(app) as test_client:
         yield test_client
@@ -179,6 +180,45 @@ class TestReindexEndpoint:
 
         assert response.status_code == 409
         assert "scan-1" in response.json()["error"]
+
+    @pytest.mark.asyncio
+    async def test_internal_failure_details_are_not_returned_in_reindex_status(
+        self, client, monkeypatch
+    ):
+        def fail(_model):
+            raise RuntimeError("/srv/private/index.db")
+
+        monkeypatch.setattr(reindex, "documents_to_reindex", fail)
+        job = corpus._new_reindex_job()
+        await corpus._run_reindex(job)
+        monkeypatch.setattr(corpus, "_reindex_job", job)
+
+        response = client.get("/corpus/reindex", headers=HEADERS)
+
+        assert response.status_code == 200
+        assert response.json()["error"] == "Re-index failed; check server logs."
+        assert "/srv/private/index.db" not in response.text
+
+    @pytest.mark.asyncio
+    async def test_document_failure_detail_is_not_returned_in_reindex_status(
+        self, client, monkeypatch
+    ):
+        def fail(*_args):
+            raise RuntimeError("/srv/private/doc.txt")
+
+        monkeypatch.setattr(reindex, "documents_to_reindex", lambda _model: ["doc-1"])
+        monkeypatch.setattr(reindex, "reindex_document", fail)
+        monkeypatch.setattr(file_service, "refresh_document_count", lambda: None)
+        job = corpus._new_reindex_job()
+        await corpus._run_reindex(job)
+        monkeypatch.setattr(corpus, "_reindex_job", job)
+
+        response = client.get("/corpus/reindex", headers=HEADERS)
+
+        assert response.json()["failures"] == [
+            {"doc_id": "doc-1", "reason": "Re-index failed; check server logs."}
+        ]
+        assert "/srv/private/doc.txt" not in response.text
 
 
 class TestReindexDocument:

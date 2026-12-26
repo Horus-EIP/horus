@@ -1,6 +1,7 @@
 import asyncio
 import os
 import threading
+from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -11,7 +12,8 @@ from app.api.utils import docx_to_text, image_pdf_pages, pdf_pages, pdf_to_text,
 
 
 @pytest.mark.asyncio
-async def test_save_file(tmp_path):
+async def test_save_file(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     # Mock UploadFile
     content = b"test content"
     filename = "test_file.txt"
@@ -38,7 +40,7 @@ async def test_save_file(tmp_path):
     # The utils.py has 'documents/', dir_name, filename
     # We should patch open or redirect 'documents/' to tmp_path
 
-    with patch("app.api.utils.open", create=True) as mock_open:
+    with patch("pathlib.Path.open") as mock_open:
         # We also need os.path.join to behave or we mock it?
         # The code does: path = os.path.join('documents/', dir_name, file.filename)
         # If we run this test, it will try to write to actual file system relative to cwd.
@@ -53,6 +55,65 @@ async def test_save_file(tmp_path):
         assert saved_path == expected_path
         # Verification of copy logic is hidden in shutil.copyfileobj which writes to mock_file_handle
         # We assume shutil works if called.
+
+
+@pytest.mark.asyncio
+async def test_save_file_stores_upload_bytes_under_documents(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    upload = MagicMock(spec=UploadFile)
+    upload.filename = "notes.txt"
+    upload.file = BytesIO(b"private test content")
+
+    saved_path = await save_file(upload, "txt")
+
+    assert (tmp_path / saved_path).read_bytes() == b"private test content"
+    assert (tmp_path / saved_path).is_relative_to(tmp_path / "documents")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("filename", "directory"),
+    [
+        ("../outside.txt", "txt"),
+        ("/tmp/outside.txt", "txt"),
+        ("..\\outside.txt", "txt"),
+        ("safe.txt", "../outside"),
+        ("safe.txt", "/tmp/outside"),
+        ("safe.txt", "..\\outside"),
+    ],
+)
+async def test_save_file_rejects_unsafe_path_components(tmp_path, monkeypatch, filename, directory):
+    from io import BytesIO
+
+    monkeypatch.chdir(tmp_path)
+    mock_file = MagicMock(spec=UploadFile)
+    mock_file.filename = filename
+    mock_file.file = BytesIO(b"should not be written")
+
+    with pytest.raises(ValueError, match="single path component"):
+        await save_file(mock_file, directory)
+
+    assert not (tmp_path / "documents").exists()
+
+
+@pytest.mark.asyncio
+async def test_save_file_rejects_a_directory_symlink_outside_documents(tmp_path, monkeypatch):
+    from io import BytesIO
+
+    monkeypatch.chdir(tmp_path)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    documents = tmp_path / "documents"
+    documents.mkdir()
+    (documents / "txt").symlink_to(outside, target_is_directory=True)
+    mock_file = MagicMock(spec=UploadFile)
+    mock_file.filename = "safe.txt"
+    mock_file.file = BytesIO(b"should not be written")
+
+    with pytest.raises(ValueError, match="inside documents"):
+        await save_file(mock_file, "txt")
+
+    assert list(outside.iterdir()) == []
 
 
 @pytest.mark.asyncio

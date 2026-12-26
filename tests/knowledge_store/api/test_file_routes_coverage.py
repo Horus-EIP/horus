@@ -6,10 +6,11 @@ paths, the title-matching helper, and the per-file error handling.
 
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
 from app.api.routes import file as file_mod
@@ -64,12 +65,13 @@ class TestResolve:
         r = client.get("/file/resolve", params={"name": "nope.txt"})
         assert r.status_code == 404
 
-    def test_backend_error_returns_404(self, client, monkeypatch):
+    def test_backend_error_returns_500_without_exception_details(self, client, monkeypatch):
         monkeypatch.setattr(
             file_service.knowledge_collection, "get", MagicMock(side_effect=RuntimeError("boom"))
         )
         r = client.get("/file/resolve", params={"name": "x"})
-        assert r.status_code == 404
+        assert r.status_code == 500
+        assert "boom" not in r.text
 
 
 class TestListFiles:
@@ -99,12 +101,13 @@ class TestListFiles:
         assert docs[0]["category"] == "finance"
         assert docs[0]["confidence_score"] == 0.7
 
-    def test_backend_error_returns_404(self, client, monkeypatch):
+    def test_backend_error_returns_500_without_exception_details(self, client, monkeypatch):
         monkeypatch.setattr(
             file_service.knowledge_collection, "get", MagicMock(side_effect=RuntimeError("boom"))
         )
         r = client.get("/file")
-        assert r.status_code == 404
+        assert r.status_code == 500
+        assert "boom" not in r.text
 
 
 class TestUpload:
@@ -127,7 +130,21 @@ class TestUpload:
         monkeypatch.setattr(file_mod, "save_file", AsyncMock(side_effect=OSError("nope")))
         r = client.post("/file", files=[("files", ("x.pdf", b"%PDF", "application/pdf"))])
         assert r.status_code == 200
-        assert "error" in r.json()[0]
+        assert r.json()[0]["error"] == "File processing failed. Check server logs."
+        assert "nope" not in r.text
+
+    def test_invalid_type_is_rejected_before_saving(self, client, monkeypatch):
+        save_file = AsyncMock()
+        monkeypatch.setattr(file_mod, "save_file", save_file)
+        r = client.post(
+            "/file/exe",
+            params={"doc_id": "doc-1"},
+            files={"file": ("doc.exe", b"x", "application/octet-stream")},
+        )
+
+        assert r.status_code == 400
+        assert r.json()["detail"] == "Invalid file type"
+        save_file.assert_not_awaited()
 
     def test_upload_records_where_the_file_is_stored(self, client, monkeypatch):
         monkeypatch.setattr(file_mod, "save_file", AsyncMock(return_value="documents/pdf/x.pdf"))
@@ -227,12 +244,38 @@ class TestDelete:
         r = client.delete("/file/foo.txt")
         assert r.status_code == 200
         assert r.json() == {"msg": "foo.txt deleted"}
-        assert removed["p"].endswith("foo.txt")
+        assert Path(removed["p"]).name == "foo.txt"
 
     def test_missing_returns_404(self, client, monkeypatch):
         monkeypatch.setattr(file_mod.os, "walk", lambda d: iter([]))
         r = client.delete("/file/ghost.txt")
         assert r.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_delete_rejects_path_segments_before_searching(self, monkeypatch):
+        walk = MagicMock()
+        monkeypatch.setattr(file_mod.os, "walk", walk)
+
+        with pytest.raises(HTTPException) as raised:
+            await file_mod.delete_file("../outside.txt")
+
+        assert raised.value.status_code == 400
+        walk.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_delete_rejects_symlink_targets_outside_documents(self, tmp_path, monkeypatch):
+        documents = tmp_path / "documents"
+        documents.mkdir()
+        outside = tmp_path / "outside.txt"
+        outside.write_text("outside", encoding="utf-8")
+        (documents / "linked.txt").symlink_to(outside)
+        monkeypatch.chdir(tmp_path)
+
+        with pytest.raises(HTTPException) as raised:
+            await file_mod.delete_file("linked.txt")
+
+        assert raised.value.status_code == 400
+        assert outside.read_text(encoding="utf-8") == "outside"
 
 
 class TestUploadToText:

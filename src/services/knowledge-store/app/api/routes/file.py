@@ -7,6 +7,7 @@ endpoint live alongside the route decorators.
 import asyncio
 import os
 import uuid
+from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
@@ -142,6 +143,7 @@ def _match_stored_title(requested: str, stored_title: str) -> bool:
             },
         },
         404: {"description": "No document matched that name"},
+        500: {"description": "The documents could not be resolved"},
     },
 )
 async def resolve_document_by_name(
@@ -158,10 +160,10 @@ async def resolve_document_by_name(
             if _match_stored_title(name, document.metadata.get("title") or "Untitled")
         ]
         texts = document_texts(matched)
-    except Exception as e:
-        logger.error("resolve_document_by_name: get failed: %s", e)
+    except Exception:
+        logger.exception("resolve_document_by_name: document lookup failed")
         record_document_operation("get", success=False)
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail="Unable to resolve documents.")
 
     found = [texts[doc_id] for doc_id in matched if doc_id in texts]
     record_document_operation("get", success=bool(found))
@@ -212,10 +214,10 @@ async def resolve_document_by_name(
 async def get_document_text(doc_id: str):
     try:
         found = document_texts([doc_id]).get(doc_id)
-    except Exception as e:
-        logger.error("get_document_text: get failed for %s: %s", doc_id, e)
+    except Exception:
+        logger.exception("get_document_text: document lookup failed")
         record_document_operation("get", success=False)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Unable to retrieve document text.")
     record_document_operation("get", success=found is not None)
     if found is None:
         raise HTTPException(status_code=404, detail=f"No document with id {doc_id!r}")
@@ -277,7 +279,7 @@ async def upload_file(files: list[UploadFile] = File(...)):
                 continue
             doc_id = uuid.uuid4().hex
             logger.info(f"Processing file: {file.filename}, generated ID: {doc_id}")
-            file_ext = file.filename.split(".")[-1].lower()
+            file_ext = (file.filename or "").rsplit(".", 1)[-1].lower()
             doc_path = await save_file(file, file_ext)
 
             extracted = await extract_document(doc_path, file_ext)
@@ -310,9 +312,11 @@ async def upload_file(files: list[UploadFile] = File(...)):
                 }
             )
 
-        except Exception as e:
-            logger.error(f"Error processing file {file.filename}: {str(e)}")
-            responses.append({"filename": file.filename, "error": str(e)})
+        except Exception:
+            logger.exception("Error processing uploaded file")
+            responses.append(
+                {"filename": file.filename, "error": "File processing failed. Check server logs."}
+            )
 
     return responses
 
@@ -375,7 +379,7 @@ def _listed(document: StoredDocument, text: str) -> dict:
                 }
             },
         },
-        404: {"description": "Error retrieving files"},
+        500: {"description": "The documents could not be retrieved"},
     },
 )
 async def get_all_files():
@@ -388,8 +392,9 @@ async def get_all_files():
                 _listed(document, texts.get(document.head_id, "")) for document in documents
             ]
         }
-    except Exception as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    except Exception:
+        logger.exception("get_all_files: document listing failed")
+        raise HTTPException(status_code=500, detail="Unable to retrieve documents.")
 
 
 @router.delete(
@@ -406,11 +411,31 @@ async def get_all_files():
 )
 async def delete_file(filename: str):
     """Delete a file from the knowledge store storage."""
+    safe_filename = os.path.basename(filename)
+    if (
+        not filename
+        or safe_filename != filename
+        or safe_filename in {".", ".."}
+        or "/" in filename
+        or "\\" in filename
+        or PureWindowsPath(filename).drive
+    ):
+        raise HTTPException(status_code=400, detail="Filename must be a basename.")
+
     logger.info(f"Request to delete file: {filename}")
+    documents_root = Path("documents").resolve()
     file_path = None
-    for root, dirs, files in os.walk("documents"):
-        if filename in files:
-            file_path = os.path.join(root, filename)
+    for root, _dirs, files in os.walk(documents_root):
+        for candidate_name in files:
+            if candidate_name == safe_filename:
+                candidate = (Path(root) / candidate_name).resolve()
+                if not candidate.is_relative_to(documents_root):
+                    raise HTTPException(
+                        status_code=400, detail="File must be inside the documents directory."
+                    )
+                file_path = candidate
+                break
+        if file_path is not None:
             break
 
     if file_path:
@@ -454,16 +479,16 @@ async def upload_file_to_text(type: str, doc_id: str, file: UploadFile = File(..
     Returns:
         Filename, storage path, extracted text, and auto-analysis.
     """
-    path = await save_file(file, type)
+    if type not in {"pdf", "docx", "image"}:
+        raise HTTPException(status_code=400, detail="Invalid file type")
 
+    path = await save_file(file, type)
     if type == "pdf":
         extracted = pages_to_text(await pdf_pages(path))
     elif type == "docx":
         extracted = ExtractedText(await docx_to_text(path))
-    elif type == "image":
-        extracted = pages_to_text(await image_pdf_pages(path), trailing_newline=False)
     else:
-        raise HTTPException(status_code=400, detail="Invalid file type")
+        extracted = pages_to_text(await image_pdf_pages(path), trailing_newline=False)
 
     auto_analysis = await asyncio.to_thread(
         _content_analyzer.analyze,
