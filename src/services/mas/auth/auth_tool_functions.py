@@ -1,6 +1,6 @@
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import APIKeyHeader, OAuth2PasswordBearer
@@ -178,6 +178,11 @@ def get_current_user(token: Annotated[str, Depends(oauth2_bearer)], db: Session 
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate user"
         )
+
+
+def get_current_user_from_token(token: str, db: Session) -> dict[str, Any]:
+    """Extract user info from token string"""
+    return get_current_user(token, db)
 
 
 class PermissionChecker:
