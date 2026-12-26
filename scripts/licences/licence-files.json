@@ -1636,11 +1636,11 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "redis 8.2.0": {
+  "redis 8.2.1": {
    "copies": [
-    "LICENSES/components/python/redis-8.2.0.txt"
+    "LICENSES/components/python/redis-8.2.1.txt"
    ],
-   "from": "redis-8.2.0-py3-none-any.whl",
+   "from": "redis-8.2.1-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
