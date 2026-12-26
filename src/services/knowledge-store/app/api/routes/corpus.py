@@ -18,6 +18,7 @@ from app.chroma_db.services import file_service, reindex
 from app.chroma_db.services.corpus_version import bump_corpus_version
 from app.chroma_db.services.deleted_sources import forget_deleted, was_deleted
 from app.chroma_db.services.file_service import chunk_id, document_id_of
+from app.core.document_types import ALLOWED_EXTENSIONS
 from app.core.logging import get_logger
 from app.services.content_analyzer import ContentAnalyzer
 
@@ -64,8 +65,6 @@ def _env_int(name: str, default: int) -> int:
         return default
     return value if value > 0 else default
 
-
-ALLOWED_EXTENSIONS = frozenset({".pdf", ".docx", ".txt", ".md", ".csv", ".json", ".log"})
 
 MAX_FILE_BYTES = _env_int("CORPUS_MAX_FILE_BYTES", 20 * 1024 * 1024)
 

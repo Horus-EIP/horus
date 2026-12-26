@@ -1,4 +1,4 @@
-FROM python:3.15.2-slim AS builder
+FROM python:3.15.3-slim AS builder
 
 WORKDIR /app
 
@@ -28,7 +28,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     fi \
     && pip install --timeout=120 --retries=10 --require-hashes -r /app/requirements-image.txt
 
-FROM python:3.15.2-slim
+FROM python:3.15.3-slim
 
 WORKDIR /app
 COPY --from=builder /usr/local /usr/local
