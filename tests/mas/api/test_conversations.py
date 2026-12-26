@@ -15,6 +15,28 @@ from unittest.mock import MagicMock
 import pytest
 
 from conversations.routes import router
+from db.database import get_db
+from db.models import Conversations
+
+
+@pytest.fixture
+def conversation_client(make_client, routing_db):
+    routing_db.add_all(
+        [
+            Conversations(id=8, owner_username="other", name="Other chat"),
+            Conversations(id=9, owner_username="admin", name="Admin chat"),
+            Conversations(id=10, owner_username="manager", name="Manager chat"),
+            Conversations(id=11, owner_username=None, name="Orphaned chat"),
+        ]
+    )
+    routing_db.commit()
+
+    def _client(user):
+        client = make_client(router, current_user=user)
+        client.app.dependency_overrides[get_db] = lambda: routing_db
+        return client
+
+    return _client
 
 
 class TestConversationCreate:
@@ -85,3 +107,62 @@ class TestConversationDelete:
         r = client.delete("/conversations/delete-conversation/1")
         # Handler returns 404 (not 403) to avoid leaking existence
         assert r.status_code == 404
+
+
+@pytest.mark.regression
+class TestF24ConversationOversight:
+    """Regression F24 (ATP v8 BUG-012 and BUG-016).
+
+    Listing was limited to the caller, and managers could not delete another
+    user's conversation. Check role-based list and delete against SQLite.
+    Found in ATP v8; fixed in the working tree on 2026-12-05.
+    """
+
+    @pytest.mark.parametrize("role_fixture", ["as_admin", "as_manager"])
+    def test_f24_admin_and_manager_list_all_conversations_with_owners(
+        self, conversation_client, request, role_fixture
+    ):
+        client = conversation_client(request.getfixturevalue(role_fixture))
+
+        response = client.get("/conversations/get-conversations/")
+
+        assert response.status_code == 200
+        assert {item["id"]: item["owner_username"] for item in response.json()} == {
+            7: "user",
+            8: "other",
+            9: "admin",
+            10: "manager",
+            11: None,
+        }
+
+    def test_f24_user_lists_only_own_conversations(self, conversation_client, as_user):
+        client = conversation_client(as_user)
+
+        response = client.get("/conversations/get-conversations/")
+
+        assert response.status_code == 200
+        assert {item["id"]: item["owner_username"] for item in response.json()} == {7: "user"}
+
+    @pytest.mark.parametrize("role_fixture", ["as_admin", "as_manager"])
+    def test_f24_admin_and_manager_delete_another_users_conversation(
+        self, conversation_client, routing_db, request, role_fixture
+    ):
+        client = conversation_client(request.getfixturevalue(role_fixture))
+
+        response = client.delete("/conversations/delete-conversation/7")
+
+        assert response.status_code == 200
+        assert routing_db.get(Conversations, 7) is None
+        assert routing_db.get(Conversations, 8) is not None
+
+    def test_f24_user_cannot_delete_another_users_conversation(
+        self, conversation_client, routing_db, as_user
+    ):
+        client = conversation_client(as_user)
+
+        response = client.delete("/conversations/delete-conversation/8")
+        missing = client.delete("/conversations/delete-conversation/9999")
+
+        assert response.status_code == missing.status_code == 404
+        assert response.json() == missing.json()
+        assert routing_db.get(Conversations, 8) is not None
