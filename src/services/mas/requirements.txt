@@ -3,7 +3,7 @@ pika
 fastapi<0.166
 websockets
 wsproto
-protobuf>=7.36.2
+protobuf>=7.37.0
 huggingface_hub>=0.34,<1
 tokenizers<=0.23.3,>=0.23.3
 fastembed==0.9.1
