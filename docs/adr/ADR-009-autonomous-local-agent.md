@@ -1,6 +1,8 @@
 # ADR-009: A personal autonomous agent stays inside Horus
 
 **Date:** 2026-11-25
+**Status:** Accepted
+**Deciders:** Loup Marquez-Luttringer, Noah Gibelli
 **Related:**
 
 - [ADR-004](ADR-004-closed-source-licence.md) (Horus runs offline and keeps documents private)
@@ -48,7 +50,7 @@ Each run is a normal MAS task owned by the user. It uses the existing dispatch, 
 
 ### Who can see it
 
-The user can read their briefing and its task status and errors in Horus. Existing access rules still apply: an admin can read every task and its events and any conversation, so an admin can see the briefing and any conversation where it is stored. Managers can read every task and its result, but not another user's conversation history. The agent adds no new access for an admin or manager and does not change those rules. Logs and telemetry must follow the existing data-minimization rules, not copy briefing or source content into telemetry.
+The user can read their briefing and its task status and errors in Horus. Existing access rules still apply: an admin can read every task and its events and any conversation, so an admin can see the briefing and any conversation where it is stored. Managers can read every task and its result, but not another user's conversation history. The briefing is a task result, so a manager can read it, including what it takes from the user's own conversations: a user who selects their conversations as a source shares that content with managers through the briefing. The agent does not change the roles or their permissions. Logs and telemetry must follow the existing data-minimization rules, not copy briefing or source content into telemetry.
 
 ### When Horus was off
 
