@@ -51,6 +51,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] `POST /auth/register` and `GET /users/users_list` no longer send back the bcrypt hash of the accounts. Both routes returned the `Users` row itself, so the 201 held `hashed_password` and the admin's list held the hash of every account, which anyone could then try to crack offline. They now answer with a `UserPublic` model (`id`, `username`, `role`, `is_active`), as do `/users/user_details/{user_id}` and `/users/me`. API tests check that no `hashed_password` key and no `$2b$` value is in these four responses (ATP v8, BUG-010, #136, `f762ef2`).
 - [x] Chat WebSocket connections opened after logout now reject revoked tokens with close code `1008`. REST and WebSocket authentication share token validation, and chat permissions use the user's current database role rather than the role in the token (ATP v8, BUG-011, `0323c99f`).
 - [x] Users can open **My Tasks**, create tasks and see their own tasks and results; managers and administrators retain their global queue view. Previously, `/tasks` refused users even though they could create tasks directly (ATP v8, 517 BUG-005, TC-AUTH-013; `120c9b75`).
 - [x] In the web chat, Enter sends the message and Shift+Enter inserts a new line. Enter during IME composition does not send (ATP v8 BUG-005, `a760555d`).
