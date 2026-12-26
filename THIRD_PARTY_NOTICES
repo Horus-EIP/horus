@@ -1562,12 +1562,12 @@ The last line of each entry names the requirements files that install it.
   https://python-pillow.org
   requirements-gpu.txt, requirements.txt
   Licence text (MIT-CMU): LICENSES/MIT-CMU.txt
-- pip 24.0
+- pip 26.3.1
   Licence: MIT (source: metadata, PyPI)
   https://pip.pypa.io/
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pip-24.0.txt
+  Its own licence file: LICENSES/components/python/pip-26.3.1.AUTHORS.txt, LICENSES/components/python/pip-26.3.1.LICENSE.txt, LICENSES/components/python/pip-26.3.1.cachecontrol.LICENSE.txt, LICENSES/components/python/pip-26.3.1.LICENSE.txt, LICENSES/components/python/pip-26.3.1.distlib.LICENSE.txt, LICENSES/components/python/pip-26.3.1.LICENSE.md.txt, LICENSES/components/python/pip-26.3.1.COPYING.txt, LICENSES/components/python/pip-26.3.1.packaging.LICENSE.txt, LICENSES/components/python/pip-26.3.1.LICENSE.BSD.txt, LICENSES/components/python/pip-26.3.1.pkg_resources.LICENSE.txt, LICENSES/components/python/pip-26.3.1.platformdirs.LICENSE.txt, LICENSES/components/python/pip-26.3.1.pygments.LICENSE.txt, LICENSES/components/python/pip-26.3.1.pyproject_hooks.LICENSE.txt, LICENSES/components/python/pip-26.3.1.resolvelib.LICENSE.txt, LICENSES/components/python/pip-26.3.1.rich.LICENSE.txt, LICENSES/components/python/pip-26.3.1.tomli.LICENSE.txt, LICENSES/components/python/pip-26.3.1.truststore.LICENSE.txt, LICENSES/components/python/pip-26.3.1.urllib3.LICENSE.txt
 - preshed 3.0.13
   Licence: MIT (source: metadata, PyPI)
   https://github.com/explosion/preshed
@@ -2306,12 +2306,12 @@ The last line of each entry names the requirements files that install it.
   https://python-pillow.github.io
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (MIT-CMU): LICENSES/MIT-CMU.txt
-- pip 24.0
+- pip 26.3.1
   Licence: MIT (source: metadata, PyPI)
   https://pip.pypa.io/
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pip-24.0.txt
+  Its own licence file: LICENSES/components/python/pip-26.3.1.AUTHORS.txt, LICENSES/components/python/pip-26.3.1.LICENSE.txt, LICENSES/components/python/pip-26.3.1.cachecontrol.LICENSE.txt, LICENSES/components/python/pip-26.3.1.LICENSE.txt, LICENSES/components/python/pip-26.3.1.distlib.LICENSE.txt, LICENSES/components/python/pip-26.3.1.LICENSE.md.txt, LICENSES/components/python/pip-26.3.1.COPYING.txt, LICENSES/components/python/pip-26.3.1.packaging.LICENSE.txt, LICENSES/components/python/pip-26.3.1.LICENSE.BSD.txt, LICENSES/components/python/pip-26.3.1.pkg_resources.LICENSE.txt, LICENSES/components/python/pip-26.3.1.platformdirs.LICENSE.txt, LICENSES/components/python/pip-26.3.1.pygments.LICENSE.txt, LICENSES/components/python/pip-26.3.1.pyproject_hooks.LICENSE.txt, LICENSES/components/python/pip-26.3.1.resolvelib.LICENSE.txt, LICENSES/components/python/pip-26.3.1.rich.LICENSE.txt, LICENSES/components/python/pip-26.3.1.tomli.LICENSE.txt, LICENSES/components/python/pip-26.3.1.truststore.LICENSE.txt, LICENSES/components/python/pip-26.3.1.urllib3.LICENSE.txt
 - prometheus-client 0.26.0
   Licence: Apache-2.0 AND BSD-2-Clause (source: metadata, PyPI)
   https://github.com/prometheus/client_python

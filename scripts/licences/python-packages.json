@@ -2744,7 +2744,7 @@
      "name": "pip",
      "source": "metadata, PyPI",
      "url": "https://pip.pypa.io/",
-     "version": "24.0"
+     "version": "26.3.1"
     },
     {
      "licence": "MIT",
@@ -3922,7 +3922,7 @@
      "name": "pip",
      "source": "metadata, PyPI",
      "url": "https://pip.pypa.io/",
-     "version": "24.0"
+     "version": "26.3.1"
     },
     {
      "licence": "MIT",
@@ -4808,7 +4808,7 @@
      "name": "pip",
      "source": "metadata, PyPI",
      "url": "https://pip.pypa.io/",
-     "version": "24.0"
+     "version": "26.3.1"
     },
     {
      "licence": "Apache-2.0 AND BSD-2-Clause",
@@ -5531,7 +5531,7 @@
      "name": "pip",
      "source": "metadata, PyPI",
      "url": "https://pip.pypa.io/",
-     "version": "24.0"
+     "version": "26.3.1"
     },
     {
      "licence": "Apache-2.0 AND BSD-2-Clause",
@@ -6254,7 +6254,7 @@
      "name": "pip",
      "source": "metadata, PyPI",
      "url": "https://pip.pypa.io/",
-     "version": "24.0"
+     "version": "26.3.1"
     },
     {
      "licence": "Apache-2.0 AND BSD-2-Clause",
