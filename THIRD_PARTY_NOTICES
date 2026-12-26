@@ -2074,12 +2074,12 @@ The last line of each entry names the requirements files that install it.
   https://github.com/Kludex/python-multipart
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-- pyyaml 6.0.3
+- pyyaml 6.0.5
   Licence: MIT (source: metadata, installed environment)
   https://github.com/yaml/pyyaml
   requirements-cpu.txt, requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/pyyaml-6.0.3.txt
+  Its own licence file: LICENSES/components/python/pyyaml-6.0.5.txt
 - redis 8.1.0
   Licence: MIT (source: metadata, PyPI)
   https://github.com/redis/redis-py
