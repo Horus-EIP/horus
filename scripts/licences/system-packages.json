@@ -3778,15 +3778,15 @@
      "version": "3.8.0-r0"
     },
     {
-     "commit": "2352a603e541c6c9f08c6099c8c101178779fb7d",
+     "commit": "74d7fe0883904788d06129b5afcdb6fc6e7a33ea",
      "licence": "GPL-2.0-only",
      "name": "apk-tools",
      "source": "apk-tools",
-     "source_version": "3.0.11-r0",
+     "source_version": "3.0.12-r0",
      "texts": [
       "GPL-2.0-only"
      ],
-     "version": "3.0.11-r0"
+     "version": "3.0.12-r0"
     },
     {
      "commit": "670c4c332e98ff2e88db95867c088c82161d1cf5",
@@ -3811,15 +3811,15 @@
      "version": "1.38.0-r9"
     },
     {
-     "commit": "2352a603e541c6c9f08c6099c8c101178779fb7d",
+     "commit": "74d7fe0883904788d06129b5afcdb6fc6e7a33ea",
      "licence": "GPL-2.0-only",
      "name": "libapk",
      "source": "apk-tools",
-     "source_version": "3.0.11-r0",
+     "source_version": "3.0.12-r0",
      "texts": [
       "GPL-2.0-only"
      ],
-     "version": "3.0.11-r0"
+     "version": "3.0.12-r0"
     },
     {
      "commit": "21530a8b7b00b34c648a6b3744d461f32203a885",
@@ -3892,10 +3892,10 @@
     }
    ],
    "recipe": {
-    "from": "node:26.14.0-alpine",
+    "from": "node:26.15.1-alpine",
     "installs": []
    }
   }
  },
- "read_on": "2026-12-11"
+ "read_on": "2026-12-26"
 }

@@ -5219,7 +5219,7 @@ The tag is the one the Compose files or Dockerfiles name.
   https://github.com/nginx/nginx
   HTTPS gateway, separate process, unmodified; Alpine base packages retain their own licences; used by src/infra/docker-compose.yml
   Licence text (BSD-2-Clause): LICENSES/BSD-2-Clause.txt
-- node 26.14.0-alpine
+- node 26.15.1-alpine
   Licence: MIT, and the Alpine packages of the image under their own licences (source: project page, LICENSE)
   https://github.com/nodejs/node/blob/main/LICENSE
   base image of the web-client image; used by src/services/web-client/Dockerfile
@@ -5471,7 +5471,7 @@ scripts/licences/fetch-gpl-sources.py gathers the exact sources of the system
 packages of any of our images into one archive (docs/operations.md).
 
 The versions below were read with dpkg-query, and from the apk database, in CPU
-images built on 2026-12-11 from this repository; the GPU images install the
+images built on 2026-12-26 from this repository; the GPU images install the
 same system packages. An image built on another day can carry later Debian or
 Alpine security updates, and the script reads the exact list from the image it
 is given. The licence names are those of each package's copyright file (Debian)
@@ -5772,13 +5772,13 @@ file in /usr/share/doc/<package>/.
   Licence: GPL-2.0-only. Images: web-client.
 - alpine-baselayout-data 3.8.0-r0 (aport alpine-baselayout at commit 5b1304f9d08f)
   Licence: GPL-2.0-only. Images: web-client.
-- apk-tools 3.0.11-r0 (aport apk-tools at commit 2352a603e541)
+- apk-tools 3.0.12-r0 (aport apk-tools at commit 74d7fe088390)
   Licence: GPL-2.0-only. Images: web-client.
 - busybox 1.38.0-r9 (aport busybox at commit 670c4c332e98)
   Licence: GPL-2.0-only. Images: web-client.
 - busybox-binsh 1.38.0-r9 (aport busybox at commit 670c4c332e98)
   Licence: GPL-2.0-only. Images: web-client.
-- libapk 3.0.11-r0 (aport apk-tools at commit 2352a603e541)
+- libapk 3.0.12-r0 (aport apk-tools at commit 74d7fe088390)
   Licence: GPL-2.0-only. Images: web-client.
 - libatomic 15.2.0-r9 (aport gcc at commit 21530a8b7b00)
   Licence: GPL-2.0-or-later, LGPL-2.1-or-later. Images: web-client.
