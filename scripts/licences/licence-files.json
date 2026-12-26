@@ -898,6 +898,14 @@
    "notices": [],
    "spdx": "Apache-2.0"
   },
+  "nvidia-cublas 13.4.3.11": {
+   "copies": [
+    "LICENSES/components/python/nvidia-cublas-13.4.3.11.txt"
+   ],
+   "from": "nvidia_cublas-13.4.3.11-py3-none-manylinux_2_27_x86_64.whl",
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
   "nvidia-cuda-cccl 13.3.5.0.6": {
    "copies": [
     "LICENSES/components/python/nvidia-cuda-cccl-13.3.5.0.6.License.txt",
@@ -964,6 +972,14 @@
     "LICENSES/components/python/nvidia-cudnn-cu13-9.26.0.51.txt"
    ],
    "from": "nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_x86_64.whl",
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-cuDNN-SLA"
+  },
+  "nvidia-cudnn-cu13 9.28.1.4": {
+   "copies": [
+    "LICENSES/components/python/nvidia-cudnn-cu13-9.28.1.4.txt"
+   ],
+   "from": "nvidia_cudnn_cu13-9.28.1.4-py3-none-manylinux_2_27_x86_64.whl",
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-cuDNN-SLA"
   },
@@ -1039,11 +1055,27 @@
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-Proprietary"
   },
+  "nvidia-cusparselt-cu13 0.8.1.post1": {
+   "copies": [
+    "LICENSES/components/python/nvidia-cusparselt-cu13-0.8.1.post1.txt"
+   ],
+   "from": "nvidia_cusparselt_cu13-0.8.1.post1-py3-none-manylinux2014_x86_64.whl",
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-Proprietary"
+  },
   "nvidia-nccl-cu13 2.30.7": {
    "copies": [
     "LICENSES/components/python/nvidia-nccl-cu13-2.30.7.txt"
    ],
    "from": "nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_x86_64.whl",
+   "notices": [],
+   "spdx": "Apache-2.0 AND BSD-3-Clause"
+  },
+  "nvidia-nccl-cu13 2.32.3": {
+   "copies": [
+    "LICENSES/components/python/nvidia-nccl-cu13-2.32.3.txt"
+   ],
+   "from": "nvidia_nccl_cu13-2.32.3-py3-none-manylinux_2_27_x86_64.whl",
    "notices": [],
    "spdx": "Apache-2.0 AND BSD-3-Clause"
   },
@@ -1076,6 +1108,14 @@
     "LICENSES/components/python/nvidia-nvshmem-cu13-3.7.2.txt"
    ],
    "from": "nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "notices": [],
+   "spdx": "LicenseRef-NVIDIA-NVSHMEM-SLA"
+  },
+  "nvidia-nvshmem-cu13 3.8.0": {
+   "copies": [
+    "LICENSES/components/python/nvidia-nvshmem-cu13-3.8.0.txt"
+   ],
+   "from": "nvidia_nvshmem_cu13-3.8.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
    "notices": [],
    "spdx": "LicenseRef-NVIDIA-NVSHMEM-SLA"
   },
@@ -2027,6 +2067,60 @@
    ],
    "from": "torch-2.15.0-cp311-cp311-manylinux_2_28_x86_64.whl",
    "notices": [],
+   "spdx": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
+  },
+  "torch 2.16.0": {
+   "copies": [
+    "LICENSES/components/python/torch-2.16.0.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.packaging.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.LICENSE.BSD.txt",
+    "LICENSES/components/python/torch-2.16.0.FP16.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.FXdiv.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.XNNPACK.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.aiter.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.composable_kernel.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.cpp-httplib.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.cpuinfo.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.LICENSE-MIT.txt",
+    "LICENSES/components/python/torch-2.16.0.cudnn_frontend.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.cutlass.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.dynolog_headers.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.fbgemm.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.flash-attention.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.fmt.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.gloo.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.ideep.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.llvm-openmp.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.mimalloc.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.miniz-3.0.2.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.mslk.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.nccl_ep.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.LICENSE.MIT.txt",
+    "LICENSES/components/python/torch-2.16.0.perfetto.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.LICENSE.md.txt",
+    "LICENSES/components/python/torch-2.16.0.protobuf.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.psimd.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.pthreadpool.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.pybind11.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.sleef.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.tensorpipe.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.moodycamel.LICENSE.md.txt",
+    "LICENSES/components/python/torch-2.16.0.mkl-dnn.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.clog.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.asmjit.LICENSE.md.txt",
+    "LICENSES/components/python/torch-2.16.0.cutlass.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.libnop.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.libuv.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.LICENSE-extra.txt",
+    "LICENSES/components/python/torch-2.16.0.kineto.LICENSE.txt",
+    "LICENSES/components/python/torch-2.16.0.LICENSE.uvw.txt",
+    "LICENSES/components/python/torch-2.16.0.ittnotify.LICENSE.BSD.txt"
+   ],
+   "from": "torch-2.16.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+   "notices": [
+    "NOTICES/python/torch-2.16.0.txt"
+   ],
    "spdx": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
   },
   "tqdm 4.70.1": {

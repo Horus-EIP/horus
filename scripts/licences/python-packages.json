@@ -340,11 +340,11 @@
      "version": "2.5.5"
     },
     {
-     "licence": "UNKNOWN",
+     "licence": "LicenseRef-NVIDIA-Proprietary",
      "name": "nvidia-cublas",
-     "source": "no licence in the metadata",
+     "source": "metadata, PyPI",
      "url": "https://developer.nvidia.com/cuda-zone",
-     "version": "13.4.1.3"
+     "version": "13.4.3.11"
     },
     {
      "licence": "LicenseRef-NVIDIA-Proprietary",
@@ -379,7 +379,7 @@
      "name": "nvidia-cudnn-cu13",
      "source": "project page, no licence in the package metadata",
      "url": "https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html",
-     "version": "9.26.0.51"
+     "version": "9.28.1.4"
     },
     {
      "licence": "UNKNOWN",
@@ -414,14 +414,14 @@
      "name": "nvidia-cusparselt-cu13",
      "source": "metadata, PyPI",
      "url": "https://developer.nvidia.com/cusparselt",
-     "version": "0.8.1"
+     "version": "0.8.1.post1"
     },
     {
      "licence": "Apache-2.0 AND BSD-3-Clause",
      "name": "nvidia-nccl-cu13",
      "source": "project page, LICENSE.txt, no licence in the package metadata",
      "url": "https://github.com/NVIDIA/nccl",
-     "version": "2.30.7"
+     "version": "2.32.3"
     },
     {
      "licence": "LicenseRef-NVIDIA-Proprietary",
@@ -435,7 +435,7 @@
      "name": "nvidia-nvshmem-cu13",
      "source": "project page, no licence in the package metadata",
      "url": "https://docs.nvidia.com/nvshmem/api/sla.html",
-     "version": "3.7.2"
+     "version": "3.8.0"
     },
     {
      "licence": "UNKNOWN",
@@ -743,7 +743,7 @@
      "name": "torch",
      "source": "metadata, PyPI",
      "url": "https://pytorch.org",
-     "version": "2.15.0"
+     "version": "2.16.0"
     },
     {
      "licence": "MPL-2.0 AND MIT",
