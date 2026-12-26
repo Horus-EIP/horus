@@ -26,12 +26,6 @@
   },
   {
    "licence": "MIT OR Apache-2.0",
-   "name": "android_system_properties",
-   "url": "https://github.com/nical/android_system_properties",
-   "version": "0.1.6"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
    "name": "anyhow",
    "url": "https://github.com/dtolnay/anyhow",
    "version": "1.0.104"
@@ -97,12 +91,6 @@
    "version": "0.10.2"
   },
   {
-   "licence": "MIT/Apache-2.0",
-   "name": "bitflags",
-   "url": "https://github.com/bitflags/bitflags",
-   "version": "1.3.2"
-  },
-  {
    "licence": "MIT OR Apache-2.0",
    "name": "bitflags",
    "url": "https://github.com/bitflags/bitflags",
@@ -133,22 +121,10 @@
    "version": "6.4.2"
   },
   {
-   "licence": "MIT/Apache-2.0",
-   "name": "bs58",
-   "url": "https://github.com/Nullus157/bs58-rs",
-   "version": "0.5.1"
-  },
-  {
    "licence": "MIT OR Apache-2.0",
    "name": "bumpalo",
    "url": "https://github.com/fitzgen/bumpalo",
    "version": "3.20.3"
-  },
-  {
-   "licence": "Zlib OR Apache-2.0 OR MIT",
-   "name": "bytemuck",
-   "url": "https://github.com/Lokathor/bytemuck",
-   "version": "1.25.2"
   },
   {
    "licence": "Unlicense OR MIT",
@@ -227,12 +203,6 @@
    "name": "cfg-if",
    "url": "https://github.com/rust-lang/cfg-if",
    "version": "1.0.4"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "chrono",
-   "url": "https://github.com/chronotope/chrono",
-   "version": "0.4.45"
   },
   {
    "licence": "MIT",
@@ -353,24 +323,6 @@
    "name": "dbus",
    "url": "https://github.com/diwic/dbus-rs",
    "version": "0.9.12"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "defmt",
-   "url": "https://github.com/knurling-rs/defmt",
-   "version": "1.1.1"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "defmt-macros",
-   "url": "https://github.com/knurling-rs/defmt",
-   "version": "1.1.1"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "defmt-parser",
-   "url": "https://github.com/knurling-rs/defmt",
-   "version": "1.0.0"
   },
   {
    "licence": "MIT OR Apache-2.0",
@@ -742,12 +694,6 @@
    "licence": "MIT OR Apache-2.0",
    "name": "hashbrown",
    "url": "https://github.com/rust-lang/hashbrown",
-   "version": "0.12.3"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "hashbrown",
-   "url": "https://github.com/rust-lang/hashbrown",
    "version": "0.17.1"
   },
   {
@@ -755,12 +701,6 @@
    "name": "heck",
    "url": "https://github.com/withoutboats/heck",
    "version": "0.5.0"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "hex",
-   "url": "https://github.com/KokaKiwi/rust-hex",
-   "version": "0.4.3"
   },
   {
    "licence": "MIT OR Apache-2.0",
@@ -809,18 +749,6 @@
    "name": "hyper-util",
    "url": "https://github.com/hyperium/hyper-util",
    "version": "0.1.20"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "iana-time-zone",
-   "url": "https://github.com/strawlab/iana-time-zone",
-   "version": "0.1.65"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "iana-time-zone-haiku",
-   "url": "https://github.com/strawlab/iana-time-zone",
-   "version": "0.1.2"
   },
   {
    "licence": "MIT",
@@ -891,12 +819,6 @@
   {
    "licence": "Apache-2.0 OR MIT",
    "name": "indexmap",
-   "url": "https://github.com/bluss/indexmap",
-   "version": "1.9.3"
-  },
-  {
-   "licence": "Apache-2.0 OR MIT",
-   "name": "indexmap",
    "url": "https://github.com/indexmap-rs/indexmap",
    "version": "2.14.1"
   },
@@ -929,36 +851,6 @@
    "name": "javascriptcore-rs-sys",
    "url": "https://github.com/tauri-apps/javascriptcore-rs",
    "version": "2.1.0"
-  },
-  {
-   "licence": "Unlicense OR MIT",
-   "name": "jiff",
-   "url": "https://github.com/BurntSushi/jiff",
-   "version": "0.2.35"
-  },
-  {
-   "licence": "Unlicense OR MIT",
-   "name": "jiff-core",
-   "url": "https://github.com/BurntSushi/jiff",
-   "version": "0.1.0"
-  },
-  {
-   "licence": "Unlicense OR MIT",
-   "name": "jiff-static",
-   "url": "https://github.com/BurntSushi/jiff",
-   "version": "0.2.35"
-  },
-  {
-   "licence": "Unlicense OR MIT",
-   "name": "jiff-tzdb",
-   "url": "https://github.com/BurntSushi/jiff",
-   "version": "0.1.8"
-  },
-  {
-   "licence": "Unlicense OR MIT",
-   "name": "jiff-tzdb-platform",
-   "url": "https://github.com/BurntSushi/jiff",
-   "version": "0.1.3"
   },
   {
    "licence": "MIT/Apache-2.0",
@@ -1145,12 +1037,6 @@
    "name": "num-conv",
    "url": "https://github.com/jhpratt/num-conv",
    "version": "0.2.2"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "num-traits",
-   "url": "https://github.com/rust-num/num-traits",
-   "version": "0.2.19"
   },
   {
    "licence": "BSD-3-Clause OR MIT OR Apache-2.0",
@@ -1369,18 +1255,6 @@
    "version": "0.18.1"
   },
   {
-   "licence": "Apache-2.0 OR MIT",
-   "name": "portable-atomic",
-   "url": "https://github.com/taiki-e/portable-atomic",
-   "version": "1.15.0"
-  },
-  {
-   "licence": "Apache-2.0 OR MIT",
-   "name": "portable-atomic-util",
-   "url": "https://github.com/taiki-e/portable-atomic-util",
-   "version": "0.2.7"
-  },
-  {
    "licence": "Unicode-3.0",
    "name": "potential_utf",
    "url": "https://github.com/unicode-org/icu4x",
@@ -1454,18 +1328,6 @@
   },
   {
    "licence": "MIT OR Apache-2.0",
-   "name": "ref-cast",
-   "url": "https://github.com/dtolnay/ref-cast",
-   "version": "1.0.27"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "ref-cast-impl",
-   "url": "https://github.com/dtolnay/ref-cast",
-   "version": "1.0.27"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
    "name": "regex",
    "url": "https://github.com/rust-lang/regex",
    "version": "1.13.1"
@@ -1520,18 +1382,6 @@
   },
   {
    "licence": "MIT",
-   "name": "schemars",
-   "url": "https://github.com/GREsau/schemars",
-   "version": "0.9.0"
-  },
-  {
-   "licence": "MIT",
-   "name": "schemars",
-   "url": "https://github.com/GREsau/schemars",
-   "version": "1.2.2"
-  },
-  {
-   "licence": "MIT",
    "name": "schemars_derive",
    "url": "https://github.com/GREsau/schemars",
    "version": "0.8.22"
@@ -1558,7 +1408,7 @@
    "licence": "MIT OR Apache-2.0",
    "name": "serde",
    "url": "https://github.com/serde-rs/serde",
-   "version": "1.0.229"
+   "version": "1.0.230"
   },
   {
    "licence": "MIT OR Apache-2.0",
@@ -1570,13 +1420,13 @@
    "licence": "MIT OR Apache-2.0",
    "name": "serde_core",
    "url": "https://github.com/serde-rs/serde",
-   "version": "1.0.229"
+   "version": "1.0.230"
   },
   {
    "licence": "MIT OR Apache-2.0",
    "name": "serde_derive",
    "url": "https://github.com/serde-rs/serde",
-   "version": "1.0.229"
+   "version": "1.0.230"
   },
   {
    "licence": "MIT OR Apache-2.0",
@@ -1673,12 +1523,6 @@
    "name": "socket2",
    "url": "https://github.com/rust-lang/socket2",
    "version": "0.6.5"
-  },
-  {
-   "licence": "MIT OR Apache-2.0",
-   "name": "softbuffer",
-   "url": "https://github.com/rust-windowing/softbuffer",
-   "version": "0.4.8"
   },
   {
    "licence": "MIT",
@@ -1786,43 +1630,43 @@
    "licence": "Apache-2.0 OR MIT",
    "name": "tauri",
    "url": "https://github.com/tauri-apps/tauri",
-   "version": "2.13.0"
+   "version": "2.13.1"
   },
   {
    "licence": "Apache-2.0 OR MIT",
    "name": "tauri-build",
    "url": "https://github.com/tauri-apps/tauri",
-   "version": "2.8.0"
+   "version": "2.8.1"
   },
   {
    "licence": "Apache-2.0 OR MIT",
    "name": "tauri-codegen",
    "url": "https://github.com/tauri-apps/tauri",
-   "version": "2.8.0"
+   "version": "2.8.1"
   },
   {
    "licence": "Apache-2.0 OR MIT",
    "name": "tauri-macros",
    "url": "https://github.com/tauri-apps/tauri",
-   "version": "2.8.0"
+   "version": "2.8.1"
   },
   {
    "licence": "Apache-2.0 OR MIT",
    "name": "tauri-runtime",
    "url": "https://github.com/tauri-apps/tauri",
-   "version": "2.13.0"
+   "version": "2.13.1"
   },
   {
    "licence": "Apache-2.0 OR MIT",
    "name": "tauri-runtime-wry",
    "url": "https://github.com/tauri-apps/tauri",
-   "version": "2.13.0"
+   "version": "2.14.0"
   },
   {
    "licence": "Apache-2.0 OR MIT",
    "name": "tauri-utils",
    "url": "https://github.com/tauri-apps/tauri",
-   "version": "2.11.0"
+   "version": "2.11.1"
   },
   {
    "licence": "MIT",
@@ -1883,18 +1727,6 @@
    "name": "tinystr",
    "url": "https://github.com/unicode-org/icu4x",
    "version": "0.8.4"
-  },
-  {
-   "licence": "Zlib OR Apache-2.0 OR MIT",
-   "name": "tinyvec",
-   "url": "https://github.com/Lokathor/tinyvec",
-   "version": "1.12.0"
-  },
-  {
-   "licence": "MIT OR Apache-2.0 OR Zlib",
-   "name": "tinyvec_macros",
-   "url": "https://github.com/Soveu/tinyvec_macros",
-   "version": "0.1.1"
   },
   {
    "licence": "MIT",
