@@ -192,6 +192,27 @@ class TestEntityExtraction:
 
         assert result["amounts"] == ["$4.2M", "EUR 300"]
 
+    def test_regex_amounts_find_a_currency_code_right_after_the_number(self):
+        analyzer = ContentAnalyzer(init_llm=False)
+
+        result = analyzer._extract_entities_regex("The fees were 300EUR and 450USD.")
+
+        assert result["amounts"] == ["300EUR", "450USD"]
+
+    def test_summary_drops_signature_lines_but_keeps_sentences_about_signing(self):
+        analyzer = ContentAnalyzer(init_llm=False)
+        text = (
+            "Signed contracts must be retained for seven years.\n\n"
+            "Signed: Jane Doe\n\n"
+            "/s/ John Smith\n"
+        )
+
+        summary = analyzer._extractive_summary(text)
+
+        assert "Signed contracts must be retained for seven years." in summary
+        assert "Jane Doe" not in summary
+        assert "John Smith" not in summary
+
     def test_spacy_entities_drop_markdown_headings_and_invalid_values(self):
         analyzer = ContentAnalyzer(init_llm=False)
         text = (

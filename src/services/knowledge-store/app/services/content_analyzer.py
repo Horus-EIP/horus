@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 CURRENCY_AMOUNT_RE = re.compile(
     r"(?:[$€]\s*\d+(?:[.,]\d+)*(?:[KMB])?"
     r"|\b(?:USD|EUR)\s*\d+(?:[.,]\d+)*(?:[KMB])?"
-    r"|\d+(?:[.,]\d+)*(?:[KMB])?\s*(?:[$€]|\b(?:USD|EUR)\b))",
+    r"|\d+(?:[.,]\d+)*(?:[KMB])?\s*(?:[$€]|(?:USD|EUR)\b))",
     re.IGNORECASE,
 )
 
@@ -828,7 +828,7 @@ class ContentAnalyzer:
             for paragraph, section, is_bullet in paragraphs
             for sentence in re.split(r"(?<=[.!?])\s+", paragraph)
             if sentence.strip()
-            and not re.match(r"^(?:signed|/s/)\b", sentence.strip(), re.IGNORECASE)
+            and not re.match(r"^(?:signed\s*:|/s/)", sentence.strip(), re.IGNORECASE)
         ]
         if len(sentences) <= max_sentences:
             return " ".join(sentences)
