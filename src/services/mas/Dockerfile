@@ -25,9 +25,10 @@ RUN case "$TORCH_INDEX_URL" in \
     esac
 
 RUN --mount=type=cache,target=/root/.cache/pip \
-    torch_pin="$(grep -oE '^torch==[0-9.]+' requirements-image.txt || true)" \
-    && if [ -n "$torch_pin" ]; then \
-        pip install --timeout=120 --retries=10 --index-url "$TORCH_INDEX_URL" "$torch_pin"; \
+    if grep -q '^torch==' requirements-image.txt; then \
+        sed -n '/^torch==/,/^[^[:space:]#]/{ /^[^[:space:]#]/ { /^torch==/!q; }; p; }' requirements-image.txt > /tmp/torch.lock \
+        && pip install --timeout=120 --retries=10 --no-deps --require-hashes --index-url "$TORCH_INDEX_URL" -r /tmp/torch.lock \
+        && rm /tmp/torch.lock; \
     fi
 
 # Cache pip downloads across builds (BuildKit) + patient timeouts/retries so large
@@ -35,9 +36,6 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 # completed download is reused on the next rebuild instead of re-fetched.
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --timeout=120 --retries=10 --require-hashes -r requirements-image.txt
-
-# Install OpenTelemetry auto-instrumentation
-RUN opentelemetry-bootstrap --action=install
 
 # Sentence-embedding model for skill suggestion. ~90 MB, CPU-only, used by
 # /tasks/suggest-skills. Small enough to bake in so the suggest endpoint works
@@ -52,6 +50,8 @@ WORKDIR /app
 
 COPY --from=builder /venv /venv
 ENV PATH="/venv/bin:$PATH"
+
+RUN /usr/local/bin/python -m pip uninstall -y pip setuptools wheel
 
 COPY --from=builder /app/models/fastembed /app/models/fastembed
 

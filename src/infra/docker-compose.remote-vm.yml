@@ -1,0 +1,18 @@
+services:
+  mas:
+    depends_on:
+      llm: !reset null
+
+  agent:
+    depends_on:
+      llm: !reset null
+
+  llm-model:
+    profiles: ["local-ai"]
+    deploy:
+      replicas: 0
+
+  llm:
+    profiles: ["local-ai"]
+    deploy:
+      replicas: 0
