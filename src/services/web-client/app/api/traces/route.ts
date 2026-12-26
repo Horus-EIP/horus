@@ -29,7 +29,17 @@ const SINCE_PRESETS: Record<string, number> = {
 
 const NS_PER_MS = 1_000_000;
 
+const TEMPO_FETCH_LIMIT = 1000;
+
 // ---- OTLP/JSON shapes (only the fields we use) ----
+interface TempoTrace {
+  traceID?: string;
+  rootServiceName?: string;
+  rootTraceName?: string;
+  startTimeUnixNano?: string;
+  durationMs?: number;
+}
+
 interface OtlpKeyValue {
   key?: string;
   value?: { stringValue?: string };
@@ -66,40 +76,62 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
   const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 100) : 20;
 
   const traceql = service ? `{ resource.service.name = "${service}" }` : "{}";
-  const end = Math.floor(Date.now() / 1000);
-  const start = end - since;
+  const now = Math.floor(Date.now() / 1000);
+  const start = now - since;
+  const end = now + 1;
 
-  const url = new URL(`${tempoBase}/api/search`);
-  url.searchParams.set("q", traceql);
-  url.searchParams.set("start", String(start));
-  url.searchParams.set("end", String(end));
-  url.searchParams.set("limit", String(limit));
+  async function searchWindow(start: number, end: number): Promise<TempoTrace[]> {
+    const url = new URL(`${tempoBase}/api/search`);
+    url.searchParams.set("q", traceql);
+    url.searchParams.set("start", String(start));
+    url.searchParams.set("end", String(end));
+    url.searchParams.set("limit", String(TEMPO_FETCH_LIMIT));
 
-  let res: Response;
-  try {
-    res = await fetch(url.toString(), { redirect: "follow" });
-  } catch {
-    return NextResponse.json({ error: "Trace store unreachable." }, { status: 502 });
+    const res = await fetch(url.toString(), { redirect: "follow" });
+    if (!res.ok) {
+      throw new Error(`Trace search failed (${res.status}).`);
+    }
+    const body = (await res.json()) as { traces?: TempoTrace[] };
+    const found = body.traces ?? [];
+    if (found.length < TEMPO_FETCH_LIMIT) {
+      // Tempo also returns traces overlapping the window whose root started
+      // earlier. Assign each trace to the window containing its start time.
+      return found.filter((trace) => {
+        const time = BigInt(trace.startTimeUnixNano ?? "0");
+        return time >= BigInt(start) * BigInt(1_000_000_000)
+          && time < BigInt(end) * BigInt(1_000_000_000);
+      });
+    }
+    if (end - start <= 1) {
+      throw new Error("Too many traces in one second to determine the newest traces.");
+    }
+
+    // Tempo can truncate before sorting. Complete the newer half first and
+    // search the older half only if it cannot fill the requested page.
+    const middle = Math.floor((start + end) / 2);
+    const newer = await searchWindow(middle, end);
+    if (new Set(newer.map((trace) => trace.traceID)).size >= limit) return newer;
+    return [...newer, ...(await searchWindow(start, middle))];
   }
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
+
+  let found: TempoTrace[];
+  try {
+    found = await searchWindow(start, end);
+  } catch (error) {
     return NextResponse.json(
-      { error: text.slice(0, 300) || `Trace search failed (${res.status}).` },
-      { status: res.status === 400 ? 400 : 502 }
+      { error: error instanceof Error ? error.message : "Trace store unreachable." },
+      { status: 502 }
     );
   }
 
-  const body = (await res.json().catch(() => null)) as {
-    traces?: Array<{
-      traceID?: string;
-      rootServiceName?: string;
-      rootTraceName?: string;
-      startTimeUnixNano?: string;
-      durationMs?: number;
-    }>;
-  } | null;
-
-  const traces = (body?.traces ?? []).map((t) => ({
+  const unique = [...new Map(found.map((trace) => [trace.traceID, trace])).values()];
+  unique.sort((a, b) => {
+    const aTime = BigInt(a.startTimeUnixNano ?? "0");
+    const bTime = BigInt(b.startTimeUnixNano ?? "0");
+    if (aTime === bTime) return (a.traceID ?? "").localeCompare(b.traceID ?? "");
+    return aTime > bTime ? -1 : 1;
+  });
+  const traces = unique.slice(0, limit).map((t) => ({
     traceID: t.traceID ?? "",
     rootService: t.rootServiceName ?? "unknown",
     rootName: t.rootTraceName ?? "",
@@ -108,9 +140,6 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
       : 0,
     durationMs: t.durationMs ?? 0,
   }));
-  // Newest first.
-  traces.sort((a, b) => b.startMs - a.startMs);
-
   return NextResponse.json({ traces });
 }
 
