@@ -192,7 +192,7 @@ class TestQueuedSubmission:
         task_id = submitted.response.json()["task_id"]
         task = _stored(routing_db, task_id)
         assert task.status == "failed"
-        assert "router down" in task.result.result_data
+        assert task.result.result_data == "The orchestrator could not route this request."
         assert read_task_events(task_id)[-1]["type"] == "error"
 
     async def test_task_cancelled_while_routing_is_never_dispatched(
