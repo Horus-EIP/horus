@@ -431,11 +431,11 @@
    "notices": [],
    "spdx": "MIT"
   },
-  "fastapi 0.165.2": {
+  "fastapi 0.168.3": {
    "copies": [
-    "LICENSES/components/python/fastapi-0.165.2.txt"
+    "LICENSES/components/python/fastapi-0.168.3.txt"
    ],
-   "from": "fastapi-0.165.2-py3-none-any.whl",
+   "from": "fastapi-0.168.3-py3-none-any.whl",
    "notices": [],
    "spdx": "MIT"
   },
@@ -462,6 +462,14 @@
    "from": "fastar-0.12.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
    "notices": [],
    "spdx": "MIT"
+  },
+  "fastembed 0.10.0": {
+   "copies": [],
+   "from": "fastembed-0.10.0-py3-none-any.whl",
+   "notices": [
+    "NOTICES/python/fastembed-0.10.0.txt"
+   ],
+   "spdx": "Apache-2.0"
   },
   "fastembed 0.8.1": {
    "copies": [],
@@ -2142,11 +2150,11 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
-  "uvicorn 0.56.0": {
+  "uvicorn 0.58.0": {
    "copies": [
-    "LICENSES/components/python/uvicorn-0.56.0.txt"
+    "LICENSES/components/python/uvicorn-0.58.0.txt"
    ],
-   "from": "uvicorn-0.56.0-py3-none-any.whl",
+   "from": "uvicorn-0.58.0-py3-none-any.whl",
    "notices": [],
    "spdx": "BSD-3-Clause"
   },

@@ -926,12 +926,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/en-core-web-trf-3.8.0.txt
-- fastapi 0.165.2
+- fastapi 0.168.3
   Licence: MIT (source: metadata, PyPI)
   https://github.com/fastapi/fastapi
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
-  Its own licence file: LICENSES/components/python/fastapi-0.165.2.txt
+  Its own licence file: LICENSES/components/python/fastapi-0.168.3.txt
 - fastapi-cli 0.0.32
   Licence: MIT (source: metadata, PyPI)
   https://github.com/fastapi/fastapi-cli
@@ -950,12 +950,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/fastar-0.12.0.txt
-- fastembed 0.9.1
+- fastembed 0.10.0
   Licence: Apache-2.0 (source: metadata, PyPI)
   https://github.com/qdrant/fastembed
   requirements-gpu.txt, requirements.txt
   Licence text (Apache-2.0): LICENSES/Apache-2.0.txt
-  NOTICE: NOTICES/python/fastembed-0.9.1.txt
+  NOTICE: NOTICES/python/fastembed-0.10.0.txt
 - filelock 4.0.12
   Licence: MIT (source: metadata, PyPI)
   https://github.com/tox-dev/py-filelock
@@ -1660,12 +1660,12 @@ The last line of each entry names the requirements files that install it.
   requirements-gpu.txt, requirements.txt
   Licence text (MIT): LICENSES/MIT.txt
   Its own licence file: LICENSES/components/python/urllib3-2.8.0.txt
-- uvicorn 0.56.0
+- uvicorn 0.58.0
   Licence: BSD-3-Clause (source: metadata, PyPI)
   https://uvicorn.dev/
   requirements-gpu.txt, requirements.txt
   Licence text (BSD-3-Clause): LICENSES/BSD-3-Clause.txt
-  Its own licence file: LICENSES/components/python/uvicorn-0.56.0.txt
+  Its own licence file: LICENSES/components/python/uvicorn-0.58.0.txt
 - uvloop 0.23.0
   Licence: MIT License (source: metadata, PyPI)
   https://github.com/MagicStack/uvloop
