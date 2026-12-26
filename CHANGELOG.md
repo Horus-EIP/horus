@@ -52,6 +52,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 ### Fixed
 
 - [x] Live chat answers now show the browser's local time instead of the server's UTC time. MAS sends an explicit UTC offset with answer timestamps, and a web client test checks local display for `Z` and `+00:00` timestamps (ATP v8: 517 BUG-008, 525 BUG-014; `0bcd5b05`).
+- [x] In the web chat, Enter sends the message and Shift+Enter inserts a new line. Enter during IME composition does not send (ATP v8 BUG-005, `a760555d`).
 - [x] On Windows, the disk check measures the drive that holds Docker's data. It always measured `%LOCALAPPDATA%\Docker\wsl\disk` on C:, so the install stopped with exit 14 when C: was short even though the disk image was on another drive with room (ATP v8, BUG-001 and BUG-009), and testers could only go on with `--skip-disk-check`. `installer/preflight.py` now reads `DataFolder` (the "Disk image location") from Docker Desktop's `settings-store.json` or `settings.json` under `%APPDATA%\Docker`, and uses the default folder only when no other location is set. The message names the folder it measured (#138, `3313d07`).
 - [x] The login and register pages read "a network of intelligent agents that learn", and a knowledge-store search with no match says "No document matches this search." (#156, `b8ff099`).
 - [x] The task queue page has a "Timeout" tile. A task stopped for exceeding `TASK_TIMEOUT` is flagged (`tasks.timed_out`, migration `c5d8e1f3a7b9`) and counted under `timeout` in `GET /tasks/stats/queue` instead of `cancelled` (#156).
