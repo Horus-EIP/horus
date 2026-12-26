@@ -84,7 +84,7 @@ class PublishedPorts(unittest.TestCase):
         self.assertIn('rm -f "$https_conf"', startup)
         self.assertIn("auth_request /_horus_auth;", local_template)
         self.assertIn("auth_request /_horus_auth;", tls_template)
-        self.assertIn("proxy_pass http://${MAS_HOST}:${MAS_PORT}/users/me;", local_template)
+        self.assertIn("proxy_pass $mas_upstream/users/me;", local_template)
         self.assertIn("proxy_set_header Authorization $http_authorization;", local_template)
         gateway = compose.split("  gateway:", 1)[1].split("\n  rabbitmq:", 1)[0]
         self.assertNotIn("env_file:", gateway)
