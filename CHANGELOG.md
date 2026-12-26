@@ -33,6 +33,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Changed
 
+- [~] Added configurable memory and memory-plus-swap limits for the gateway, RabbitMQ, web client, PostgreSQL, Valkey and CPU model downloader. On a 16 GB machine, the CPU profile completed 20 questions without host swap or a detected host OOM; 19 answers were correct by automatic scoring. The server used one generation slot and six physical-core threads. The [report](benchmarks/eval-cpu16-b88-masked-swap-2026-12-17.json) records settings from the original `.env`, not the effective test configuration (#33, `e82a7ca3`).
 - [~] **Python service images:** the agent and LLM mock images use Python 3.15.2; MAS and Knowledge Store use Python 3.14.10. The latter two remain on 3.14 rather than the 3.15.2 originally proposed by Dependabot (#220, `d7b3aab0`; #224, `a0718353`; #225, `dd0f53c1`; #229, `f4e80012`).
 - [~] **Agent dependencies:** updated bcrypt to 5.1.0 and pytest to 9.2.0; raised the Redis requirement to `>=8.2.0` and the OpenTelemetry API upper bound to `<1.47` (#246, `a89c140a`; #238, `027c2a38`; #240, `f7cc7f82`).
 - [~] **MAS dependencies:** updated FastEmbed to 0.9.1, psycopg2-binary to 2.9.13, bcrypt to 5.1.0, pytest to 9.2.0 and mypy to 2.4.1. The dependency constraints now require protobuf `>=7.36.2`, cryptography `>=51.0.1,<52.0` and tokenizers 0.23.3, and permit FastAPI versions below 0.166 (#223, `8326bde6`; #227, `bea3a500`; #230, `0e97d0c6`; #232, `536ce225`; #233, `ecc6045f`).
