@@ -7,6 +7,7 @@ endpoint live alongside the route decorators.
 import asyncio
 import os
 import uuid
+from pathlib import Path
 from typing import NamedTuple
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
@@ -20,6 +21,7 @@ from app.chroma_db.services.file_service import (
     entry_texts,
     stored_documents,
 )
+from app.core.document_types import ALLOWED_EXTENSIONS
 from app.core.logging import get_logger
 from app.core.metrics import record_document_operation
 from app.services.content_analyzer import ContentAnalyzer
@@ -232,7 +234,9 @@ async def get_document_text(doc_id: str):
     "",
     summary="Upload files",
     description=(
-        "Upload multiple files to the knowledge store. Supports PDF, DOCX, and TXT. "
+        "Upload multiple files to the knowledge store. Supports PDF, DOCX, TXT, MD, CSV, "
+        "JSON, and LOG. If any file has an unsupported extension, the whole request is "
+        "rejected with 415 before any file is stored. "
         "A file over the size limit (`UPLOAD_MAX_FILE_BYTES`, 20 MB by default) is not "
         "indexed: the answer is still 200 and that file's entry carries an `error`; "
         "the other files are processed."
@@ -247,7 +251,8 @@ async def get_document_text(doc_id: str):
                     ]
                 }
             },
-        }
+        },
+        415: {"description": "Unsupported file extension; no files were stored"},
     },
 )
 async def upload_file(files: list[UploadFile] = File(...)):
@@ -262,6 +267,15 @@ async def upload_file(files: list[UploadFile] = File(...)):
     """
     responses = []
     logger.info(f"Received request to upload {len(files)} files.")
+
+    for file in files:
+        extension = Path(file.filename or "").suffix.lower()
+        if extension not in ALLOWED_EXTENSIONS:
+            allowed = ", ".join(sorted(ALLOWED_EXTENSIONS))
+            raise HTTPException(
+                status_code=415,
+                detail=f"Unsupported file type. Allowed types: {allowed}",
+            )
 
     for file in files:
         try:

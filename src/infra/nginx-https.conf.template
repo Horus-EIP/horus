@@ -8,8 +8,13 @@ server {
     ssl_certificate_key /etc/nginx/certs/horus.key;
     ssl_protocols TLSv1.2 TLSv1.3;
 
+    resolver 127.0.0.11 valid=5s;
+    set $client_upstream http://${CLIENT_HOST}:${CLIENT_PORT};
+    set $mas_upstream http://${MAS_HOST}:${MAS_PORT};
+    set $knowledge_upstream http://${KNOWLEDGE_HOST}:${KNOWLEDGE_PORT};
+
     location / {
-        proxy_pass http://${CLIENT_HOST}:${CLIENT_PORT};
+        proxy_pass $client_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -19,7 +24,8 @@ server {
 
     location /ws/ {
         access_log off;
-        proxy_pass http://${MAS_HOST}:${MAS_PORT}/;
+        rewrite ^/ws/(.*)$ /$1 break;
+        proxy_pass $mas_upstream;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "Upgrade";
@@ -30,7 +36,8 @@ server {
 
     location /api/knowledge/ {
         auth_request /_horus_auth;
-        proxy_pass http://${KNOWLEDGE_HOST}:${KNOWLEDGE_PORT}/;
+        rewrite ^/api/knowledge/(.*)$ /$1 break;
+        proxy_pass $knowledge_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header Authorization $http_authorization;
@@ -38,7 +45,7 @@ server {
 
     location = /_horus_auth {
         internal;
-        proxy_pass http://${MAS_HOST}:${MAS_PORT}/users/me;
+        proxy_pass $mas_upstream/users/me;
         proxy_pass_request_body off;
         proxy_set_header Content-Length "";
         proxy_set_header Authorization $http_authorization;
