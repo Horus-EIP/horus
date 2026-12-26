@@ -113,4 +113,36 @@ describe("GET /api/traces?resource=search", () => {
     expect(res.status).toBe(502);
     expect((await res.json()).error).toContain("Too many traces");
   });
+
+  it("asks the older half only for the traces still missing", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:15:00Z"));
+    const now = Math.floor(Date.now() / 1000);
+    const traces = [
+      ...Array.from({ length: 40 }, (_, i) => tempoTrace(`n${i}`, (now - 10 - i) * 1000)),
+      ...Array.from({ length: 20 }, (_, i) => tempoTrace(`q${i}`, (now - 500 - i) * 1000)),
+      ...Array.from({ length: 1000 }, (_, i) => tempoTrace(`crowd${i}`, (now - 800) * 1000 + i)),
+    ];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = new URL(String(input));
+      const start = Number(url.searchParams.get("start")) * 1000;
+      const end = Number(url.searchParams.get("end")) * 1000;
+      return new Response(JSON.stringify({
+        traces: traces.filter((t) => {
+          const time = Number(BigInt(t.startTimeUnixNano) / BigInt(1_000_000));
+          return time >= start && time < end;
+        }).slice(0, 1000),
+      }));
+    });
+
+    const res = await tracesRoute(
+      new NextRequest("http://localhost/api/traces?resource=search&since=15m&limit=50")
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { traces: Array<{ traceID: string }> };
+    expect(body.traces.map((t) => t.traceID)).toEqual([
+      ...Array.from({ length: 40 }, (_, i) => `n${i}`),
+      ...Array.from({ length: 10 }, (_, i) => `q${i}`),
+    ]);
+  });
 });

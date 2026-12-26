@@ -80,7 +80,11 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
   const start = now - since;
   const end = now + 1;
 
-  async function searchWindow(start: number, end: number): Promise<TempoTrace[]> {
+  async function searchWindow(
+    start: number,
+    end: number,
+    needed: number
+  ): Promise<TempoTrace[]> {
     const url = new URL(`${tempoBase}/api/search`);
     url.searchParams.set("q", traceql);
     url.searchParams.set("start", String(start));
@@ -109,14 +113,15 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
     // Tempo can truncate before sorting. Complete the newer half first and
     // search the older half only if it cannot fill the requested page.
     const middle = Math.floor((start + end) / 2);
-    const newer = await searchWindow(middle, end);
-    if (new Set(newer.map((trace) => trace.traceID)).size >= limit) return newer;
-    return [...newer, ...(await searchWindow(start, middle))];
+    const newer = await searchWindow(middle, end, needed);
+    const newerCount = new Set(newer.map((trace) => trace.traceID)).size;
+    if (newerCount >= needed) return newer;
+    return [...newer, ...(await searchWindow(start, middle, needed - newerCount))];
   }
 
   let found: TempoTrace[];
   try {
-    found = await searchWindow(start, end);
+    found = await searchWindow(start, end, limit);
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Trace store unreachable." },
