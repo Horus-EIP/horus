@@ -1362,6 +1362,14 @@
    "notices": [],
    "spdx": "BSD-3-Clause"
   },
+  "protobuf 7.37.1": {
+   "copies": [
+    "LICENSES/components/python/protobuf-7.37.1.txt"
+   ],
+   "from": "protobuf-7.37.1-py3-none-any.whl",
+   "notices": [],
+   "spdx": "BSD-3-Clause"
+  },
   "psycopg2-binary 2.9.11": {
    "copies": [
     "LICENSES/components/python/psycopg2-binary-2.9.11.txt"
