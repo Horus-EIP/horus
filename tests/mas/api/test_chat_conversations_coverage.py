@@ -417,6 +417,11 @@ class TestAgentMessagePayload:
         assert payload["agent_name"] == "Mgr"
         assert payload["skill_used"] == "sk"
 
+    def test_timestamp_carries_a_utc_offset(self):
+        payload = ctf.agent_message_payload("x")
+        stamp = datetime.datetime.fromisoformat(payload["timestamp"])
+        assert stamp.utcoffset() == datetime.timedelta(0)
+
 
 class TestTaskStepPayload:
     def test_full_step_payload(self):
