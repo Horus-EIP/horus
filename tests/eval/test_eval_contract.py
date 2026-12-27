@@ -202,7 +202,7 @@ def test_cited_titles_keep_order_and_skip_unknown_labels():
 
 def test_probe_items_leave_out_direct_questions(items):
     probed = probe_items(items)
-    assert len(probed) == 94
+    assert len(probed) == 95
     assert {item["category"] for item in probed} == {
         "lookup",
         "numeric",

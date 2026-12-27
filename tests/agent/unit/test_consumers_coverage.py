@@ -513,6 +513,8 @@ class TestConsumeMessagesCallback:
                 "conversation_id": "conv-9",
                 "task_id": "task-42",
                 "skill_used": "rag",
+                "retrieval_query": "expense limits",
+                "original_demand": "compare Q4 spending",
             }
         ).encode("utf-8")
 
@@ -524,6 +526,8 @@ class TestConsumeMessagesCallback:
         task_arg = pipeline.process_task.await_args.args[0]
         assert task_arg["task_id"] == "task-42"
         assert task_arg["query"] == "summarise Q4"
+        assert task_arg["retrieval_query"] == "expense limits"
+        assert task_arg["original_demand"] == "compare Q4 spending"
         # Result POSTed back with the right conversation/task ids.
         srv.send_result.assert_called_once()
         kwargs = srv.send_result.call_args

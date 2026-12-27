@@ -45,7 +45,7 @@ These need their own, stricter tests.
 | 2.3 | **Web client** | API clients, hooks, components with logic | `src/services/web-client/__tests__/` | Vitest, Testing Library, jsdom | Locally only. Not in CI |
 | 2.4 | **Installer** | Preflight, hardware and profile choice, consent, model manager, smoke-test parsing, bundle | `installer/tests/` | `unittest` | `ci.yml` (`test-installer`, with pytest and coverage) on every push and pull request; `desktop-release.yml` and `images.yml` on a `v*` tag or by hand |
 | 2.5 | **CI wiring** | Version numbers, CPU build wiring, release images, repository wiring, third-party notices | `tests/ci/` | `unittest` | CI (`ci.yml` jobs `versions`, `licences` and `cpu-build-wiring`; `images.yml`) |
-| 2.6 | **Evaluation set checks** | The 100-question set itself, the eval runner's scoring and reports, the benchmark tooling | `tests/eval/` | pytest, hermetic | `eval-testset.yml`, when `demo_assets/`, `tests/eval/`, `scripts/eval/`, `scripts/benchmarks/` or the two reused `scripts/perf/` scripts change |
+| 2.6 | **Evaluation set checks** | The 101-question set itself, the eval runner's scoring and reports, the benchmark tooling | `tests/eval/` | pytest, hermetic | `eval-testset.yml`, when `demo_assets/`, `tests/eval/`, `scripts/eval/`, `scripts/benchmarks/` or the two reused `scripts/perf/` scripts change |
 | 2.7 | **Grounding evaluation** | Answers are correct, cite the right document, and out-of-corpus questions are refused | `tests/eval/testset.yaml` + `scripts/eval/run-eval.py` | Runner against a live stack; results in `benchmarks/` | By hand, before each release (section 6) |
 | 2.8 | **Integration checks** | Two or more real services together (MAS, RabbitMQ, Postgres, agent, knowledge store) | `scripts/integration-checks/` | pytest (`requires_stack` for the live ones) | By hand. Not in CI (section 7) |
 | 2.9 | **MAS client scripts** | Manual calls to a running MAS on `localhost:8000` | `tests/mas/client_tests/` | python | By hand. pytest does not collect them (file names start with `client_`) |
@@ -266,7 +266,7 @@ Method: coverage XML of the four runs, files grouped by path, (lines covered + b
 
 ### Grounding evaluation
 
-`tests/eval/testset.yaml` holds 100 questions on the five documents of `demo_assets/`: 47 lookup, 22 numeric, 15 multi-hop, 10 not in the corpus (the answer must say the documents do not contain it) and 6 direct answers. An answer is correct when every `answer_patterns` regex matches; the source must be `expected_source`. Details: `tests/eval/README.md`.
+`tests/eval/testset.yaml` holds 101 questions on the five documents of `demo_assets/`: 47 lookup, 22 numeric, 16 multi-hop, 10 not in the corpus (the answer must say the documents do not contain it) and 6 direct answers. An answer is correct when every `answer_patterns` regex matches; the source must be `expected_source`. Details: `tests/eval/README.md`.
 
 `scripts/eval/run-eval.py` asks them on a live stack and writes `benchmarks/<label>-<date>.json`. Full options and the report format: `benchmarks/README.md`.
 

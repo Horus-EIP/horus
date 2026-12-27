@@ -26,13 +26,16 @@ def _server_reply(content: str) -> MagicMock:
 
 def test_the_agent_starts_on_the_llm_server_without_torch(cpu_image, monkeypatch):
     monkeypatch.setenv("LLM_BACKEND", "vllm")
+    monkeypatch.setenv("LLM_VLLM_MODEL", "horus-qwen3-8b")
     monkeypatch.setenv("AGENT_LAZY_DECISION_MODEL", "0")
 
     with patch.object(DecisionMakingAgent, "_load_causal_model") as load:
-        agent = DecisionMakingAgent(device="cpu")
+        agent = DecisionMakingAgent(model_name="Qwen/Qwen3-4B-Instruct-2507", device="cpu")
 
     load.assert_not_called()
     assert agent._causal_model is None
+    assert agent.model_name == "horus-qwen3-8b"
+    assert agent.device == "remote"
 
 
 def test_the_agent_answers_through_the_llm_server_without_torch(cpu_image, monkeypatch):

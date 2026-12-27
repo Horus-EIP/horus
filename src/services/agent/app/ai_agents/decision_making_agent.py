@@ -354,6 +354,9 @@ class _StopRequestedCriteria:
 def _configure_agent_torch_threads() -> None:
     if not _TORCH_AVAILABLE or torch is None:
         return
+    set_num_threads = getattr(torch, "set_num_threads", None)
+    if not callable(set_num_threads):
+        return
     raw = (
         os.getenv("AGENT_TORCH_INTRAOP_THREADS", "").strip()
         or os.getenv("LLM_TORCH_INTRAOP_THREADS", "").strip()
@@ -366,7 +369,7 @@ def _configure_agent_torch_threads() -> None:
     else:
         n = max(1, min(8, (os.cpu_count() or 4)))
     os.environ.setdefault("OMP_NUM_THREADS", str(n))
-    torch.set_num_threads(n)
+    set_num_threads(n)
     logger.info("Agent decision LLM CPU thread budget: torch intra-op=%s", n)
 
 
@@ -542,8 +545,13 @@ class DecisionMakingAgent:
         model_name: str | None = None,
         device: str | None = None,
     ):
-        self.model_name = model_name or DEFAULT_MODEL_ID
-        self.device = detect_device(device) if device else detect_device("auto")
+        remote_backend = decision_model is None and _llm_backend() == "vllm"
+        self.model_name = _vllm_model_name() if remote_backend else model_name or DEFAULT_MODEL_ID
+        self.device = (
+            "remote"
+            if remote_backend
+            else (detect_device(device) if device else detect_device("auto"))
+        )
         self.decision_model: Callable[..., Any] | None = decision_model
         self._lazy = decision_model is None and _lazy_model_enabled()
         self._causal_tokenizer = None
@@ -983,7 +991,16 @@ class DecisionMakingAgent:
 
         # Give generation whatever room is left under max_model_len rather than a
         # fixed max_tokens (which 400s when the prompt is large). See _fit_vllm_prompt.
-        user_content, max_tokens = _fit_vllm_prompt(system_content, user_content)
+        fitted_content, max_tokens = _fit_vllm_prompt(system_content, user_content)
+        logger.debug(
+            "LLM input fitted: call=%s input_chars=%d fitted_chars=%d truncated=%s max_tokens=%d",
+            call,
+            len(user_content),
+            len(fitted_content),
+            fitted_content != user_content,
+            max_tokens,
+        )
+        user_content = fitted_content
         messages = [
             {"role": "system", "content": system_content},
             {"role": "user", "content": user_content},

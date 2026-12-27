@@ -109,7 +109,7 @@ CONTRACT_REPORTS = committed("horus-contract-probe")
 
 
 def test_the_committed_reports_are_all_found():
-    assert (len(EVAL_REPORTS), len(CONTRACT_REPORTS)) == (10, 7)
+    assert (len(EVAL_REPORTS), len(CONTRACT_REPORTS)) == (11, 7)
 
 
 @pytest.mark.parametrize("path", EVAL_REPORTS, ids=shown)
