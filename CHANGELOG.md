@@ -28,6 +28,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Added
 
+- [+] Added [ADR-009](docs/adr/ADR-009-autonomous-local-agent.md), defining the scope of a future personal autonomous agent: per-user opt-in, Horus-only sources, a local briefing as a user-owned MAS task, and one catch-up run after a missed schedule. The agent is not implemented yet (`e03bbe05`).
 - [+] **Full-stack prompt-cache measurement (B-99):** agent and MAS log prompt and cached-token counts per LLM call; `scripts/perf/prompt-cache.py` reports medians and cache reuse and checks the logs against Prometheus counters. On the 16 GB `cpu-standard` run, all call averages stayed under the 4,096-token budget; agent answer calls reused 27.56% of their prompt tokens. Reports and measurement conditions are in `benchmarks/` (`d0bee661`).
 - [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
 - [+] Managers and admins approve a completed task's answer from its page (`POST /tasks/{task_id}/approve`, permission `task:approve`); the user role gets 403, and the task shows who approved it and when (#142, `2813c56`).
