@@ -28,11 +28,14 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Added
 
+- [+] Added [ADR-009](docs/adr/ADR-009-autonomous-local-agent.md), defining the scope of a future personal autonomous agent: per-user opt-in, Horus-only sources, a local briefing as a user-owned MAS task, and one catch-up run after a missed schedule. The agent is not implemented yet (`e03bbe05`).
+- [+] **Full-stack prompt-cache measurement (B-99):** agent and MAS log prompt and cached-token counts per LLM call; `scripts/perf/prompt-cache.py` reports medians and cache reuse and checks the logs against Prometheus counters. On the 16 GB `cpu-standard` run, all call averages stayed under the 4,096-token budget; agent answer calls reused 27.56% of their prompt tokens. Reports and measurement conditions are in `benchmarks/` (`d0bee661`).
 - [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
 - [+] Managers and admins approve a completed task's answer from its page (`POST /tasks/{task_id}/approve`, permission `task:approve`); the user role gets 403, and the task shows who approved it and when (#142, `2813c56`).
 
 ### Changed
 
+- [~] Image builds install the previously auto-detected OpenTelemetry instrumentations and Python packaging tools from hash-locked requirements, include them in the third-party notices, and verify the selected PyTorch wheel against its lock before installation. The knowledge-store builder no longer installs compilers and requires binary wheels. All six CPU/GPU images were built and checked; CUDA was exercised on an RTX 3050 (B-126, `746f69fd`).
 - [~] **Python service images:** the agent and LLM mock images use Python 3.15.2; MAS and Knowledge Store use Python 3.14.10. The latter two remain on 3.14 rather than the 3.15.2 originally proposed by Dependabot (#220, `d7b3aab0`; #224, `a0718353`; #225, `dd0f53c1`; #229, `f4e80012`).
 - [~] **Agent dependencies:** updated bcrypt to 5.1.0 and pytest to 9.2.0; raised the Redis requirement to `>=8.2.0` and the OpenTelemetry API upper bound to `<1.47` (#246, `a89c140a`; #238, `027c2a38`; #240, `f7cc7f82`).
 - [~] **MAS dependencies:** updated FastEmbed to 0.9.1, psycopg2-binary to 2.9.13, bcrypt to 5.1.0, pytest to 9.2.0 and mypy to 2.4.1. The dependency constraints now require protobuf `>=7.36.2`, cryptography `>=51.0.1,<52.0` and tokenizers 0.23.3, and permit FastAPI versions below 0.166 (#223, `8326bde6`; #227, `bea3a500`; #230, `0e97d0c6`; #232, `536ce225`; #233, `ecc6045f`).
@@ -52,6 +55,8 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 ### Fixed
 
 - [x] Live chat answers now show the browser's local time instead of the server's UTC time. MAS sends an explicit UTC offset with answer timestamps, and a web client test checks local display for `Z` and `+00:00` timestamps (ATP v8: 517 BUG-008, 525 BUG-014; `0bcd5b05`).
+- [x] MAS and the knowledge store no longer expose raw exception text in the affected HTTP errors, task failure messages or per-file upload errors. Clients receive fixed messages while exception details are logged; existing HTTP status codes and batch upload behaviour are unchanged (#3, `c30c8095`).
+- [x] Installer troubleshooting guidance now asks for `install-log.txt` and, only if generated during the current attempt, `horus-profile.json`. A test checks the Docker daemon failure before hardware detection (BUG-017, TC-INFRA-002, `243a9c25`).
 - [x] The agent now returns `not_found` instead of accepting an uncited `ok` answer when passages were provided. This covers empty, missing, and invalid source citations in strict and lenient parsing, while preserving uncited refusals and answers when no passages were given (`c046ac74`).
 - [x] The gateway refreshes Docker DNS for its upstream services, so a change of container IP no longer leaves the Knowledge Store list and file picker inaccessible until the gateway restarts (ATP v8, BUG-014; `c5b4fc3d`).
 - [x] The knowledge store rejects uploads with unsupported extensions, including `.exe` and `.zip`, with HTTP 415 and the allowed types. The entire batch is rejected before any file is stored; the upload dialog filters supported types and warns about rejected files (ATP v8: 517 BUG-007, 525 BUG-003, 932 TC-DOC-002, 952 BUG-001; `914b8cad`).

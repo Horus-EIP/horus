@@ -831,6 +831,7 @@ class TestCreateConversationRoute:
         r = client.post("/conversations/create-conversation/", json={"name": "x"})
         assert r.status_code == 500
         assert r.json()["detail"].startswith("Error: ")
+        assert "boom" not in r.text
 
 
 class TestGetHistoryRoute:
@@ -997,6 +998,7 @@ class TestDeleteConversationRoute:
         r = client.delete("/conversations/delete-conversation/1")
         assert r.status_code == 500
         assert r.json()["detail"].startswith("Error: ")
+        assert "boom" not in r.text
 
     def test_websocket_management_error_is_swallowed(self, make_client, mock_db, as_user):
         """If iterating the stored connections blows up, the handler still 200s.
