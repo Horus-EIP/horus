@@ -159,3 +159,16 @@ class TestTheCommandTheInstallerRuns:
         assert GENERATED not in printed
         ensure.assert_called_once_with(session, "agent", GENERATED)
         session.close.assert_called_once()
+
+    def test_an_unexpected_outcome_cannot_print_a_credential(self, session, capsys):
+        settings = MagicMock(super_agent_username="agent", super_agent_password=GENERATED)
+        session.close = MagicMock()
+
+        with (
+            patch.object(agent_account, "SessionLocal", return_value=session),
+            patch.object(agent_account, "settings", settings),
+            patch.object(agent_account, "ensure_agent_account", return_value=GENERATED),
+        ):
+            assert agent_account.main() == 0
+
+        assert capsys.readouterr().out.splitlines()[-1] == "agent-account: refused"

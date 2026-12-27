@@ -27,7 +27,7 @@ from common import (  # noqa: E402
     run,
 )
 
-SECRET = "ghp_not-a-real-token-0123456789"
+FIXTURE_VALUE = "synthetic-fixture-value"
 
 IMAGE_VARIABLES = (
     images.REGISTRY_KEY,
@@ -204,24 +204,24 @@ class RegistryCredentials(TempDirCase):
         self.assertIsNone(self.read())
 
     def test_the_default_file_holds_user_and_token(self):
-        self.default_file().write_text(f"tester:{SECRET}\n", encoding="utf-8")
+        self.default_file().write_text(f"tester:{FIXTURE_VALUE}\n", encoding="utf-8")
         found = self.read()
-        self.assertEqual((found.username, found.token), ("tester", SECRET))
+        self.assertEqual((found.username, found.token), ("tester", FIXTURE_VALUE))
         self.assertEqual(found.source, images.TOKEN_FILE_NAME)
 
     def test_a_bare_token_takes_the_user_from_the_flag_or_the_variable(self):
-        self.default_file().write_text(SECRET + "\n", encoding="utf-8")
+        self.default_file().write_text(FIXTURE_VALUE + "\n", encoding="utf-8")
         self.assertEqual(self.read(username="flag-user").username, "flag-user")
         self.assertEqual(self.read(environ={images.USERNAME_KEY: "env-user"}).username, "env-user")
 
     def test_a_byte_order_mark_from_a_windows_editor_is_ignored(self):
-        self.default_file().write_bytes(f"tester:{SECRET}\r\n".encode("utf-8-sig"))
+        self.default_file().write_bytes(f"tester:{FIXTURE_VALUE}\r\n".encode("utf-8-sig"))
         self.assertEqual(self.read().username, "tester")
 
     def test_the_variable_holds_the_token(self):
-        found = self.read(environ={images.TOKEN_KEY: SECRET, images.USERNAME_KEY: "u"})
-        self.assertEqual((found.username, found.token), ("u", SECRET))
-        self.assertNotIn(SECRET, found.source)
+        found = self.read(environ={images.TOKEN_KEY: FIXTURE_VALUE, images.USERNAME_KEY: "u"})
+        self.assertEqual((found.username, found.token), ("u", FIXTURE_VALUE))
+        self.assertNotIn(FIXTURE_VALUE, found.source)
 
     def test_an_explicit_file_beats_the_variable_which_beats_the_default_file(self):
         explicit = self.tmp / "given.txt"
@@ -244,14 +244,14 @@ class RegistryCredentials(TempDirCase):
         self.assertEqual(caught.exception.code, EXIT_REGISTRY_LOGIN_FAILED)
 
     def test_a_token_without_a_user_name_stops_without_showing_the_token(self):
-        self.default_file().write_text(SECRET, encoding="utf-8")
+        self.default_file().write_text(FIXTURE_VALUE, encoding="utf-8")
         with self.assertRaises(InstallError) as caught:
             self.read()
         error = caught.exception
         self.assertEqual(error.code, EXIT_REGISTRY_LOGIN_FAILED)
         self.assertIn("USERNAME:TOKEN", error.fix)
         for text in (error.headline, error.detail, error.fix):
-            self.assertNotIn(SECRET, text)
+            self.assertNotIn(FIXTURE_VALUE, text)
 
 
 class SignIn(TempDirCase):
@@ -262,7 +262,7 @@ class SignIn(TempDirCase):
             calls.append((cmd, kwargs))
             return result
 
-        credentials = images.Credentials("tester", SECRET, images.TOKEN_FILE_NAME)
+        credentials = images.Credentials("tester", FIXTURE_VALUE, images.TOKEN_FILE_NAME)
         log = self.log()
         with mock.patch.object(images, "run", fake_run), contextlib.redirect_stdout(io.StringIO()):
             try:
@@ -279,20 +279,20 @@ class SignIn(TempDirCase):
         self.assertEqual(
             cmd, ["docker", "login", "ghcr.io", "--username", "tester", "--password-stdin"]
         )
-        self.assertEqual(kwargs["stdin_text"], SECRET)
+        self.assertEqual(kwargs["stdin_text"], FIXTURE_VALUE)
         self.assertIs(kwargs["log_output"], False)
-        self.assertNotIn(SECRET, " ".join(cmd))
-        self.assertNotIn(SECRET, self.log_text())
+        self.assertNotIn(FIXTURE_VALUE, " ".join(cmd))
+        self.assertNotIn(FIXTURE_VALUE, self.log_text())
 
     def test_a_refused_token_stops_with_its_own_code_and_hides_the_token(self):
         _calls, raised = self.sign_in(
-            Result(1, "", f"Error response from daemon: denied for {SECRET}")
+            Result(1, "", f"Error response from daemon: denied for {FIXTURE_VALUE}")
         )
         self.assertIsNotNone(raised)
         self.assertEqual(raised.code, EXIT_REGISTRY_LOGIN_FAILED)
         self.assertIn("denied", raised.detail)
         for text in (raised.headline, raised.detail, raised.fix):
-            self.assertNotIn(SECRET, text)
+            self.assertNotIn(FIXTURE_VALUE, text)
 
     def test_run_hands_stdin_to_the_process_and_can_keep_it_out_of_the_log(self):
         log = self.log()
@@ -300,11 +300,11 @@ class SignIn(TempDirCase):
             [sys.executable, "-c", "import sys; print(sys.stdin.read())"],
             log,
             log_output=False,
-            stdin_text=SECRET,
+            stdin_text=FIXTURE_VALUE,
         )
         log.close(0)
-        self.assertEqual(result.out, SECRET)
-        self.assertNotIn(SECRET, self.log_text())
+        self.assertEqual(result.out, FIXTURE_VALUE)
+        self.assertNotIn(FIXTURE_VALUE, self.log_text())
 
 
 class DispatchChoosesTheImageSource(TempDirCase):
@@ -402,14 +402,14 @@ class SignInToRegistry(TempDirCase):
         self.call().assert_not_called()
 
     def test_the_token_file_next_to_start_here_is_used(self):
-        sign_in = self.call(token_file_text=f"tester:{SECRET}")
+        sign_in = self.call(token_file_text=f"tester:{FIXTURE_VALUE}")
         credentials = sign_in.call_args.args[2]
-        self.assertEqual((credentials.username, credentials.token), ("tester", SECRET))
-        self.assertNotIn(SECRET, self.log_text())
+        self.assertEqual((credentials.username, credentials.token), ("tester", FIXTURE_VALUE))
+        self.assertNotIn(FIXTURE_VALUE, self.log_text())
 
     def test_the_flags_name_the_file_and_the_user(self):
         given = self.tmp / "token.txt"
-        given.write_text(SECRET, encoding="utf-8")
+        given.write_text(FIXTURE_VALUE, encoding="utf-8")
         sign_in = self.call("--registry-token-file", str(given), "--registry-user", "me")
         self.assertEqual(sign_in.call_args.args[2].username, "me")
 
@@ -539,7 +539,7 @@ class Parser(unittest.TestCase):
 
     def test_there_is_no_flag_that_takes_the_token_itself(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            self.parse(["--registry-token", SECRET])
+            self.parse(["--registry-token", FIXTURE_VALUE])
 
 
 class DryRunShowsTheImages(TempDirCase):

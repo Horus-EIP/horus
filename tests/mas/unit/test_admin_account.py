@@ -143,6 +143,13 @@ class TestAnUpgradeWhereTheAdminChangedThePassword:
         assert stored_hash(session) == before
 
 
+def test_refusal_log_does_not_include_the_account_username(session, logs):
+    admin_account.ensure_admin_account(session, "private-login", "admin")
+
+    message = logs["log_error"].call_args.args[1]
+    assert "private-login" not in message
+
+
 class TestThePasswordStaysOutOfTheLogs:
     @pytest.mark.parametrize("stored", [None, "admin", CHOSEN])
     def test_no_outcome_logs_the_password(self, session, logs, stored):
@@ -171,6 +178,19 @@ class TestTheCommandTheInstallerRuns:
         assert printed.splitlines()[-1] == "admin-account: replaced"
         assert GENERATED not in printed
         session.close.assert_called_once()
+
+    def test_an_unexpected_outcome_cannot_print_a_credential(self, session, capsys):
+        settings = MagicMock(super_user_username="admin", super_user_password=GENERATED)
+        session.close = MagicMock()
+
+        with (
+            patch.object(admin_account, "SessionLocal", return_value=session),
+            patch.object(admin_account, "settings", settings),
+            patch.object(admin_account, "ensure_admin_account", return_value=GENERATED),
+        ):
+            assert admin_account.main() == 0
+
+        assert capsys.readouterr().out.splitlines()[-1] == "admin-account: refused"
 
     def test_an_unhashed_value_counts_as_another_password(self):
         assert not admin_account.has_password(MagicMock(hashed_password=MagicMock()), "admin")

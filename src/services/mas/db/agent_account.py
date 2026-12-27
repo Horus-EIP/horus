@@ -19,6 +19,7 @@ DIFFERS = "differs"
 SHIPPED = "shipped"
 REFUSED = "refused"
 OUTCOME_PREFIX = "agent-account: "
+SAFE_OUTCOMES = frozenset({CREATED, REPLACED, MATCHES, DIFFERS, SHIPPED, REFUSED})
 HOW_TO_SET = (
     "Set SUPER_AGENT_PASSWORD in src/infra/.env to a password of your own "
     "(openssl rand -hex 16 makes one), then run `docker compose up -d mas agent` in src/infra."
@@ -33,8 +34,8 @@ def create_agent(db, username: str, password: str) -> str:
     if not usable_agent_password(password):
         log_error(
             "init_db",
-            f"The agent account {username} was not created: SUPER_AGENT_PASSWORD is empty "
-            f"or '{SHIPPED_PASSWORD}'. {HOW_TO_SET}",
+            f"The agent account was not created: SUPER_AGENT_PASSWORD is empty or still "
+            f"set to the shipped default. {HOW_TO_SET}",
         )
         return REFUSED
     agent = Users(
@@ -45,10 +46,8 @@ def create_agent(db, username: str, password: str) -> str:
     db.add(agent)
     db.commit()
     db.refresh(agent)
-    log_success("init_db", f"Default agent user created: {username}")
-    log_user_action(
-        "CREATE_AGENT_USER", user_id=agent.id, details=f"Initial agent user created: {username}"
-    )
+    log_success("init_db", "Default agent account created")
+    log_user_action("CREATE_AGENT_USER", user_id=agent.id, details="Initial agent user created")
     return CREATED
 
 
@@ -56,17 +55,16 @@ def replace_shipped_agent_password(db, agent: Users, password: str) -> str:
     if not usable_agent_password(password):
         log_error(
             "init_db",
-            f"The agent account {agent.username} still has the shipped password "
-            f"'{SHIPPED_PASSWORD}'. {HOW_TO_SET}",
+            f"The agent account still has the shipped default password. {HOW_TO_SET}",
         )
         return SHIPPED
     agent.hashed_password = hash_credential(password)
     db.commit()
-    log_success("init_db", f"The shipped password of {agent.username} was replaced")
+    log_success("init_db", "The shipped agent password was replaced")
     log_user_action(
         "REPLACE_SHIPPED_AGENT_PASSWORD",
         user_id=agent.id,
-        details=f"The shipped password of {agent.username} was replaced",
+        details="The shipped agent password was replaced",
     )
     return REPLACED
 
@@ -81,12 +79,12 @@ def ensure_agent_account(db, username: str, password: str) -> str:
     if has_password(agent, SHIPPED_PASSWORD):
         return replace_shipped_agent_password(db, agent, password)
     if has_password(agent, password):
-        logger.info(f"Agent account already exists: {username}")
+        logger.info("Agent account already exists")
         return MATCHES
     logger.warning(
-        f"The password of {username} is not SUPER_AGENT_PASSWORD from src/infra/.env, so it "
-        "was kept. The agent signs in with SUPER_AGENT_PASSWORD: set it to the password of "
-        f"{username}, then run `docker compose up -d agent` in src/infra."
+        "The stored agent password differs from SUPER_AGENT_PASSWORD in src/infra/.env; "
+        "it was kept. Set SUPER_AGENT_PASSWORD to the account password, then run "
+        "`docker compose up -d agent` in src/infra."
     )
     return DIFFERS
 
@@ -99,7 +97,12 @@ def main() -> int:
         )
     finally:
         db.close()
-    print(OUTCOME_PREFIX + outcome, flush=True)
+    safe_outcome = REFUSED
+    for known_outcome in SAFE_OUTCOMES:
+        if outcome == known_outcome:
+            safe_outcome = known_outcome
+            break
+    print(OUTCOME_PREFIX + safe_outcome, flush=True)
     return 0
 
 

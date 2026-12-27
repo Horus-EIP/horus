@@ -83,8 +83,8 @@ The knowledge store has two upload routes, both in `src/services/knowledge-store
 
 For each file in an accepted request, in this order:
 
-1. It takes the extension from the file name (`file.filename.split(".")[-1].lower()`).
-2. It saves the file under `documents/<extension>/` (`save_file` in `app/api/utils.py`).
+1. It takes the extension from the file name.
+2. It saves the file under `documents/<extension>/` (`save_file` in `app/api/utils.py`), after checking that the directory and filename are single path components and the resolved destination remains inside `documents/`.
 3. It extracts the text (`extract_document`): PDF and DOCX get their own reader; any other extension is read as UTF-8 text, with undecodable bytes ignored.
 4. It analyses the text and stores it in the index.
 
@@ -107,21 +107,20 @@ For each file in an accepted request, in this order:
     return responses
 ```
 
-Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If a file exceeds the limit or fails during processing, the answer is still HTTP 200, and the other files are processed and stored. For any other processing failure the `error` field holds the fixed message `Could not process the uploaded file.`, and the exception details go to the log.
+Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If a file exceeds the limit or fails during processing, the answer is still HTTP 200, and the other files are processed and stored. The answer is 200 and not 413 on purpose: the web client treats any non-2xx answer as the failure of the whole batch. For any other processing failure the `error` field holds the fixed message `Could not process the uploaded file.`, and the exception details go to the log.
 
-**`POST /file/{type}` (`upload_file_to_text`)** takes one file and a `type` in the path. It saves the file first, then checks the type: `pdf`, `docx` and `image` are accepted, anything else gets 400 with the message `Invalid file type`.
+**`POST /file/{type}` (`upload_file_to_text`)** takes one file and a `type` in the path. It checks the type before saving: `pdf`, `docx` and `image` are accepted, anything else gets 400 with the message `Invalid file type`.
 
 ```python
+    if type not in {"pdf", "docx", "image"}:
+        raise HTTPException(status_code=400, detail="Invalid file type")
     path = await save_file(file, type)
-
     if type == "pdf":
         extracted = pages_to_text(await pdf_pages(path))
     elif type == "docx":
         extracted = ExtractedText(await docx_to_text(path))
-    elif type == "image":
-        extracted = pages_to_text(await image_pdf_pages(path), trailing_newline=False)
     else:
-        raise HTTPException(status_code=400, detail="Invalid file type")
+        extracted = pages_to_text(await image_pdf_pages(path), trailing_newline=False)
 ```
 
 **Size.** `POST /file` refuses a file over `UPLOAD_MAX_FILE_BYTES` (20 MB by default) with a per-file `error` and HTTP 200, as described above. `POST /file/{type}` sets no size limit: `save_file` copies the whole stream to disk. The limits that exist:
@@ -184,6 +183,8 @@ def check_python(log: Log) -> None:
   ```
 
 If the check passes, the installer goes on. If it fails, it prints a clear error with the steps to fix it and exits with the code `EXIT_PYTHON_TOO_OLD`.
+
+The installer stores required runtime credentials in `src/infra/.env`, created with mode `0600` on POSIX before the secret values are written. It never writes those values to its log or event stream, and it withholds the generated administrator password from terminal output; the output only names the `.env` file where it is stored.
 
 ## Error format
 
@@ -253,11 +254,7 @@ The rule: the user gets a short message that we wrote, which explains the proble
 str(e)
 ```
 
-The HTTP exception details covered by issue #3, the orchestrator's task failure
-messages, and per-file upload errors now use fixed messages; details are logged
-instead.
-
-Issue [#3](https://github.com/Horus-EIP/horus/issues/3) tracks the fix.
+The HTTP exception details covered by issue [#3](https://github.com/Horus-EIP/horus/issues/3), the orchestrator's task failure messages, and per-file upload errors now use fixed messages; details are logged instead. The Knowledge Store route handlers also return generic messages for unexpected failures. Corpus status omits the absolute mount path and replaces exception details in job status with a generic reason.
 
 ## User messages
 

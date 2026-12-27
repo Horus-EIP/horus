@@ -306,7 +306,7 @@ class TestUploadAndChunk:
             store_mod, "delete_document", AsyncMock(side_effect=RuntimeError("boom"))
         )
         r = client.delete("/document-id")
-        assert r.status_code == 404
+        assert r.status_code == 500
         assert "boom" not in r.text
 
     def test_upload_docx_branch(self, client, monkeypatch):

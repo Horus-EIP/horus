@@ -337,6 +337,8 @@ def client(monkeypatch, tmp_path):
     from app.main import app
 
     monkeypatch.setattr(corpus, "CORPUS_ROOT", tmp_path / "not-mounted")
+    monkeypatch.setattr(corpus, "_job", None)
+    monkeypatch.setattr(corpus, "_scan_task", None)
     return TestClient(app)
 
 
@@ -368,8 +370,34 @@ class TestCorpusTokenGate:
         monkeypatch.setenv(corpus.CORPUS_TOKEN_ENV, TOKEN)
         headers = {corpus.CORPUS_TOKEN_HEADER: TOKEN}
 
-        assert client.get("/corpus/status", headers=headers).status_code == 200
-        assert client.post("/corpus/scan", headers=headers).status_code == 404
+        status = client.get("/corpus/status", headers=headers)
+        assert status.status_code == 200
+        assert "root" not in status.json()
+        assert str(corpus.CORPUS_ROOT) not in status.text
+
+        missing = client.post("/corpus/scan", headers=headers)
+        assert missing.status_code == 404
+        assert str(corpus.CORPUS_ROOT) not in missing.text
+
+    @pytest.mark.asyncio
+    async def test_scan_failure_details_are_not_returned_in_status(self, client, monkeypatch):
+        private_path = "/srv/private/corpus/index.txt"
+
+        def fail(*_args):
+            raise RuntimeError(private_path)
+
+        monkeypatch.setattr(corpus, "walk_corpus", fail)
+        monkeypatch.setattr(corpus, "_scan_slot", asyncio.Semaphore(0))
+        job = corpus._new_job(dry_run=False)
+        await corpus._run_scan(job)
+        monkeypatch.setattr(corpus, "_job", job)
+        monkeypatch.setenv(corpus.CORPUS_TOKEN_ENV, TOKEN)
+
+        response = client.get("/corpus/status", headers={corpus.CORPUS_TOKEN_HEADER: TOKEN})
+
+        assert response.status_code == 200
+        assert response.json()["error"] == "Corpus scan failed; check server logs."
+        assert private_path not in response.text
 
 
 class TestCorsOrigins:

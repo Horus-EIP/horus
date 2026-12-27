@@ -4,6 +4,7 @@ import struct
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -214,6 +215,39 @@ class TestHandshake(unittest.TestCase):
         self.assertIn("Sec-WebSocket-Key: KEY==\r\n", text)
         self.assertIn("Sec-WebSocket-Version: 13\r\n", text)
         self.assertTrue(text.endswith("\r\n\r\n"))
+
+
+class TestWebSocketTls(unittest.TestCase):
+    def test_wss_uses_server_auth_and_verifies_the_hostname(self):
+        raw_socket = MagicMock()
+        tls_socket = MagicMock()
+        context = MagicMock()
+        context.wrap_socket.return_value = tls_socket
+        client = smoke.WSClient("wss://example.test/chat")
+
+        def response_for_handshake(_sock):
+            request = tls_socket.sendall.call_args.args[0]
+            key_line = next(
+                line for line in request.split(b"\r\n") if line.startswith(b"Sec-WebSocket-Key: ")
+            )
+            key = key_line.partition(b": ")[2].decode("ascii")
+            return (
+                "HTTP/1.1 101 Switching Protocols\r\n"
+                f"Sec-WebSocket-Accept: {smoke.expected_accept(key)}\r\n\r\n"
+            )
+
+        with (
+            patch.object(smoke.socket, "create_connection", return_value=raw_socket),
+            patch.object(
+                smoke.ssl, "create_default_context", return_value=context
+            ) as create_context,
+            patch.object(client, "_read_until_headers", side_effect=response_for_handshake),
+        ):
+            client.connect()
+
+        create_context.assert_called_once_with(smoke.ssl.Purpose.SERVER_AUTH)
+        self.assertEqual(context.minimum_version, smoke.ssl.TLSVersion.TLSv1_2)
+        context.wrap_socket.assert_called_once_with(raw_socket, server_hostname="example.test")
 
 
 class TestAnswerMatching(unittest.TestCase):
