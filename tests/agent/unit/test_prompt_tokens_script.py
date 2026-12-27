@@ -12,6 +12,12 @@ spec = importlib.util.spec_from_file_location("prompt_tokens_script", SCRIPT)
 prompt_tokens_script = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = prompt_tokens_script
 spec.loader.exec_module(prompt_tokens_script)
+cache_spec = importlib.util.spec_from_file_location(
+    "prompt_cache_script", SCRIPT.parent / "prompt-cache.py"
+)
+prompt_cache_script = importlib.util.module_from_spec(cache_spec)
+sys.modules[cache_spec.name] = prompt_cache_script
+cache_spec.loader.exec_module(prompt_cache_script)
 
 
 def exposition(prefix: str, calls: dict[str, list[int]], budget: int = 4096) -> str:
@@ -154,3 +160,52 @@ def test_no_recorded_call_is_reported_as_such(tmp_path, capsys):
 
     assert status == prompt_tokens_script.EXIT_NO_CALLS
     assert "No LLM call" in capsys.readouterr().out
+
+
+def test_cache_report_uses_exact_medians_and_weighted_cache_share(tmp_path):
+    before = tmp_path / "before"
+    after = tmp_path / "after"
+    write_metrics(before, exposition("agent", {}), exposition("mas", {}))
+    write_metrics(
+        after,
+        exposition("agent", {"answer": [100, 300, 200]}).replace(
+            'source="estimate"', 'source="usage"'
+        ),
+        exposition("mas", {"route": [50]}),
+    )
+    logs = {
+        "agent": "\n".join(
+            f"HORUS_PROMPT_CACHE call=answer source=usage prompt_tokens={p} cached_tokens={c}"
+            for p, c in [(100, 10), (300, 200), (200, 30)]
+        ),
+        "mas": "HORUS_PROMPT_CACHE call=route source=usage prompt_tokens=50 cached_tokens=0",
+    }
+    report = prompt_cache_script.summarize(logs, before, after)
+    assert report["summary"][0] == {
+        "service": "agent",
+        "call": "answer",
+        "calls": 3,
+        "median_prompt_tokens": 200,
+        "median_cached_tokens": 30,
+        "cached_pct": 40.0,
+    }
+    assert report["summary"][1]["cached_pct"] == 0.0
+
+
+def test_cache_report_rejects_missing_cache_data_and_lost_log_lines(tmp_path):
+    import pytest
+
+    before, after = tmp_path / "before", tmp_path / "after"
+    write_metrics(before, exposition("agent", {}), exposition("mas", {}))
+    write_metrics(after, exposition("agent", {"answer": [100]}), exposition("mas", {}))
+    with pytest.raises(ValueError, match="lack response usage"):
+        prompt_cache_script.summarize(
+            {
+                "agent": "HORUS_PROMPT_CACHE call=answer source=usage prompt_tokens=100 cached_tokens=unknown",
+                "mas": "",
+            },
+            before,
+            after,
+        )
+    with pytest.raises(ValueError, match="do not match"):
+        prompt_cache_script.summarize({"agent": "", "mas": ""}, before, after)
