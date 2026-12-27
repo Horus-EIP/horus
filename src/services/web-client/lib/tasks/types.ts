@@ -1,10 +1,5 @@
 export type TaskStatus =
-  | "queued"
-  | "pending"
-  | "running"
-  | "completed"
-  | "failed"
-  | "cancelled";
+  "queued" | "pending" | "running" | "completed" | "failed" | "cancelled";
 export type MessageType = "instruction" | "result" | "question" | "answer";
 
 export interface Subtask {
@@ -41,6 +36,9 @@ export interface TaskDetail {
   skills: string[];
   createdAt: string;
   completedAt: string | null;
+  /** Who signed off the answer, and when (issue #142); null until approved. */
+  approvedBy?: string | null;
+  approvedAt?: string | null;
   subtasks: Subtask[];
   messages: AgentMessage[];
   delegationChain: DelegationStep[];

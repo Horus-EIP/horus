@@ -103,6 +103,7 @@ export default function NewTaskPage() {
   useEffect(() => {
     if (!agentId) return;
     const stillValid = filteredAgents.some((a) => a.id === agentId);
+    // The agent list can change after the selection was made.
     if (!stillValid) setAgentId(null);
   }, [skill, filteredAgents, agentId]);
 
@@ -112,20 +113,25 @@ export default function NewTaskPage() {
   useEffect(() => {
     const trimmed = demand.trim();
     if (trimmed.length < 12) {
+      // Clear the API suggestions when the current demand is too short.
       setSuggestions([]);
       setSuggestionsLoading(false);
       return;
     }
     const myId = ++suggestRequestId.current;
+    let cancelled = false;
     setSuggestionsLoading(true);
     const handle = window.setTimeout(async () => {
       const result = await chatApi.suggestSkills(trimmed, 3);
-      if (myId !== suggestRequestId.current) return;
+      if (cancelled || myId !== suggestRequestId.current) return;
       setSuggestionsLoading(false);
       if (result.ok && result.data) setSuggestions(result.data);
       else setSuggestions([]);
     }, 400);
-    return () => window.clearTimeout(handle);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(handle);
+    };
   }, [demand]);
 
   const validate = (): string | null => {

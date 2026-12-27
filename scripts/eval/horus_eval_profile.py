@@ -32,7 +32,7 @@ CANNED_NON_ANSWERS = (
 )
 
 EVAL_KIND = "horus-eval"
-EVAL_SCHEMA_VERSION = 2
+EVAL_SCHEMA_VERSION = 3
 OUTCOME_FIELDS = (
     "conversation_id",
     "task_id",

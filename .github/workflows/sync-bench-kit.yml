@@ -46,8 +46,23 @@ jobs:
           GH_TOKEN: ${{ secrets.HORUS_SYNC_TOKEN }}
           REPOSITORY: ${{ github.repository }}
         run: |
+          branch="automation/sync-horus-bench-kit"
+          pr_number="$(gh pr list \
+            --repo "$REPOSITORY" \
+            --head "$branch" \
+            --base main \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty')"
+          if [ -n "$pr_number" ]; then
+            git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            git checkout -b "$branch" "origin/$branch"
+          else
+            git checkout -b "$branch"
+          fi
+
           KIT_SHA="$(git -C standalone-bench-kit rev-parse HEAD)"
-          rsync -a --delete --exclude='.git/' \
+          rsync -ac --delete --exclude='.git/' \
             standalone-bench-kit/ opensource/horus-bench-kit/
 
           git add opensource/horus-bench-kit
@@ -56,22 +71,13 @@ jobs:
             exit 0
           fi
 
-          branch="automation/sync-horus-bench-kit"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
           git commit \
             -m "chore: sync horus-bench-kit" \
             -m "Upstream: Horus-EIP/horus-bench-kit@${KIT_SHA}"
-          git push --force origin "$branch"
+          git push origin "$branch"
 
-          pr_number="$(gh pr list \
-            --repo "$REPOSITORY" \
-            --head "$branch" \
-            --base main \
-            --state open \
-            --json number \
-            --jq '.[0].number // empty')"
           if [ -n "$pr_number" ]; then
             echo "Updated existing sync PR #$pr_number with kit commit $KIT_SHA."
           else

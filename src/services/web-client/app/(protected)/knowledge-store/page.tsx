@@ -8,6 +8,7 @@ import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
 import { Modal } from "@mantine/core";
 import { config } from "@/utils/config";
 import { IconTrash } from "@tabler/icons-react";
+import { confirmDanger } from "@/lib/ui/confirm";
 import { UploadProgress } from "@/components/knowledge-store/upload-progress";
 import { AlreadyStoredWarning } from "@/components/knowledge-store/already-stored-warning";
 import { namesAlreadyStored } from "@/lib/knowledge-store/stored-names";
@@ -15,6 +16,7 @@ import { requestedDocumentId } from "@/lib/chat/answer-sources";
 import {
   knowledgeStoreApi,
   knowledgeStoreHeaders,
+  type DocumentEntities,
   type KnowledgeStoreCategory,
   type SmartSearchHit,
   type UploadProgress as UploadProgressData,
@@ -36,10 +38,61 @@ interface Document {
   date: string;
   size: number;
   summary: string;
+  summary_is_excerpt: boolean;
   excerpt: string;
   category: string;
   document_type: string;
+  entities: DocumentEntities | null;
   confidence_score?: number;
+}
+
+function parseEntities(value: unknown): DocumentEntities | null {
+  if (!value || typeof value !== "object") return null;
+  const entries = new Map<string, unknown>(Object.entries(value));
+  const people = entries.get("people");
+  const companies = entries.get("companies");
+  const amounts = entries.get("amounts");
+  const dates = entries.get("dates");
+  const isStringArray = (group: unknown): group is string[] =>
+    Array.isArray(group) && group.every((item) => typeof item === "string");
+  if (
+    !isStringArray(people) ||
+    !isStringArray(companies) ||
+    !isStringArray(amounts) ||
+    !isStringArray(dates)
+  )
+    return null;
+  return { people, companies, amounts, dates };
+}
+
+function EntityDetails({ entities }: { entities: DocumentEntities | null }) {
+  const groups =
+    entities &&
+    [
+      { label: "People", values: entities.people },
+      { label: "Organizations", values: entities.companies },
+      { label: "Amounts", values: entities.amounts },
+      { label: "Dates", values: entities.dates },
+    ].filter((group) => group.values.length > 0);
+  return (
+    <div>
+      <p className="mb-1 font-medium text-[var(--textSoft)]">Entities</p>
+      {!groups ? (
+        <p>Entity analysis unavailable.</p>
+      ) : groups.length === 0 ? (
+        <p>No entities found.</p>
+      ) : (
+        <dl className="rounded-lg border border-white/10 bg-black/20 p-3">
+          {groups.map(({ label, values }) => (
+            <div key={label} className="mb-2 last:mb-0">
+              <dt className="font-medium text-[var(--textSoft)]">{label}</dt>
+              <dd className="break-words">{values.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
 }
 
 function ksUrl(path: string): string {
@@ -97,9 +150,11 @@ export default function KnowledgeStorePage() {
           date: String(d.date ?? ""),
           size: typeof d.size === "number" ? d.size : Number(d.size) || 0,
           summary: String(d.summary ?? d.excerpt ?? ""),
+          summary_is_excerpt: d.summary_is_excerpt === true,
           excerpt: String(d.excerpt ?? ""),
           category: String(d.category ?? "general"),
           document_type: String(d.document_type ?? "unknown"),
+          entities: parseEntities(d.entities),
           confidence_score:
             typeof d.confidence_score === "number"
               ? d.confidence_score
@@ -251,14 +306,29 @@ export default function KnowledgeStorePage() {
     }
   };
 
-  const deleteDocument = async (index: number) => {
-    const response = await fetch(ksUrl(`/${visibleDocuments[index].id}`), {
-      method: "DELETE",
-      headers: knowledgeStoreHeaders(),
+  const deleteDocument = (index: number) => {
+    const doc = visibleDocuments[index];
+    if (!doc) return;
+    confirmDanger({
+      title: "Delete Document",
+      message: (
+        <>
+          Delete{" "}
+          <span className="text-[var(--text)] font-bold">{doc.title}</span> from
+          the knowledge store? This cannot be undone.
+        </>
+      ),
+      confirmLabel: "Delete Document",
+      onConfirm: async () => {
+        const response = await fetch(ksUrl(`/${doc.id}`), {
+          method: "DELETE",
+          headers: knowledgeStoreHeaders(),
+        });
+        if (response.ok || response.status === 404) {
+          getDocuments();
+        }
+      },
     });
-    if (response.ok || response.status === 404) {
-      getDocuments();
-    }
   };
 
   const openDocumentDetail = (doc: Document) => {
@@ -314,9 +384,7 @@ export default function KnowledgeStorePage() {
             body={visibleDocuments.map((doc) => [
               doc.title,
               doc.category,
-              doc.summary.length > 180
-                ? `${doc.summary.slice(0, 180)}...`
-                : doc.summary,
+              `${doc.summary_is_excerpt ? "Excerpt: " : ""}${doc.summary.length > 180 ? `${doc.summary.slice(0, 180)}...` : doc.summary}`,
               doc.date,
               doc.size,
               <button
@@ -345,6 +413,16 @@ export default function KnowledgeStorePage() {
           {searchError && (
             <p className="mt-2 px-3 text-sm text-rose-300">{searchError}</p>
           )}
+          {!searchError &&
+            debouncedSearchTerm &&
+            visibleDocuments.length === 0 && (
+              <p
+                role="status"
+                className="mt-2 px-3 text-center text-sm text-[var(--textSoft)]"
+              >
+                No document matches this search.
+              </p>
+            )}
         </div>
         <Modal
           opened={uploadOpened}
@@ -425,12 +503,15 @@ export default function KnowledgeStorePage() {
               </p>
               <div>
                 <p className="mb-1 font-medium text-[var(--textSoft)]">
-                  Summary (from store analysis)
+                  {detailDoc.summary_is_excerpt
+                    ? "Text excerpt"
+                    : "Summary (from store analysis)"}
                 </p>
                 <p className="whitespace-pre-wrap rounded-lg border border-white/10 bg-black/20 p-3">
                   {detailDoc.summary}
                 </p>
               </div>
+              <EntityDetails entities={detailDoc.entities} />
               {detailDoc.excerpt && detailDoc.excerpt !== detailDoc.summary && (
                 <div>
                   <p className="mb-1 font-medium text-[var(--textSoft)]">

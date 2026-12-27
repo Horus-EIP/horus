@@ -294,8 +294,30 @@ def _docker_root(log: Log) -> str | None:
     return res.out.strip() if res.ok and res.out.strip() else None
 
 
+def _desktop_settings_data_folder() -> Path | None:
+    """Disk image location chosen in Docker Desktop, if any (Windows)."""
+    roots = [os.environ.get("APPDATA"), os.environ.get("PROGRAMDATA")]
+    for root in filter(None, roots):
+        for name in ("settings-store.json", "settings.json"):
+            try:
+                data = json.loads((Path(root) / "Docker" / name).read_text("utf-8-sig"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            value = data.get("DataFolder") or data.get("dataFolder")
+            if isinstance(value, str) and value.strip():
+                folder = Path(value.strip())
+                if folder.exists():
+                    return folder
+    return None
+
+
 def _desktop_vm_dir() -> Path | None:
     if sys.platform == "win32":
+        custom = _desktop_settings_data_folder()
+        if custom:
+            return custom
         local = os.environ.get("LOCALAPPDATA")
         if local:
             for sub in ("Docker/wsl/disk", "Docker/wsl", "Docker"):
@@ -326,7 +348,7 @@ def check_disk(log: Log, required: int = REQUIRED_FREE_BYTES, mock: bool = False
         vm = _desktop_vm_dir()
         if vm and vm.exists():
             measured = vm
-            note = "Docker Desktop VM disk location on the host"
+            note = "Docker Desktop disk image location on the host"
     if measured is None:
         measured = Path.home()
         note = "home directory (could not locate the Docker data root)"

@@ -17,6 +17,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useNotification } from "@/contexts/notification-context";
 import { useAuth } from "@/components/auth/auth-provider";
 import { AgentTypeBadge, getRole } from "@/components/agents/agent-type-badge";
+import { AgentDetailDrawer } from "@/components/agents/agent-detail-drawer";
 
 const header = ["Name", "Role", "Description", "Status", "Last Heartbeat"];
 
@@ -24,6 +25,7 @@ export default function AdminAgentsPage() {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [detailAgent, setDetailAgent] = useState<Agent | null>(null);
 
   // Delete modal
   const [deleteOpened, { open: openDelete, close: closeDelete }] =
@@ -73,6 +75,7 @@ export default function AdminAgentsPage() {
   }, [notifyError]);
 
   useEffect(() => {
+    // Initial request synchronizes loading state with the agent API.
     void loadAgents();
   }, [loadAgents]);
 
@@ -101,7 +104,18 @@ export default function AdminAgentsPage() {
     (a) => {
       const role = getRole(a.skills ?? []);
       return [
-        a.name,
+        <button
+          key={`name-${a.id || a.name}`}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setDetailAgent(a);
+          }}
+          aria-label={`View details of ${a.name}`}
+          className="text-left text-sky-300 underline-offset-2 hover:underline"
+        >
+          {a.name}
+        </button>,
         <AgentTypeBadge key={a.id || a.name} role={role} />,
         a.description || "-",
         a.status === "active" ? "Online" : "Offline",
@@ -246,8 +260,19 @@ export default function AdminAgentsPage() {
       ]
     : [];
 
+  const handleRowClick = (rowIndex: number) => {
+    const agent = filteredAgents[rowIndex];
+    if (agent) setDetailAgent(agent);
+  };
+
   return (
     <div className="space-y-4 p-4 md:p-6">
+      <AgentDetailDrawer
+        agent={detailAgent}
+        onClose={() => setDetailAgent(null)}
+        formatRelative={formatDate}
+      />
+
       {/* Delete Modal */}
       <Modal
         opened={deleteOpened}
@@ -521,6 +546,7 @@ export default function AdminAgentsPage() {
             actions={actions}
             button="↻"
             onButton={handleRefresh}
+            onRowClick={handleRowClick}
             searchConfig={{
               placeholder: "Search by name, skills, or description...",
               value: searchTerm,

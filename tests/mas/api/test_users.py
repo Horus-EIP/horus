@@ -28,6 +28,51 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from users.routes import router
 
+HASH = "$2b$12$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345"
+
+
+def _assert_no_hash(response):
+    assert "hashed_password" not in response.text
+    assert "$2b$" not in response.text
+
+
+class TestNoPasswordHashLeak:
+    def test_users_list_exposes_public_fields_only(self, make_client, mock_db, as_admin):
+        rows = [
+            SimpleNamespace(
+                id=1, username="admin", role="admin", is_active=True, hashed_password=HASH
+            ),
+            SimpleNamespace(
+                id=2, username="bob", role="user", is_active=False, hashed_password=HASH
+            ),
+        ]
+        mock_db.query.return_value.all.return_value = rows
+        client = make_client(router, current_user=as_admin)
+
+        r = client.get("/users/users_list")
+
+        assert r.status_code == 200
+        assert [set(u) for u in r.json()] == [{"id", "username", "role", "is_active"}] * 2
+        _assert_no_hash(r)
+
+    def test_user_details_exposes_public_fields_only(self, make_client, as_admin):
+        client = make_client(router, current_user=as_admin)
+        with patch("users.routes.get_user_details", return_value=(2, "bob", "user", True)):
+            r = client.get("/users/user_details/2")
+
+        assert r.status_code == 200
+        assert set(r.json()) == {"id", "username", "role", "is_active"}
+        _assert_no_hash(r)
+
+    def test_me_exposes_public_fields_only(self, make_client, as_user):
+        client = make_client(router, current_user={**as_user, "hashed_password": HASH})
+
+        r = client.get("/users/me")
+
+        assert r.status_code == 200
+        assert set(r.json()) == {"id", "username", "role", "is_active"}
+        _assert_no_hash(r)
+
 
 class TestUsersList:
     def test_admin_can_list_users(self, make_client, mock_db, as_admin):
@@ -66,6 +111,14 @@ class TestUserUpdateRole:
         )
         assert r.status_code == 404
 
+    def test_update_role_hides_unexpected_database_error(self, make_client, mock_db, as_admin):
+        mock_db.query.return_value.filter.return_value.first.side_effect = [None, MagicMock()]
+        mock_db.commit.side_effect = RuntimeError("private database detail")
+        client = make_client(router, current_user=as_admin)
+        r = client.post("/users/update_role", json={"user_id": "target-id", "new_role": "admin"})
+        assert r.status_code == 500
+        assert "private database detail" not in r.text
+
     def test_admin_cannot_change_the_agent_account_role(
         self, make_client, mock_db, as_admin, monkeypatch
     ):
@@ -79,6 +132,22 @@ class TestUserUpdateRole:
 
         assert response.status_code == 403
         mock_db.query.assert_not_called()
+
+    @pytest.mark.parametrize("new_role", ["user", "manager", "admin"])
+    def test_admin_cannot_change_their_own_role(self, make_client, mock_db, as_admin, new_role):
+        # Issue #157: the web client keeps the role read at login, and the
+        # last admin could lock everyone out, so self-changes are refused.
+        client = make_client(router, current_user=as_admin)
+
+        response = client.post(
+            "/users/update_role",
+            json={"user_id": as_admin["username"], "new_role": new_role},
+        )
+
+        assert response.status_code == 403
+        assert response.json()["detail"] == "Cannot change your own role"
+        mock_db.query.assert_not_called()
+        mock_db.commit.assert_not_called()
 
     @pytest.mark.parametrize("bad_role", ["root", "", "ADMIN", "xx"])
     def test_update_role_rejects_invalid_role_string(
@@ -357,6 +426,7 @@ class TestLicenseUpload:
 
         assert response.status_code == 500
         assert "HORUS_LICENSE_PUBKEY_HEX" in response.json()["detail"]
+        assert "hexadecimal Ed25519 public key" not in response.text
         assert not license_path.exists()
         verify.assert_not_called()
 

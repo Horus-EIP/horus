@@ -129,7 +129,7 @@ The public repository was made with `git subtree split`, which leaves no trace i
   ruff check src tests scripts installer packaging
   ```
 
-- Web client (Node.js 20 or newer). CI does not run these checks, so run them yourself whenever you change the web client:
+- Web client (Node.js 24 or 26 and newer). CI runs these checks; run them yourself whenever you change the web client:
 
   ```bash
   cd src/services/web-client
@@ -175,7 +175,7 @@ When you change a Dockerfile's base image or the system packages its final stage
 ## 6. Reporting a problem
 
 - Issues are opened with a form: **Bug report** or **Task**. Blank issues are off. Issues about the benchmark and evaluation kit go to its own repository, [`Horus-EIP/horus-bench-kit`](https://github.com/Horus-EIP/horus-bench-kit).
-- **Bugs:** open an issue with the Bug report form: the steps to reproduce, what you expected, what happened, your OS, Docker version and hardware profile, and the relevant logs. For the installer, attach `install-log.txt` and `horus-profile.json`: they are written next to the START-HERE files, or at the repository root when you run `installer/horus_install.py` from a clone.
+- **Bugs:** open an issue with the Bug report form: the steps to reproduce, what you expected, what happened, your OS, Docker version and hardware profile, and the relevant logs. For the installer, attach `install-log.txt`, and also `horus-profile.json` if it was generated during this attempt. Both are written next to the START-HERE files, or at the repository root when you run `installer/horus_install.py` from a clone.
 - **Ideas:** open an issue with the Task form, starting from the problem it solves.
 - **Security issues:** don't open a public issue. Write to the three maintainers (addresses under Contact above) with the details; we answer within a week.
 

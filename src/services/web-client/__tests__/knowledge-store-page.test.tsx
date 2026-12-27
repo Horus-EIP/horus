@@ -3,6 +3,7 @@ import { vi, describe, it, expect, beforeAll, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MantineProvider } from "@mantine/core";
+import { ModalsProvider } from "@mantine/modals";
 import KnowledgeStorePage from "@/app/(protected)/knowledge-store/page";
 
 interface StoredDocument {
@@ -136,8 +137,17 @@ function listedTitles(): string[] {
 function renderPage() {
   render(
     <MantineProvider>
-      <KnowledgeStorePage />
+      <ModalsProvider>
+        <KnowledgeStorePage />
+      </ModalsProvider>
     </MantineProvider>,
+  );
+}
+
+// Deleting asks first (issue #155): confirm the dialog.
+async function confirmDelete() {
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Delete Document" }),
   );
 }
 
@@ -199,6 +209,107 @@ describe("KnowledgeStorePage search and category filter", () => {
     await waitForFullList();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("labels the fallback as an excerpt rather than a summary", async () => {
+    global.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/file")) {
+        return Promise.resolve(
+          jsonResponse(200, {
+            documents: [
+              {
+                ...expensePolicy,
+                summary: "First lines",
+                summary_is_excerpt: true,
+              },
+            ],
+          }),
+        );
+      }
+      return knowledgeStoreFetch(input, init);
+    }) as typeof fetch;
+    window.history.replaceState({}, "", "/knowledge-store?doc=doc-expense");
+    try {
+      renderPage();
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText("Text excerpt")).toBeInTheDocument();
+      expect(
+        within(dialog).queryByText("Summary (from store analysis)"),
+      ).not.toBeInTheDocument();
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
+  it("shows each extracted entity group in the document detail", async () => {
+    global.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/file")) {
+        return Promise.resolve(
+          jsonResponse(200, {
+            documents: [
+              {
+                ...expensePolicy,
+                entities: {
+                  people: ["John Smith"],
+                  companies: ["FinCorp"],
+                  amounts: ["$4.2M"],
+                  dates: ["January 18, 2026"],
+                },
+              },
+            ],
+          }),
+        );
+      }
+      return knowledgeStoreFetch(input, init);
+    }) as typeof fetch;
+    window.history.replaceState({}, "", "/knowledge-store?doc=doc-expense");
+    try {
+      renderPage();
+      const dialog = await screen.findByRole("dialog");
+      for (const value of [
+        "People",
+        "John Smith",
+        "Organizations",
+        "FinCorp",
+        "Amounts",
+        "$4.2M",
+        "Dates",
+        "January 18, 2026",
+      ]) {
+        expect(within(dialog).getByText(value)).toBeInTheDocument();
+      }
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
+  it.each([
+    [
+      { people: [], companies: [], amounts: [], dates: [] },
+      "No entities found.",
+    ],
+    [null, "Entity analysis unavailable."],
+    [{ people: "John Smith" }, "Entity analysis unavailable."],
+  ])(
+    "shows an explicit state when entities are empty or unavailable",
+    async (entities, message) => {
+      global.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).endsWith("/file")) {
+          return Promise.resolve(
+            jsonResponse(200, { documents: [{ ...expensePolicy, entities }] }),
+          );
+        }
+        return knowledgeStoreFetch(input, init);
+      }) as typeof fetch;
+      window.history.replaceState({}, "", "/knowledge-store?doc=doc-expense");
+      try {
+        renderPage();
+        const dialog = await screen.findByRole("dialog");
+        expect(within(dialog).getByText(message)).toBeInTheDocument();
+      } finally {
+        window.history.replaceState({}, "", "/");
+      }
+    },
+  );
 
   it("shows every stored document while the search field is empty", async () => {
     renderPage();
@@ -270,9 +381,12 @@ describe("KnowledgeStorePage search and category filter", () => {
     await waitFor(() => expect(listedTitles()).toEqual([expensePolicy.title]));
   });
 
-  it("shows an empty table when nothing matches the search term", async () => {
+  it("says nothing matches when the search term finds no document", async () => {
     renderPage();
     await waitForFullList();
+    expect(
+      screen.queryByText("No document matches this search."),
+    ).not.toBeInTheDocument();
 
     await userEvent.type(
       screen.getByPlaceholderText("Search documents..."),
@@ -280,6 +394,24 @@ describe("KnowledgeStorePage search and category filter", () => {
     );
 
     await waitFor(() => expect(listedTitles()).toEqual([]));
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "No document matches this search.",
+    );
+  });
+
+  it("does not say nothing matches when the search finds documents", async () => {
+    renderPage();
+    await waitForFullList();
+
+    await userEvent.type(
+      screen.getByPlaceholderText("Search documents..."),
+      "rules",
+    );
+
+    await waitFor(() => expect(listedTitles()).toHaveLength(2));
+    expect(
+      screen.queryByText("No document matches this search."),
+    ).not.toBeInTheDocument();
   });
 
   it("returns to the full list when the search term is cleared", async () => {
@@ -338,6 +470,7 @@ describe("KnowledgeStorePage search and category filter", () => {
     await waitFor(() => expect(listedTitles()).toEqual([securityPolicy.title]));
 
     await userEvent.click(screen.getByRole("button", { name: "Delete file" }));
+    await confirmDelete();
 
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith(
@@ -389,6 +522,7 @@ describe("KnowledgeStorePage delete and duplicate upload", () => {
     await userEvent.click(
       within(row!).getByRole("button", { name: "Delete file" }),
     );
+    await confirmDelete();
   }
 
   async function queueUpload(name: string) {
@@ -502,6 +636,7 @@ describe("KnowledgeStorePage behind the gateway's token check", () => {
     await userEvent.click(
       within(row!).getByRole("button", { name: "Delete file" }),
     );
+    await confirmDelete();
 
     await waitFor(() =>
       expect(listedTitles()).toEqual([
@@ -509,5 +644,33 @@ describe("KnowledgeStorePage behind the gateway's token check", () => {
         securityPolicy.title,
       ]),
     );
+  });
+
+  it("asks before deleting and deletes nothing until confirmed", async () => {
+    renderPage();
+    await waitForFullList();
+    const deletes = () =>
+      vi
+        .mocked(global.fetch)
+        .mock.calls.filter(
+          ([, init]) => (init as RequestInit | undefined)?.method === "DELETE",
+        );
+
+    const row = within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .find((candidate) => within(candidate).queryByText(handbook.title));
+    await userEvent.click(
+      within(row!).getByRole("button", { name: "Delete file" }),
+    );
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent(handbook.title);
+    expect(deletes()).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(deletes()).toHaveLength(0);
+    expect(listedTitles()).toContain(handbook.title);
   });
 });

@@ -110,8 +110,14 @@ if "transformers" not in sys.modules:
     mock_tf = MagicMock()
     mock_tf.StoppingCriteria = StoppingCriteria
     mock_tf.StoppingCriteriaList = list
+    mock_tf.AutoTokenizer = MagicMock()
+    mock_tf.AutoTokenizer.from_pretrained = MagicMock()
+    mock_tf.AutoModelForCausalLM = MagicMock()
+    mock_tf.AutoModelForCausalLM.from_pretrained = MagicMock()
+    mock_tf.BitsAndBytesConfig = MagicMock()
+    mock_tf.TextIteratorStreamer = MagicMock()
+    mock_tf.pipeline = MagicMock()
     sys.modules["transformers"] = mock_tf
-    mock_tf.pipeline.return_value = MagicMock()
 
 if "torch" not in sys.modules:
     sys.modules["torch"] = MagicMock()

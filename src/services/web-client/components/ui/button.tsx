@@ -7,12 +7,7 @@ import {
 } from "@mantine/core";
 
 type LegacyVariant =
-  | "default"
-  | "destructive"
-  | "outline"
-  | "secondary"
-  | "ghost"
-  | "link";
+  "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
 
 export type ButtonProps = Omit<MantineButtonProps, "variant"> &
   Pick<ComponentPropsWithoutRef<"button">, "type"> & {

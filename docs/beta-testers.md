@@ -264,10 +264,22 @@ supported; the default upload limit is 20 MiB per file. Scanned PDFs without
 extractable text may not produce useful answers.
 
 Use **Search documents...** or the category filter to find a document;
-**View** shows its summary and excerpt, not the full original file. The trash
+**View** shows its summary, extracted entities and excerpt, not the full original
+file. Entities are automatic estimates and may be incomplete or inaccurate;
+check the original document. In mock mode, people and organizations are not
+extracted. The trash
 icon deletes the stored document; uploading the same name again adds another
 copy. Chat's sidebar lets you create, find and delete conversations. Use the
 stop button while an answer is being generated to cancel it.
+
+Document type, summary and entities are computed when a file is ingested.
+Changing AI mode, updating Horus, or running the knowledge-store re-index does
+not recompute that analysis. To refresh a manually uploaded file, delete its
+stored entry with the trash icon and upload the source file again; uploading
+the same name without deleting the old entry creates a duplicate. For a file
+from the mounted demo or corpus folder, update the source file and run a corpus
+scan; unchanged files are skipped, while changed files are analyzed and
+replace their previous indexed version.
 
 The installer's folder choice is separate from uploading in the interface:
 
@@ -284,7 +296,9 @@ prevent Horus from reading, storing or quoting their contents. Uploaded and
 indexed documents are stored separately by Horus.
 
 Other sidebar destinations: **Dashboard** shows activity and agents;
-**Tasks** shows task progress and details to administrators and managers.
+**Tasks** lets users create tasks and see the progress and details of their
+own tasks and tasks in their conversations. Administrators and managers see
+all tasks.
 Administrators also see user, license and monitoring pages. Regular users may
 not see those controls.
 
@@ -478,7 +492,8 @@ Start and switch commands are for an already installed Horus.
 
 For help, send the Horus team the error message, the step you reached, your
 operating system, whether you used real or mock AI, and what you expected to
-happen. The extracted folder or repository root contains `install-log.txt` and
-`horus-profile.json` for diagnosis. Review them for sensitive paths or other
+happen. Send `install-log.txt` from the extracted folder or repository root,
+and `horus-profile.json` if it was generated during this attempt, not an earlier
+attempt. Review them for sensitive paths or other
 information before sharing them through the team's agreed channel. Do **not**
 send a registry token, `.env`, passwords, or confidential documents.

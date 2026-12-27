@@ -18,6 +18,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { useNotification } from "@/contexts/notification-context";
+import { useAuth } from "@/components/auth/auth-provider";
 import { IconChevronDown } from "@tabler/icons-react";
 
 type RoleFilter = "all" | UserRole;
@@ -52,6 +53,7 @@ const AdminUsersPage = () => {
   const [isCreating, setIsCreating] = useState(false);
 
   const { error: notifyError, success: notifySuccess } = useNotification();
+  const { user: currentUser } = useAuth();
 
   const assignableRoles = useMemo(() => {
     return ROLES_OPTIONS.filter((r) => r.value !== "all");
@@ -81,6 +83,7 @@ const AdminUsersPage = () => {
 
   useEffect(() => {
     let ignore = false;
+    // The request only updates state after its response arrives.
     void fetchUsers(() => !ignore);
     return () => {
       ignore = true;
@@ -225,6 +228,12 @@ const AdminUsersPage = () => {
   const handleEditClick = (rowIndex: number) => {
     const user = filteredUsers[rowIndex];
     if (!user) return;
+    // The API refuses self role changes (issue #157): this session would keep
+    // its old role, and the last admin could lock everyone out.
+    if (currentUser && user.username === currentUser.username) {
+      notifyError("You can't change your own role.");
+      return;
+    }
     setEditingUser(user);
     setSelectedRole(user.role || "user");
     open();

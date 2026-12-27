@@ -20,9 +20,10 @@ from auth.auth_tool_functions import (
 from auth.permissions import Permission, Role
 from core.config import settings
 from core.logger import get_logger
+from core.structured_logging import get_correlation_id
 from db.database import get_db
 from db.models import Users
-from schemas.schemas import UpdateRole, UserActiveStatusUpdate, UserPasswordModification
+from schemas.schemas import UpdateRole, UserActiveStatusUpdate, UserPasswordModification, UserPublic
 from users.openapi_docs import (
     CHANGE_PASSWORD_OPENAPI_EXTRA,
     CHANGE_PASSWORD_RESPONSES,
@@ -62,10 +63,17 @@ async def update_roles(
 ):
     """Change a user's role (admin-only).
 
-    Raises 403 if the user already has the target role, 404 if unknown.
+    Raises 403 if the caller targets their own account, if the user already
+    has the target role, 404 if unknown.
     """
     if user is None:
         raise HTTPException(status_code=401, detail="Authentication Failed")
+
+    # An admin changing their own role would keep a stale role in their web
+    # session and could remove the last admin (issue #157).
+    if user_info.user_id == user.get("username"):
+        logger.warning(f"{user.get('username')} attempted to change their own role")
+        raise HTTPException(status_code=403, detail="Cannot change your own role")
 
     try:
         if user_info.user_id == settings.super_agent_username:
@@ -108,10 +116,12 @@ async def update_roles(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Error updating role for {user_info.user_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+        logger.exception(
+            "Error updating role", user_id=user_info.user_id, correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error: Could not update the role.")
 
 
 @router.get(
@@ -121,6 +131,7 @@ async def update_roles(
     status_code=200,
     tags=["Users"],
     responses=USERS_LIST_RESPONSES,
+    response_model=list[UserPublic],
 )
 def obtain_users_details(
     user: Annotated[dict, Depends(PermissionChecker(Permission.USER_READ))],
@@ -141,6 +152,7 @@ def obtain_users_details(
     status_code=200,
     tags=["Users"],
     responses=USER_DETAILS_RESPONSES,
+    response_model=UserPublic,
 )
 def user_details(
     user_id: int,
@@ -175,6 +187,7 @@ def user_details(
     status_code=200,
     tags=["Users"],
     responses=ME_RESPONSES,
+    response_model=UserPublic,
 )
 def get_current_user_info(user: user_dependency, db: Session = Depends(get_db)):
     """Return the current authenticated user's identity and active status."""

@@ -218,11 +218,12 @@ class TestListTasks:
 class TestQueueStats:
     def test_aggregates_counts_by_status(self, make_fake_client, as_admin):
         rows = [
-            (TaskStatus.PENDING.value, 2),
-            (TaskStatus.RUNNING.value, 1),
-            (TaskStatus.COMPLETED.value, 4),
-            (TaskStatus.CANCELED.value, 3),
-            ("unknown-status", 9),  # unmapped key -> ignored
+            (TaskStatus.PENDING.value, False, 2),
+            (TaskStatus.RUNNING.value, False, 1),
+            (TaskStatus.COMPLETED.value, False, 4),
+            (TaskStatus.CANCELED.value, False, 3),
+            (TaskStatus.CANCELED.value, True, 2),
+            ("unknown-status", False, 9),  # unmapped key -> ignored
         ]
         fake = _FakeSession(all_map={"EXPR": rows})
         client = make_fake_client(fake, current_user=as_admin)
@@ -233,12 +234,13 @@ class TestQueueStats:
         assert body["running"] == 1
         assert body["completed"] == 4
         assert body["cancelled"] == 3
+        assert body["timeout"] == 2
         # total sums only the mapped buckets (unknown-status dropped).
-        assert body["total"] == 2 + 1 + 4 + 3
+        assert body["total"] == 2 + 1 + 4 + 3 + 2
 
     def test_handles_enum_status_objects(self, make_fake_client, as_admin):
         # Branch where the status value arrives as a TaskStatus enum, not str.
-        rows = [(TaskStatus.FAILED, 5)]
+        rows = [(TaskStatus.FAILED, False, 5)]
         fake = _FakeSession(all_map={"EXPR": rows})
         client = make_fake_client(fake, current_user=as_admin)
         r = client.get("/tasks/stats/queue")
@@ -524,7 +526,7 @@ class TestCreateNewTaskSingleAgent:
 
         task = _stored(routing_db, submitted.response.json()["task_id"])
         assert task.status == TaskStatus.FAILED.value
-        assert "Could not resolve RabbitMQ work queue" in task.result.result_data
+        assert task.result.result_data == "The orchestrator could not route this request."
 
     @patch("tasks.routes.manager_announce_plan", return_value="Here's the plan")
     @patch("tasks.routes.route_task")
@@ -864,6 +866,7 @@ class TestInlineFileValidation:
 
         assert submitted.response.status_code == 400
         assert "Invalid base64" in submitted.response.json()["detail"]
+        assert "Only base64 data is allowed" not in submitted.response.text
 
     async def test_oversize_inline_file_returns_413(
         self, _by_mode, _for_task, dispatch, submit_task, as_user
@@ -1106,6 +1109,7 @@ class TestTaskResultCompletion:
         r = client.post("/tasks/task-result/", json=_result_body())
         assert r.status_code == 500
         assert "Error processing task result" in r.json()["detail"]
+        assert "db blew up" not in r.text
         fake.rollback.assert_called_once()
 
 
@@ -1595,6 +1599,7 @@ class TestCancelTask:
             r = client.patch("/tasks/task-cancel/t1")
         assert r.status_code == 500
         assert "Error Canceling task" in r.json()["detail"]
+        assert "rmq down" not in r.text
         fake.rollback.assert_called_once()
 
     def test_cancel_requires_authentication(self, make_fake_client):
@@ -1885,8 +1890,8 @@ class TestQueueStatsHelper:
         from tasks.routes import get_task_queue_stats
 
         rows = [
-            (TaskStatus.PENDING.value, 1),
-            (TaskStatus.COMPLETED.value, 2),
+            (TaskStatus.PENDING.value, False, 1),
+            (TaskStatus.COMPLETED.value, False, 2),
         ]
         fake = _FakeSession(all_map={"EXPR": rows})
         stats = get_task_queue_stats(fake, {"role": "admin"})
@@ -1900,6 +1905,7 @@ class TestQueueStatsHelper:
             "completed",
             "failed",
             "cancelled",
+            "timeout",
             "total",
         }
 
@@ -1949,6 +1955,30 @@ class TestQueueStatsHelper:
         assert stats["total"] == 1
         assert stats["completed"] == 1
         assert stats["running"] == 0
+
+    def test_timed_out_tasks_count_as_timeout_not_cancelled(self, sqlite_session):
+        from db.models import Task
+        from tasks.routes import get_task_queue_stats
+
+        sqlite_session.add_all(
+            [
+                Task(id="t1", agent_id="a", status=TaskStatus.CANCELED.value, query="q"),
+                Task(
+                    id="t2",
+                    agent_id="a",
+                    status=TaskStatus.CANCELED.value,
+                    query="q",
+                    timed_out=True,
+                ),
+            ]
+        )
+        sqlite_session.commit()
+
+        stats = get_task_queue_stats(sqlite_session, {"role": "admin"})
+
+        assert stats["cancelled"] == 1
+        assert stats["timeout"] == 1
+        assert stats["total"] == 2
 
     def test_update_task_queue_depth_sets_gauge(self):
         from tasks.routes import update_task_queue_depth

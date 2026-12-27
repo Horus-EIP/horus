@@ -1733,7 +1733,36 @@ def do_uninstall(log: Log, infra: Path, assume_yes: bool, non_interactive: bool 
     log.ok("Horus removed.")
     log.say("  The source folder and this installer are still here; delete them")
     log.say("  by hand if you want the disk space back.")
+    point_out_env_file(log, infra)
+    point_out_docker_disk(log)
     return EXIT_OK
+
+
+def point_out_env_file(log: Log, infra: Path) -> None:
+    """Say that src/infra/.env survives the uninstall and holds the passwords."""
+    env_path = infra / ".env"
+    if not env_path.exists():
+        return
+    log.say("")
+    log.warn(f"{env_path} is still there.")
+    log.say("  It holds the generated admin password and the other secrets of")
+    log.say("  this install. A reinstall from this folder reuses them; delete")
+    log.say("  the file, or the whole folder, if you are not reinstalling.")
+
+
+def point_out_docker_disk(log: Log, platform: str | None = None) -> None:
+    """On Windows, say how to give back the space Docker Desktop's virtual disk keeps."""
+    if (platform or sys.platform) != "win32":
+        return
+    log.say("")
+    log.say("  On Windows, Docker Desktop keeps the freed space inside its virtual")
+    log.say("  disk (docker_data.vhdx): WSL never shrinks it on its own, so the")
+    log.say("  images and volumes removed above can still take tens of GB. To get")
+    log.say("  the space back, either:")
+    log.say('    - Docker Desktop, Troubleshoot (bug icon), "Clean / Purge data":')
+    log.say("      quickest, but it deletes ALL Docker data, other projects too;")
+    log.say("    - or compact the disk and keep your other Docker data: see")
+    log.say('      "Uninstall" in docs/operations.md.')
 
 
 def ai_mode_of(compose_file: str) -> str:
