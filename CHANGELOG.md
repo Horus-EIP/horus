@@ -54,6 +54,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] MAS and the knowledge store no longer expose raw exception text in the affected HTTP errors, task failure messages or per-file upload errors. Clients receive fixed messages while exception details are logged; existing HTTP status codes and batch upload behaviour are unchanged (#3, `c30c8095`).
 - [x] Installer troubleshooting guidance now asks for `install-log.txt` and, only if generated during the current attempt, `horus-profile.json`. A test checks the Docker daemon failure before hardware detection (BUG-017, TC-INFRA-002, `243a9c25`).
 - [x] The agent now returns `not_found` instead of accepting an uncited `ok` answer when passages were provided. This covers empty, missing, and invalid source citations in strict and lenient parsing, while preserving uncited refusals and answers when no passages were given (`c046ac74`).
 - [x] The gateway refreshes Docker DNS for its upstream services, so a change of container IP no longer leaves the Knowledge Store list and file picker inaccessible until the gateway restarts (ATP v8, BUG-014; `c5b4fc3d`).
