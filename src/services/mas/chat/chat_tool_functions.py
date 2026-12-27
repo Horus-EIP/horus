@@ -26,7 +26,7 @@ def agent_message_payload(
     payload: dict = {
         "type": "task_complete" if has_attribution else "agent",
         "content": message,
-        "timestamp": datetime.datetime.now().isoformat(),
+        "timestamp": datetime.datetime.now(datetime.UTC).isoformat(),
     }
     if has_attribution:
         payload["agent_id"] = agent_id
