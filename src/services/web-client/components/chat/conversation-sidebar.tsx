@@ -31,7 +31,7 @@ export function ConversationSidebar({
   newChatPending = false,
 }: ConversationSidebarProps) {
   const filtered = conversations.filter((c) => {
-    const text = `${c.name ?? ''} ${c.id}`.toLowerCase();
+    const text = `${c.name ?? ''} ${c.id} ${c.owner_username ?? ''}`.toLowerCase();
     return text.includes(searchTerm.toLowerCase());
   });
 
@@ -87,6 +87,9 @@ export function ConversationSidebar({
                   >
                     <span className="line-clamp-2">{c.name || `Conversation ${c.id}`}</span>
                     <span className="mt-0.5 block text-[10px] text-[var(--textSoft)]">#{c.id}</span>
+                    <span className="block truncate text-[10px] text-[var(--textSoft)]">
+                      Owner: {c.owner_username ?? 'Unknown'}
+                    </span>
                   </button>
                   {canDelete(c) && (
                     <button
