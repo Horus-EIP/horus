@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 import time
 
 import pytest
@@ -179,6 +180,49 @@ class TestReindexEndpoint:
 
         assert response.status_code == 409
         assert "scan-1" in response.json()["error"]
+
+    @pytest.mark.parametrize(
+        ("service", "step"),
+        [
+            (reindex, "record_embedder_in_collection"),
+            (file_service, "refresh_document_count"),
+        ],
+    )
+    def test_reindex_stays_running_during_final_steps(
+        self, client, monkeypatch, tmp_path, service, step
+    ):
+        deadline = time.monotonic() + 10
+        while corpus._startup_check is not None and not corpus._startup_check.done():
+            assert time.monotonic() < deadline, "the startup check did not finish"
+            time.sleep(0.02)
+
+        entered = threading.Event()
+        release = threading.Event()
+        original = getattr(service, step)
+
+        def block_final_step():
+            entered.set()
+            if not release.wait(timeout=10):
+                raise TimeoutError(f"{step} was not released")
+            return original()
+
+        monkeypatch.setattr(service, step, block_final_step)
+        monkeypatch.setattr(corpus, "CORPUS_ROOT", tmp_path)
+
+        try:
+            assert client.post("/corpus/reindex", headers=HEADERS).status_code == 202
+            assert entered.wait(timeout=10), f"{step} was not reached"
+            assert client.post("/corpus/reindex", headers=HEADERS).status_code == 409
+            assert client.post("/corpus/scan", headers=HEADERS).status_code == 409
+            assert client.get("/corpus/reindex", headers=HEADERS).json()["state"] == "running"
+        finally:
+            release.set()
+            deadline = time.monotonic() + 10
+            while corpus._reindex_task is not None and not corpus._reindex_task.done():
+                assert time.monotonic() < deadline, "the re-index did not finish"
+                time.sleep(0.02)
+
+        assert client.get("/corpus/reindex", headers=HEADERS).json()["state"] == "completed"
 
 
 class TestReindexDocument:
