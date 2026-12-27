@@ -7,7 +7,7 @@ from core.hybrid_logging import log_user_action
 from core.logger import get_logger, log_error, log_success
 from db.admin_account import has_password
 from db.database import SessionLocal
-from db.models import Users
+from db.models import AgentSettings, Users
 
 logger = get_logger("agent_account")
 
@@ -42,6 +42,9 @@ def create_agent(db, username: str, password: str) -> str:
         hashed_password=hash_credential(password),
         role=Role.AGENT.value,
     )
+
+    agent.agent_settings = AgentSettings()
+
     db.add(agent)
     db.commit()
     db.refresh(agent)

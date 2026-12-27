@@ -10,6 +10,7 @@ from core.logger import log_db_operation
 from db.database import Base
 
 if TYPE_CHECKING:
+    from db.models.agent_settings import AgentSettings
     from db.models.conversations import Conversations
 
 
@@ -33,6 +34,14 @@ class Users(Base):
         back_populates="owner",
         passive_deletes=True,
         cascade="save-update",
+    )
+
+    agent_settings: Mapped["AgentSettings"] = relationship(
+        "AgentSettings",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True
     )
 
 

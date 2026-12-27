@@ -16,6 +16,8 @@ from licensing.verification import LicenseCheck, LicenseState
 from sqlalchemy.exc import IntegrityError
 
 from auth.routes import router as auth_router
+from db.database import get_db
+from db.models import AgentSettings
 
 
 def _checkpw_result(result: bool):
@@ -64,6 +66,22 @@ class TestLogin:
 
 
 class TestRegister:
+    def test_register_persists_disabled_agent_settings(self, make_client, routing_db):
+        client = make_client(auth_router)
+        client.app.dependency_overrides[get_db] = lambda: routing_db
+
+        response = client.post(
+            "/auth/register",
+            json={"username": "fresh", "password": "Strongp@ss1!"},
+        )
+
+        assert response.status_code == 201
+        routing_db.expire_all()
+        settings = routing_db.get(AgentSettings, response.json()["id"])
+        assert settings is not None
+        assert settings.enabled is False
+        assert settings.allowed_sources == []
+
     def test_register_response_has_no_password_hash(self, make_client):
         client = make_client(auth_router)
         r = client.post(

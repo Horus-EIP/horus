@@ -330,6 +330,70 @@ ME_RESPONSES = {
 }
 
 
+# --- GET /users/me/agent-settings ----------------------------------------
+
+AGENT_SETTINGS_RESPONSES = {
+    200: {
+        "description": "Personal agent settings retrieved successfully",
+        "content": {
+            "application/json": {
+                "example": {
+                    "enabled": False,
+                    "allowed_sources": [],
+                    "schedule_time": "09:00:00",
+                    "timezone": "UTC",
+                    "quiet_hours": None,
+                    "tone": "detailed",
+                }
+            }
+        },
+    },
+    401: {
+        "description": "Authentication Failed",
+        "content": {"application/json": {"example": {"detail": "Authentication Failed"}}},
+    },
+    404: {
+        "description": "Agent settings not found",
+        "content": {"application/json": {"example": {"detail": "Agent settings not found"}}},
+    },
+}
+
+
+# --- PUT /users/me/agent-settings ----------------------------------------
+
+UPDATE_AGENT_SETTINGS_RESPONSES = {
+    200: {
+        "description": "Personal agent settings updated successfully",
+        "content": {
+            "application/json": {
+                "example": {
+                    "enabled": True,
+                    "allowed_sources": ["tasks", "conversations"],
+                    "schedule_time": "08:30:00",
+                    "timezone": "Europe/Paris",
+                    "quiet_hours": {"start": "22:00:00", "end": "08:00:00"},
+                    "tone": "short",
+                }
+            }
+        },
+    },
+    401: {
+        "description": "Authentication Failed",
+        "content": {"application/json": {"example": {"detail": "Authentication Failed"}}},
+    },
+    404: {
+        "description": "Agent settings not found",
+        "content": {"application/json": {"example": {"detail": "Agent settings not found"}}},
+    },
+    500: {
+        "description": "Agent settings could not be updated",
+        "content": {
+            "application/json": {"example": {"detail": "Failed to update agent settings."}}
+        },
+    },
+}
+
+
 # --- DELETE /users/{user_id} ---------------------------------------------
 
 DELETE_USER_RESPONSES = {
