@@ -54,6 +54,7 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Fixed
 
+- [x] `/admin/traces` lists the newest traces first, and a chat request is one trace across MAS, RabbitMQ, the agent and the knowledge store (ATP v8 BUG-013 and BUG-017, TC-INFRA-007). Tempo applies its `limit` before sorting, so the oldest traces of the range came back and a request just made never appeared; the web client now searches the range in time windows, splits full windows, and sorts by start time. The agent also did not read the `traceparent` header of the RabbitMQ message, so its spans started a separate trace; the consumer now continues the trace for the claim, the task run and its step events (`efa30f50`).
 - [x] Live chat answers now show the browser's local time instead of the server's UTC time. MAS sends an explicit UTC offset with answer timestamps, and a web client test checks local display for `Z` and `+00:00` timestamps (ATP v8: 517 BUG-008, 525 BUG-014; `0bcd5b05`).
 - [x] MAS and the knowledge store no longer expose raw exception text in the affected HTTP errors, task failure messages or per-file upload errors. Clients receive fixed messages while exception details are logged; existing HTTP status codes and batch upload behaviour are unchanged (#3, `c30c8095`).
 - [x] Installer troubleshooting guidance now asks for `install-log.txt` and, only if generated during the current attempt, `horus-profile.json`. A test checks the Docker daemon failure before hardware detection (BUG-017, TC-INFRA-002, `243a9c25`).
