@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from core.config import settings
 from core.logger import get_logger
 from core.structured_logging import get_correlation_id
-from db.models import Users
+from db.models import AgentSettings, Users
 
 logger = get_logger("users_tool_functions")
 
@@ -118,3 +118,13 @@ def modify_user_username(user_id: int, new_username: str, db: Session):
             "Failed to change username", user_id=user_id, correlation_id=get_correlation_id()
         )
         raise HTTPException(status_code=500, detail="Error changing username.")
+
+
+def get_user_agent_settings(user_id: int, db: Session) -> AgentSettings | None:
+    agent_settings = db.get(AgentSettings, user_id)
+    if agent_settings is None:
+        logger.debug(f"Agent settings not found - User ID: {user_id}")
+        return None
+
+    logger.debug(f"Agent settings retrieved - User ID: {user_id}")
+    return agent_settings

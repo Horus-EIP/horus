@@ -6,14 +6,17 @@ API contract.
 """
 
 import re
+from datetime import time
 from enum import Enum
 from typing import Any, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core import PydanticCustomError
 
 from auth.permissions import Role
 from db.models import AgentTypes
+from db.models.agent_settings import ToneEnum
 
 PASSWORD_POLICY = (
     "Password must be at least 10 characters and include uppercase, "
@@ -234,3 +237,105 @@ class SubTask(BaseModel):
 
 class CollaborativeTask(BaseModel):
     sub_tasks: list[SubTask]
+
+
+class QuietHours(BaseModel):
+    start: time = Field(..., examples=["22:00"])
+    end: time = Field(..., examples=["08:00"])
+
+    @field_validator("start", "end", mode="before")
+    @classmethod
+    def validate_quiet_hours_time(cls, value: Any) -> time:
+        if isinstance(value, time):
+            parsed_value = value
+        elif isinstance(value, str):
+            try:
+                parsed_value = time.fromisoformat(value)
+            except ValueError:
+                raise PydanticCustomError(
+                    "invalid_quiet_hours_time",
+                    "Quiet hours must use valid local times.",
+                )
+        else:
+            raise PydanticCustomError(
+                "invalid_quiet_hours_time",
+                "Quiet hours must use valid local times.",
+            )
+
+        if parsed_value.tzinfo is not None:
+            raise PydanticCustomError(
+                "invalid_quiet_hours_timezone",
+                "Quiet hours must not include a timezone.",
+            )
+
+        return parsed_value
+
+
+class CreateAgentSettings(BaseModel):
+    enabled: bool
+    allowed_sources: list[str] = Field(default_factory=list)
+    schedule_time: time = Field(default=time(9, 0), examples=["09:00:00"])
+    timezone: str = Field(default="UTC", examples=["Europe/Paris"])
+    tone: ToneEnum
+    quiet_hours: QuietHours | None = None
+
+    @field_validator("allowed_sources")
+    @classmethod
+    def validate_allowed_sources(cls, value: list[str]) -> list[str]:
+        valid_sources = {"tasks", "conversations", "knowledge_store"}
+
+        if any(source not in valid_sources for source in value):
+            raise PydanticCustomError(
+                "invalid_source",
+                "Unknown source. Use tasks, conversations or knowledge_store.",
+            )
+
+        return value
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise PydanticCustomError(
+                "invalid_timezone",
+                "Choose a valid IANA timezone.",
+            )
+        return value
+
+    @field_validator("schedule_time", mode="before")
+    @classmethod
+    def validate_schedule_time(cls, value: Any) -> time:
+        if isinstance(value, time):
+            parsed_value = value
+        elif isinstance(value, str):
+            try:
+                parsed_value = time.fromisoformat(value)
+            except ValueError:
+                raise PydanticCustomError(
+                    "invalid_schedule_time",
+                    "Schedule time must be a valid time.",
+                )
+        else:
+            raise PydanticCustomError(
+                "invalid_schedule_time",
+                "Schedule time must be a valid time.",
+            )
+
+        if parsed_value.tzinfo is not None:
+            raise PydanticCustomError(
+                "invalid_schedule_time_timezone",
+                "Schedule time must not include a timezone.",
+            )
+
+        return parsed_value
+
+
+class AgentSettingsResponse(BaseModel):
+    enabled: bool
+    allowed_sources: list[str]
+    schedule_time: time
+    timezone: str
+    quiet_hours: QuietHours | None
+    tone: ToneEnum

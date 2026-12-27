@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from schemas.schemas import (
     PASSWORD_POLICY,
     ConversationCreation,
+    CreateAgentSettings,
     CreateUserRequest,
     RegistrationForm,
     TaskForm,
@@ -570,3 +571,94 @@ class TestSchemaValidationEdgeCases:
         errors = exc_info.value.errors()
         assert any(error["loc"] == ("conversation_id",) for error in errors)
         assert any(error["type"] == "int_type" for error in errors)
+
+
+class TestAgentSettingsSchema:
+    def test_accepts_a_known_iana_timezone(self):
+        settings = CreateAgentSettings(
+            enabled=False,
+            tone="short",
+            timezone="Europe/Paris",
+        )
+
+        assert settings.timezone == "Europe/Paris"
+
+    def test_rejects_an_unknown_timezone_with_a_fixed_message(self):
+        with pytest.raises(ValidationError) as exc_info:
+            CreateAgentSettings(
+                enabled=False,
+                tone="short",
+                timezone="Not/A_Real_Zone",
+            )
+
+        timezone_error = next(
+            error for error in exc_info.value.errors() if error["loc"] == ("timezone",)
+        )
+        assert timezone_error["msg"] == "Choose a valid IANA timezone."
+
+    def test_accepts_a_valid_schedule_time(self):
+        settings = CreateAgentSettings(
+            enabled=False,
+            tone="short",
+            schedule_time="09:30",
+        )
+
+        assert settings.schedule_time.isoformat() == "09:30:00"
+
+    def test_accepts_valid_quiet_hours(self):
+        settings = CreateAgentSettings(
+            enabled=False,
+            tone="short",
+            quiet_hours={"start": "22:00", "end": "08:00"},
+        )
+
+        assert settings.quiet_hours.start.isoformat() == "22:00:00"
+        assert settings.quiet_hours.end.isoformat() == "08:00:00"
+
+    @pytest.mark.parametrize(
+        ("field", "value", "expected_message"),
+        [
+            ("start", "25:99", "Quiet hours must use valid local times."),
+            ("end", "not-a-time", "Quiet hours must use valid local times."),
+            ("start", "22:00+02:00", "Quiet hours must not include a timezone."),
+            ("end", "08:00+02:00", "Quiet hours must not include a timezone."),
+        ],
+    )
+    def test_rejects_invalid_quiet_hours_with_fixed_messages(self, field, value, expected_message):
+        quiet_hours = {"start": "22:00", "end": "08:00"}
+        quiet_hours[field] = value
+
+        with pytest.raises(ValidationError) as exc_info:
+            CreateAgentSettings(
+                enabled=False,
+                tone="short",
+                quiet_hours=quiet_hours,
+            )
+
+        quiet_hours_error = next(
+            error for error in exc_info.value.errors() if error["loc"] == ("quiet_hours", field)
+        )
+        assert quiet_hours_error["msg"] == expected_message
+
+    @pytest.mark.parametrize(
+        ("schedule_time", "expected_message"),
+        [
+            ("25:99", "Schedule time must be a valid time."),
+            ("09:30+02:00", "Schedule time must not include a timezone."),
+            (123, "Schedule time must be a valid time."),
+        ],
+    )
+    def test_rejects_an_invalid_schedule_time_with_a_fixed_message(
+        self, schedule_time, expected_message
+    ):
+        with pytest.raises(ValidationError) as exc_info:
+            CreateAgentSettings(
+                enabled=False,
+                tone="short",
+                schedule_time=schedule_time,
+            )
+
+        schedule_error = next(
+            error for error in exc_info.value.errors() if error["loc"] == ("schedule_time",)
+        )
+        assert schedule_error["msg"] == expected_message

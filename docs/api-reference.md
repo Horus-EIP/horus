@@ -1190,6 +1190,75 @@ Retrieve the profile of the currently authenticated user.
 
 ---
 
+#### GET /users/me/agent-settings
+
+Retrieve the personal agent settings for the authenticated user. Administrators use this route only for their own settings.
+
+**Auth:** JWT Bearer
+
+**Request:** No body.
+
+**Response 200:**
+
+```json
+{
+  "enabled": false,
+  "allowed_sources": [],
+  "schedule_time": "09:00:00",
+  "timezone": "UTC",
+  "quiet_hours": null,
+  "tone": "detailed"
+}
+```
+
+`allowed_sources` may contain `tasks`, `conversations`, and `knowledge_store`. `tone` is `short` or `detailed`. `quiet_hours` is either `null` or an object with `start` and `end` local times.
+
+**Errors:**
+
+| Code | Detail |
+|------|--------|
+| `401` | `Authentication Failed` |
+| `404` | `Agent settings not found` |
+
+---
+
+#### PUT /users/me/agent-settings
+
+Replace the authenticated user's personal agent settings. Administrators can update only their own settings; this endpoint does not accept a target user ID.
+
+**Auth:** JWT Bearer
+
+**Request:** `application/json`
+
+```json
+{
+  "enabled": true,
+  "allowed_sources": ["tasks", "conversations"],
+  "schedule_time": "08:30:00",
+  "timezone": "Europe/Paris",
+  "quiet_hours": {
+    "start": "22:00:00",
+    "end": "08:00:00"
+  },
+  "tone": "short"
+}
+```
+
+**Response 200:** Same shape as the request, with normalized local-time strings.
+
+**Validation:** Unknown sources, malformed schedule or quiet-hour times, times containing a timezone, and unknown IANA timezones return HTTP 422 with a fixed message.
+
+**Errors:**
+
+| Code | Detail |
+|------|--------|
+| `401` | `Authentication Failed` |
+| `404` | `Agent settings not found` |
+| `422` | Invalid request fields; validation messages are fixed. |
+| `500` | `Failed to update agent settings.` |
+
+---
+
 #### DELETE /users/{user_id}
 
 Permanently delete a user account. Cannot delete yourself or the main admin account.
