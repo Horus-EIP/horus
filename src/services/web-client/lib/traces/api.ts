@@ -40,7 +40,7 @@ export interface TraceSearchParams {
 
 export const tracesApi = {
   async search(
-    params: TraceSearchParams
+    params: TraceSearchParams,
   ): Promise<{ ok: boolean; traces: TraceSummary[]; error?: string }> {
     const qs = new URLSearchParams({ resource: "search" });
     if (params.service) qs.set("service", params.service);
@@ -54,7 +54,11 @@ export const tracesApi = {
         credentials: "include",
       });
     } catch {
-      return { ok: false, traces: [], error: "Network error. Please check your connection." };
+      return {
+        ok: false,
+        traces: [],
+        error: "Network error. Please check your connection.",
+      };
     }
     if (!res.ok) {
       return { ok: false, traces: [], error: await readApiError(res) };
@@ -66,7 +70,7 @@ export const tracesApi = {
   },
 
   async detail(
-    traceID: string
+    traceID: string,
   ): Promise<{ ok: boolean; detail?: TraceDetail; error?: string }> {
     const qs = new URLSearchParams({ resource: "trace", id: traceID });
     let res: Response;
@@ -76,7 +80,10 @@ export const tracesApi = {
         credentials: "include",
       });
     } catch {
-      return { ok: false, error: "Network error. Please check your connection." };
+      return {
+        ok: false,
+        error: "Network error. Please check your connection.",
+      };
     }
     if (!res.ok) {
       return { ok: false, error: await readApiError(res) };

@@ -1,6 +1,20 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NotificationProvider } from "@/contexts/notification-context";
 import { AdminTracesPage } from "@/app/(protected)/admin/traces/page";
@@ -14,7 +28,11 @@ vi.mock("@/components/admin/observability-tabs", () => ({
   ObservabilityTabs: () => <div data-testid="observability-tabs" />,
 }));
 
-const makeTrace = (id: string, rootService = "mas", durationMs = 120): TraceSummary => ({
+const makeTrace = (
+  id: string,
+  rootService = "mas",
+  durationMs = 120,
+): TraceSummary => ({
   traceID: id,
   rootName: id,
   rootService,
@@ -44,7 +62,8 @@ describe("AdminTracesPage loading and query triggers", () => {
       unobserve() {}
       disconnect() {}
     }
-    window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
+    window.ResizeObserver =
+      ResizeObserverStub as unknown as typeof ResizeObserver;
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
@@ -62,7 +81,7 @@ describe("AdminTracesPage loading and query triggers", () => {
         <NotificationProvider>
           <AdminTracesPage />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
   it("shows loading indicator and disables search button on initial mount", async () => {
@@ -70,7 +89,7 @@ describe("AdminTracesPage loading and query triggers", () => {
     vi.spyOn(tracesApi, "search").mockReturnValue(
       new Promise((resolve) => {
         resolveQuery = resolve;
-      }) as never
+      }) as never,
     );
 
     renderComponent();
@@ -108,7 +127,7 @@ describe("AdminTracesPage loading and query triggers", () => {
     vi.spyOn(tracesApi, "search").mockReturnValue(
       new Promise((resolve) => {
         resolveSecond = resolve;
-      }) as never
+      }) as never,
     );
 
     // Open Service select dropdown
@@ -116,7 +135,9 @@ describe("AdminTracesPage loading and query triggers", () => {
     fireEvent.click(serviceInput);
 
     // Select MAS option specifically
-    const masOption = screen.getAllByRole("option", { hidden: true }).find((el) => el.textContent === "mas")!;
+    const masOption = screen
+      .getAllByRole("option", { hidden: true })
+      .find((el) => el.textContent === "mas")!;
     fireEvent.click(masOption);
 
     // Search button should now be disabled while fetching new filter
@@ -149,8 +170,12 @@ describe("AdminTracesPage loading and query triggers", () => {
     });
     expect(screen.getByText("initial-all-trace")).toBeInTheDocument();
 
-    let resolveSecond!: (val: Awaited<ReturnType<typeof tracesApi.search>>) => void;
-    let resolveThird!: (val: Awaited<ReturnType<typeof tracesApi.search>>) => void;
+    let resolveSecond!: (
+      val: Awaited<ReturnType<typeof tracesApi.search>>,
+    ) => void;
+    let resolveThird!: (
+      val: Awaited<ReturnType<typeof tracesApi.search>>,
+    ) => void;
 
     let callCount = 1;
     vi.spyOn(tracesApi, "search").mockImplementation(() => {
@@ -168,7 +193,9 @@ describe("AdminTracesPage loading and query triggers", () => {
     // 1. Switch to 'mas'
     const serviceInput = screen.getAllByRole("combobox")[0];
     fireEvent.click(serviceInput);
-    const masOption = screen.getAllByRole("option", { hidden: true }).find((el) => el.textContent === "mas")!;
+    const masOption = screen
+      .getAllByRole("option", { hidden: true })
+      .find((el) => el.textContent === "mas")!;
     fireEvent.click(masOption);
 
     // Indicator is active, button is disabled
@@ -176,7 +203,9 @@ describe("AdminTracesPage loading and query triggers", () => {
 
     // 2. While 'mas' is still pending, switch quickly back to 'All services'
     fireEvent.click(serviceInput);
-    const allOption = screen.getAllByRole("option", { hidden: true }).find((el) => el.textContent === "All services")!;
+    const allOption = screen
+      .getAllByRole("option", { hidden: true })
+      .find((el) => el.textContent === "All services")!;
     fireEvent.click(allOption);
 
     // Indicator must remain active and button disabled
@@ -222,7 +251,7 @@ describe("AdminTracesPage loading and query triggers", () => {
     vi.spyOn(tracesApi, "search").mockReturnValue(
       new Promise((resolve) => {
         resolveManual = resolve;
-      }) as never
+      }) as never,
     );
 
     fireEvent.click(searchBtn);
@@ -264,7 +293,9 @@ describe("AdminTracesPage loading and query triggers", () => {
     // Change service filter
     const serviceInput = screen.getByDisplayValue("All services");
     fireEvent.click(serviceInput);
-    const masOption = screen.getAllByRole("option", { hidden: true }).find((el) => el.textContent === "mas")!;
+    const masOption = screen
+      .getAllByRole("option", { hidden: true })
+      .find((el) => el.textContent === "mas")!;
     fireEvent.click(masOption);
 
     // Filter change triggered 2nd call

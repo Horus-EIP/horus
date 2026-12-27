@@ -14,10 +14,20 @@ describe("conversation history", () => {
   });
 
   it("keeps the sources stored with each answer", async () => {
-    const source = { doc_id: "doc-q4", chunk_id: "doc-q4:3", title: "q4.md", page: 2 };
+    const source = {
+      doc_id: "doc-q4",
+      chunk_id: "doc-q4:3",
+      title: "q4.md",
+      page: 2,
+    };
     vi.mocked(global.fetch).mockResolvedValueOnce(
       reply([
-        { id: 1, role: "user", content: "What was Q4 revenue?", created_at: "2026-10-05T09:30:00" },
+        {
+          id: 1,
+          role: "user",
+          content: "What was Q4 revenue?",
+          created_at: "2026-10-05T09:30:00",
+        },
         {
           id: 2,
           role: "assistant",
@@ -27,7 +37,7 @@ describe("conversation history", () => {
           sources: [source],
         },
         { id: 3, role: "assistant", content: "Older answer", sources: null },
-      ])
+      ]),
     );
 
     const history = await chatApi.getHistory("42");

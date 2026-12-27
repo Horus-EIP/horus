@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 const tempoBase = (process.env.TEMPO_URL ?? "http://127.0.0.1:3200").replace(
   /\/$/,
-  ""
+  "",
 );
 
 const SERVICE_RE = /^[a-zA-Z0-9_.\-/]+$/;
@@ -61,7 +61,9 @@ interface OtlpBatch {
 }
 
 function serviceNameOf(batch: OtlpBatch): string {
-  const attr = batch.resource?.attributes?.find((a) => a.key === "service.name");
+  const attr = batch.resource?.attributes?.find(
+    (a) => a.key === "service.name",
+  );
   return attr?.value?.stringValue ?? "unknown";
 }
 
@@ -69,11 +71,17 @@ function serviceNameOf(batch: OtlpBatch): string {
 async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
   const service = (searchParams.get("service") ?? "").trim();
   if (service && !SERVICE_RE.test(service)) {
-    return NextResponse.json({ error: "Invalid service filter." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid service filter." },
+      { status: 400 },
+    );
   }
-  const since = SINCE_PRESETS[searchParams.get("since") ?? "1h"] ?? SINCE_PRESETS["1h"];
+  const since =
+    SINCE_PRESETS[searchParams.get("since") ?? "1h"] ?? SINCE_PRESETS["1h"];
   const limitRaw = Number.parseInt(searchParams.get("limit") ?? "20", 10);
-  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 100) : 20;
+  const limit = Number.isFinite(limitRaw)
+    ? Math.min(Math.max(limitRaw, 1), 100)
+    : 20;
 
   const traceql = service ? `{ resource.service.name = "${service}" }` : "{}";
   const now = Math.floor(Date.now() / 1000);
@@ -83,7 +91,7 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
   async function searchWindow(
     start: number,
     end: number,
-    needed: number
+    needed: number,
   ): Promise<TempoTrace[]> {
     const url = new URL(`${tempoBase}/api/search`);
     url.searchParams.set("q", traceql);
@@ -102,12 +110,16 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
       // earlier. Assign each trace to the window containing its start time.
       return found.filter((trace) => {
         const time = BigInt(trace.startTimeUnixNano ?? "0");
-        return time >= BigInt(start) * BigInt(1_000_000_000)
-          && time < BigInt(end) * BigInt(1_000_000_000);
+        return (
+          time >= BigInt(start) * BigInt(1_000_000_000) &&
+          time < BigInt(end) * BigInt(1_000_000_000)
+        );
       });
     }
     if (end - start <= 1) {
-      throw new Error("Too many traces in one second to determine the newest traces.");
+      throw new Error(
+        "Too many traces in one second to determine the newest traces.",
+      );
     }
 
     // Tempo can truncate before sorting. Complete the newer half first and
@@ -116,7 +128,10 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
     const newer = await searchWindow(middle, end, needed);
     const newerCount = new Set(newer.map((trace) => trace.traceID)).size;
     if (newerCount >= needed) return newer;
-    return [...newer, ...(await searchWindow(start, middle, needed - newerCount))];
+    return [
+      ...newer,
+      ...(await searchWindow(start, middle, needed - newerCount)),
+    ];
   }
 
   let found: TempoTrace[];
@@ -124,16 +139,22 @@ async function searchTraces(searchParams: URLSearchParams): Promise<Response> {
     found = await searchWindow(start, end, limit);
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Trace store unreachable." },
-      { status: 502 }
+      {
+        error:
+          error instanceof Error ? error.message : "Trace store unreachable.",
+      },
+      { status: 502 },
     );
   }
 
-  const unique = [...new Map(found.map((trace) => [trace.traceID, trace])).values()];
+  const unique = [
+    ...new Map(found.map((trace) => [trace.traceID, trace])).values(),
+  ];
   unique.sort((a, b) => {
     const aTime = BigInt(a.startTimeUnixNano ?? "0");
     const bTime = BigInt(b.startTimeUnixNano ?? "0");
-    if (aTime === bTime) return (a.traceID ?? "").localeCompare(b.traceID ?? "");
+    if (aTime === bTime)
+      return (a.traceID ?? "").localeCompare(b.traceID ?? "");
     return aTime > bTime ? -1 : 1;
   });
   const traces = unique.slice(0, limit).map((t) => ({
@@ -161,16 +182,24 @@ async function getTrace(id: string): Promise<Response> {
       redirect: "follow",
     });
   } catch {
-    return NextResponse.json({ error: "Trace store unreachable." }, { status: 502 });
+    return NextResponse.json(
+      { error: "Trace store unreachable." },
+      { status: 502 },
+    );
   }
   if (res.status === 404) {
     return NextResponse.json({ error: "Trace not found." }, { status: 404 });
   }
   if (!res.ok) {
-    return NextResponse.json({ error: `Trace fetch failed (${res.status}).` }, { status: 502 });
+    return NextResponse.json(
+      { error: `Trace fetch failed (${res.status}).` },
+      { status: 502 },
+    );
   }
 
-  const body = (await res.json().catch(() => null)) as { batches?: OtlpBatch[] } | null;
+  const body = (await res.json().catch(() => null)) as {
+    batches?: OtlpBatch[];
+  } | null;
   const batches = body?.batches ?? [];
 
   type Raw = {
@@ -253,7 +282,8 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   if (resource === "trace") {
     const id = (searchParams.get("id") ?? "").trim();
-    if (!id) return NextResponse.json({ error: "Missing trace id." }, { status: 400 });
+    if (!id)
+      return NextResponse.json({ error: "Missing trace id." }, { status: 400 });
     return getTrace(id);
   }
 

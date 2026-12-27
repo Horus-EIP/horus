@@ -40,8 +40,12 @@ export function TaskFacts({ skills, createdAt, completedAt }: TaskFactsProps) {
         )}
       </Fact>
       <Fact label="Created">{formatTaskMoment(createdAt) ?? "Unknown"}</Fact>
-      <Fact label="Finished">{formatTaskMoment(completedAt) ?? "Not finished yet"}</Fact>
-      <Fact label="Duration">{formatTaskDuration(createdAt, completedAt) ?? "—"}</Fact>
+      <Fact label="Finished">
+        {formatTaskMoment(completedAt) ?? "Not finished yet"}
+      </Fact>
+      <Fact label="Duration">
+        {formatTaskDuration(createdAt, completedAt) ?? "—"}
+      </Fact>
     </dl>
   );
 }

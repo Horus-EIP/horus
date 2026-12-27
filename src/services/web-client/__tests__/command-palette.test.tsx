@@ -45,7 +45,11 @@ describe("Command palette (issue #153)", () => {
 
     expect(screen.getByText("Suggestions")).toBeInTheDocument();
     expect(screen.queryByText("Sugestões")).not.toBeInTheDocument();
-    expect(entryLabels()).toEqual(["Go to Dashboard", "Open Chat", "Knowledge Store"]);
+    expect(entryLabels()).toEqual([
+      "Go to Dashboard",
+      "Open Chat",
+      "Knowledge Store",
+    ]);
   });
 
   it("filters the entries by the typed text, ignoring case", () => {
@@ -79,10 +83,18 @@ describe("Command palette (issue #153)", () => {
     fireEvent.change(input, { target: { value: "dash" } });
 
     const list = screen.getByRole("list");
-    fireEvent.click(within(list).getByRole("link", { name: "Go to Dashboard" }));
+    fireEvent.click(
+      within(list).getByRole("link", { name: "Go to Dashboard" }),
+    );
 
-    expect(screen.queryByRole("textbox", { name: "Search pages" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Open command palette" }));
-    expect(screen.getByRole("textbox", { name: "Search pages" })).toHaveValue("");
+    expect(
+      screen.queryByRole("textbox", { name: "Search pages" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open command palette" }),
+    );
+    expect(screen.getByRole("textbox", { name: "Search pages" })).toHaveValue(
+      "",
+    );
   });
 });

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
@@ -35,9 +35,8 @@ export default function LoginPage() {
         if (result.ok) {
           router.push("/dashboard");
         } else {
-          const message = typeof result.error === 'string' 
-            ? result.error 
-            : "Login failed";
+          const message =
+            typeof result.error === "string" ? result.error : "Login failed";
           setAuthError(message);
         }
       } catch (e) {
@@ -52,7 +51,6 @@ export default function LoginPage() {
 
   return (
     <AuthLayout title="Welcome" subtitle="Sign in to your account">
-      
       <AnimatePresence mode="wait">
         {authError && (
           <motion.div
@@ -61,8 +59,13 @@ export default function LoginPage() {
             className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg"
           >
             <div className="flex items-start gap-3">
-              <IconAlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" stroke={1.25} />
-              <p className="text-sm text-red-800 dark:text-red-200">{authError}</p>
+              <IconAlertCircle
+                className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5"
+                stroke={1.25}
+              />
+              <p className="text-sm text-red-800 dark:text-red-200">
+                {authError}
+              </p>
             </div>
           </motion.div>
         )}
@@ -81,7 +84,9 @@ export default function LoginPage() {
           validators={{
             onChange: ({ value }) => {
               const result = loginSchema.shape.username.safeParse(value);
-              return result.success ? undefined : result.error.issues[0].message;
+              return result.success
+                ? undefined
+                : result.error.issues[0].message;
             },
           }}
         >
@@ -95,7 +100,11 @@ export default function LoginPage() {
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
                 onBlur={field.handleBlur}
-                error={field.state.meta.errors.length ? field.state.meta.errors.join(", ") : undefined}
+                error={
+                  field.state.meta.errors.length
+                    ? field.state.meta.errors.join(", ")
+                    : undefined
+                }
               />
             </div>
           )}
@@ -106,7 +115,9 @@ export default function LoginPage() {
           validators={{
             onChange: ({ value }) => {
               const result = loginSchema.shape.password.safeParse(value);
-              return result.success ? undefined : result.error.issues[0].message;
+              return result.success
+                ? undefined
+                : result.error.issues[0].message;
             },
           }}
         >
@@ -120,7 +131,11 @@ export default function LoginPage() {
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
                 onBlur={field.handleBlur}
-                error={field.state.meta.errors.length ? field.state.meta.errors.join(", ") : undefined}
+                error={
+                  field.state.meta.errors.length
+                    ? field.state.meta.errors.join(", ")
+                    : undefined
+                }
                 autoComplete="current-password"
               />
             </div>
@@ -155,4 +170,4 @@ export default function LoginPage() {
       </p>
     </AuthLayout>
   );
-};
+}

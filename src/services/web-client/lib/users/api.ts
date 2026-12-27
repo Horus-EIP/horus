@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { apiClient } from "@/lib/api-client";
 import { User, UpdatePassword, UpdateRole, UserRole } from "@/lib/types";
@@ -17,14 +17,16 @@ export interface CreateUserResponse {
 }
 
 export const userApi = {
-  async createUser(payload: CreateUserPayload): Promise<{ ok: boolean; data?: CreateUserResponse; error?: string }> {
+  async createUser(
+    payload: CreateUserPayload,
+  ): Promise<{ ok: boolean; data?: CreateUserResponse; error?: string }> {
     const response = await apiClient.post<CreateUserResponse>(
       "/auth/register",
       {
         username: payload.username,
         password: payload.password,
       },
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok) {
@@ -35,13 +37,13 @@ export const userApi = {
     }
 
     // If a role other than default is specified, update it
-    if (payload.role && payload.role !== 'user' && response.data) {
+    if (payload.role && payload.role !== "user" && response.data) {
       const roleResponse = await apiClient.post<{ message: string }>(
         "/users/update_role",
         {
           user_id: payload.username,
           new_role: payload.role,
-        }
+        },
       );
 
       if (!roleResponse.ok) {
@@ -99,7 +101,7 @@ export const userApi = {
   async getUserDetails(userId: number): Promise<User | null> {
     const response = await apiClient.get<User>(
       `/users/user_details/${userId}`,
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok || !response.data) {
@@ -119,7 +121,7 @@ export const userApi = {
   async setActiveStatus(userId: number, isActive: boolean): Promise<boolean> {
     const response = await apiClient.patch<{ is_active: boolean }>(
       `/users/${userId}/active`,
-      { is_active: isActive }
+      { is_active: isActive },
     );
 
     return response.ok;
@@ -131,7 +133,7 @@ export const userApi = {
       {
         user_id: payload.username,
         new_role: payload.newRole,
-      }
+      },
     );
 
     if (!response.ok) {
@@ -160,7 +162,7 @@ export const userApi = {
       {
         old_password: payload.oldPassword,
         new_password: payload.newPassword,
-      }
+      },
     );
 
     if (!response.ok) {
@@ -172,7 +174,7 @@ export const userApi = {
 
   async changeUsername(newUsername: string): Promise<boolean> {
     const response = await apiClient.post<{ message: string }>(
-      `/users/me/username_modification/${encodeURIComponent(newUsername)}`
+      `/users/me/username_modification/${encodeURIComponent(newUsername)}`,
     );
 
     if (!response.ok) {

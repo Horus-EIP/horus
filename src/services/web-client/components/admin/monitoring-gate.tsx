@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { IconActivityHeartbeat } from "@tabler/icons-react";
@@ -11,7 +11,13 @@ import {
   type MonitoringState,
 } from "@/lib/observability/monitoring";
 
-export function MonitoringGate({ title, children }: { title: string; children: ReactNode }) {
+export function MonitoringGate({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   const [state, setState] = useState<MonitoringState | null>(null);
 
   useEffect(() => {
@@ -34,16 +40,23 @@ export function MonitoringGate({ title, children }: { title: string; children: R
       {state === null ? (
         <p className="text-sm text-[var(--textSoft)]">{MONITORING_CHECKING}</p>
       ) : (
-      <div
-        role="status"
-        className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[var(--bgSoft)]/70 p-6"
-      >
-        <IconActivityHeartbeat size={22} className="mt-0.5 shrink-0 text-[var(--textSoft)]" />
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold text-[var(--text)]">{MONITORING_OFF_TITLE}</h2>
-          <p className="text-sm text-[var(--textSoft)]">{MONITORING_OFF_HELP}</p>
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[var(--bgSoft)]/70 p-6"
+        >
+          <IconActivityHeartbeat
+            size={22}
+            className="mt-0.5 shrink-0 text-[var(--textSoft)]"
+          />
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-[var(--text)]">
+              {MONITORING_OFF_TITLE}
+            </h2>
+            <p className="text-sm text-[var(--textSoft)]">
+              {MONITORING_OFF_HELP}
+            </p>
+          </div>
         </div>
-      </div>
       )}
     </div>
   );

@@ -64,7 +64,10 @@ describe("appendAgentAnswer", () => {
   });
 
   it("does not duplicate a resynced answer when the socket delivers it too", () => {
-    const resynced = appendAgentAnswer([question], { ...answer, content: "  Revenue grew 12%." });
+    const resynced = appendAgentAnswer([question], {
+      ...answer,
+      content: "  Revenue grew 12%.",
+    });
 
     const delivered = appendAgentAnswer(resynced, answer);
 
@@ -91,7 +94,10 @@ describe("appendAgentAnswer", () => {
   });
 
   it("keeps the stored message id on the appended answer", () => {
-    const messages = appendAgentAnswer([question], { ...answer, messageId: 31 });
+    const messages = appendAgentAnswer([question], {
+      ...answer,
+      messageId: 31,
+    });
 
     expect(messages[1].messageId).toBe(31);
   });
@@ -106,11 +112,15 @@ describe("appendAgentAnswer", () => {
   it("ignores an empty answer", () => {
     const messages = [question];
 
-    expect(appendAgentAnswer(messages, { ...answer, content: "   " })).toBe(messages);
+    expect(appendAgentAnswer(messages, { ...answer, content: "   " })).toBe(
+      messages,
+    );
   });
 
   it("keeps the sources of the answer on the message", () => {
-    const sources = [{ doc_id: "doc-q4", chunk_id: "doc-q4:3", title: "q4.md", page: 2 }];
+    const sources = [
+      { doc_id: "doc-q4", chunk_id: "doc-q4:3", title: "q4.md", page: 2 },
+    ];
 
     const messages = appendAgentAnswer([question], { ...answer, sources });
 
@@ -139,7 +149,11 @@ describe("finishedTaskAnswer", () => {
   });
 
   it("gives a single-agent task's result to its agent", () => {
-    expect(finishedTaskAnswer(task({ status: "completed", result: "Revenue grew 12%." }))).toEqual({
+    expect(
+      finishedTaskAnswer(
+        task({ status: "completed", result: "Revenue grew 12%." }),
+      ),
+    ).toEqual({
       content: "Revenue grew 12%.",
       agentId: "agent-finance",
       failed: false,
@@ -152,8 +166,18 @@ describe("finishedTaskAnswer", () => {
       agent_id: "manager",
       result: "Combined briefing",
       subtasks: [
-        { id: "s1", title: "research", status: "completed", assignedAgent: "agent-research" },
-        { id: "s2", title: "write", status: "completed", assignedAgent: "agent-writer" },
+        {
+          id: "s1",
+          title: "research",
+          status: "completed",
+          assignedAgent: "agent-research",
+        },
+        {
+          id: "s2",
+          title: "write",
+          status: "completed",
+          assignedAgent: "agent-writer",
+        },
       ],
     });
 
@@ -165,30 +189,46 @@ describe("finishedTaskAnswer", () => {
   });
 
   it("gives a completed task's sources to its answer", () => {
-    const sources = [{ doc_id: "doc-q4", chunk_id: "doc-q4:3", title: "q4.md", page: 2 }];
+    const sources = [
+      { doc_id: "doc-q4", chunk_id: "doc-q4:3", title: "q4.md", page: 2 },
+    ];
 
     expect(
-      finishedTaskAnswer(task({ status: "completed", result: "Revenue grew 12%.", sources })).sources
+      finishedTaskAnswer(
+        task({ status: "completed", result: "Revenue grew 12%.", sources }),
+      ).sources,
     ).toEqual(sources);
-    expect(finishedTaskAnswer(task({ status: "failed", sources })).sources).toBeUndefined();
+    expect(
+      finishedTaskAnswer(task({ status: "failed", sources })).sources,
+    ).toBeUndefined();
   });
 
   it("explains why a failed or cancelled task has no answer", () => {
-    expect(finishedTaskAnswer(task({ status: "failed", result: "Traceback" })).content).toBe(
-      FAILED_TASK_TEXT
+    expect(
+      finishedTaskAnswer(task({ status: "failed", result: "Traceback" }))
+        .content,
+    ).toBe(FAILED_TASK_TEXT);
+    expect(finishedTaskAnswer(task({ status: "cancelled" })).content).toBe(
+      CANCELLED_TASK_TEXT,
     );
-    expect(finishedTaskAnswer(task({ status: "cancelled" })).content).toBe(CANCELLED_TASK_TEXT);
   });
 
   it("marks only a failed task's answer as failed", () => {
     expect(finishedTaskAnswer(task({ status: "failed" })).failed).toBe(true);
-    expect(finishedTaskAnswer(task({ status: "cancelled" })).failed).toBe(false);
-    expect(finishedTaskAnswer(task({ status: "completed", result: "ok" })).failed).toBe(false);
+    expect(finishedTaskAnswer(task({ status: "cancelled" })).failed).toBe(
+      false,
+    );
+    expect(
+      finishedTaskAnswer(task({ status: "completed", result: "ok" })).failed,
+    ).toBe(false);
   });
 
   it("shows the timeout notice stored on a timed-out task", () => {
-    const notice = "This request exceeded the maximum processing time (1800s) and was stopped.";
+    const notice =
+      "This request exceeded the maximum processing time (1800s) and was stopped.";
 
-    expect(finishedTaskAnswer(task({ status: "cancelled", result: notice })).content).toBe(notice);
+    expect(
+      finishedTaskAnswer(task({ status: "cancelled", result: notice })).content,
+    ).toBe(notice);
   });
 });

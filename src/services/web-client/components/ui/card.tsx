@@ -1,6 +1,12 @@
-'use client';
+"use client";
 
-export default function Card({ title, number }: { title: string; number: number }) {
+export default function Card({
+  title,
+  number,
+}: {
+  title: string;
+  number: number;
+}) {
   return (
     <div className="group relative w-full transition-transform duration-200 hover:-translate-y-0.5">
       <div className="absolute inset-px rounded-2xl bg-gradient-to-br from-cyan-400/25 via-fuchsia-400/15 to-indigo-400/25 blur-sm opacity-60 group-hover:opacity-90 transition-opacity"></div>

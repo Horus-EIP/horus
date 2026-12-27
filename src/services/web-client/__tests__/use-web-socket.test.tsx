@@ -41,20 +41,23 @@ describe("useWebSocket", () => {
       useWebSocket({
         url: "ws://example.com",
         autoReconnect: false,
-      })
+      }),
     );
 
     expect(result.current.status).toBe("connecting");
 
-    await waitFor(() => {
-      expect(result.current.status).toBe("connected");
-    }, { timeout: 1000 });
+    await waitFor(
+      () => {
+        expect(result.current.status).toBe("connected");
+      },
+      { timeout: 1000 },
+    );
   });
 
   it("does not report the first open as a reconnect", async () => {
     const onReconnect = vi.fn();
     renderHook(() =>
-      useWebSocket({ url: "ws://example.com", backoffBaseMs: 1, onReconnect })
+      useWebSocket({ url: "ws://example.com", backoffBaseMs: 1, onReconnect }),
     );
 
     await waitForOpenSockets(1);
@@ -65,7 +68,7 @@ describe("useWebSocket", () => {
   it("reports a reconnect when the socket reopens after the server dropped it", async () => {
     const onReconnect = vi.fn();
     const { result } = renderHook(() =>
-      useWebSocket({ url: "ws://example.com", backoffBaseMs: 1, onReconnect })
+      useWebSocket({ url: "ws://example.com", backoffBaseMs: 1, onReconnect }),
     );
     await waitForOpenSockets(1);
 
@@ -78,7 +81,9 @@ describe("useWebSocket", () => {
 
   it("reports every open, the first one too, and says which ones are reconnects", async () => {
     const onOpen = vi.fn();
-    renderHook(() => useWebSocket({ url: "ws://example.com", backoffBaseMs: 1, onOpen }));
+    renderHook(() =>
+      useWebSocket({ url: "ws://example.com", backoffBaseMs: 1, onOpen }),
+    );
     await waitForOpenSockets(1);
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(onOpen).toHaveBeenLastCalledWith({ reconnect: false });
@@ -93,7 +98,7 @@ describe("useWebSocket", () => {
     const onReconnect = vi.fn();
     const { rerender } = renderHook(
       ({ url }) => useWebSocket({ url, backoffBaseMs: 1, onReconnect }),
-      { initialProps: { url: "ws://example.com/chat/1/" } }
+      { initialProps: { url: "ws://example.com/chat/1/" } },
     );
     await waitForOpenSockets(1);
 
@@ -107,11 +112,17 @@ describe("useWebSocket", () => {
     notification.error.mockClear();
     MockWebSocket.refuseConnections = true;
     const { result } = renderHook(() =>
-      useWebSocket({ url: "ws://example.com", backoffBaseMs: 1, maxRetries: 2 })
+      useWebSocket({
+        url: "ws://example.com",
+        backoffBaseMs: 1,
+        maxRetries: 2,
+      }),
     );
 
     await waitFor(() =>
-      expect(notification.error).toHaveBeenCalledWith("Connection lost. Please refresh the page.")
+      expect(notification.error).toHaveBeenCalledWith(
+        "Connection lost. Please refresh the page.",
+      ),
     );
     expect(MockWebSocket.instances).toHaveLength(3);
     expect(result.current.status).toBe("disconnected");
@@ -129,9 +140,11 @@ describe("useWebSocket", () => {
         maxRetries: 2,
         keepReconnecting: true,
         onReconnect,
-      })
+      }),
     );
-    await waitFor(() => expect(MockWebSocket.instances.length).toBeGreaterThanOrEqual(8));
+    await waitFor(() =>
+      expect(MockWebSocket.instances.length).toBeGreaterThanOrEqual(8),
+    );
 
     expect(result.current.status).toBe("reconnecting");
     expect(notification.error).not.toHaveBeenCalled();
@@ -150,7 +163,7 @@ describe("useWebSocket", () => {
           maxRetries: 1,
           keepReconnecting,
         }),
-      { initialProps: { keepReconnecting: false } }
+      { initialProps: { keepReconnecting: false } },
     );
     await waitFor(() => expect(MockWebSocket.instances).toHaveLength(2));
     await waitFor(() => expect(result.current.status).toBe("disconnected"));
@@ -169,7 +182,7 @@ describe("useWebSocket", () => {
           url,
           autoReconnect: false,
         }),
-      { initialProps: { url: "ws://example.com/a" as string | null } }
+      { initialProps: { url: "ws://example.com/a" as string | null } },
     );
 
     await waitFor(() => expect(result.current.status).toBe("connected"));
@@ -179,7 +192,9 @@ describe("useWebSocket", () => {
     });
 
     expect(result.current.status).toBe("error");
-    expect(result.current.error).toBe("Connection error. The assistant may not respond.");
+    expect(result.current.error).toBe(
+      "Connection error. The assistant may not respond.",
+    );
 
     rerender({ url: "ws://example.com/b" });
 
@@ -194,7 +209,7 @@ describe("useWebSocket", () => {
           url,
           autoReconnect: false,
         }),
-      { initialProps: { url: "ws://example.com/a" as string | null } }
+      { initialProps: { url: "ws://example.com/a" as string | null } },
     );
 
     await waitFor(() => expect(result.current.status).toBe("connected"));
@@ -216,7 +231,7 @@ describe("useWebSocket", () => {
       useWebSocket({
         url: "ws://example.com",
         autoReconnect: false,
-      })
+      }),
     );
 
     await waitFor(() => expect(result.current.status).toBe("connected"));
@@ -235,7 +250,7 @@ describe("useWebSocket", () => {
           url: "ws://example.com",
           maxRetries,
         }),
-      { initialProps: { maxRetries: 3 } }
+      { initialProps: { maxRetries: 3 } },
     );
 
     await waitFor(() => expect(MockWebSocket.instances).toHaveLength(1));
@@ -274,7 +289,14 @@ describe("task re-fetch on reconnect", () => {
     chatApiMock.getTaskEvents.mockReset();
     chatApiMock.getTaskEvents.mockResolvedValue({
       ok: true,
-      data: { task_id: "root-7", status: "completed", since: 0, events: [], last_seq: 0, has_more: false },
+      data: {
+        task_id: "root-7",
+        status: "completed",
+        since: 0,
+        events: [],
+        last_seq: 0,
+        has_more: false,
+      },
     });
     chatApiMock.getRunningTasksForConversation.mockResolvedValue({
       ok: true,
@@ -286,10 +308,15 @@ describe("task re-fetch on reconnect", () => {
   function renderChatSocket(
     openTaskId: string | null,
     onResync: (resync: TaskResync) => void,
-    sinceFor?: (taskId: string) => number
+    sinceFor?: (taskId: string) => number,
   ) {
     return renderHook(() => {
-      const resyncTasks = useTaskResync({ conversationId: "42", openTaskId, sinceFor, onResync });
+      const resyncTasks = useTaskResync({
+        conversationId: "42",
+        openTaskId,
+        sinceFor,
+        onResync,
+      });
       return useWebSocket({
         url: "ws://example.com/chat/42/",
         backoffBaseMs: 1,
@@ -308,7 +335,9 @@ describe("task re-fetch on reconnect", () => {
     latestSocket().dropFromServer();
 
     await waitFor(() => expect(onResync).toHaveBeenCalledTimes(1));
-    expect(chatApiMock.getRunningTasksForConversation).toHaveBeenCalledWith("42");
+    expect(chatApiMock.getRunningTasksForConversation).toHaveBeenCalledWith(
+      "42",
+    );
     expect(chatApiMock.getTask).toHaveBeenCalledWith("root-7");
     expect(onResync).toHaveBeenCalledWith({
       runningTasks: [runningTask],
@@ -377,8 +406,14 @@ describe("task re-fetch on reconnect", () => {
   });
 
   it("reports no open task when its re-fetch fails", async () => {
-    chatApiMock.getTask.mockResolvedValue({ ok: false, error: "Request aborted" });
-    chatApiMock.getTaskEvents.mockResolvedValue({ ok: false, error: "Request aborted" });
+    chatApiMock.getTask.mockResolvedValue({
+      ok: false,
+      error: "Request aborted",
+    });
+    chatApiMock.getTaskEvents.mockResolvedValue({
+      ok: false,
+      error: "Request aborted",
+    });
     const onResync = vi.fn();
     renderChatSocket("root-7", onResync);
     await waitForOpenSockets(1);

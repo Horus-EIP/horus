@@ -16,7 +16,8 @@ export function answerSourcesOf(value: unknown): AnswerSource[] | undefined {
   if (!Array.isArray(value)) return undefined;
   return value
     .filter(
-      (entry): entry is Record<string, unknown> => entry !== null && typeof entry === "object"
+      (entry): entry is Record<string, unknown> =>
+        entry !== null && typeof entry === "object",
     )
     .map((entry) => ({
       doc_id: textOrNull(entry.doc_id),
@@ -31,7 +32,9 @@ export function sourceLabel(source: AnswerSource): string {
   return source.page !== null ? `${title}, page ${source.page}` : title;
 }
 
-export function knowledgeStoreDocumentHref(source: AnswerSource): string | null {
+export function knowledgeStoreDocumentHref(
+  source: AnswerSource,
+): string | null {
   if (!source.doc_id) return null;
   return `/knowledge-store?${KNOWLEDGE_STORE_DOCUMENT_PARAM}=${encodeURIComponent(source.doc_id)}`;
 }
@@ -47,5 +50,7 @@ export function distinctSources(sources: AnswerSource[]): AnswerSource[] {
 }
 
 export function requestedDocumentId(search: string): string | null {
-  return textOrNull(new URLSearchParams(search).get(KNOWLEDGE_STORE_DOCUMENT_PARAM));
+  return textOrNull(
+    new URLSearchParams(search).get(KNOWLEDGE_STORE_DOCUMENT_PARAM),
+  );
 }

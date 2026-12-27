@@ -1,5 +1,13 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MantineProvider } from "@mantine/core";
@@ -39,7 +47,7 @@ const renderPage = () =>
       <NotificationProvider>
         <AdminAgentsPage />
       </NotificationProvider>
-    </MantineProvider>
+    </MantineProvider>,
   );
 
 const details = async () => within(await screen.findByRole("dialog"));
@@ -79,17 +87,22 @@ describe("Agent detail view", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "View details of support-agent" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "View details of support-agent",
+      }),
+    );
 
     const panel = await details();
     expect(panel.getByText("agent-7f3c")).toBeInTheDocument();
     expect(panel.getAllByText("support-agent").length).toBeGreaterThan(0);
     expect(panel.getByText("Answers customer questions")).toBeInTheDocument();
     const skills = panel.getByRole("list", { name: "Skills" });
-    expect(within(skills).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "support",
-      "faq_lookup",
-    ]);
+    expect(
+      within(skills)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["support", "faq_lookup"]);
     expect(panel.getByText("Online")).toBeInTheDocument();
     expect(panel.getByText("Last heartbeat")).toBeInTheDocument();
     expect(panel.getByText("Just now")).toBeInTheDocument();
@@ -108,7 +121,11 @@ describe("Agent detail view", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "View details of billing-agent" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "View details of billing-agent",
+      }),
+    );
 
     const panel = await details();
     expect(panel.getByText("agent-0b21")).toBeInTheDocument();
@@ -120,7 +137,9 @@ describe("Agent detail view", () => {
     const user = userEvent.setup();
     renderPage();
 
-    const deleteButtons = await screen.findAllByRole("button", { name: "Delete agent" });
+    const deleteButtons = await screen.findAllByRole("button", {
+      name: "Delete agent",
+    });
     await user.click(deleteButtons[0]);
 
     const dialog = await screen.findByRole("dialog");
@@ -133,7 +152,11 @@ describe("Agent detail view", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "View details of support-agent" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "View details of support-agent",
+      }),
+    );
 
     expect((await details()).getByText("agent-7f3c")).toBeInTheDocument();
   });

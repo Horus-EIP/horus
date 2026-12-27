@@ -91,7 +91,7 @@ interface HistoryRow {
 }
 
 function textOf(value: unknown): string | undefined {
-  return typeof value === 'string' && value ? value : undefined;
+  return typeof value === "string" && value ? value : undefined;
 }
 
 export interface TaskDetails {
@@ -141,7 +141,7 @@ export const chatApi = {
     const response = await apiClient.post<CreateConversationResponse>(
       "/conversations/create-conversation",
       { name: conversationName },
-      { retry: 2 }
+      { retry: 2 },
     );
 
     if (!response.ok || !response.data) {
@@ -159,12 +159,12 @@ export const chatApi = {
 
   async getHistory(
     conversationId: string,
-    cursor?: string
+    cursor?: string,
   ): Promise<ChatResponse<PaginatedHistory>> {
     // Backend returns array directly, we wrap it in PaginatedHistory format
     const response = await apiClient.get<unknown>(
       `/conversations/get_history/${conversationId}${cursor ? `?cursor=${cursor}` : ""}`,
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok) {
@@ -184,19 +184,22 @@ export const chatApi = {
       // history can restore Manager violet styling + per-agent chips.
       paginatedData = {
         items: (data as HistoryRow[]).map((msg) => ({
-          role: msg.role === 'user' ? 'user' : 'assistant',
-          message: String(msg.content || msg.message || ''),
+          role: msg.role === "user" ? "user" : "assistant",
+          message: String(msg.content || msg.message || ""),
           timestamp: textOf(msg.created_at) || textOf(msg.timestamp),
-          agentId: typeof msg.agent_id === 'string' ? msg.agent_id : undefined,
-          agentName: typeof msg.agent_name === 'string' ? msg.agent_name : undefined,
-          skillUsed: typeof msg.skill_used === 'string' ? msg.skill_used : undefined,
-          messageId: typeof msg.id === 'number' ? msg.id : undefined,
+          agentId: typeof msg.agent_id === "string" ? msg.agent_id : undefined,
+          agentName:
+            typeof msg.agent_name === "string" ? msg.agent_name : undefined,
+          skillUsed:
+            typeof msg.skill_used === "string" ? msg.skill_used : undefined,
+          messageId: typeof msg.id === "number" ? msg.id : undefined,
           sources: answerSourcesOf(msg.sources),
-          aiProvider: typeof msg.ai_provider === 'string' ? msg.ai_provider : undefined,
+          aiProvider:
+            typeof msg.ai_provider === "string" ? msg.ai_provider : undefined,
         })),
         nextCursor: null,
       };
-    } else if (data && typeof data === 'object' && 'items' in data) {
+    } else if (data && typeof data === "object" && "items" in data) {
       // Already in PaginatedHistory format
       paginatedData = data as PaginatedHistory;
     } else {
@@ -212,12 +215,12 @@ export const chatApi = {
 
   async createTask(
     payload: NewTaskPayload,
-    idempotencyKey: string = newIdempotencyKey()
+    idempotencyKey: string = newIdempotencyKey(),
   ): Promise<ChatResponse<NewTaskResponse | void>> {
     const response = await apiClient.post<NewTaskResponse>(
       "/tasks/new_task",
       payload,
-      { retry: 2, headers: { [IDEMPOTENCY_HEADER]: idempotencyKey } }
+      { retry: 2, headers: { [IDEMPOTENCY_HEADER]: idempotencyKey } },
     );
 
     if (!response.ok) {
@@ -232,12 +235,12 @@ export const chatApi = {
 
   async suggestSkills(
     demand: string,
-    topK = 3
+    topK = 3,
   ): Promise<ChatResponse<SuggestedSkill[]>> {
     const response = await apiClient.post<{ suggestions: SuggestedSkill[] }>(
       "/tasks/suggest-skills",
       { demand, top_k: topK },
-      { retry: 0 }
+      { retry: 0 },
     );
 
     if (!response.ok) {
@@ -253,7 +256,7 @@ export const chatApi = {
   async getConversations(): Promise<ChatResponse<Conversation[]>> {
     const response = await apiClient.get<unknown>(
       "/conversations/get-conversations",
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok) {
@@ -276,10 +279,12 @@ export const chatApi = {
     };
   },
 
-  async deleteConversation(conversationId: number): Promise<ChatResponse<void>> {
+  async deleteConversation(
+    conversationId: number,
+  ): Promise<ChatResponse<void>> {
     const response = await apiClient.delete<void>(
       `/conversations/delete-conversation/${conversationId}`,
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok) {
@@ -292,13 +297,13 @@ export const chatApi = {
     return { ok: true };
   },
 
-  async getTaskQueueStats(
-    options?: { signal?: AbortSignal }
-  ): Promise<ChatResponse<TaskQueueStats>> {
-    const response = await apiClient.get<TaskQueueStats>(
-      "/tasks/stats/queue",
-      { retry: 1, signal: options?.signal }
-    );
+  async getTaskQueueStats(options?: {
+    signal?: AbortSignal;
+  }): Promise<ChatResponse<TaskQueueStats>> {
+    const response = await apiClient.get<TaskQueueStats>("/tasks/stats/queue", {
+      retry: 1,
+      signal: options?.signal,
+    });
 
     if (!response.ok || !response.data) {
       return {
@@ -317,7 +322,7 @@ export const chatApi = {
   async getAnalyticsOverview(): Promise<ChatResponse<AnalyticsOverview>> {
     const response = await apiClient.get<AnalyticsOverview>(
       "/analytics/overview",
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok || !response.data) {
@@ -333,9 +338,9 @@ export const chatApi = {
     };
   },
 
-  async listTasks(
-    options?: { signal?: AbortSignal }
-  ): Promise<ChatResponse<TaskSummary[]>> {
+  async listTasks(options?: {
+    signal?: AbortSignal;
+  }): Promise<ChatResponse<TaskSummary[]>> {
     const response = await apiClient.get<TaskSummary[]>("/tasks/list", {
       retry: 1,
       signal: options?.signal,
@@ -351,11 +356,11 @@ export const chatApi = {
   },
 
   async getRunningTasksForConversation(
-    conversationId: string
+    conversationId: string,
   ): Promise<ChatResponse<TaskSummary[]>> {
     const response = await apiClient.get<TaskSummary[]>(
       `/tasks/conversation/${conversationId}/running`,
-      { retry: 1 }
+      { retry: 1 },
     );
     if (!response.ok || !Array.isArray(response.data)) {
       return {
@@ -368,12 +373,12 @@ export const chatApi = {
 
   async getTask(
     taskId: string,
-    options?: { signal?: AbortSignal }
+    options?: { signal?: AbortSignal },
   ): Promise<ChatResponse<TaskDetails>> {
-    const response = await apiClient.get<TaskDetails>(
-      `/tasks/${taskId}`,
-      { retry: 1, signal: options?.signal }
-    );
+    const response = await apiClient.get<TaskDetails>(`/tasks/${taskId}`, {
+      retry: 1,
+      signal: options?.signal,
+    });
 
     if (!response.ok || !response.data) {
       return {
@@ -392,13 +397,17 @@ export const chatApi = {
 
   async getTaskEvents(
     taskId: string,
-    since: number
+    since: number,
   ): Promise<ChatResponse<TaskEventsPage>> {
     const response = await apiClient.get<TaskEventsPage>(
       `/tasks/${taskId}/events?since=${since}`,
-      { retry: 1 }
+      { retry: 1 },
     );
-    if (!response.ok || !response.data || !Array.isArray(response.data.events)) {
+    if (
+      !response.ok ||
+      !response.data ||
+      !Array.isArray(response.data.events)
+    ) {
       return {
         ok: false,
         error: response.error || "Failed to fetch task events",
@@ -410,18 +419,24 @@ export const chatApi = {
 
   /** Sign off a completed task's answer (managers and admins; issue #142). */
   async approveTask(taskId: string): Promise<ChatResponse<TaskApproval>> {
-    const response = await apiClient.post<TaskApproval>(`/tasks/${taskId}/approve`, {});
+    const response = await apiClient.post<TaskApproval>(
+      `/tasks/${taskId}/approve`,
+      {},
+    );
     if (!response.ok || !response.data) {
       return { ok: false, error: response.error || "Failed to approve task" };
     }
     return { ok: true, data: response.data };
   },
 
-  async cancelTask(taskId: string, reason?: string): Promise<ChatResponse<void>> {
+  async cancelTask(
+    taskId: string,
+    reason?: string,
+  ): Promise<ChatResponse<void>> {
     const response = await apiClient.patch<void>(
       `/tasks/${taskId}/cancel`,
       { reason: reason || "User requested cancellation" },
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok) {

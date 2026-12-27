@@ -1,5 +1,11 @@
 import React from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import NewTaskPage from "@/app/(protected)/tasks/new/page";
@@ -37,9 +43,14 @@ afterEach(() => vi.restoreAllMocks());
 
 it("ignores an in-flight suggestion after the demand becomes too short", async () => {
   vi.spyOn(agentApi, "getAgents").mockResolvedValue({ ok: true, data: [] });
-  let resolve!: (value: Awaited<ReturnType<typeof chatApi.suggestSkills>>) => void;
+  let resolve!: (
+    value: Awaited<ReturnType<typeof chatApi.suggestSkills>>,
+  ) => void;
   const suggest = vi.spyOn(chatApi, "suggestSkills").mockImplementation(
-    () => new Promise((done) => { resolve = done; }),
+    () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
   );
   render(
     <MantineProvider env="test">
@@ -49,7 +60,9 @@ it("ignores an in-flight suggestion after the demand becomes too short", async (
     </MantineProvider>,
   );
 
-  const demand = await screen.findByPlaceholderText("Summarise the Q4 financial risks...");
+  const demand = await screen.findByPlaceholderText(
+    "Summarise the Q4 financial risks...",
+  );
   fireEvent.click(screen.getByRole("switch", { name: /Auto-detect skills/ }));
   fireEvent.change(demand, { target: { value: "A sufficiently long demand" } });
   await waitFor(() => expect(suggest).toHaveBeenCalledOnce());
@@ -57,7 +70,14 @@ it("ignores an in-flight suggestion after the demand becomes too short", async (
   await act(async () => {
     resolve({
       ok: true,
-      data: [{ skill: "obsolete_skill", score: 0.9, agent_id: "1", agent_name: "Agent" }],
+      data: [
+        {
+          skill: "obsolete_skill",
+          score: 0.9,
+          agent_id: "1",
+          agent_name: "Agent",
+        },
+      ],
     });
   });
   expect(screen.queryByText("obsolete skill")).not.toBeInTheDocument();

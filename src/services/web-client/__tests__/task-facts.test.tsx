@@ -14,18 +14,28 @@ describe("TaskFacts", () => {
         skills={["financial_analysis", "writing"]}
         createdAt={CREATED_AT}
         completedAt={COMPLETED_AT}
-      />
+      />,
     );
 
     expect(screen.getByText("financial_analysis")).toBeInTheDocument();
     expect(screen.getByText("writing")).toBeInTheDocument();
-    expect(screen.getByText(new Date(CREATED_AT).toLocaleString())).toBeInTheDocument();
-    expect(screen.getByText(new Date(COMPLETED_AT).toLocaleString())).toBeInTheDocument();
+    expect(
+      screen.getByText(new Date(CREATED_AT).toLocaleString()),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(new Date(COMPLETED_AT).toLocaleString()),
+    ).toBeInTheDocument();
     expect(screen.getByText("2m 15s")).toBeInTheDocument();
   });
 
   it("says a running task is not finished yet", () => {
-    render(<TaskFacts skills={["analysis"]} createdAt={CREATED_AT} completedAt={null} />);
+    render(
+      <TaskFacts
+        skills={["analysis"]}
+        createdAt={CREATED_AT}
+        completedAt={null}
+      />,
+    );
 
     expect(screen.getByText("Not finished yet")).toBeInTheDocument();
     expect(screen.getByText("—")).toBeInTheDocument();

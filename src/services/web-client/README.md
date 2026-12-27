@@ -18,13 +18,13 @@ The user interface of Horus: chat, conversations, tasks, the knowledge store and
 
 ## Environment Variables
 
-| Variable | Description | Default |
-|---|---|---|
-| `ORCHESTRATOR_URL` | MAS base URL used by the server-side proxy and the admin check | `http://127.0.0.1:8000` |
-| `NEXT_PUBLIC_WS_URL` | WebSocket base URL of MAS (a Docker-internal host name is ignored in the browser) | the page's host name on port 8000 |
-| `NEXT_PUBLIC_KNOWLEDGE_STORE_URL` | Knowledge store base URL | `http://localhost:8080` |
-| `NEXT_PUBLIC_KNOWLEDGE_STORE_API_PREFIX` | Path prefix of the knowledge store behind a gateway | empty |
-| `PROMETHEUS_URL`, `LOKI_URL`, `TEMPO_URL` | Backends of the admin metrics, logs and traces pages | `http://127.0.0.1:9090`, `:3100`, `:3200` |
+| Variable                                  | Description                                                                       | Default                                   |
+| ----------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------- |
+| `ORCHESTRATOR_URL`                        | MAS base URL used by the server-side proxy and the admin check                    | `http://127.0.0.1:8000`                   |
+| `NEXT_PUBLIC_WS_URL`                      | WebSocket base URL of MAS (a Docker-internal host name is ignored in the browser) | the page's host name on port 8000         |
+| `NEXT_PUBLIC_KNOWLEDGE_STORE_URL`         | Knowledge store base URL                                                          | `http://localhost:8080`                   |
+| `NEXT_PUBLIC_KNOWLEDGE_STORE_API_PREFIX`  | Path prefix of the knowledge store behind a gateway                               | empty                                     |
+| `PROMETHEUS_URL`, `LOKI_URL`, `TEMPO_URL` | Backends of the admin metrics, logs and traces pages                              | `http://127.0.0.1:9090`, `:3100`, `:3200` |
 
 ## Development
 

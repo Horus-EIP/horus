@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { NavbarMinimal } from "@/components/ui/mantine/navbar/navbar-minimal";
-import { ModalsProvider } from '@mantine/modals';
+import { ModalsProvider } from "@mantine/modals";
 import Navbar from "@/components/ui/navbar";
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
@@ -20,15 +20,16 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
           <NavbarMinimal />
           <main className="flex-1 flex flex-col min-h-0 min-w-0 p-2 sm:p-3 lg:pt-4 lg:pr-4 lg:pb-4 lg:pl-0 mb-0">
             <div className="z-30 shrink-0">
-              <Navbar onToggleSidebar={toggleSidebar} sidebarOpen={sidebarOpen} />
+              <Navbar
+                onToggleSidebar={toggleSidebar}
+                sidebarOpen={sidebarOpen}
+              />
             </div>
             <div
               ref={scrollContainerRef}
               className="sm:mt-4 overflow-y-auto main-scroll w-full scroll-smooth overflow-x-hidden chat-scroll"
             >
-              <ModalsProvider>
-                {children}
-              </ModalsProvider>
+              <ModalsProvider>{children}</ModalsProvider>
             </div>
           </main>
         </div>

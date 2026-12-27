@@ -29,9 +29,27 @@ describe("appendStreamChunk", () => {
   });
 
   it("starts over when the same task streams a new answer from its first chunk", () => {
-    let previews = appendStreamChunk({}, "task-1", "task-1", "The documents ", 0);
-    previews = appendStreamChunk(previews, "task-1", "task-1", "do not say.", 1);
-    previews = appendStreamChunk(previews, "task-1", "task-1", "Revenue was ", 0);
+    let previews = appendStreamChunk(
+      {},
+      "task-1",
+      "task-1",
+      "The documents ",
+      0,
+    );
+    previews = appendStreamChunk(
+      previews,
+      "task-1",
+      "task-1",
+      "do not say.",
+      1,
+    );
+    previews = appendStreamChunk(
+      previews,
+      "task-1",
+      "task-1",
+      "Revenue was ",
+      0,
+    );
     previews = appendStreamChunk(previews, "task-1", "task-1", "$4.2M.", 1);
     expect(previews["task-1"].text).toBe("Revenue was $4.2M.");
   });

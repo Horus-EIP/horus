@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import type { ReactNode } from "react";
 import { Text } from "@mantine/core";
@@ -25,7 +25,9 @@ export function confirmDanger({
   onConfirm,
 }: ConfirmDangerOptions) {
   modals.openConfirmModal({
-    title: <span className="font-semibold text-[var(--text)] text-lg">{title}</span>,
+    title: (
+      <span className="font-semibold text-[var(--text)] text-lg">{title}</span>
+    ),
     centered: true,
     children: (
       <Text size="md" p={6} component="div" className="text-[var(--textSoft)]">
@@ -36,11 +38,15 @@ export function confirmDanger({
     confirmProps: { color: "red" },
     cancelProps: {
       variant: "default",
-      className: "text-[var(--text)] bg-white/5 border-white/10 hover:bg-white/10",
+      className:
+        "text-[var(--text)] bg-white/5 border-white/10 hover:bg-white/10",
     },
     overlayProps: { backgroundOpacity: 0.55, blur: 3 },
     styles: {
-      content: { backgroundColor: "var(--bgSoft)", border: "1px solid rgba(255,255,255,0.1)" },
+      content: {
+        backgroundColor: "var(--bgSoft)",
+        border: "1px solid rgba(255,255,255,0.1)",
+      },
       header: { backgroundColor: "var(--bgSoft)" },
       body: { backgroundColor: "var(--bgSoft)" },
       title: { color: "var(--text)" },

@@ -1,5 +1,13 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NotificationProvider } from "@/contexts/notification-context";
@@ -7,7 +15,12 @@ import AdminUsersPage from "@/app/(protected)/admin/users/page";
 import { userApi } from "@/lib/users/api";
 import type { User } from "@/lib/types";
 
-const mockCurrentUser: User = { id: 1, username: "boss", role: "admin", is_active: true };
+const mockCurrentUser: User = {
+  id: 1,
+  username: "boss",
+  role: "admin",
+  is_active: true,
+};
 
 vi.mock("@/components/auth/auth-provider", () => ({
   useAuth: () => ({ user: mockCurrentUser }),
@@ -42,7 +55,8 @@ describe("AdminUsersPage own role", () => {
       unobserve() {}
       disconnect() {}
     }
-    window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
+    window.ResizeObserver =
+      ResizeObserverStub as unknown as typeof ResizeObserver;
   });
 
   beforeEach(() => {
@@ -60,7 +74,7 @@ describe("AdminUsersPage own role", () => {
         <NotificationProvider>
           <AdminUsersPage />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
   const editButtonFor = async (username: string) => {
@@ -76,9 +90,13 @@ describe("AdminUsersPage own role", () => {
     fireEvent.click(await editButtonFor("boss"));
 
     await waitFor(() =>
-      expect(screen.getByText("You can't change your own role.")).toBeInTheDocument()
+      expect(
+        screen.getByText("You can't change your own role."),
+      ).toBeInTheDocument(),
     );
-    expect(screen.queryByText(/Changing role for user/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Changing role for user/i),
+    ).not.toBeInTheDocument();
     expect(updateRole).not.toHaveBeenCalled();
   });
 
@@ -88,7 +106,7 @@ describe("AdminUsersPage own role", () => {
     fireEvent.click(await editButtonFor("alice"));
 
     await waitFor(() =>
-      expect(screen.getByText(/Changing role for user/i)).toBeInTheDocument()
+      expect(screen.getByText(/Changing role for user/i)).toBeInTheDocument(),
     );
   });
 });

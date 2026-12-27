@@ -10,12 +10,16 @@ describe("AuthLayout tagline", () => {
     render(
       <AuthLayout title="Sign in">
         <div />
-      </AuthLayout>
+      </AuthLayout>,
     );
 
     expect(
-      screen.getByText(/a network of intelligent agents that learn, collaborate, and evolve\./)
+      screen.getByText(
+        /a network of intelligent agents that learn, collaborate, and evolve\./,
+      ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/intelligent agent the learn/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/intelligent agent the learn/),
+    ).not.toBeInTheDocument();
   });
 });

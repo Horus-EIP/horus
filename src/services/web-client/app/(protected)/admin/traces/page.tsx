@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { Select, Switch } from "@mantine/core";
@@ -48,7 +48,8 @@ const FALLBACK_COLORS = [
 function colorForService(service: string): string {
   if (SERVICE_COLORS[service]) return SERVICE_COLORS[service];
   let hash = 0;
-  for (let i = 0; i < service.length; i++) hash = (hash * 31 + service.charCodeAt(i)) | 0;
+  for (let i = 0; i < service.length; i++)
+    hash = (hash * 31 + service.charCodeAt(i)) | 0;
   return FALLBACK_COLORS[Math.abs(hash) % FALLBACK_COLORS.length];
 }
 
@@ -77,7 +78,9 @@ const AdminTracesPage = () => {
   const [loadingDetail, setLoadingDetail] = useState(false);
 
   const currentQueryKey = `${service}|${since}|${refreshTrigger}`;
-  const [completedQueryKey, setCompletedQueryKey] = useState<string | null>(null);
+  const [completedQueryKey, setCompletedQueryKey] = useState<string | null>(
+    null,
+  );
 
   const loadingList = currentQueryKey !== completedQueryKey;
 
@@ -129,7 +132,7 @@ const AdminTracesPage = () => {
       }
       setLoadingDetail(false);
     },
-    [notifyError]
+    [notifyError],
   );
 
   const totalMs = detail?.durationMs || 1;
@@ -149,7 +152,9 @@ const AdminTracesPage = () => {
       {/* Controls */}
       <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-[var(--bgSoft)]/70 p-3">
         <div className="flex flex-col gap-1 min-w-[160px]">
-          <label className="text-xs font-medium text-[var(--textSoft)]">Service</label>
+          <label className="text-xs font-medium text-[var(--textSoft)]">
+            Service
+          </label>
           <Select
             value={service}
             data={SERVICE_OPTIONS}
@@ -159,13 +164,20 @@ const AdminTracesPage = () => {
                 setRefreshTrigger((prev) => prev + 1);
               }
             }}
-            rightSection={<IconChevronDown size={14} className="text-[var(--textSoft)]" />}
+            rightSection={
+              <IconChevronDown size={14} className="text-[var(--textSoft)]" />
+            }
             classNames={selectClassNames}
-            comboboxProps={{ transitionProps: { transition: "pop", duration: 150 }, offset: 8 }}
+            comboboxProps={{
+              transitionProps: { transition: "pop", duration: 150 },
+              offset: 8,
+            }}
           />
         </div>
         <div className="flex flex-col gap-1 min-w-[140px]">
-          <label className="text-xs font-medium text-[var(--textSoft)]">Time range</label>
+          <label className="text-xs font-medium text-[var(--textSoft)]">
+            Time range
+          </label>
           <Select
             value={since}
             data={SINCE_OPTIONS}
@@ -175,9 +187,14 @@ const AdminTracesPage = () => {
                 setRefreshTrigger((prev) => prev + 1);
               }
             }}
-            rightSection={<IconChevronDown size={14} className="text-[var(--textSoft)]" />}
+            rightSection={
+              <IconChevronDown size={14} className="text-[var(--textSoft)]" />
+            }
             classNames={selectClassNames}
-            comboboxProps={{ transitionProps: { transition: "pop", duration: 150 }, offset: 8 }}
+            comboboxProps={{
+              transitionProps: { transition: "pop", duration: 150 },
+              offset: 8,
+            }}
           />
         </div>
         <button
@@ -185,7 +202,10 @@ const AdminTracesPage = () => {
           disabled={loadingList}
           className="rounded-xl bg-blue-600 px-3 py-2 text-sm text-white shadow hover:bg-blue-700 cursor-pointer flex items-center gap-2 disabled:opacity-60"
         >
-          <IconRefresh size={16} className={loadingList ? "animate-spin" : ""} />
+          <IconRefresh
+            size={16}
+            className={loadingList ? "animate-spin" : ""}
+          />
           Search
         </button>
         <div className="flex items-center px-1 pb-2">
@@ -228,8 +248,12 @@ const AdminTracesPage = () => {
                     </span>
                   </div>
                   <div className="mt-0.5 flex items-center justify-between gap-2">
-                    <span className="text-xs text-blue-300/80">{t.rootService}</span>
-                    <span className="text-[10px] text-[var(--textSoft)]">{fmtClock(t.startMs)}</span>
+                    <span className="text-xs text-blue-300/80">
+                      {t.rootService}
+                    </span>
+                    <span className="text-[10px] text-[var(--textSoft)]">
+                      {fmtClock(t.startMs)}
+                    </span>
                   </div>
                 </button>
               ))
@@ -240,7 +264,9 @@ const AdminTracesPage = () => {
         {/* Waterfall */}
         <div className="rounded-2xl border border-white/10 bg-black/40 overflow-hidden">
           <div className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-xs text-[var(--textSoft)]">
-            <span className="truncate font-mono">{selected ?? "Select a trace"}</span>
+            <span className="truncate font-mono">
+              {selected ?? "Select a trace"}
+            </span>
             {detail && <span>total {fmtDuration(detail.durationMs)}</span>}
           </div>
           <div className="max-h-[65vh] overflow-auto p-3">
@@ -249,14 +275,21 @@ const AdminTracesPage = () => {
                 Pick a trace on the left to see its span waterfall.
               </div>
             ) : loadingDetail ? (
-              <div className="py-12 text-center text-sm text-[var(--textSoft)]">Loading trace…</div>
+              <div className="py-12 text-center text-sm text-[var(--textSoft)]">
+                Loading trace…
+              </div>
             ) : !detail || detail.spans.length === 0 ? (
-              <div className="py-12 text-center text-sm text-[var(--textSoft)]">No spans in this trace.</div>
+              <div className="py-12 text-center text-sm text-[var(--textSoft)]">
+                No spans in this trace.
+              </div>
             ) : (
               <div className="space-y-1">
                 {detail.spans.map((s, i) => {
                   const leftPct = Math.min((s.offsetMs / totalMs) * 100, 100);
-                  const widthPct = Math.max((s.durationMs / totalMs) * 100, 0.5);
+                  const widthPct = Math.max(
+                    (s.durationMs / totalMs) * 100,
+                    0.5,
+                  );
                   return (
                     <div
                       key={`${s.spanId}-${i}`}
@@ -264,11 +297,15 @@ const AdminTracesPage = () => {
                     >
                       <div
                         className="truncate text-xs"
-                        style={{ paddingLeft: `${Math.min(s.depth, 8) * 12}px` }}
+                        style={{
+                          paddingLeft: `${Math.min(s.depth, 8) * 12}px`,
+                        }}
                         title={`${s.service} · ${s.name}`}
                       >
                         <span className="text-[var(--text)]">{s.name}</span>{" "}
-                        <span className="text-[var(--textSoft)]">· {s.service}</span>
+                        <span className="text-[var(--textSoft)]">
+                          · {s.service}
+                        </span>
                       </div>
                       <div className="relative h-4 rounded bg-white/5">
                         <div

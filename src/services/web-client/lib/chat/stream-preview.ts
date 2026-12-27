@@ -12,16 +12,21 @@ export function appendStreamChunk(
   taskId: string,
   subtaskId: string,
   chunk: string,
-  index?: number
+  index?: number,
 ): StreamPreviews {
   const current = previews[taskId];
   const continues =
-    current !== undefined && current.subtaskId === subtaskId && index !== FIRST_CHUNK_INDEX;
+    current !== undefined &&
+    current.subtaskId === subtaskId &&
+    index !== FIRST_CHUNK_INDEX;
   const text = continues ? current.text + chunk : chunk;
   return { ...previews, [taskId]: { subtaskId, text } };
 }
 
-export function dropStreamPreview(previews: StreamPreviews, taskId: string): StreamPreviews {
+export function dropStreamPreview(
+  previews: StreamPreviews,
+  taskId: string,
+): StreamPreviews {
   if (!(taskId in previews)) return previews;
   const rest = { ...previews };
   delete rest[taskId];

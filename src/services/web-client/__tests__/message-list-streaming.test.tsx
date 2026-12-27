@@ -15,7 +15,7 @@ function renderList(streamingText: string, isLoading = true) {
         messagesEndRef={messagesEndRef}
         streamingText={streamingText}
       />
-    </MantineProvider>
+    </MantineProvider>,
   );
 }
 
@@ -39,9 +39,13 @@ beforeAll(() => {
 describe("MessageList streamed answer preview", () => {
   it("shows the streamed markdown instead of the thinking spinner", () => {
     renderList("## Q4 revenue\n\nRevenue was **$4.2M**.");
-    expect(screen.getByRole("heading", { name: "Q4 revenue" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Q4 revenue" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("$4.2M").tagName).toBe("STRONG");
-    expect(screen.queryByLabelText("Agent is thinking...")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Agent is thinking..."),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the spinner until the first chunk arrives", () => {
@@ -73,7 +77,7 @@ describe("MessageList failed answer", () => {
           isLoading={false}
           messagesEndRef={React.createRef<HTMLDivElement>()}
         />
-      </MantineProvider>
+      </MantineProvider>,
     );
   }
 

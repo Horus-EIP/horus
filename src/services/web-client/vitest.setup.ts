@@ -1,7 +1,7 @@
-import '@testing-library/jest-dom';
-import { vi } from 'vitest';
+import "@testing-library/jest-dom";
+import { vi } from "vitest";
 
-Object.defineProperty(globalThis, 'matchMedia', {
+Object.defineProperty(globalThis, "matchMedia", {
   writable: true,
   configurable: true,
   value: (query: string) => ({
@@ -22,7 +22,7 @@ class ResizeObserverStub {
   disconnect() {}
 }
 
-Object.defineProperty(globalThis, 'ResizeObserver', {
+Object.defineProperty(globalThis, "ResizeObserver", {
   writable: true,
   configurable: true,
   value: ResizeObserverStub,
@@ -36,17 +36,17 @@ class IntersectionObserverStub {
     return [];
   }
   root = null;
-  rootMargin = '';
+  rootMargin = "";
   thresholds = [];
 }
 
-Object.defineProperty(globalThis, 'IntersectionObserver', {
+Object.defineProperty(globalThis, "IntersectionObserver", {
   writable: true,
   configurable: true,
   value: IntersectionObserverStub,
 });
 
-Object.defineProperty(document, 'fonts', {
+Object.defineProperty(document, "fonts", {
   writable: true,
   configurable: true,
   value: {
@@ -57,7 +57,7 @@ Object.defineProperty(document, 'fonts', {
 });
 
 const lsStore: Record<string, string> = {};
-Object.defineProperty(globalThis, 'localStorage', {
+Object.defineProperty(globalThis, "localStorage", {
   value: {
     getItem: (k: string) => (k in lsStore ? lsStore[k] : null),
     setItem: (k: string, v: string) => {

@@ -39,10 +39,7 @@ export interface HistoryItem {
 }
 
 export type TaskMode =
-  | "auto"
-  | "specific_agent"
-  | "any_with_skill"
-  | "decompose";
+  "auto" | "specific_agent" | "any_with_skill" | "decompose";
 
 export interface KnowledgeStoreFileRef {
   filename: string;
@@ -77,9 +74,11 @@ export interface NewTaskResponse {
   conversation_id?: number | string | null;
 }
 
-export type TaskEventType = "progress" | "token" | "heartbeat" | "result" | "error";
+export type TaskEventType =
+  "progress" | "token" | "heartbeat" | "result" | "error";
 
-export type TaskStage = "queued" | "routing" | "retrieval" | "generation" | "aggregation";
+export type TaskStage =
+  "queued" | "routing" | "retrieval" | "generation" | "aggregation";
 
 export interface TaskEvent {
   task_id: string;

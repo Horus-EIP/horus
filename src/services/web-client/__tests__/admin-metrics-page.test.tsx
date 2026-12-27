@@ -1,6 +1,20 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NotificationProvider } from "@/contexts/notification-context";
 import { AdminMetricsPage } from "@/app/(protected)/admin/metrics/page";
@@ -40,7 +54,8 @@ describe("AdminMetricsPage loading and query triggers", () => {
       unobserve() {}
       disconnect() {}
     }
-    window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
+    window.ResizeObserver =
+      ResizeObserverStub as unknown as typeof ResizeObserver;
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
@@ -59,7 +74,7 @@ describe("AdminMetricsPage loading and query triggers", () => {
         <NotificationProvider>
           <AdminMetricsPage />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
   it("shows loading indicator on initial render until metrics resolve", async () => {
@@ -68,7 +83,7 @@ describe("AdminMetricsPage loading and query triggers", () => {
       () =>
         new Promise((resolve) => {
           resolvers.push(resolve);
-        }) as never
+        }) as never,
     );
 
     renderComponent();
@@ -81,7 +96,7 @@ describe("AdminMetricsPage loading and query triggers", () => {
         res({
           ok: true,
           series: [{ name: "series-1", points: [{ t: 1000, v: 5 }] }],
-        })
+        }),
       );
     });
 
@@ -107,7 +122,7 @@ describe("AdminMetricsPage loading and query triggers", () => {
       () =>
         new Promise((resolve) => {
           refreshResolvers.push(resolve);
-        }) as never
+        }) as never,
     );
 
     const refreshBtn = screen.getByRole("button", { name: /Refresh/i });
@@ -120,7 +135,7 @@ describe("AdminMetricsPage loading and query triggers", () => {
         res({
           ok: true,
           series: [{ name: "series-1", points: [{ t: 2000, v: 10 }] }],
-        })
+        }),
       );
     });
 
@@ -146,7 +161,7 @@ describe("AdminMetricsPage loading and query triggers", () => {
       () =>
         new Promise((resolve) => {
           resolvers.push(resolve);
-        }) as never
+        }) as never,
     );
 
     // Open Select dropdown
@@ -172,7 +187,7 @@ describe("AdminMetricsPage loading and query triggers", () => {
         res({
           ok: true,
           series: [{ name: "series-1", points: [{ t: 3000, v: 15 }] }],
-        })
+        }),
       );
     });
 
@@ -211,7 +226,7 @@ describe("AdminMetricsPage loading and query triggers", () => {
     });
 
     const fixedPanelQueriesAfterRun = queriedQueries.filter(
-      (q) => q !== "up{job='custom'}"
+      (q) => q !== "up{job='custom'}",
     ).length;
     expect(fixedPanelQueriesAfterRun).toBe(initialQueryCount);
   });

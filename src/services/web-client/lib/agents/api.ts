@@ -37,9 +37,9 @@ export interface AgentResponse<T = void> {
 }
 
 export const agentApi = {
-  async getAgents(
-    options?: { signal?: AbortSignal }
-  ): Promise<AgentResponse<Agent[]>> {
+  async getAgents(options?: {
+    signal?: AbortSignal;
+  }): Promise<AgentResponse<Agent[]>> {
     const response = await apiClient.get<Agent[]>("/agents/details", {
       retry: 1,
       signal: options?.signal,
@@ -60,7 +60,9 @@ export const agentApi = {
   },
 
   async getAgent(agentId: string): Promise<AgentResponse<Agent>> {
-    const response = await apiClient.get<Agent>(`/agents/details/${agentId}`, { retry: 1 });
+    const response = await apiClient.get<Agent>(`/agents/details/${agentId}`, {
+      retry: 1,
+    });
 
     if (!response.ok || !response.data) {
       return {
@@ -75,11 +77,13 @@ export const agentApi = {
     };
   },
 
-  async registerAgent(payload: RegisterAgentPayload): Promise<AgentResponse<RegisterAgentResponse>> {
+  async registerAgent(
+    payload: RegisterAgentPayload,
+  ): Promise<AgentResponse<RegisterAgentResponse>> {
     const response = await apiClient.post<RegisterAgentResponse>(
       "/agents/register",
       payload,
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok || !response.data) {
@@ -95,11 +99,13 @@ export const agentApi = {
     };
   },
 
-  async regenerateApiKey(agentId: string): Promise<AgentResponse<RegenerateApiKeyResponse>> {
+  async regenerateApiKey(
+    agentId: string,
+  ): Promise<AgentResponse<RegenerateApiKeyResponse>> {
     const response = await apiClient.post<RegenerateApiKeyResponse>(
       `/agents/regenerate-key/${agentId}`,
       undefined,
-      { retry: 1 }
+      { retry: 1 },
     );
 
     if (!response.ok || !response.data) {
@@ -116,7 +122,10 @@ export const agentApi = {
   },
 
   async deleteAgent(agentId: string): Promise<AgentResponse<void>> {
-    const response = await apiClient.delete<void>(`/agents/unregister/${agentId}`, { retry: 1 });
+    const response = await apiClient.delete<void>(
+      `/agents/unregister/${agentId}`,
+      { retry: 1 },
+    );
 
     if (!response.ok) {
       return {

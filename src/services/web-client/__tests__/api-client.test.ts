@@ -44,17 +44,19 @@ describe("apiClient", () => {
         ok: true,
         status: 200,
         json: async () => ({ foo: "bar" }),
-      })
+      }),
     );
 
-    const res = await apiClient.post<{ foo: string }>("/test", { hello: "world" });
+    const res = await apiClient.post<{ foo: string }>("/test", {
+      hello: "world",
+    });
 
     expect(global.fetch).toHaveBeenCalledWith(
       expect.stringContaining("/test"),
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({ hello: "world" }),
-      })
+      }),
     );
     expect(res.ok).toBe(true);
     expect(res.data?.foo).toBe("bar");
@@ -67,7 +69,7 @@ describe("apiClient", () => {
         ok: true,
         status: 200,
         json: async () => ({ message: "installed", state: "valid" }),
-      })
+      }),
     );
     const formData = new FormData();
     formData.append("file", new File(["signed-license"], "license.jws"));
@@ -86,7 +88,7 @@ describe("apiClient", () => {
         ok: false,
         status: 400,
         json: async () => ({ message: "Invalid payload" }),
-      })
+      }),
     );
 
     const res = await apiClient.post("/test", {});
@@ -102,7 +104,7 @@ describe("apiClient", () => {
         ok: false,
         status: 500,
         json: async () => ({}),
-      })
+      }),
     );
 
     const res = await apiClient.get("/test");
@@ -113,7 +115,9 @@ describe("apiClient", () => {
   });
 
   it("should handle network errors gracefully", async () => {
-    vi.mocked(global.fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    vi.mocked(global.fetch).mockRejectedValueOnce(
+      new TypeError("Failed to fetch"),
+    );
 
     const res = await apiClient.get("/test");
 
@@ -135,24 +139,24 @@ describe("apiClient", () => {
           headerMap: {
             Location: "http://mas:8000/conversations/create-conversation",
           },
-        })
+        }),
       )
       .mockResolvedValueOnce(
         createMockResponse({
           ok: true,
           status: 200,
           json: async () => ({ conversation_id: 42 }),
-        })
+        }),
       );
 
     const res = await apiClient.post<{ conversation_id: number }>(
       "/conversations/create-conversation",
-      { name: "Test" }
+      { name: "Test" },
     );
 
     expect(global.fetch).toHaveBeenCalledTimes(2);
     expect(vi.mocked(global.fetch).mock.calls[1]?.[0]).toBe(
-      "http://localhost:3000/api/orchestrator/conversations/create-conversation"
+      "http://localhost:3000/api/orchestrator/conversations/create-conversation",
     );
     expect(res.ok).toBe(true);
     expect(res.data?.conversation_id).toBe(42);

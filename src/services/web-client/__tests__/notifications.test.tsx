@@ -1,6 +1,9 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { NotificationProvider, useNotification } from "@/contexts/notification-context";
+import {
+  NotificationProvider,
+  useNotification,
+} from "@/contexts/notification-context";
 
 const TestComponent = () => {
   const { success, error } = useNotification();
@@ -18,7 +21,7 @@ describe("NotificationProvider & Toast", () => {
     render(
       <NotificationProvider>
         <TestComponent />
-      </NotificationProvider>
+      </NotificationProvider>,
     );
 
     fireEvent.click(screen.getByText("Success"));
@@ -30,7 +33,7 @@ describe("NotificationProvider & Toast", () => {
     render(
       <NotificationProvider>
         <TestComponent />
-      </NotificationProvider>
+      </NotificationProvider>,
     );
 
     fireEvent.click(screen.getByText("Error"));

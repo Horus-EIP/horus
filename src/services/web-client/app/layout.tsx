@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import type { ReactNode } from "react";
 import { MantineProvider } from "@mantine/core";
@@ -19,9 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <MantineProvider defaultColorScheme="dark">
           <AiModeBanner />
           <NotificationProvider>
-            <AuthProvider>
-              {children}
-            </AuthProvider>
+            <AuthProvider>{children}</AuthProvider>
           </NotificationProvider>
         </MantineProvider>
         <Toaster position="top-center" />

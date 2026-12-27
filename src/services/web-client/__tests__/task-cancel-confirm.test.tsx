@@ -1,5 +1,13 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MantineProvider } from "@mantine/core";
@@ -16,7 +24,9 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/components/auth/auth-provider", () => ({
-  useAuth: () => ({ user: { id: 1, username: "boss", role: "admin", is_active: true } }),
+  useAuth: () => ({
+    user: { id: 1, username: "boss", role: "admin", is_active: true },
+  }),
 }));
 
 const QUERY = "Summarise the security policy";
@@ -27,7 +37,7 @@ const renderWithModals = (page: React.ReactNode) =>
       <ModalsProvider>
         <NotificationProvider>{page}</NotificationProvider>
       </ModalsProvider>
-    </MantineProvider>
+    </MantineProvider>,
   );
 
 // Issue #155: "Cancel task" cancelled at once. It now asks first, like
@@ -65,7 +75,14 @@ describe("Cancelling a task asks first", () => {
     });
     vi.spyOn(chatApi, "getTaskQueueStats").mockResolvedValue({
       ok: true,
-      data: { pending: 0, running: 1, completed: 0, failed: 0, cancelled: 0, total: 1 },
+      data: {
+        pending: 0,
+        running: 1,
+        completed: 0,
+        failed: 0,
+        cancelled: 0,
+        total: 1,
+      },
     });
     vi.spyOn(chatApi, "listTasks").mockResolvedValue({
       ok: true,
@@ -87,37 +104,54 @@ describe("Cancelling a task asks first", () => {
   });
 
   it("task view: nothing is cancelled until the dialog is confirmed", async () => {
-    const cancelTask = vi.spyOn(chatApi, "cancelTask").mockResolvedValue({ ok: true });
+    const cancelTask = vi
+      .spyOn(chatApi, "cancelTask")
+      .mockResolvedValue({ ok: true });
     const user = userEvent.setup();
     renderWithModals(<TaskDetailPage />);
 
-    await user.click(await screen.findByRole("button", { name: "Cancel task" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Cancel task" }),
+    );
 
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent(QUERY);
     expect(cancelTask).not.toHaveBeenCalled();
 
-    await user.click(within(dialog).getByRole("button", { name: "Cancel Task" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Cancel Task" }),
+    );
 
     await waitFor(() =>
-      expect(cancelTask).toHaveBeenCalledWith("task-100", "Cancelled from task view")
+      expect(cancelTask).toHaveBeenCalledWith(
+        "task-100",
+        "Cancelled from task view",
+      ),
     );
   });
 
   it("task view: keeping the task cancels nothing", async () => {
-    const cancelTask = vi.spyOn(chatApi, "cancelTask").mockResolvedValue({ ok: true });
+    const cancelTask = vi
+      .spyOn(chatApi, "cancelTask")
+      .mockResolvedValue({ ok: true });
     const user = userEvent.setup();
     renderWithModals(<TaskDetailPage />);
 
-    await user.click(await screen.findByRole("button", { name: "Cancel task" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Cancel task" }),
+    );
     await user.click(await screen.findByRole("button", { name: "Keep Task" }));
 
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
     expect(cancelTask).not.toHaveBeenCalled();
   });
 
   it("task queue: nothing is cancelled until the dialog is confirmed", async () => {
-    const cancelTask = vi.spyOn(chatApi, "cancelTask").mockResolvedValue({ ok: true });
+    const cancelTask = vi
+      .spyOn(chatApi, "cancelTask")
+      .mockResolvedValue({ ok: true });
     const user = userEvent.setup();
     renderWithModals(<TaskQueuePage />);
 
@@ -127,10 +161,15 @@ describe("Cancelling a task asks first", () => {
     expect(dialog).toHaveTextContent(QUERY);
     expect(cancelTask).not.toHaveBeenCalled();
 
-    await user.click(within(dialog).getByRole("button", { name: "Cancel Task" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Cancel Task" }),
+    );
 
     await waitFor(() =>
-      expect(cancelTask).toHaveBeenCalledWith("task-100", "Cancelled from task queue")
+      expect(cancelTask).toHaveBeenCalledWith(
+        "task-100",
+        "Cancelled from task queue",
+      ),
     );
   });
 });

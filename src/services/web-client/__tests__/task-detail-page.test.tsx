@@ -1,5 +1,13 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { render, screen, waitFor, act } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NotificationProvider } from "@/contexts/notification-context";
@@ -14,7 +22,9 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/components/auth/auth-provider", () => ({
-  useAuth: () => ({ user: { id: 3, username: "user", role: "user", is_active: true } }),
+  useAuth: () => ({
+    user: { id: 3, username: "user", role: "user", is_active: true },
+  }),
 }));
 
 const makeRawTask = (id: string, query = "Do something"): TaskDetails => ({
@@ -63,7 +73,7 @@ describe("TaskDetailPage loading on route navigation", () => {
         <NotificationProvider>
           <TaskDetailPage />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
   it("shows loading indicator initially and displays task once loaded", async () => {
@@ -71,7 +81,7 @@ describe("TaskDetailPage loading on route navigation", () => {
     vi.spyOn(chatApi, "getTask").mockReturnValue(
       new Promise((resolve) => {
         resolveTask = resolve;
-      }) as never
+      }) as never,
     );
 
     renderComponent();
@@ -89,7 +99,9 @@ describe("TaskDetailPage loading on route navigation", () => {
     await waitFor(() => {
       expect(screen.queryByText("Loading task…")).not.toBeInTheDocument();
     });
-    expect(screen.getByRole("heading", { name: "Initial task" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Initial task" }),
+    ).toBeInTheDocument();
   });
 
   it("re-activates loading when navigating to a new taskId", async () => {
@@ -103,7 +115,9 @@ describe("TaskDetailPage loading on route navigation", () => {
     await waitFor(() => {
       expect(screen.queryByText("Loading task…")).not.toBeInTheDocument();
     });
-    expect(screen.getByRole("heading", { name: "Initial task" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Initial task" }),
+    ).toBeInTheDocument();
 
     // Now navigate to a new taskId
     currentTaskId = "task-200";
@@ -111,7 +125,7 @@ describe("TaskDetailPage loading on route navigation", () => {
     vi.spyOn(chatApi, "getTask").mockReturnValue(
       new Promise((resolve) => {
         resolveSecond = resolve;
-      }) as never
+      }) as never,
     );
 
     rerender(
@@ -119,7 +133,7 @@ describe("TaskDetailPage loading on route navigation", () => {
         <NotificationProvider>
           <TaskDetailPage />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
     // Loading spinner must be active again for the new task
@@ -135,6 +149,8 @@ describe("TaskDetailPage loading on route navigation", () => {
     await waitFor(() => {
       expect(screen.queryByText("Loading task…")).not.toBeInTheDocument();
     });
-    expect(screen.getByRole("heading", { name: "Second task" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Second task" }),
+    ).toBeInTheDocument();
   });
 });

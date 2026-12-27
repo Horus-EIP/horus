@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { Drawer } from "@mantine/core";
 import type { Agent } from "@/lib/agents/api";
@@ -16,15 +16,27 @@ const formatAbsolute = (dateString: string) => {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
 };
 
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+const Field = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) => (
   <div className="flex flex-col gap-1">
-    <dt className="text-xs uppercase tracking-wide text-[var(--textSoft)]">{label}</dt>
+    <dt className="text-xs uppercase tracking-wide text-[var(--textSoft)]">
+      {label}
+    </dt>
     <dd className="text-sm text-[var(--text)] wrap-anywhere">{children}</dd>
   </div>
 );
 
 /** Side panel with everything known about one agent (issue #141). */
-export function AgentDetailDrawer({ agent, onClose, formatRelative }: AgentDetailDrawerProps) {
+export function AgentDetailDrawer({
+  agent,
+  onClose,
+  formatRelative,
+}: AgentDetailDrawerProps) {
   const online = agent?.status === "active";
   const skills = agent?.skills ?? [];
   const heartbeatAt = formatAbsolute(agent?.last_heartbeat ?? "");
@@ -36,7 +48,11 @@ export function AgentDetailDrawer({ agent, onClose, formatRelative }: AgentDetai
       onClose={onClose}
       position="right"
       size="md"
-      title={<span className="font-semibold text-[var(--text)] text-lg">{agent?.name ?? ""}</span>}
+      title={
+        <span className="font-semibold text-[var(--text)] text-lg">
+          {agent?.name ?? ""}
+        </span>
+      }
       styles={{
         content: { backgroundColor: "var(--bgSoft)" },
         header: { backgroundColor: "var(--bgSoft)" },
@@ -84,7 +100,9 @@ export function AgentDetailDrawer({ agent, onClose, formatRelative }: AgentDetai
           <Field label="Last heartbeat">
             {formatRelative(agent.last_heartbeat)}
             {heartbeatAt && (
-              <span className="ml-2 text-xs text-[var(--textSoft)]">({heartbeatAt})</span>
+              <span className="ml-2 text-xs text-[var(--textSoft)]">
+                ({heartbeatAt})
+              </span>
             )}
           </Field>
           {registeredAt && <Field label="Registered">{registeredAt}</Field>}

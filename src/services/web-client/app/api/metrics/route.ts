@@ -9,10 +9,9 @@ import { monitoringIsOff, monitoringOff } from "@/lib/server/monitoring";
  */
 export const dynamic = "force-dynamic";
 
-const promBase = (process.env.PROMETHEUS_URL ?? "http://127.0.0.1:9090").replace(
-  /\/$/,
-  ""
-);
+const promBase = (
+  process.env.PROMETHEUS_URL ?? "http://127.0.0.1:9090"
+).replace(/\/$/, "");
 
 /** Time window (seconds) → resolution step (seconds), keeping ~90–290 points. */
 const RANGE_PRESETS: Record<string, { window: number; step: number }> = {
@@ -33,7 +32,7 @@ interface PromSeries {
 /** Pick a human series name from a metric's labels. */
 function seriesName(
   metric: Record<string, string>,
-  nameLabel: string | null
+  nameLabel: string | null,
 ): string {
   if (nameLabel && metric[nameLabel]) return metric[nameLabel];
   const labels = Object.entries(metric).filter(([k]) => k !== "__name__");
@@ -85,7 +84,8 @@ export async function GET(request: NextRequest): Promise<Response> {
     return NextResponse.json({ error: "Invalid nameLabel." }, { status: 400 });
   }
 
-  const preset = RANGE_PRESETS[searchParams.get("since") ?? "1h"] ?? RANGE_PRESETS["1h"];
+  const preset =
+    RANGE_PRESETS[searchParams.get("since") ?? "1h"] ?? RANGE_PRESETS["1h"];
   const end = Math.floor(Date.now() / 1000);
   const start = end - preset.window;
 
@@ -99,7 +99,10 @@ export async function GET(request: NextRequest): Promise<Response> {
   try {
     res = await fetch(url.toString(), { redirect: "follow" });
   } catch {
-    return NextResponse.json({ error: "Metrics store unreachable." }, { status: 502 });
+    return NextResponse.json(
+      { error: "Metrics store unreachable." },
+      { status: 502 },
+    );
   }
 
   const body = (await res.json().catch(() => null)) as {
@@ -110,8 +113,11 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   if (!res.ok || body?.status === "error") {
     return NextResponse.json(
-      { error: body?.error?.slice(0, 300) || `Metrics query failed (${res.status}).` },
-      { status: res.status === 400 || body?.status === "error" ? 400 : 502 }
+      {
+        error:
+          body?.error?.slice(0, 300) || `Metrics query failed (${res.status}).`,
+      },
+      { status: res.status === 400 || body?.status === "error" ? 400 : 502 },
     );
   }
 

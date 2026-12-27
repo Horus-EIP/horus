@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNotification } from "@/contexts/notification-context";
@@ -56,7 +56,7 @@ export function useWebSocket(options: UseWebSocketOptions): UseWebSocketReturn {
   const onOpenRef = useRef(onOpen);
   const onReconnectRef = useRef(onReconnect);
   const lastOpenedUrlRef = useRef<string | null>(null);
-  const intentionalCloseRef = useRef(false);  // Track intentional closes
+  const intentionalCloseRef = useRef(false); // Track intentional closes
   const keepReconnectingRef = useRef(keepReconnecting);
   const gaveUpRef = useRef(false);
   const connectRef = useRef<() => void>(() => {});
@@ -87,7 +87,7 @@ export function useWebSocket(options: UseWebSocketOptions): UseWebSocketReturn {
   const disconnect = useCallback(() => {
     clearReconnectTimeout();
     attemptsRef.current = 0;
-    intentionalCloseRef.current = true;  // Mark as intentional
+    intentionalCloseRef.current = true; // Mark as intentional
 
     if (wsRef.current) {
       wsRef.current.close();
@@ -156,7 +156,7 @@ export function useWebSocket(options: UseWebSocketOptions): UseWebSocketReturn {
 
       // Don't reconnect if it was an intentional close (e.g., React Strict Mode cleanup)
       if (intentionalCloseRef.current) {
-        intentionalCloseRef.current = false;  // Reset for next connection
+        intentionalCloseRef.current = false; // Reset for next connection
         return;
       }
 
@@ -170,12 +170,22 @@ export function useWebSocket(options: UseWebSocketOptions): UseWebSocketReturn {
       }
 
       setStatus("reconnecting");
-      const delay = Math.min(backoffBaseMs * 2 ** Math.min(attempt, 16), maxBackoffMs);
+      const delay = Math.min(
+        backoffBaseMs * 2 ** Math.min(attempt, 16),
+        maxBackoffMs,
+      );
       reconnectTimeoutRef.current = window.setTimeout(() => {
         connectRef.current();
       }, delay);
     };
-  }, [autoReconnect, backoffBaseMs, maxBackoffMs, maxRetries, notifyError, url]);
+  }, [
+    autoReconnect,
+    backoffBaseMs,
+    maxBackoffMs,
+    maxRetries,
+    notifyError,
+    url,
+  ]);
 
   useEffect(() => {
     connectRef.current = connect;
@@ -193,7 +203,7 @@ export function useWebSocket(options: UseWebSocketOptions): UseWebSocketReturn {
 
     return () => {
       clearReconnectTimeout();
-      intentionalCloseRef.current = true;  // Mark cleanup close as intentional
+      intentionalCloseRef.current = true; // Mark cleanup close as intentional
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;

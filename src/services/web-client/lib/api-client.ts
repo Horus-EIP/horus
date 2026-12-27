@@ -5,7 +5,8 @@ import { isDockerInternalHostname } from "@/utils/docker-internal-hosts";
 import { getBrowserOrchestratorApiBase } from "@/utils/orchestrator-browser-base";
 
 /** MAS HTTP paths (no /api/orchestrator prefix) — used to fix same-origin slash redirects from the BFF. */
-const MAS_ROOT_PATH = /^\/(auth|agents|conversations|tasks|users|chat|rabbitmq|system)(\/|$)/;
+const MAS_ROOT_PATH =
+  /^\/(auth|agents|conversations|tasks|users|chat|rabbitmq|system)(\/|$)/;
 
 /** Default ceiling for GET requests so a stalled MAS can't hang a page forever. */
 const DEFAULT_GET_TIMEOUT_MS = 15000;
@@ -32,7 +33,7 @@ function extractBackendErrorMessage(
   parsed: unknown,
   rawText: string,
   jsonParseOk: boolean,
-  status: number
+  status: number,
 ): string | null {
   if (typeof parsed === "string" && parsed.trim()) return parsed;
 
@@ -66,7 +67,8 @@ function extractBackendErrorMessage(
   if (status === 401) return "Not authenticated. Please sign in again.";
   if (status === 403) return "You do not have permission for this action.";
   if (status === 404) return "The requested resource was not found.";
-  if (status === 422) return "Validation failed. Check the form fields and try again.";
+  if (status === 422)
+    return "Validation failed. Check the form fields and try again.";
   return null;
 }
 
@@ -91,7 +93,7 @@ class ApiClient {
    */
   private resolveOrchestratorRedirect(
     location: string,
-    currentUrl: string
+    currentUrl: string,
   ): string | null {
     if (typeof window === "undefined") return null;
 
@@ -124,7 +126,7 @@ class ApiClient {
 
   private async fetchFollowingOrchestratorRedirects(
     url: string,
-    init: RequestInit
+    init: RequestInit,
   ): Promise<Response> {
     const maxHops = 8;
     let currentUrl = url;
@@ -193,7 +195,7 @@ class ApiClient {
    */
   private buildSignal(
     signal: AbortSignal | undefined,
-    timeoutMs: number | undefined
+    timeoutMs: number | undefined,
   ): AbortSignal | undefined {
     const signals: AbortSignal[] = [];
     if (signal) signals.push(signal);
@@ -207,7 +209,7 @@ class ApiClient {
 
   private async requestOnce<T>(
     endpoint: string,
-    init: RequestInit
+    init: RequestInit,
   ): Promise<ApiResponse<T>> {
     try {
       const url = `${this.baseUrl()}${endpoint}`;
@@ -243,7 +245,7 @@ class ApiClient {
           body,
           rawText,
           jsonParseOk,
-          status
+          status,
         );
 
         const fallbackMessage =
@@ -273,7 +275,7 @@ class ApiClient {
       if (process.env.NODE_ENV !== "production") {
         console.warn(
           "ApiClient request error:",
-          (error as Error)?.message ?? error
+          (error as Error)?.message ?? error,
         );
       }
       const hint =
@@ -290,7 +292,7 @@ class ApiClient {
   private async withRetry<T>(
     fn: () => Promise<ApiResponse<T>>,
     retries = 0,
-    baseDelayMs = 500
+    baseDelayMs = 500,
   ): Promise<ApiResponse<T>> {
     let lastResult: ApiResponse<T> = { ok: false, error: "Unknown error" };
 
@@ -322,7 +324,7 @@ class ApiClient {
     const retry = options?.retry ?? 0;
     const signal = this.buildSignal(
       options?.signal,
-      options?.timeoutMs ?? DEFAULT_GET_TIMEOUT_MS
+      options?.timeoutMs ?? DEFAULT_GET_TIMEOUT_MS,
     );
     return this.withRetry(
       () =>
@@ -330,14 +332,14 @@ class ApiClient {
           method: "GET",
           signal,
         }),
-      retry
+      retry,
     );
   }
 
   post<T>(
     endpoint: string,
     body?: unknown,
-    options?: RequestOptions
+    options?: RequestOptions,
   ): Promise<ApiResponse<T>> {
     const retry = options?.retry ?? 0;
     const signal = this.buildSignal(options?.signal, options?.timeoutMs);
@@ -349,14 +351,14 @@ class ApiClient {
           headers: options?.headers,
           signal,
         }),
-      retry
+      retry,
     );
   }
 
   postMultipart<T>(
     endpoint: string,
     body: FormData,
-    options?: RequestOptions
+    options?: RequestOptions,
   ): Promise<ApiResponse<T>> {
     const retry = options?.retry ?? 0;
     const signal = this.buildSignal(options?.signal, options?.timeoutMs);
@@ -367,14 +369,14 @@ class ApiClient {
           body,
           signal,
         }),
-      retry
+      retry,
     );
   }
 
   postForm<T>(
     endpoint: string,
     body: Record<string, string>,
-    options?: RequestOptions
+    options?: RequestOptions,
   ): Promise<ApiResponse<T>> {
     const retry = options?.retry ?? 0;
     const signal = this.buildSignal(options?.signal, options?.timeoutMs);
@@ -391,14 +393,14 @@ class ApiClient {
           body: formBody,
           signal,
         }),
-      retry
+      retry,
     );
   }
 
   put<T>(
     endpoint: string,
     body?: unknown,
-    options?: RequestOptions
+    options?: RequestOptions,
   ): Promise<ApiResponse<T>> {
     const retry = options?.retry ?? 0;
     const signal = this.buildSignal(options?.signal, options?.timeoutMs);
@@ -409,11 +411,14 @@ class ApiClient {
           body: body ? JSON.stringify(body) : undefined,
           signal,
         }),
-      retry
+      retry,
     );
   }
 
-  delete<T>(endpoint: string, options?: RequestOptions): Promise<ApiResponse<T>> {
+  delete<T>(
+    endpoint: string,
+    options?: RequestOptions,
+  ): Promise<ApiResponse<T>> {
     const retry = options?.retry ?? 0;
     const signal = this.buildSignal(options?.signal, options?.timeoutMs);
     return this.withRetry(
@@ -422,14 +427,14 @@ class ApiClient {
           method: "DELETE",
           signal,
         }),
-      retry
+      retry,
     );
   }
 
   patch<T>(
     endpoint: string,
     body?: unknown,
-    options?: RequestOptions
+    options?: RequestOptions,
   ): Promise<ApiResponse<T>> {
     const retry = options?.retry ?? 0;
     const signal = this.buildSignal(options?.signal, options?.timeoutMs);
@@ -440,7 +445,7 @@ class ApiClient {
           body: body ? JSON.stringify(body) : undefined,
           signal,
         }),
-      retry
+      retry,
     );
   }
 }

@@ -2,13 +2,19 @@ import React from "react";
 import { beforeAll, describe, expect, it } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MantineProvider, Modal, getDefaultZIndex } from "@mantine/core";
-import { NotificationProvider, useNotification } from "@/contexts/notification-context";
+import {
+  NotificationProvider,
+  useNotification,
+} from "@/contexts/notification-context";
 
 const DialogWithError = () => {
   const { error } = useNotification();
   return (
     <Modal opened onClose={() => {}} title="Create user">
-      <button type="button" onClick={() => error("Password must be at least 10 characters")}>
+      <button
+        type="button"
+        onClick={() => error("Password must be at least 10 characters")}
+      >
         Create
       </button>
     </Modal>
@@ -41,12 +47,14 @@ describe("Toasts above dialogs", () => {
         <NotificationProvider>
           <DialogWithError />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
     fireEvent.click(await screen.findByRole("button", { name: "Create" }));
 
-    const toast = await screen.findByText("Password must be at least 10 characters");
+    const toast = await screen.findByText(
+      "Password must be at least 10 characters",
+    );
     const stack = screen.getByTestId("toast-stack");
 
     // Out of the app tree, straight under <body>, like the dialog's portal,
@@ -67,7 +75,7 @@ describe("Toasts above dialogs", () => {
         <NotificationProvider>
           <DialogWithError />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
     fireEvent.click(await screen.findByRole("button", { name: "Create" }));
@@ -76,9 +84,9 @@ describe("Toasts above dialogs", () => {
     await waitFor(
       () =>
         expect(
-          screen.queryByText("Password must be at least 10 characters")
+          screen.queryByText("Password must be at least 10 characters"),
         ).not.toBeInTheDocument(),
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
   }, 10000);
 });

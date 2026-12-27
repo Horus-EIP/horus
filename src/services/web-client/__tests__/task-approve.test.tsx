@@ -1,5 +1,13 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MantineProvider } from "@mantine/core";
@@ -15,7 +23,9 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/components/auth/auth-provider", () => ({
-  useAuth: () => ({ user: { id: 2, username: "boss", role: mockRole, is_active: true } }),
+  useAuth: () => ({
+    user: { id: 2, username: "boss", role: mockRole, is_active: true },
+  }),
 }));
 
 const task = (overrides: Partial<TaskDetails> = {}): TaskDetails => ({
@@ -38,7 +48,7 @@ const renderPage = () =>
       <NotificationProvider>
         <TaskDetailPage />
       </NotificationProvider>
-    </MantineProvider>
+    </MantineProvider>,
   );
 
 // Issue #142: managers and admins sign off a completed task's answer.
@@ -69,27 +79,37 @@ describe("Approving a task's answer", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(["manager", "admin"])("a %s approves a completed task", async (role) => {
-    mockRole = role;
-    vi.spyOn(chatApi, "getTask").mockResolvedValue({ ok: true, data: task() });
-    const approve = vi.spyOn(chatApi, "approveTask").mockResolvedValue({
-      ok: true,
-      data: {
-        task_id: "task-100",
-        approved_by: "boss",
-        approved_at: "2026-10-17T02:00:00Z",
-        message: "Task approved.",
-      },
-    });
-    const user = userEvent.setup();
-    renderPage();
+  it.each(["manager", "admin"])(
+    "a %s approves a completed task",
+    async (role) => {
+      mockRole = role;
+      vi.spyOn(chatApi, "getTask").mockResolvedValue({
+        ok: true,
+        data: task(),
+      });
+      const approve = vi.spyOn(chatApi, "approveTask").mockResolvedValue({
+        ok: true,
+        data: {
+          task_id: "task-100",
+          approved_by: "boss",
+          approved_at: "2026-10-17T02:00:00Z",
+          message: "Task approved.",
+        },
+      });
+      const user = userEvent.setup();
+      renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "Approve answer" }));
+      await user.click(
+        await screen.findByRole("button", { name: "Approve answer" }),
+      );
 
-    expect(approve).toHaveBeenCalledWith("task-100");
-    expect(await screen.findByText("Approved by boss")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Approve answer" })).not.toBeInTheDocument();
-  });
+      expect(approve).toHaveBeenCalledWith("task-100");
+      expect(await screen.findByText("Approved by boss")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Approve answer" }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it("offers no approval to the user role", async () => {
     mockRole = "user";
@@ -97,22 +117,32 @@ describe("Approving a task's answer", () => {
     renderPage();
 
     await screen.findByRole("heading", { name: /Summarise the Q4 2025/ });
-    expect(screen.queryByRole("button", { name: "Approve answer" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Approve answer" }),
+    ).not.toBeInTheDocument();
   });
 
   it("offers no approval before the task is completed", async () => {
-    vi.spyOn(chatApi, "getTask").mockResolvedValue({ ok: true, data: task({ status: "running" }) });
+    vi.spyOn(chatApi, "getTask").mockResolvedValue({
+      ok: true,
+      data: task({ status: "running" }),
+    });
     renderPage();
 
     await screen.findByRole("heading", { name: /Summarise the Q4 2025/ });
-    expect(screen.queryByRole("button", { name: "Approve answer" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Approve answer" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows who approved an approved task, to everyone", async () => {
     mockRole = "user";
     vi.spyOn(chatApi, "getTask").mockResolvedValue({
       ok: true,
-      data: task({ approved_by: "manager", approved_at: "2026-10-17T02:00:00Z" }),
+      data: task({
+        approved_by: "manager",
+        approved_at: "2026-10-17T02:00:00Z",
+      }),
     });
     renderPage();
 
@@ -128,11 +158,17 @@ describe("Approving a task's answer", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "Approve answer" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Approve answer" }),
+    );
 
-    expect(await screen.findByText("Only a completed task can be approved")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Only a completed task can be approved"),
+    ).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Approve answer" })).not.toBeDisabled()
+      expect(
+        screen.getByRole("button", { name: "Approve answer" }),
+      ).not.toBeDisabled(),
     );
   });
 });

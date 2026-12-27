@@ -23,7 +23,11 @@ const manager = onlineAgent("manager", "Manager");
 const researcher = onlineAgent("researcher", "Researcher");
 const writer = onlineAgent("writer", "Writer");
 
-function subtask(id: string, assignedAgent: string, status: TaskStatus): Subtask {
+function subtask(
+  id: string,
+  assignedAgent: string,
+  status: TaskStatus,
+): Subtask {
   return { id, title: `Step ${id}`, status, assignedAgent };
 }
 
@@ -35,7 +39,7 @@ function renderView(agents: Agent[], statuses?: Record<string, TaskStatus>) {
         agents={agents}
         taskStatusByAgentId={statuses}
       />
-    </MantineProvider>
+    </MantineProvider>,
   );
 }
 
@@ -64,13 +68,17 @@ describe("CollaborationView spinner follows the task status", () => {
   it("spins for an agent whose task is running", () => {
     renderView([researcher], { researcher: "running" });
 
-    expect(within(agentCard("Researcher")).getByLabelText("Working")).toBeInTheDocument();
+    expect(
+      within(agentCard("Researcher")).getByLabelText("Working"),
+    ).toBeInTheDocument();
   });
 
   it("spins for an agent whose task is still pending", () => {
     renderView([researcher], { researcher: "pending" });
 
-    expect(within(agentCard("Researcher")).getByLabelText("Working")).toBeInTheDocument();
+    expect(
+      within(agentCard("Researcher")).getByLabelText("Working"),
+    ).toBeInTheDocument();
   });
 
   it.each<TaskStatus>(["completed", "failed", "cancelled"])(
@@ -79,7 +87,7 @@ describe("CollaborationView spinner follows the task status", () => {
       renderView([researcher], { researcher: status });
 
       expect(screen.queryByLabelText("Working")).not.toBeInTheDocument();
-    }
+    },
   );
 
   it("does not spin for an online agent without a task status", () => {
@@ -89,17 +97,26 @@ describe("CollaborationView spinner follows the task status", () => {
   });
 
   it("counts the agents working on the task, not the online ones", () => {
-    renderView([researcher, writer], { researcher: "running", writer: "completed" });
+    renderView([researcher, writer], {
+      researcher: "running",
+      writer: "completed",
+    });
 
     expect(screen.getByText("1 working")).toBeInTheDocument();
-    expect(within(agentCard("Writer")).queryByLabelText("Working")).not.toBeInTheDocument();
+    expect(
+      within(agentCard("Writer")).queryByLabelText("Working"),
+    ).not.toBeInTheDocument();
   });
 });
 
 describe("taskStatusByAgentId", () => {
   it("gives a single-agent task's status to its agent", () => {
     expect(
-      taskStatusByAgentId({ agentId: "researcher", status: "running", subtasks: [] })
+      taskStatusByAgentId({
+        agentId: "researcher",
+        status: "running",
+        subtasks: [],
+      }),
     ).toEqual({ researcher: "running" });
   });
 
@@ -113,7 +130,11 @@ describe("taskStatusByAgentId", () => {
       ],
     });
 
-    expect(statuses).toEqual({ manager: "running", researcher: "completed", writer: "running" });
+    expect(statuses).toEqual({
+      manager: "running",
+      researcher: "completed",
+      writer: "running",
+    });
   });
 
   it("keeps an agent working while one of its steps is unfinished", () => {
@@ -153,7 +174,7 @@ describe("taskStatusByAgentId", () => {
         agentId: "manager",
         status: "cancelled",
         subtasks: [subtask("1", "researcher", "running")],
-      })
+      }),
     );
 
     expect(screen.queryByLabelText("Working")).not.toBeInTheDocument();

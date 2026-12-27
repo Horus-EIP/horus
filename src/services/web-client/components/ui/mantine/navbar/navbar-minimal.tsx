@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   IconDeviceDesktopAnalytics,
@@ -10,24 +10,35 @@ import {
   IconChartArea,
   IconBinaryTree2,
   IconUsersGroup,
-  IconKey
-} from '@tabler/icons-react';
-import { usePathname, useRouter } from 'next/navigation';
-import { Center, Image, Stack, Tooltip, UnstyledButton } from '@mantine/core';
-import { useAuth } from '@/components/auth/auth-provider';
+  IconKey,
+} from "@tabler/icons-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Center, Image, Stack, Tooltip, UnstyledButton } from "@mantine/core";
+import { useAuth } from "@/components/auth/auth-provider";
 
 interface NavbarLinkProps {
   icon: typeof IconDeviceDesktopAnalytics;
   label: string;
   active?: boolean;
   onClick?: () => void;
-  status?: 'active' | 'inactive';
+  status?: "active" | "inactive";
 }
 
-function NavbarLink({ icon: Icon, label, active, onClick, status }: NavbarLinkProps) {
-  const isInactive = status === 'inactive';
+function NavbarLink({
+  icon: Icon,
+  label,
+  active,
+  onClick,
+  status,
+}: NavbarLinkProps) {
+  const isInactive = status === "inactive";
   return (
-    <Tooltip label={label} position="right" transitionProps={{ duration: 0 }} className=''>
+    <Tooltip
+      label={label}
+      position="right"
+      transitionProps={{ duration: 0 }}
+      className=""
+    >
       <UnstyledButton
         aria-label={label}
         onClick={onClick}
@@ -37,24 +48,29 @@ function NavbarLink({ icon: Icon, label, active, onClick, status }: NavbarLinkPr
           hover:bg-gray-100 dark:hover:bg-white/10
           data-[active]:bg-blue-50 data-[active]:text-blue-600
           dark:data-[active]:bg-blue-900/20 dark:data-[active]:text-blue-200
-          ${isInactive
-            ? 'opacity-40 text-gray-400 dark:text-gray-600'
-            : 'cursor-pointer text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10'
+          ${
+            isInactive
+              ? "opacity-40 text-gray-400 dark:text-gray-600"
+              : "cursor-pointer text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10"
           }
         `}
         data-active={active || undefined}
       >
-        <Icon size={30} stroke={1.5} cursor={isInactive ? 'not-allowed' : 'pointer'} />
+        <Icon
+          size={30}
+          stroke={1.5}
+          cursor={isInactive ? "not-allowed" : "pointer"}
+        />
       </UnstyledButton>
     </Tooltip>
   );
 }
 
 const mockdata = [
-  { icon: IconDeviceDesktopAnalytics, label: 'Dashboard', status: 'active' },
-  { icon: IconMessages, label: 'Chat', status: 'active' },
-  { icon: IconChecklist, label: 'Tasks', status: 'active' },
-  { icon: IconFiles, label: 'Knowledge-Store', status: 'active' },
+  { icon: IconDeviceDesktopAnalytics, label: "Dashboard", status: "active" },
+  { icon: IconMessages, label: "Chat", status: "active" },
+  { icon: IconChecklist, label: "Tasks", status: "active" },
+  { icon: IconFiles, label: "Knowledge-Store", status: "active" },
 ];
 
 export function NavbarMinimal() {
@@ -65,7 +81,7 @@ export function NavbarMinimal() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace('/auth/login');
+    router.replace("/auth/login");
   };
 
   const links = mockdata.map((link) => (
@@ -73,14 +89,16 @@ export function NavbarMinimal() {
       {...link}
       key={link.label}
       active={
-        (pathname === link.label.toLowerCase() || pathname?.startsWith('/' + link.label.toLowerCase())) &&
-        (!pathname?.startsWith('/404') || !pathname?.startsWith('/500'))}
+        (pathname === link.label.toLowerCase() ||
+          pathname?.startsWith("/" + link.label.toLowerCase())) &&
+        (!pathname?.startsWith("/404") || !pathname?.startsWith("/500"))
+      }
       onClick={() => {
-        if (link.status === 'active'){
-          router.push('/' + link.label.toLowerCase());
+        if (link.status === "active") {
+          router.push("/" + link.label.toLowerCase());
         }
       }}
-      status={link.status as 'active' | 'inactive'}
+      status={link.status as "active" | "inactive"}
     />
   ));
 
@@ -97,42 +115,42 @@ export function NavbarMinimal() {
       </div>
 
       <Stack justify="center" gap={0}>
-        {user?.role === 'admin' && (
+        {user?.role === "admin" && (
           <>
             <NavbarLink
               icon={IconUsersGroup}
               label="Admin"
               active={
-                pathname?.startsWith('/admin') &&
-                !pathname?.startsWith('/admin/logs') &&
-                !pathname?.startsWith('/admin/metrics') &&
-                !pathname?.startsWith('/admin/traces')
+                pathname?.startsWith("/admin") &&
+                !pathname?.startsWith("/admin/logs") &&
+                !pathname?.startsWith("/admin/metrics") &&
+                !pathname?.startsWith("/admin/traces")
               }
-              onClick={() => router.push('/admin/users')}
+              onClick={() => router.push("/admin/users")}
             />
             <NavbarLink
               icon={IconKey}
               label="License"
-              active={pathname?.startsWith('/admin/license')}
-              onClick={() => router.push('/admin/license')}
+              active={pathname?.startsWith("/admin/license")}
+              onClick={() => router.push("/admin/license")}
             />
             <NavbarLink
               icon={IconLogs}
               label="Logs"
-              active={pathname?.startsWith('/admin/logs')}
-              onClick={() => router.push('/admin/logs')}
+              active={pathname?.startsWith("/admin/logs")}
+              onClick={() => router.push("/admin/logs")}
             />
             <NavbarLink
               icon={IconChartArea}
               label="Metrics"
-              active={pathname?.startsWith('/admin/metrics')}
-              onClick={() => router.push('/admin/metrics')}
+              active={pathname?.startsWith("/admin/metrics")}
+              onClick={() => router.push("/admin/metrics")}
             />
             <NavbarLink
               icon={IconBinaryTree2}
               label="Traces"
-              active={pathname?.startsWith('/admin/traces')}
-              onClick={() => router.push('/admin/traces')}
+              active={pathname?.startsWith("/admin/traces")}
+              onClick={() => router.push("/admin/traces")}
             />
           </>
         )}

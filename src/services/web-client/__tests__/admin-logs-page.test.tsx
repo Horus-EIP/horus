@@ -1,6 +1,20 @@
 import React from "react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NotificationProvider } from "@/contexts/notification-context";
 import { AdminLogsPage } from "@/app/(protected)/admin/logs/page";
@@ -10,7 +24,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/logs",
 }));
 
-const makeLog = (line: string, ts = "2026-10-17T01:00:00Z", service = "mas", tsNs = "1"): LogEntry => ({
+const makeLog = (
+  line: string,
+  ts = "2026-10-17T01:00:00Z",
+  service = "mas",
+  tsNs = "1",
+): LogEntry => ({
   ts,
   tsNs,
   service,
@@ -40,12 +59,17 @@ describe("AdminLogsPage loading indicator and query triggers", () => {
       unobserve() {}
       disconnect() {}
     }
-    window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
+    window.ResizeObserver =
+      ResizeObserverStub as unknown as typeof ResizeObserver;
   });
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(logsApi, "listServices").mockResolvedValue(["mas", "agent", "knowledge-store"]);
+    vi.spyOn(logsApi, "listServices").mockResolvedValue([
+      "mas",
+      "agent",
+      "knowledge-store",
+    ]);
   });
 
   afterEach(() => {
@@ -58,7 +82,7 @@ describe("AdminLogsPage loading indicator and query triggers", () => {
         <NotificationProvider>
           <AdminLogsPage />
         </NotificationProvider>
-      </MantineProvider>
+      </MantineProvider>,
     );
 
   it("shows loading on initial mount and hides it once query completes", async () => {
@@ -146,7 +170,9 @@ describe("AdminLogsPage loading indicator and query triggers", () => {
       expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
     });
 
-    const searchInput = screen.getByPlaceholderText("Filter lines (case-insensitive)…");
+    const searchInput = screen.getByPlaceholderText(
+      "Filter lines (case-insensitive)…",
+    );
 
     // Typing in the input does NOT trigger a query
     const initialCallCount = vi.mocked(logsApi.query).mock.calls.length;
@@ -158,7 +184,7 @@ describe("AdminLogsPage loading indicator and query triggers", () => {
     vi.spyOn(logsApi, "query").mockReturnValue(
       new Promise((resolve) => {
         resolveSearchQuery = resolve;
-      }) as never
+      }) as never,
     );
 
     // Press Enter
@@ -167,14 +193,16 @@ describe("AdminLogsPage loading indicator and query triggers", () => {
     // Should trigger query with the search term and show loading
     expect(screen.getByText("Loading…")).toBeInTheDocument();
     expect(logsApi.query).toHaveBeenCalledWith(
-      expect.objectContaining({ search: "error" })
+      expect.objectContaining({ search: "error" }),
     );
 
     // Resolve query
     await act(async () => {
       resolveSearchQuery({
         ok: true,
-        entries: [makeLog("Fatal error log", "2026-10-17T01:06:00Z", "mas", "3")],
+        entries: [
+          makeLog("Fatal error log", "2026-10-17T01:06:00Z", "mas", "3"),
+        ],
       });
     });
 
@@ -222,10 +250,11 @@ describe("AdminLogsPage loading indicator and query triggers", () => {
 
   it("ignores older out-of-order responses when multiple refreshes occur", async () => {
     const pendingResolvers: ((val: unknown) => void)[] = [];
-    vi.spyOn(logsApi, "query").mockImplementation(() =>
-      new Promise((resolve) => {
-        pendingResolvers.push(resolve);
-      }) as never
+    vi.spyOn(logsApi, "query").mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          pendingResolvers.push(resolve);
+        }) as never,
     );
 
     renderComponent();
@@ -255,7 +284,9 @@ describe("AdminLogsPage loading indicator and query triggers", () => {
     expect(screen.getByText("Loading…")).toBeInTheDocument();
 
     // Trigger query 3 before query 2 finishes (via enter or state update)
-    const searchInput = screen.getByPlaceholderText("Filter lines (case-insensitive)…");
+    const searchInput = screen.getByPlaceholderText(
+      "Filter lines (case-insensitive)…",
+    );
     fireEvent.change(searchInput, { target: { value: "newer" } });
     fireEvent.keyDown(searchInput, { key: "Enter", code: "Enter" });
     expect(pendingResolvers.length).toBe(3);
@@ -264,7 +295,9 @@ describe("AdminLogsPage loading indicator and query triggers", () => {
     await act(async () => {
       pendingResolvers[2]({
         ok: true,
-        entries: [makeLog("Query 3 latest", "2026-10-17T01:02:00Z", "mas", "3")],
+        entries: [
+          makeLog("Query 3 latest", "2026-10-17T01:02:00Z", "mas", "3"),
+        ],
       });
     });
 

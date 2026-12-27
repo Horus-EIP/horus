@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
 import React from "react";
 import ReactMarkdown from "react-markdown";
-import { Skeleton } from '@mantine/core';
+import { Skeleton } from "@mantine/core";
 import {
   IconExclamationCircle,
   IconHierarchy,
   IconRobot,
   IconUser,
-} from '@tabler/icons-react';
+} from "@tabler/icons-react";
 import { Spinner } from "@/components/ui/spinner";
 import { formatTimestamp } from "@/utils/format";
 import { ThoughtProcessCard } from "@/components/chat/thought-process-card";
@@ -116,9 +116,10 @@ const ChatHistorySkeleton = () => {
                 <div
                   className={`
                     rounded-2xl p-3 shadow-sm
-                    ${isUser
-                      ? "bg-blue-500/10 border border-blue-500/30"
-                      : "bg-gray-200 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
+                    ${
+                      isUser
+                        ? "bg-blue-500/10 border border-blue-500/30"
+                        : "bg-gray-200 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
                     }
                   `}
                 >
@@ -142,8 +143,8 @@ export const MessageList: React.FC<MessageListProps> = ({
   isHistoryLoading,
   isLoading,
   messagesEndRef,
-  emptyStateTitle = 'Start a conversation',
-  emptyStateSubtitle = 'How can we help you?',
+  emptyStateTitle = "Start a conversation",
+  emptyStateSubtitle = "How can we help you?",
   stepsByTaskId,
   workingTaskId,
   streamingText,
@@ -154,13 +155,14 @@ export const MessageList: React.FC<MessageListProps> = ({
 
       {!isHistoryLoading && messages.length === 0 && (
         <div className="text-center text-gray-500 mt-8 flex flex-col items-center justify-center h-full">
-          <IconRobot className="w-12 h-12 mb-4 text-[var(--textSoft)] opacity-50" stroke={1.25} />
+          <IconRobot
+            className="w-12 h-12 mb-4 text-[var(--textSoft)] opacity-50"
+            stroke={1.25}
+          />
           <p className="text-lg font-medium text-[var(--textSoft)]">
             {emptyStateTitle}
           </p>
-          <p className="text-sm text-[var(--textSoft)]">
-            {emptyStateSubtitle}
-          </p>
+          <p className="text-sm text-[var(--textSoft)]">{emptyStateSubtitle}</p>
         </div>
       )}
 
@@ -168,129 +170,137 @@ export const MessageList: React.FC<MessageListProps> = ({
         const isManager =
           message.sender === "agent" && message.agentName === "Manager";
         return (
-        <React.Fragment key={message.id}>
-        <div
-          className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"
-            }`}
-        >
-          <div
-            className={`flex min-w-0 gap-2 max-w-[85%] sm:max-w-[75%]
-              ${message.sender === "user"
-                ? "flex-row-reverse"
-                : "flex-row"
-              }
-            `}
-          >
-            <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center border ${
-              isManager
-                ? "bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/40"
-                : "bg-[var(--bgSoft)] text-[var(--text)] border-gray-200 dark:border-gray-700"
-            }`}>
-              {message.sender === "user" ? (
-                <IconUser className="w-5 h-5" stroke={1.25} />
-              ) : isManager ? (
-                <IconHierarchy className="w-5 h-5" stroke={1.25} />
-              ) : (
-                <IconRobot className="w-5 h-5 text-blue-500" stroke={1.25} />
-              )}
-            </div>
-
+          <React.Fragment key={message.id}>
             <div
-              className={`min-w-0 wrap-break-word rounded-2xl px-4 py-2 text-[var(--text)] text-base shadow-sm ${
-                message.sender === "user"
-                  ? "bg-blue-500 text-white rounded-tr-none"
-                  : isManager
-                    ? "bg-violet-500/10 mr-auto rounded-tl-none border border-violet-500/30"
-                    : "bg-[var(--bgSoft)] mr-auto rounded-tl-none border border-gray-200 dark:border-gray-700"
+              className={`flex ${
+                message.sender === "user" ? "justify-end" : "justify-start"
               }`}
             >
-              {message.sender === "agent" ? (
-                <div className="agent-message-md max-w-none">
-                  <ReactMarkdown components={mdComponents}>
-                    {message.text}
-                  </ReactMarkdown>
-                  <AnswerSources sources={message.sources} />
+              <div
+                className={`flex min-w-0 gap-2 max-w-[85%] sm:max-w-[75%]
+              ${message.sender === "user" ? "flex-row-reverse" : "flex-row"}
+            `}
+              >
+                <div
+                  className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center border ${
+                    isManager
+                      ? "bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/40"
+                      : "bg-[var(--bgSoft)] text-[var(--text)] border-gray-200 dark:border-gray-700"
+                  }`}
+                >
+                  {message.sender === "user" ? (
+                    <IconUser className="w-5 h-5" stroke={1.25} />
+                  ) : isManager ? (
+                    <IconHierarchy className="w-5 h-5" stroke={1.25} />
+                  ) : (
+                    <IconRobot
+                      className="w-5 h-5 text-blue-500"
+                      stroke={1.25}
+                    />
+                  )}
                 </div>
-              ) : (
-                <p className="whitespace-pre-wrap break-words">{message.text}</p>
-              )}
 
-              {message.sender === "agent" &&
-                (message.agentName || message.skillUsed || isSimulated(message)) && (
-                  <div className="mt-2 flex flex-wrap items-center gap-1">
-                    {message.agentName && (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                          isManager
-                            ? "border border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-violet-300"
-                            : "border border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-300"
-                        }`}
-                        title={
-                          message.agentId
-                            ? `Agent ID: ${message.agentId}`
-                            : undefined
-                        }
-                      >
-                        {isManager ? (
-                          <IconHierarchy className="h-3 w-3" stroke={1.5} />
-                        ) : (
-                          <IconRobot className="h-3 w-3" stroke={1.5} />
+                <div
+                  className={`min-w-0 wrap-break-word rounded-2xl px-4 py-2 text-[var(--text)] text-base shadow-sm ${
+                    message.sender === "user"
+                      ? "bg-blue-500 text-white rounded-tr-none"
+                      : isManager
+                        ? "bg-violet-500/10 mr-auto rounded-tl-none border border-violet-500/30"
+                        : "bg-[var(--bgSoft)] mr-auto rounded-tl-none border border-gray-200 dark:border-gray-700"
+                  }`}
+                >
+                  {message.sender === "agent" ? (
+                    <div className="agent-message-md max-w-none">
+                      <ReactMarkdown components={mdComponents}>
+                        {message.text}
+                      </ReactMarkdown>
+                      <AnswerSources sources={message.sources} />
+                    </div>
+                  ) : (
+                    <p className="whitespace-pre-wrap break-words">
+                      {message.text}
+                    </p>
+                  )}
+
+                  {message.sender === "agent" &&
+                    (message.agentName ||
+                      message.skillUsed ||
+                      isSimulated(message)) && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1">
+                        {message.agentName && (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                              isManager
+                                ? "border border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-violet-300"
+                                : "border border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-300"
+                            }`}
+                            title={
+                              message.agentId
+                                ? `Agent ID: ${message.agentId}`
+                                : undefined
+                            }
+                          >
+                            {isManager ? (
+                              <IconHierarchy className="h-3 w-3" stroke={1.5} />
+                            ) : (
+                              <IconRobot className="h-3 w-3" stroke={1.5} />
+                            )}
+                            {message.agentName}
+                          </span>
                         )}
-                        {message.agentName}
-                      </span>
+                        {message.skillUsed && (
+                          <span className="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                            {message.skillUsed}
+                          </span>
+                        )}
+                        {isSimulated(message) && (
+                          <span
+                            className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300"
+                            title={SIMULATED_TITLE}
+                          >
+                            Simulated
+                          </span>
+                        )}
+                      </div>
                     )}
-                    {message.skillUsed && (
-                      <span className="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                        {message.skillUsed}
-                      </span>
-                    )}
-                    {isSimulated(message) && (
-                      <span
-                        className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300"
-                        title={SIMULATED_TITLE}
-                      >
-                        Simulated
+
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <span className="text-[10px] opacity-70">
+                      {formatTimestamp(message.timestamp)}
+                    </span>
+
+                    {message.sender === "agent" &&
+                      message.status === "error" && (
+                        <span className="text-[10px] text-right flex items-center gap-1">
+                          <span className="text-red-400">Failed</span>
+                          <IconExclamationCircle className="w-3 h-3 text-red-400" />
+                        </span>
+                      )}
+
+                    {message.sender === "user" && (
+                      <span className="text-[10px] opacity-80 text-right text-[var(--textSoft)] flex items-center gap-1">
+                        {message.status === "sending" && "Sending..."}
+                        {message.status === "sent" && "Sent"}
+                        {message.status === "error" && (
+                          <>
+                            <span className="text-red-400">Error</span>
+                            <IconExclamationCircle className="w-3 h-3 text-red-400" />
+                          </>
+                        )}
                       </span>
                     )}
                   </div>
-                )}
-
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <span className="text-[10px] opacity-70">
-                  {formatTimestamp(message.timestamp)}
-                </span>
-
-                {message.sender === "agent" && message.status === "error" && (
-                  <span className="text-[10px] text-right flex items-center gap-1">
-                    <span className="text-red-400">Failed</span>
-                    <IconExclamationCircle className="w-3 h-3 text-red-400" />
-                  </span>
-                )}
-
-                {message.sender === "user" && (
-                  <span className="text-[10px] opacity-80 text-right text-[var(--textSoft)] flex items-center gap-1">
-                    {message.status === "sending" && "Sending..."}
-                    {message.status === "sent" && "Sent"}
-                    {message.status === "error" && (
-                      <>
-                        <span className="text-red-400">Error</span>
-                        <IconExclamationCircle className="w-3 h-3 text-red-400" />
-                      </>
-                    )}
-                  </span>
-                )}
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-        {message.sender === "user" && message.taskId && (
-          <ThoughtProcessCard
-            taskId={message.taskId}
-            steps={(stepsByTaskId && stepsByTaskId[message.taskId]) || []}
-            isRunning={workingTaskId === message.taskId}
-          />
-        )}
-        </React.Fragment>
+            {message.sender === "user" && message.taskId && (
+              <ThoughtProcessCard
+                taskId={message.taskId}
+                steps={(stepsByTaskId && stepsByTaskId[message.taskId]) || []}
+                isRunning={workingTaskId === message.taskId}
+              />
+            )}
+          </React.Fragment>
         );
       })}
 

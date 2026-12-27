@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { useNotification } from "@/contexts/notification-context";
@@ -14,7 +14,10 @@ type InnerProps = ErrorBoundaryProps & {
   onError?: (error: unknown, info: unknown) => void;
 };
 
-class ErrorBoundaryInner extends React.Component<InnerProps, ErrorBoundaryState> {
+class ErrorBoundaryInner extends React.Component<
+  InnerProps,
+  ErrorBoundaryState
+> {
   state: ErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError() {

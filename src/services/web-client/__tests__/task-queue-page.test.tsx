@@ -27,7 +27,10 @@ describe("TasksPage stats tiles", () => {
         total: 7,
       },
     } as never);
-    vi.spyOn(chatApi, "listTasks").mockResolvedValue({ ok: true, data: [] } as never);
+    vi.spyOn(chatApi, "listTasks").mockResolvedValue({
+      ok: true,
+      data: [],
+    } as never);
 
     render(<TasksPage />);
 

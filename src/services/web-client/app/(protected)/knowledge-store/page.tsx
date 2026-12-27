@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import Card from '@/components/ui/card';
-import Info from '@/components/ui/info';
-import { FileUpload } from '@/components/ui/file-upload';
-import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
-import { Modal } from '@mantine/core';
-import { config } from '@/utils/config';
-import { IconTrash } from '@tabler/icons-react';
-import { confirmDanger } from '@/lib/ui/confirm';
-import { UploadProgress } from '@/components/knowledge-store/upload-progress';
-import { AlreadyStoredWarning } from '@/components/knowledge-store/already-stored-warning';
-import { namesAlreadyStored } from '@/lib/knowledge-store/stored-names';
-import { requestedDocumentId } from '@/lib/chat/answer-sources';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Card from "@/components/ui/card";
+import Info from "@/components/ui/info";
+import { FileUpload } from "@/components/ui/file-upload";
+import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
+import { Modal } from "@mantine/core";
+import { config } from "@/utils/config";
+import { IconTrash } from "@tabler/icons-react";
+import { confirmDanger } from "@/lib/ui/confirm";
+import { UploadProgress } from "@/components/knowledge-store/upload-progress";
+import { AlreadyStoredWarning } from "@/components/knowledge-store/already-stored-warning";
+import { namesAlreadyStored } from "@/lib/knowledge-store/stored-names";
+import { requestedDocumentId } from "@/lib/chat/answer-sources";
 import {
   knowledgeStoreApi,
   knowledgeStoreHeaders,
@@ -20,9 +20,9 @@ import {
   type KnowledgeStoreCategory,
   type SmartSearchHit,
   type UploadProgress as UploadProgressData,
-} from '@/lib/knowledge-store/api';
+} from "@/lib/knowledge-store/api";
 
-const ALL_CATEGORIES = '';
+const ALL_CATEGORIES = "";
 const SEARCH_RESULT_LIMIT = 10;
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -47,34 +47,46 @@ interface Document {
 }
 
 function parseEntities(value: unknown): DocumentEntities | null {
-  if (!value || typeof value !== 'object') return null;
+  if (!value || typeof value !== "object") return null;
   const entries = new Map<string, unknown>(Object.entries(value));
-  const people = entries.get('people');
-  const companies = entries.get('companies');
-  const amounts = entries.get('amounts');
-  const dates = entries.get('dates');
+  const people = entries.get("people");
+  const companies = entries.get("companies");
+  const amounts = entries.get("amounts");
+  const dates = entries.get("dates");
   const isStringArray = (group: unknown): group is string[] =>
-    Array.isArray(group) && group.every((item) => typeof item === 'string');
-  if (!isStringArray(people) || !isStringArray(companies) || !isStringArray(amounts) || !isStringArray(dates)) return null;
+    Array.isArray(group) && group.every((item) => typeof item === "string");
+  if (
+    !isStringArray(people) ||
+    !isStringArray(companies) ||
+    !isStringArray(amounts) ||
+    !isStringArray(dates)
+  )
+    return null;
   return { people, companies, amounts, dates };
 }
 
 function EntityDetails({ entities }: { entities: DocumentEntities | null }) {
-  const groups = entities && [
-    { label: 'People', values: entities.people },
-    { label: 'Organizations', values: entities.companies },
-    { label: 'Amounts', values: entities.amounts },
-    { label: 'Dates', values: entities.dates },
-  ].filter((group) => group.values.length > 0);
+  const groups =
+    entities &&
+    [
+      { label: "People", values: entities.people },
+      { label: "Organizations", values: entities.companies },
+      { label: "Amounts", values: entities.amounts },
+      { label: "Dates", values: entities.dates },
+    ].filter((group) => group.values.length > 0);
   return (
     <div>
       <p className="mb-1 font-medium text-[var(--textSoft)]">Entities</p>
-      {!groups ? <p>Entity analysis unavailable.</p> : groups.length === 0 ? <p>No entities found.</p> : (
+      {!groups ? (
+        <p>Entity analysis unavailable.</p>
+      ) : groups.length === 0 ? (
+        <p>No entities found.</p>
+      ) : (
         <dl className="rounded-lg border border-white/10 bg-black/20 p-3">
           {groups.map(({ label, values }) => (
             <div key={label} className="mb-2 last:mb-0">
               <dt className="font-medium text-[var(--textSoft)]">{label}</dt>
-              <dd className="break-words">{values.join(', ')}</dd>
+              <dd className="break-words">{values.join(", ")}</dd>
             </div>
           ))}
         </dl>
@@ -84,7 +96,7 @@ function EntityDetails({ entities }: { entities: DocumentEntities | null }) {
 }
 
 function ksUrl(path: string): string {
-  const base = config.knowledgeStoreUrl.replace(/\/$/, '');
+  const base = config.knowledgeStoreUrl.replace(/\/$/, "");
   const prefix = config.knowledgeStoreApiPrefix;
   return `${base}${prefix}${path}`;
 }
@@ -98,29 +110,34 @@ export default function KnowledgeStorePage() {
   const [toUpload, setToUpload] = useState<ToUpload[][]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [isMounted, setIsMounted] = useState(false);
-  const [uploadOpened, { open: openUpload, close: closeUpload }] = useDisclosure(false);
+  const [uploadOpened, { open: openUpload, close: closeUpload }] =
+    useDisclosure(false);
   const [detailDoc, setDetailDoc] = useState<Document | null>(null);
-  const [detailOpened, { open: openDetail, close: closeDetail }] = useDisclosure(false);
+  const [detailOpened, { open: openDetail, close: closeDetail }] =
+    useDisclosure(false);
   const [uploadProgress, setUploadProgress] =
     useState<UploadProgressData | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [debouncedSearchTerm] = useDebouncedValue(searchTerm.trim(), SEARCH_DEBOUNCE_MS);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm] = useDebouncedValue(
+    searchTerm.trim(),
+    SEARCH_DEBOUNCE_MS,
+  );
   const [searchHits, setSearchHits] = useState<SmartSearchHit[]>([]);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [categories, setCategories] = useState<KnowledgeStoreCategory[]>([]);
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
   const isUploading =
-    uploadProgress?.phase === 'uploading' ||
-    uploadProgress?.phase === 'processing';
+    uploadProgress?.phase === "uploading" ||
+    uploadProgress?.phase === "processing";
 
   const latestDocumentsRequest = React.useRef(0);
   const requestedDocumentShown = React.useRef(false);
 
   const getDocuments = useCallback(async () => {
     const request = ++latestDocumentsRequest.current;
-    const response = await fetch(ksUrl('/file'), {
-      method: 'GET',
+    const response = await fetch(ksUrl("/file"), {
+      method: "GET",
       headers: knowledgeStoreHeaders(),
     });
     const data = await response.json();
@@ -128,25 +145,27 @@ export default function KnowledgeStorePage() {
     if (response.ok && Array.isArray(data.documents)) {
       setDocuments(
         data.documents.map((d: Record<string, unknown>) => ({
-          id: String(d.id ?? ''),
-          title: String(d.title ?? 'Untitled'),
-          date: String(d.date ?? ''),
-          size: typeof d.size === 'number' ? d.size : Number(d.size) || 0,
-          summary: String(d.summary ?? d.excerpt ?? ''),
+          id: String(d.id ?? ""),
+          title: String(d.title ?? "Untitled"),
+          date: String(d.date ?? ""),
+          size: typeof d.size === "number" ? d.size : Number(d.size) || 0,
+          summary: String(d.summary ?? d.excerpt ?? ""),
           summary_is_excerpt: d.summary_is_excerpt === true,
-          excerpt: String(d.excerpt ?? ''),
-          category: String(d.category ?? 'general'),
-          document_type: String(d.document_type ?? 'unknown'),
+          excerpt: String(d.excerpt ?? ""),
+          category: String(d.category ?? "general"),
+          document_type: String(d.document_type ?? "unknown"),
           entities: parseEntities(d.entities),
           confidence_score:
-            typeof d.confidence_score === 'number' ? d.confidence_score : undefined,
+            typeof d.confidence_score === "number"
+              ? d.confidence_score
+              : undefined,
         })),
       );
     }
   }, []);
 
   useEffect(() => {
-    const data = localStorage.getItem('knowledgeStoreDocuments');
+    const data = localStorage.getItem("knowledgeStoreDocuments");
     if (data) {
       setToUpload(JSON.parse(data));
     }
@@ -156,14 +175,16 @@ export default function KnowledgeStorePage() {
 
   useEffect(() => {
     if (isMounted) {
-      localStorage.setItem('knowledgeStoreDocuments', JSON.stringify(toUpload));
+      localStorage.setItem("knowledgeStoreDocuments", JSON.stringify(toUpload));
     }
   }, [toUpload, isMounted]);
 
   useEffect(() => {
     if (requestedDocumentShown.current) return;
     const wanted = requestedDocumentId(window.location.search);
-    const doc = wanted ? documents.find((candidate) => candidate.id === wanted) : undefined;
+    const doc = wanted
+      ? documents.find((candidate) => candidate.id === wanted)
+      : undefined;
     if (!doc) return;
     requestedDocumentShown.current = true;
     setDetailDoc(doc);
@@ -171,8 +192,8 @@ export default function KnowledgeStorePage() {
   }, [documents, openDetail]);
 
   const getFileExtension = (fileName: string) => {
-    const parts = fileName?.split('.');
-    return parts?.length > 1 ? parts?.pop()!.toLowerCase() : 'unknown';
+    const parts = fileName?.split(".");
+    return parts?.length > 1 ? parts?.pop()!.toLowerCase() : "unknown";
   };
 
   const getCategories = useCallback(async () => {
@@ -181,7 +202,9 @@ export default function KnowledgeStorePage() {
     const loaded = result.data ?? [];
     setCategories(loaded);
     setCategoryFilter((current) =>
-      loaded.some((entry) => entry.category === current) ? current : ALL_CATEGORIES,
+      loaded.some((entry) => entry.category === current)
+        ? current
+        : ALL_CATEGORIES,
     );
   }, []);
 
@@ -200,7 +223,8 @@ export default function KnowledgeStorePage() {
       .smartSearch({
         query: debouncedSearchTerm,
         n_results: SEARCH_RESULT_LIMIT,
-        categories: categoryFilter === ALL_CATEGORIES ? undefined : [categoryFilter],
+        categories:
+          categoryFilter === ALL_CATEGORIES ? undefined : [categoryFilter],
       })
       .then((result) => {
         if (cancelled) return;
@@ -223,7 +247,7 @@ export default function KnowledgeStorePage() {
   }, [debouncedSearchTerm, searchHits, documents, categoryFilter]);
 
   const categoryOptions = [
-    { value: ALL_CATEGORIES, label: 'All categories' },
+    { value: ALL_CATEGORIES, label: "All categories" },
     ...categories.map((entry) => ({
       value: entry.category,
       label: `${entry.category} (${entry.count})`,
@@ -233,7 +257,7 @@ export default function KnowledgeStorePage() {
   const alreadyStoredNames = useMemo(
     () =>
       namesAlreadyStored(
-        toUpload.map((doc) => doc[0]?.file?.name ?? ''),
+        toUpload.map((doc) => doc[0]?.file?.name ?? ""),
         documents.map((doc) => doc.title),
       ),
     [toUpload, documents],
@@ -256,7 +280,7 @@ export default function KnowledgeStorePage() {
 
     setUploadError(null);
     setUploadProgress({
-      phase: 'uploading',
+      phase: "uploading",
       loadedBytes: 0,
       totalBytes: files.reduce((sum, f) => sum + f.size, 0),
       bytesPerSecond: 0,
@@ -265,7 +289,7 @@ export default function KnowledgeStorePage() {
 
     const result = await knowledgeStoreApi.uploadDocumentsWithProgress(
       files,
-      (snapshot) => setUploadProgress(snapshot)
+      (snapshot) => setUploadProgress(snapshot),
     );
 
     if (result.ok) {
@@ -278,7 +302,7 @@ export default function KnowledgeStorePage() {
         closeUpload();
       }, 1200);
     } else {
-      setUploadError(result.error || 'Upload failed');
+      setUploadError(result.error || "Upload failed");
     }
   };
 
@@ -286,17 +310,18 @@ export default function KnowledgeStorePage() {
     const doc = visibleDocuments[index];
     if (!doc) return;
     confirmDanger({
-      title: 'Delete Document',
+      title: "Delete Document",
       message: (
         <>
-          Delete <span className="text-[var(--text)] font-bold">{doc.title}</span> from the knowledge
-          store? This cannot be undone.
+          Delete{" "}
+          <span className="text-[var(--text)] font-bold">{doc.title}</span> from
+          the knowledge store? This cannot be undone.
         </>
       ),
-      confirmLabel: 'Delete Document',
+      confirmLabel: "Delete Document",
       onConfirm: async () => {
         const response = await fetch(ksUrl(`/${doc.id}`), {
-          method: 'DELETE',
+          method: "DELETE",
           headers: knowledgeStoreHeaders(),
         });
         if (response.ok || response.status === 404) {
@@ -311,13 +336,20 @@ export default function KnowledgeStorePage() {
     openDetail();
   };
 
-  const uploadHeaders = ['Document', 'Type', 'Size', ''];
-  const documentHeaders = ['Document', 'Category', 'Summary', 'Date', 'Size', 'Details'];
+  const uploadHeaders = ["Document", "Type", "Size", ""];
+  const documentHeaders = [
+    "Document",
+    "Category",
+    "Summary",
+    "Date",
+    "Size",
+    "Details",
+  ];
 
   const actions = [
     {
       icon: <IconTrash className="w-5 h-5" stroke={1.25} />,
-      ariaLabel: 'Delete file',
+      ariaLabel: "Delete file",
       onClick: deleteDocument,
     },
   ];
@@ -325,7 +357,7 @@ export default function KnowledgeStorePage() {
   const modalActions = [
     {
       icon: <IconTrash className="w-5 h-5" stroke={1.25} />,
-      ariaLabel: 'Remove from queue',
+      ariaLabel: "Remove from queue",
       onClick: deleteLocalDocument,
     },
   ];
@@ -341,8 +373,9 @@ export default function KnowledgeStorePage() {
           />
         </div>
         <p className="mx-auto max-w-3xl px-3 text-center text-sm text-[var(--textSoft)]">
-          Upload runs automatic analysis in the knowledge store (category, entities, summary).
-          The table shows that summary and a short excerpt, not the full file.
+          Upload runs automatic analysis in the knowledge store (category,
+          entities, summary). The table shows that summary and a short excerpt,
+          not the full file.
         </p>
         <div className="overflow-x-auto px-0 md:px-0 w-full mx-auto">
           <Info
@@ -351,7 +384,7 @@ export default function KnowledgeStorePage() {
             body={visibleDocuments.map((doc) => [
               doc.title,
               doc.category,
-              `${doc.summary_is_excerpt ? 'Excerpt: ' : ''}${doc.summary.length > 180 ? `${doc.summary.slice(0, 180)}...` : doc.summary}`,
+              `${doc.summary_is_excerpt ? "Excerpt: " : ""}${doc.summary.length > 180 ? `${doc.summary.slice(0, 180)}...` : doc.summary}`,
               doc.date,
               doc.size,
               <button
@@ -367,7 +400,7 @@ export default function KnowledgeStorePage() {
             button="Add files"
             onButton={openUpload}
             searchConfig={{
-              placeholder: 'Search documents...',
+              placeholder: "Search documents...",
               value: searchTerm,
               onChange: setSearchTerm,
             }}
@@ -380,11 +413,16 @@ export default function KnowledgeStorePage() {
           {searchError && (
             <p className="mt-2 px-3 text-sm text-rose-300">{searchError}</p>
           )}
-          {!searchError && debouncedSearchTerm && visibleDocuments.length === 0 && (
-            <p role="status" className="mt-2 px-3 text-center text-sm text-[var(--textSoft)]">
-              No document matches this search.
-            </p>
-          )}
+          {!searchError &&
+            debouncedSearchTerm &&
+            visibleDocuments.length === 0 && (
+              <p
+                role="status"
+                className="mt-2 px-3 text-center text-sm text-[var(--textSoft)]"
+              >
+                No document matches this search.
+              </p>
+            )}
         </div>
         <Modal
           opened={uploadOpened}
@@ -396,7 +434,7 @@ export default function KnowledgeStorePage() {
           title="Upload Files"
           size="auto"
           overlayProps={{ backgroundOpacity: 0.55, blur: 3 }}
-          style={{ color: 'white' }}
+          style={{ color: "white" }}
           centered
           withCloseButton={!isUploading}
           closeOnClickOutside={!isUploading}
@@ -412,7 +450,7 @@ export default function KnowledgeStorePage() {
               `${doc[0].file.size} bytes`,
             ])}
             actions={isUploading ? [] : modalActions}
-            button={isUploading ? undefined : 'Upload'}
+            button={isUploading ? undefined : "Upload"}
             onButton={isUploading ? undefined : uploadDocuments}
           />
           <AlreadyStoredWarning names={alreadyStoredNames} className="mt-3">
@@ -434,32 +472,40 @@ export default function KnowledgeStorePage() {
             closeDetail();
             setDetailDoc(null);
           }}
-          title={detailDoc?.title ?? 'Document'}
+          title={detailDoc?.title ?? "Document"}
           size="lg"
           overlayProps={{ backgroundOpacity: 0.55, blur: 3 }}
-          style={{ color: 'white' }}
+          style={{ color: "white" }}
           centered
         >
           {detailDoc && (
             <div className="flex flex-col gap-3 text-sm text-[var(--text)]">
               <p>
-                <span className="text-[var(--textSoft)]">Category:</span> {detailDoc.category}{' '}
-                <span className="text-[var(--textSoft)]">· Type:</span> {detailDoc.document_type}
+                <span className="text-[var(--textSoft)]">Category:</span>{" "}
+                {detailDoc.category}{" "}
+                <span className="text-[var(--textSoft)]">· Type:</span>{" "}
+                {detailDoc.document_type}
               </p>
               <p>
-                <span className="text-[var(--textSoft)]">Indexed:</span> {detailDoc.date}{' '}
-                <span className="text-[var(--textSoft)]">· Size (bytes):</span> {detailDoc.size}
+                <span className="text-[var(--textSoft)]">Indexed:</span>{" "}
+                {detailDoc.date}{" "}
+                <span className="text-[var(--textSoft)]">· Size (bytes):</span>{" "}
+                {detailDoc.size}
                 {detailDoc.confidence_score != null && (
                   <>
-                    {' '}
-                    <span className="text-[var(--textSoft)]">· Analysis confidence:</span>{' '}
+                    {" "}
+                    <span className="text-[var(--textSoft)]">
+                      · Analysis confidence:
+                    </span>{" "}
                     {detailDoc.confidence_score.toFixed(2)}
                   </>
                 )}
               </p>
               <div>
                 <p className="mb-1 font-medium text-[var(--textSoft)]">
-                  {detailDoc.summary_is_excerpt ? 'Text excerpt' : 'Summary (from store analysis)'}
+                  {detailDoc.summary_is_excerpt
+                    ? "Text excerpt"
+                    : "Summary (from store analysis)"}
                 </p>
                 <p className="whitespace-pre-wrap rounded-lg border border-white/10 bg-black/20 p-3">
                   {detailDoc.summary}
@@ -468,7 +514,9 @@ export default function KnowledgeStorePage() {
               <EntityDetails entities={detailDoc.entities} />
               {detailDoc.excerpt && detailDoc.excerpt !== detailDoc.summary && (
                 <div>
-                  <p className="mb-1 font-medium text-[var(--textSoft)]">Text excerpt</p>
+                  <p className="mb-1 font-medium text-[var(--textSoft)]">
+                    Text excerpt
+                  </p>
                   <p className="whitespace-pre-wrap rounded-lg border border-white/10 bg-black/20 p-3 text-[var(--textSoft)]">
                     {detailDoc.excerpt}
                   </p>

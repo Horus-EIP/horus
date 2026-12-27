@@ -16,7 +16,12 @@ export type TaskProgress = {
 
 export type TaskFrameHandlers = {
   onStep: (step: TaskStepEvent) => void;
-  onStreamChunk: (taskId: string, subtaskId: string, chunk: string, index?: number) => void;
+  onStreamChunk: (
+    taskId: string,
+    subtaskId: string,
+    chunk: string,
+    index?: number,
+  ) => void;
   onAnswer: (answer: AgentAnswer, endsTurn: boolean) => void;
   onProgress: (progress: TaskProgress) => void;
 };
@@ -95,7 +100,10 @@ export class TaskEventLog {
   }
 }
 
-export async function fetchMissedTaskFrames(taskId: string, since: number): Promise<TaskFrame[]> {
+export async function fetchMissedTaskFrames(
+  taskId: string,
+  since: number,
+): Promise<TaskFrame[]> {
   const frames: TaskFrame[] = [];
   let cursor = since;
   for (let page = 0; page < MAX_REPLAY_PAGES; page += 1) {
@@ -167,7 +175,10 @@ function endsTurn(frame: TaskFrame): boolean {
   return frame.agent_name !== "Manager";
 }
 
-export function routeTaskFrame(frame: TaskFrame, handlers: TaskFrameHandlers): void {
+export function routeTaskFrame(
+  frame: TaskFrame,
+  handlers: TaskFrameHandlers,
+): void {
   const taskId = taskIdOf(frame);
   if (frame.type === "task_step") {
     if (!taskId) return;
@@ -179,7 +190,7 @@ export function routeTaskFrame(frame: TaskFrame, handlers: TaskFrameHandlers): v
           taskId,
           textOf(frame.subtask_id) ?? taskId,
           chunk,
-          numberOf(metadata.index)
+          numberOf(metadata.index),
         );
       }
       return;
@@ -200,7 +211,8 @@ export function routeTaskFrame(frame: TaskFrame, handlers: TaskFrameHandlers): v
     return;
   }
   if (frame.type === "agent" || frame.type === "task_complete") {
-    if (taskId && frame.route === "direct_answer") handlers.onStep(directAnswerStep(taskId));
+    if (taskId && frame.route === "direct_answer")
+      handlers.onStep(directAnswerStep(taskId));
     handlers.onAnswer(answerOf(frame), endsTurn(frame));
   }
 }
@@ -208,19 +220,20 @@ export function routeTaskFrame(frame: TaskFrame, handlers: TaskFrameHandlers): v
 export function applyTaskFrame(
   log: TaskEventLog,
   frame: TaskFrame,
-  handlers: TaskFrameHandlers
+  handlers: TaskFrameHandlers,
 ): boolean {
   const taskId = taskIdOf(frame);
   const finishedBefore = taskId !== "" && log.hasFinished(taskId);
   if (!log.accept(frame)) return false;
-  if (finishedBefore && PROGRESS_FRAME_TYPES.has(String(frame.type))) return false;
+  if (finishedBefore && PROGRESS_FRAME_TYPES.has(String(frame.type)))
+    return false;
   routeTaskFrame(frame, handlers);
   return true;
 }
 
 export function mergeTaskProgress(
   current: TaskProgress | null,
-  next: TaskProgress
+  next: TaskProgress,
 ): TaskProgress {
   if (!current || current.taskId !== next.taskId) return next;
   return {
@@ -237,19 +250,35 @@ export function formatElapsed(seconds: number): string {
   const whole = Math.max(0, Math.round(seconds));
   const minutes = Math.floor(whole / 60);
   const rest = whole % 60;
-  return minutes > 0 ? `${minutes}m ${String(rest).padStart(2, "0")}s` : `${rest}s`;
+  return minutes > 0
+    ? `${minutes}m ${String(rest).padStart(2, "0")}s`
+    : `${rest}s`;
 }
 
-export function taskProgressLabel(progress: TaskProgress | null): string | null {
+export function taskProgressLabel(
+  progress: TaskProgress | null,
+): string | null {
   if (!progress) return null;
   if (progress.status === BUSY_STATUS && progress.position !== undefined) {
     const label = `Busy, position ${progress.position}`;
-    return progress.elapsedS !== undefined ? `${label} · ${formatElapsed(progress.elapsedS)}` : label;
+    return progress.elapsedS !== undefined
+      ? `${label} · ${formatElapsed(progress.elapsedS)}`
+      : label;
   }
-  if (progress.status && !KNOWN_STATUSES.has(progress.status) && progress.detail) {
+  if (
+    progress.status &&
+    !KNOWN_STATUSES.has(progress.status) &&
+    progress.detail
+  ) {
     return progress.detail;
   }
-  const stage = progress.stage ?? (progress.status === "queued" ? "queued" : undefined);
-  const label = (stage && STAGE_LABELS[stage]) || progress.detail || "Working on your request";
-  return progress.elapsedS !== undefined ? `${label} · ${formatElapsed(progress.elapsedS)}` : label;
+  const stage =
+    progress.stage ?? (progress.status === "queued" ? "queued" : undefined);
+  const label =
+    (stage && STAGE_LABELS[stage]) ||
+    progress.detail ||
+    "Working on your request";
+  return progress.elapsedS !== undefined
+    ? `${label} · ${formatElapsed(progress.elapsedS)}`
+    : label;
 }

@@ -28,6 +28,15 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Added
 
+- [+] Automated security and quality checks in CI (`2ea144de`):
+  - Gitleaks (`gitleaks.yml`) for secret scanning on pull requests and a weekly history scan. The history scan reports 110 historical findings still to triage; no baseline is set.
+  - Trivy (`trivy.yml`, and a scan in `images.yml`) for vulnerabilities and misconfigurations. Findings are reported without blocking.
+  - Semgrep (`p/security-audit`) SAST job in `ci.yml`, with text, JSON and SARIF reports.
+  - SonarQube Community Build, self-hosted: stack in `src/infra/docker-compose.sonar.yml`, a CI job limited to pushes on `main` (needs the `SONAR_HOST_URL` variable and the `SONAR_TOKEN` secret), and `scripts/ci/run-sonar-local.sh` for local runs.
+  - Dependabot (`.github/dependabot.yml`): weekly updates for GitHub Actions, Python, npm, Cargo and Docker.
+  - Web client coverage exported as LCOV (`test:coverage`).
+  - Documentation in `docs/ci-and-branches.md`, including why CodeQL is not used on a private repository.
+
 - [+] Added [ADR-009](docs/adr/ADR-009-autonomous-local-agent.md), defining the scope of a future personal autonomous agent: per-user opt-in, Horus-only sources, a local briefing as a user-owned MAS task, and one catch-up run after a missed schedule. The agent is not implemented yet (`e03bbe05`).
 - [+] **Full-stack prompt-cache measurement (B-99):** agent and MAS log prompt and cached-token counts per LLM call; `scripts/perf/prompt-cache.py` reports medians and cache reuse and checks the logs against Prometheus counters. On the 16 GB `cpu-standard` run, all call averages stayed under the 4,096-token budget; agent answer calls reused 27.56% of their prompt tokens. Reports and measurement conditions are in `benchmarks/` (`d0bee661`).
 - [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
@@ -35,6 +44,9 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Changed
 
+- [~] Web client formatted with Prettier. `format` and `format:check` scripts added, and the check runs in CI.
+- [~] CI structure tests (`tests/ci`) cover the new workflows. Sonar is the only job allowed to use secrets, and only on `main`.
+- [~] The Sonar PostgreSQL image is pinned to `16.12`, with entries in `scripts/licences/components.yaml` and `THIRD_PARTY_NOTICES`.
 - [~] Image builds install the previously auto-detected OpenTelemetry instrumentations and Python packaging tools from hash-locked requirements, include them in the third-party notices, and verify the selected PyTorch wheel against its lock before installation. The knowledge-store builder no longer installs compilers and requires binary wheels. All six CPU/GPU images were built and checked; CUDA was exercised on an RTX 3050 (B-126, `746f69fd`).
 - [~] **Python service images:** the agent and LLM mock images use Python 3.15.2; MAS and Knowledge Store use Python 3.14.10. The latter two remain on 3.14 rather than the 3.15.2 originally proposed by Dependabot (#220, `d7b3aab0`; #224, `a0718353`; #225, `dd0f53c1`; #229, `f4e80012`).
 - [~] **Agent dependencies:** updated bcrypt to 5.1.0 and pytest to 9.2.0; raised the Redis requirement to `>=8.2.0` and the OpenTelemetry API upper bound to `<1.47` (#246, `a89c140a`; #238, `027c2a38`; #240, `f7cc7f82`).
