@@ -26,6 +26,10 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ## Unreleased
 
+### Fixed
+
+- [x] **Desktop app menu after restart (#150):** the Horus menu no longer disappears after clicking "Restart Horus" in the app menu bar. The fix reinitializes the menu automatically when the restart process completes by monitoring the shell phase state and triggering a menu refresh on the main thread (`178840d4`).
+
 ### Added
 
 - [+] Added [ADR-009](docs/adr/ADR-009-autonomous-local-agent.md), defining the scope of a future personal autonomous agent: per-user opt-in, Horus-only sources, a local briefing as a user-owned MAS task, and one catch-up run after a missed schedule. The agent is not implemented yet (`e03bbe05`).

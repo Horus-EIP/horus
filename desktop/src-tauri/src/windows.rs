@@ -2,6 +2,7 @@ use serde_json::json;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use url::Url;
 
+use crate::appmenu;
 use crate::prefs::OnClose;
 use crate::runner;
 use crate::state::Shell;
@@ -79,7 +80,14 @@ pub fn open_app_window(app: &AppHandle) {
             return;
         }
         match create_app_window(&handle) {
-            Ok(()) => hide_status(&handle),
+            Ok(()) => {
+                if let Err(message) = appmenu::install(&handle) {
+                    show_status(&handle);
+                    runner::emit_error(&handle, format!("failed to refresh menu: {}", message));
+                } else {
+                    hide_status(&handle);
+                }
+            }
             Err(err) => {
                 runner::emit_internal(&handle, format!("could not open the app window: {}", err));
                 show_status(&handle);
