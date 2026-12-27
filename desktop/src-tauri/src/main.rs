@@ -172,6 +172,11 @@ fn quit_app(app: AppHandle) {
     app.exit(0);
 }
 
+#[tauri::command]
+fn refresh_menu(app: AppHandle) -> Result<(), String> {
+    appmenu::refresh(&app)
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Shell::default())
@@ -187,6 +192,7 @@ fn main() {
             close_decision_cancel,
             cancel_and_quit,
             quit_app,
+            refresh_menu,
         ])
         .setup(|app| {
             let handle = app.handle().clone();
