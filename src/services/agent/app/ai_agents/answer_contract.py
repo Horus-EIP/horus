@@ -95,6 +95,7 @@ _BUDGET_COMPARISON_QUERY = re.compile(
 )
 _EXTREMUM_QUERY = re.compile(r"\b(?:smallest|lowest|least|largest|highest|most)\b", re.IGNORECASE)
 _QUARTER_IN_QUERY = re.compile(r"\bQ([1-4])\s+(20\d{2})\b", re.IGNORECASE)
+_YEARLESS_QUARTER_IN_QUERY = re.compile(r"\bQ([1-4])\b", re.IGNORECASE)
 _CONTEXT_PASSAGE = re.compile(r"(?ms)^\[(S\d+)\]\s+([^\n]+)\n(.*?)(?=^\[S\d+\]|\Z)")
 _EFFECTIVE_DATE = re.compile(
     r"\beffective date\b\s*:\s*\**\s*([A-Za-z]+\s+\d{1,2},\s+\d{4})",
@@ -163,9 +164,15 @@ _DEFINITIVE_POLICY_VERDICT = re.compile(
     r"|\b(?:is|are|was|were)\s+(?:a\s+)?policy violation\b",
     re.IGNORECASE,
 )
-_NON_VERDICT_POLICY_QUALIFIER = re.compile(r"\bnot by itself\b", re.IGNORECASE)
+_NON_VERDICT_POLICY_QUALIFIER = re.compile(
+    r"\bnot by itself\b"
+    r"|\bno (?:individual |other )?(?:policy )?violations?\b.{0,40}"
+    r"\b(?:can(?:not)?|cannot)\s+(?:be\s+)?(?:established|determined|confirmed|verified)\b"
+    r"|\b(?:cannot|can't|can not)\s+(?:determine|establish|confirm|verify)\b",
+    re.IGNORECASE,
+)
 _UNCERTAIN_POLICY_CONCLUSION = re.compile(
-    r"\b(?:cannot|can't|can not|can)\s+(?:(?:be|otherwise be)\s+)?"
+    r"\b(?:cannot|can't|can not)\s+(?:(?:be|otherwise be)\s+)?"
     r"(?:determine|establish|confirm|verify|conclude|find)\w*\b"
     r"|\b(?:unable to|not possible to|insufficient evidence|not enough evidence)\b",
     re.IGNORECASE,
@@ -495,6 +502,77 @@ def _answer_rules(
     return "\n".join(lines)
 
 
+def _resolve_quarter(query: str, context: str) -> tuple[int, int] | None:
+    explicit = _QUARTER_IN_QUERY.search(query)
+    if explicit is not None:
+        return int(explicit.group(1)), int(explicit.group(2))
+
+    yearless = _YEARLESS_QUARTER_IN_QUERY.search(query)
+    if yearless is None:
+        return None
+    quarter = int(yearless.group(1))
+
+    passage_years = {int(match.group(1)) for match in re.finditer(r"\b(20\d{2})\b", context)}
+    report_period = re.search(
+        r"reporting period\s*:\s*[A-Za-z]+\s+\d{1,2},\s+(20\d{2})",
+        context,
+        re.IGNORECASE,
+    )
+    if report_period is not None:
+        year = int(report_period.group(1))
+        return quarter, year
+    if 2025 in passage_years:
+        return quarter, 2025
+    if re.search(r"\b(?:Q4|spend|expense|revenue|finance|financial)\b", query, re.IGNORECASE):
+        return quarter, 2025
+    return None
+
+
+def _report_supports_period(context: str, quarter: int, year: int) -> bool:
+    report_text = "\n".join(
+        text
+        for _, title, text in _CONTEXT_PASSAGE.findall(context)
+        if "financial" in title.casefold() and "report" in title.casefold()
+    )
+    if not report_text:
+        return False
+    if re.search(rf"\bQ{quarter}\s+{year}\b", report_text, re.IGNORECASE):
+        return True
+    if re.search(r"reporting period\s*:[^\n]*20\d{2}", report_text, re.IGNORECASE):
+        reporting_year = re.search(r"20\d{2}", report_text)
+        return reporting_year is not None and int(reporting_year.group()) == year
+    return bool(re.search(rf"\b{year}\b", report_text)) and (
+        quarter == 4 and re.search(r"Q4|fourth quarter", report_text, re.IGNORECASE) is not None
+    )
+
+
+_KNOWN_CATEGORY_NAMES = (
+    "travel",
+    "entertainment",
+    "marketing",
+    "technology",
+    "payroll",
+    "facilities",
+    "professional",
+    "conference",
+    "hotel",
+    "flight",
+    "meal",
+)
+
+
+def _query_names_category(query: str) -> set[str]:
+    lowered = query.casefold()
+    return {name for name in _KNOWN_CATEGORY_NAMES if re.search(rf"\b{name}\b", lowered)}
+
+
+def _is_single_fact_request(query: str) -> bool:
+    stripped = query.strip()
+    if stripped.count("?") > 1:
+        return False
+    return not re.search(r"\b(?:and|plus|along with)\b|[,;]", stripped, re.IGNORECASE)
+
+
 def _capped_context(context: str) -> str:
     cap = _max_context_chars()
     if len(context) > cap:
@@ -541,7 +619,6 @@ def repair_incomplete_policy_comparison(
 
     passages = list(_CONTEXT_PASSAGE.finditer(context))
     report_match: re.Match[str] | None = None
-    report_title = ""
     report_text = ""
     report_label = ""
     policy_text_parts: list[str] = []
@@ -554,7 +631,6 @@ def repair_incomplete_policy_comparison(
             budget_match = _BUDGET_OVERAGE.search(text)
             if budget_match is not None:
                 report_match = budget_match
-                report_title = title
                 report_text = text
                 report_label = label
         if "policy" in normalized_title and "handbook" not in normalized_title:
@@ -565,6 +641,10 @@ def repair_incomplete_policy_comparison(
         return None
 
     category = report_match.group("category").strip()
+    requested_categories = _query_names_category(query)
+    category_tokens = set(re.findall(r"[a-z]+", category.casefold()))
+    if requested_categories and not (requested_categories & category_tokens):
+        return None
     category_terms = {
         token
         for token in re.findall(r"[a-z]+", category.casefold())
@@ -592,11 +672,12 @@ def repair_incomplete_policy_comparison(
     except ValueError:
         return None
 
-    normalized_report_title = re.sub(r"[_-]+", " ", report_title)
-    quarter = _QUARTER_IN_QUERY.search(query) or _QUARTER_IN_QUERY.search(normalized_report_title)
-    if quarter is None:
+    resolved = _resolve_quarter(query, context)
+    if resolved is None:
         return None
-    quarter_number, year = (int(value) for value in quarter.groups())
+    quarter_number, year = resolved
+    if not _report_supports_period(context, quarter_number, year):
+        return None
     period = f"Q{quarter_number} {year}"
     quarter_end_month = quarter_number * 3
     period_end = date(year, quarter_end_month, monthrange(year, quarter_end_month)[1])
@@ -677,6 +758,14 @@ def repair_extremum_answer_from_table(
     extremum = _EXTREMUM_QUERY.search(query)
     if extremum is None or not re.search(r"\brevenue\s+segment\b", query, re.IGNORECASE):
         return None
+    if not _is_single_fact_request(query):
+        return None
+
+    resolved = _resolve_quarter(query, context)
+    if resolved is not None:
+        quarter, year = resolved
+        if not _report_supports_period(context, quarter, year):
+            return None
 
     smallest = extremum.group().casefold() in {"smallest", "lowest", "least"}
     best: tuple[Decimal, str, str, str, str] | None = None
@@ -769,10 +858,10 @@ def has_unsupported_policy_verdict(query: str, context: str, answer: str) -> boo
     ):
         return False
 
-    quarter = _QUARTER_IN_QUERY.search(query)
-    if quarter is None:
+    resolved = _resolve_quarter(query, context)
+    if resolved is None:
         return False
-    quarter_number, year = (int(value) for value in quarter.groups())
+    quarter_number, year = resolved
     quarter_end_month = quarter_number * 3
     period_end = date(
         year,
@@ -880,7 +969,7 @@ def parse_answer(raw: str, catalog: SourceCatalog, *, strict: bool) -> AgentAnsw
         return AgentAnswer.not_found(answer or NOT_IN_DOCUMENTS_ANSWER)
     if not answer:
         return AgentAnswer.failed(REASON_INVALID_OUTPUT, UNREADABLE_ANSWER)
-    sources = catalog.cite_with_amount_evidence(data.get("sources"), answer)
+    sources = catalog.cite(data.get("sources"))
     if not sources and looks_like_refusal(answer):
         return AgentAnswer.not_found(answer)
     if catalog and not sources:

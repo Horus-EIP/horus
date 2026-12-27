@@ -321,7 +321,7 @@ class RAGPipeline:
         strict = bool(getattr(self.decision_agent, "constrains_output", False))
         answer = parse_answer(raw, catalog, strict=strict)
         if answer.status is AnswerStatus.OK:
-            extremum_answer = repair_extremum_answer_from_table(query, context, catalog)
+            extremum_answer = repair_extremum_answer_from_table(policy_scope, context, catalog)
             if extremum_answer is not None:
                 logger.warning(
                     "Replacing an extremum answer with the result computed from the retrieved "

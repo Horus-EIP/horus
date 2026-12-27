@@ -23,6 +23,7 @@ from ai_agents.answer_contract import (
     answer_schema,
     has_unsupported_policy_verdict,
     parse_answer,
+    repair_extremum_answer_from_table,
     repair_incomplete_policy_comparison,
 )
 from ai_agents.decision_making_agent import DecisionMakingAgent
@@ -103,7 +104,7 @@ class TestStrictParsing:
 
         answer = parse_answer(_contract(sources=["doc-expense:0"]), catalog, strict=True)
 
-        assert answer.sources == [EXPENSE_SOURCE, Q4_SOURCE]
+        assert answer.sources == [EXPENSE_SOURCE]
 
     @pytest.mark.parametrize("strict", [True, False])
     @pytest.mark.parametrize("sources", [[], ["S999"]], ids=["empty", "unknown"])
@@ -968,6 +969,11 @@ class TestPipelineInProcess:
             context,
             "The overage is not a policy violation.",
         )
+        assert has_unsupported_policy_verdict(
+            "Compare our Q4 spend against the expense policy.",
+            context,
+            "We can confirm that there were no policy violations.",
+        )
         assert (
             has_unsupported_policy_verdict(
                 "What is the Q4 2025 revenue?",
@@ -975,6 +981,127 @@ class TestPipelineInProcess:
                 "The expenses were compliant.",
             )
             is False
+        )
+
+    def test_policy_repair_does_not_cross_categories_or_periods(self):
+        catalog = SourceCatalog()
+        catalog.format_passages(
+            [
+                {
+                    "chunk_id": "doc-financial:1",
+                    "doc_id": "doc-financial",
+                    "title": "1_Q4_2025_Financial_Report.md",
+                    "text": (
+                        "Reporting period: October 1, 2025 – December 31, 2025\n"
+                        "**Travel & Entertainment** came in at $265K against a Q4 budget "
+                        "of $210K — a **$55K overage (+26%)**."
+                    ),
+                },
+                {
+                    "chunk_id": "doc-policy:1",
+                    "doc_id": "doc-policy",
+                    "title": "4_Expense_Policy.md",
+                    "text": (
+                        "Effective date: January 1, 2026\n"
+                        "| Client entertainment dinner | $150/person |\n"
+                        "Any expense exceeding the per-category limit requires written "
+                        "pre-approval from Sarah Johnson (COO)."
+                    ),
+                },
+            ],
+            12000,
+        )
+        context = "\n\n".join(
+            f"[S{i}] {source['title']}\n{passage['text']}"
+            for i, (source, passage) in enumerate(
+                (
+                    (
+                        {"title": "1_Q4_2025_Financial_Report.md"},
+                        {
+                            "text": (
+                                "Reporting period: October 1, 2025 – December 31, 2025\n"
+                                "**Travel & Entertainment** came in at $265K against a Q4 "
+                                "budget of $210K — a **$55K overage (+26%)**."
+                            )
+                        },
+                    ),
+                    (
+                        {"title": "4_Expense_Policy.md"},
+                        {
+                            "text": (
+                                "Effective date: January 1, 2026\n"
+                                "| Client entertainment dinner | $150/person |\n"
+                                "Any expense exceeding the per-category limit requires written "
+                                "pre-approval from Sarah Johnson (COO)."
+                            )
+                        },
+                    ),
+                ),
+                start=1,
+            )
+        )
+
+        answer = "Marketing spending was $140,000."
+        assert (
+            repair_incomplete_policy_comparison(
+                "Compare Q4 Marketing spending against the expense policy.",
+                context,
+                answer,
+                catalog,
+            )
+            is None
+        )
+        assert (
+            repair_incomplete_policy_comparison(
+                "Compare Q4 2026 spending against the expense policy.",
+                context,
+                answer,
+                catalog,
+            )
+            is None
+        )
+
+    def test_extremum_repair_is_single_fact_and_period_scoped(self):
+        catalog = SourceCatalog()
+        context = (
+            "[S1] 1_Q4_2025_Financial_Report.md\n"
+            "Reporting period: October 1, 2025 – December 31, 2025\n"
+            "| Segment | Q4 2025 Revenue | % of Total |\n"
+            "|---------|-----------------|------------|\n"
+            "| Technology Licensing | $310,000 | 7.4% |\n"
+        )
+        catalog.format_passages(
+            [
+                {
+                    "chunk_id": "doc-financial:1",
+                    "doc_id": "doc-financial",
+                    "title": "1_Q4_2025_Financial_Report.md",
+                    "text": (
+                        "Reporting period: October 1, 2025 – December 31, 2025\n"
+                        "| Segment | Q4 2025 Revenue | % of Total |\n"
+                        "|---------|-----------------|------------|\n"
+                        "| Technology Licensing | $310,000 | 7.4% |\n"
+                    ),
+                }
+            ],
+            12000,
+        )
+
+        assert (
+            repair_extremum_answer_from_table(
+                "Which revenue segment was smallest in Q4 2025, and who signed the report?",
+                context,
+                catalog,
+            )
+            is None
+        )
+        assert (
+            repair_extremum_answer_from_table(
+                "Which revenue segment was smallest in Q4 2026?",
+                context,
+                catalog,
+            )
+            is None
         )
 
 

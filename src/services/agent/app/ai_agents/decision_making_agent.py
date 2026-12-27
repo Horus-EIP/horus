@@ -354,6 +354,9 @@ class _StopRequestedCriteria:
 def _configure_agent_torch_threads() -> None:
     if not _TORCH_AVAILABLE or torch is None:
         return
+    set_num_threads = getattr(torch, "set_num_threads", None)
+    if not callable(set_num_threads):
+        return
     raw = (
         os.getenv("AGENT_TORCH_INTRAOP_THREADS", "").strip()
         or os.getenv("LLM_TORCH_INTRAOP_THREADS", "").strip()
@@ -366,7 +369,7 @@ def _configure_agent_torch_threads() -> None:
     else:
         n = max(1, min(8, (os.cpu_count() or 4)))
     os.environ.setdefault("OMP_NUM_THREADS", str(n))
-    torch.set_num_threads(n)
+    set_num_threads(n)
     logger.info("Agent decision LLM CPU thread budget: torch intra-op=%s", n)
 
 

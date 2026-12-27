@@ -235,6 +235,11 @@ class TestDecisionHelpers:
             # Must simply return without touching torch.
             assert dma._configure_agent_torch_threads() is None
 
+    def test_configure_torch_threads_noop_without_thread_api(self):
+        fake_torch = object()
+        with patch.object(dma, "torch", fake_torch), patch.object(dma, "_TORCH_AVAILABLE", True):
+            assert dma._configure_agent_torch_threads() is None
+
     def test_bnb4bit_selects_bf16_on_capable_gpu(self):
         fake_torch = MagicMock()
         fake_torch.cuda.is_available.return_value = True
