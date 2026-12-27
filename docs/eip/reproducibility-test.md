@@ -11,7 +11,7 @@
 - **Who:** a person who is not an Epitech student, mentor or staff member, and who has never installed Horus.
 - **Before the test:** they sign the Horus Contributor Agreement and tick "Access only". Nobody gets the bundle, the code or a registry token before that.
 - **What they get:** one of these, and nothing else (no call, no extra explanation):
-  - the release ZIP (named after the version, for example `Horus-Beta-0.1.2.zip`), whose readme is `README-FIRST.txt`, plus a registry access token. The installer downloads Horus's prebuilt images from our private registry, so it needs the token, saved as `registry-token.txt` next to the START-HERE files;
+  - the release ZIP for the platform (for example `Horus-Beta-0.1.3-linux.zip`), whose readme is `README-FIRST.txt`, plus a registry access token. The installer downloads Horus's prebuilt images from our private registry, so it needs the token, saved as `registry-token.txt` next to the START-HERE files;
   - or the repository, whose readme is `README.md`. Its installer, `installer/horus_install.py`, also downloads the prebuilt images and needs the same token, saved as `registry-token.txt` at the repository root, unless they run it with `--build-from-source`.
 - **When we help:** only when they have been stuck for 15 minutes, or when they ask. Every time we help, it is written in the blockers table, with what we said.
 - **Who watches:** one of us, on a call or next to them, with a timer. The tester talks through what they do.

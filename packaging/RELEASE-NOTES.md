@@ -19,8 +19,8 @@ A hotfix of 0.1.2:
 - **No licence needed.** The built-in Development licence is on by default
   ("Development / demo mode, not for production"). Production installs set
   `HORUS_LICENSE_MODE=production` to enforce a signed licence.
-- **No access token needed.** The ZIP builds Horus's containers from the
-  source it ships; there is no `registry-token.txt` and no licence file.
+- Previous ZIPs built containers locally; current platform ZIPs download
+  prebuilt images and require private registry access.
 - The agent starts even when its spaCy language model is missing, and the
   GPU images of MAS and the knowledge store no longer carry PyTorch.
 - Mock AI sends the demo questions to the right agent.
@@ -42,20 +42,20 @@ Everything else is in `CHANGELOG.md`.
 | **Python 3.11+** | only used to run the installer |
 | **NVIDIA GPU** | strongly recommended: an RTX 20-series card or newer — see Known limitations |
 | **Memory without a GPU** | at least 13.5 GiB for Docker (15.0 GiB for the larger CPU profile). On Windows Docker gets only half of the RAM unless you raise it, so in practice that takes a 24 GB machine. Planning figures, kept until the run on the 16 GB reference machine (a first run on a development laptop gives 10.5 GiB for the larger CPU profile, see ADR-006): the installer checks them first and stops before any download when the machine is too small |
-| **Free disk** | 150 GB while installing (125 GB with an NVIDIA GPU), settling to 130 GB / 110 GB; about 23 GiB for mock AI |
-| **Time** | 1.5 to 2 hours for the first real-AI install; about 10 minutes for mock AI |
-| **Access token** | none: the ZIP builds Horus's containers on your machine |
+| **Free disk** | 150 GB (125 GB with an NVIDIA GPU); about 12 GiB for mock AI |
+| **Time** | Prebuilt installation has not been timed; the earlier real-AI source build took 1.5 to 2 hours |
+| **Access token** | GitHub classic personal access token with `read:packages` and access to Horus's private packages |
 | **Licence** | none: the built-in Development licence is active ("Development / demo mode, not for production") |
 
 ## Install
 
-1. Download `Horus-Beta-<version>.zip` below and extract **all** of it
-2. From inside the extracted folder (no token or licence file needed):
+1. Download the `Horus-Beta-<version>-<platform>.zip` for your computer and extract **all** of it
+2. Save `USERNAME:TOKEN` on one line in `registry-token.txt` in the extracted folder. Keep it private. No licence file is needed:
    - **Windows** — double-click `START-HERE-Windows.bat`
    - **macOS** — right-click `START-HERE-macOS.command` → Open
    - **Linux** — `./START-HERE-Linux.sh`
-3. It asks two or three questions, then builds Horus's containers on your
-   machine and starts them. It is not frozen — leave it running.
+3. It asks two or three questions, then downloads the containers, verifies
+   the Horus image signatures and starts them. It is not frozen — leave it running.
 4. When it finishes, open Horus from the `app/` folder:
    - Windows: `app/Horus.exe`
    - macOS: `app/Horus.app`
@@ -88,10 +88,9 @@ Would rather not bypass an OS warning? Fair. Use the browser at
   file and a 0.3 GB model server came in. The install needs 150 GB / 125 GB
   of free disk while it builds, settling to 130 GB / 110 GB afterwards
   (measured before that change).
-- All of those figures were measured when testers built the containers,
-  which is what the ZIP does by default (`HORUS_BUILD_FROM_SOURCE=1`).
-  Setting `HORUS_BUILD_FROM_SOURCE=0` downloads the prebuilt containers
-  instead, which needs a registry token.
+- The disk figures were measured when testers built the containers. The ZIP
+  now downloads prebuilt containers; peak disk and installation time have not
+  yet been measured for that path.
 - Licensing is not enforced: this build uses the built-in Development licence.
   Production installs set `HORUS_LICENSE_MODE=production`.
 - On the CPU the installer downloads the language model itself, shows its

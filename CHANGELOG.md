@@ -28,6 +28,20 @@ Releases from 0.1.0 on have their own section, named after the tag. The monthly 
 
 ### Added
 
+- [+] Release-candidate GPU evaluations can use the trusted VM runner after
+  validating that the tagged commit is on `main` (`ae0b086`).
+- [+] A main-branch GPU smoke job checks NVIDIA access on the host and in
+  Docker using a restricted self-hosted runner group. Pull requests remain on
+  GitHub-hosted runners; the GPU runner pauses vLLM during a job and restores
+  it afterward (`f4386060`).
+
+### Changed
+
+- [~] Beta releases use platform-specific ZIPs without service source. They pull
+  prebuilt GHCR images and verify Horus image signatures and release commits
+  with bundled Cosign before starting; testers need private package access
+  (B-66, `1d326bb5`, `b1900edf`, `cd63e384`). A full ZIP installation
+  remains to be validated.
 - [+] Added [ADR-009](docs/adr/ADR-009-autonomous-local-agent.md), defining the scope of a future personal autonomous agent: per-user opt-in, Horus-only sources, a local briefing as a user-owned MAS task, and one catch-up run after a missed schedule. The agent is not implemented yet (`e03bbe05`).
 - [+] **Full-stack prompt-cache measurement (B-99):** agent and MAS log prompt and cached-token counts per LLM call; `scripts/perf/prompt-cache.py` reports medians and cache reuse and checks the logs against Prometheus counters. On the 16 GB `cpu-standard` run, all call averages stayed under the 4,096-token budget; agent answer calls reused 27.56% of their prompt tokens. Reports and measurement conditions are in `benchmarks/` (`d0bee661`).
 - [+] Clicking an agent in `/admin/agents` opens a detail panel with its id, name, role, description, skills, status, last heartbeat and registration date (#141, `4e7cb72`).
