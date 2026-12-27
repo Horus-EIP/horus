@@ -1,0 +1,538 @@
+{
+  "kind": "horus-eval",
+  "schema_version": 3,
+  "label": "eval-cpu16-b88-reboot",
+  "run": {
+    "mode": "chat",
+    "started_at": "2026-12-17T13:50:24Z",
+    "finished_at": null,
+    "completed": false,
+    "git_commit": "b952d976",
+    "mas_url": "http://127.0.0.1:8000",
+    "ks_url": "http://127.0.0.1:8080",
+    "event_timeout_s": 1800.0,
+    "submit_timeout_s": 900.0,
+    "top_k": null,
+    "warmup": "In one sentence, what kinds of documents are in the knowledge store?",
+    "server_settings": {
+      "LLM_BACKEND": "vllm (src/infra/.env)",
+      "LLM_VLLM_URL": "http://172.18.0.1:18091/v1 (src/infra/.env)",
+      "LLM_VLLM_MODEL": "horus-qwen3-8b (src/infra/.env)",
+      "KNOWLEDGE_STORE_N_RESULTS": "unset",
+      "AGENT_MAX_NEW_TOKENS": "unset",
+      "AGENT_MAX_CONTEXT_CHARS": "unset",
+      "AGENT_STREAM_TOKENS": "unset",
+      "AGENT_RESPONSE_CACHE": "unset",
+      "LLM_SERVER_THREADS": "unset",
+      "LLM_TORCH_INTRAOP_THREADS": "unset",
+      "AGENT_TORCH_INTRAOP_THREADS": "unset"
+    },
+    "observed_models": [
+      "Qwen/Qwen3-4B-Instruct-2507"
+    ],
+    "observed_devices": [
+      "cpu"
+    ]
+  },
+  "testset": {
+    "path": "tests/eval/testset.yaml",
+    "version": "1.0.0",
+    "sha256": "f6f11ee2fe1040bbb68782ba810d73b20c2c723a58a29339365465af86ad3cac",
+    "corpus": {
+      "1_Q4_2025_Financial_Report.md": "7e3a592933a1b6d8f2d69c3132c23371d2dbfaf8be553c140c4798fb810c7880",
+      "2_Employee_Handbook.md": "c416c7fec78af0ac90281927e2aff03e54ef37ff3b3c026586fbb65d4972c1b1",
+      "3_Compliance_Guidelines.md": "3d8fb608c2cb74e4275b2c1c6d50a9870f0a14e0c6322ffe73ebfdd6721cadec",
+      "4_Expense_Policy.md": "946fc442a43dab428f93d20e1a1dc0b54160b54fc7a9381a680ebc36ebbadf44",
+      "5_IT_Security_Policy.md": "5a52e6bb01ecf184a46771e28ab64dc83147fdf92770642f8f72ab1a356b7f40"
+    },
+    "items_total": 100,
+    "items_run": 20,
+    "filters": {
+      "ids": null,
+      "categories": null,
+      "limit": 20
+    }
+  },
+  "llama_cpp": {
+    "build": "b11382",
+    "server": {
+      "container": "llm",
+      "image": "ghcr.io/ggml-org/llama.cpp:server-b11382",
+      "args": [
+        "--model",
+        "/models/qwen3-4b-instruct-2507-Q4_K_M.gguf",
+        "--alias",
+        "qwen3-4b",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8080",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--flash-attn",
+        "on",
+        "--load-mode",
+        "mmap",
+        "--cache-ram",
+        "256",
+        "--threads",
+        "6",
+        "--metrics"
+      ],
+      "settings": {
+        "model": "/models/qwen3-4b-instruct-2507-Q4_K_M.gguf",
+        "alias": "qwen3-4b",
+        "port": 8080,
+        "ctx_size": 4096,
+        "parallel": 1,
+        "cache_type_k": "q8_0",
+        "cache_type_v": "q8_0",
+        "flash_attn": "on",
+        "load_mode": "mmap",
+        "cache_ram_mib": 256,
+        "threads": 6
+      },
+      "port": 8080,
+      "build_info": "b11382-11fe02151",
+      "build": "b11382",
+      "n_ctx": 4096,
+      "model_path": "/models/qwen3-4b-instruct-2507-Q4_K_M.gguf",
+      "model_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    }
+  },
+  "model": {
+    "name": "qwen3-4b",
+    "file": "qwen3-4b-instruct-2507-Q4_K_M.gguf",
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "sha256_source": "llm container: the .sha256 written next to the GGUF once its hash was verified"
+  },
+  "machine": {
+    "reference": "cpu16",
+    "cpu_model": "AMD Ryzen 5 7535HS with Radeon Graphics",
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "avx2": true,
+    "ram": "14.9 GiB usable",
+    "ram_total_bytes": 16031395840,
+    "ram_installed_bytes": null,
+    "ram_modules": null,
+    "ram_type": null,
+    "ram_speed": null,
+    "disk_type": "NVMe SSD",
+    "disk_model": "WD PC SN740 SDDPNQD-512G-1102",
+    "os": "Linux-7.3.9-200.fc44.x86_64-x86_64-with-glibc2.43",
+    "docker": {
+      "mem_total_bytes": 16031395840,
+      "cpus": 12,
+      "operating_system": "Fedora Linux 44 (Workstation Edition)",
+      "kernel": "7.3.9-200.fc44.x86_64",
+      "server_version": "29.10.2",
+      "cgroup_version": "2",
+      "root_dir": "/var/lib/docker"
+    },
+    "sources": {
+      "avx2": "/proc/cpuinfo",
+      "cpu_model": "/proc/cpuinfo",
+      "disk_model": "lsblk (/dev/nvme0n1p8)",
+      "disk_type": "lsblk (/dev/nvme0n1p8)",
+      "physical_cores": "/proc/cpuinfo",
+      "ram": "/proc/meminfo",
+      "ram_total_bytes": "/proc/meminfo"
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "driver": "620.85.02",
+      "memory_total": "4096 MiB"
+    }
+  },
+  "resources": null,
+  "summary": {
+    "questions": 2,
+    "answer_correct_auto": {
+      "n": 2,
+      "correct": 2,
+      "pct": 100.0
+    },
+    "source_correct_auto": {
+      "n": 2,
+      "correct": 2,
+      "pct": 100.0
+    },
+    "source_rank": {
+      "n": 0,
+      "first": 0,
+      "not_retrieved": 0
+    },
+    "route_correct": {
+      "n": 2,
+      "correct": 2,
+      "pct": 100.0
+    },
+    "total_s": {
+      "n": 2,
+      "mean": 36.681,
+      "median": 36.681,
+      "p90": 43.907,
+      "min": 29.456,
+      "max": 43.907,
+      "sum": 73.363
+    },
+    "status": {
+      "ok": 2
+    },
+    "fallbacks": {},
+    "truncated": null,
+    "answer_correct_completed": {
+      "n": 2,
+      "correct": 2,
+      "pct": 100.0
+    },
+    "source_basis": {
+      "cited": 2
+    },
+    "ttft_s": {
+      "n": 2,
+      "mean": 36.68,
+      "median": 36.68,
+      "p90": 43.905,
+      "min": 29.454,
+      "max": 43.905,
+      "sum": 73.359
+    },
+    "dispatch_s": {
+      "n": 2,
+      "mean": 0.036,
+      "median": 0.036,
+      "p90": 0.037,
+      "min": 0.034,
+      "max": 0.037,
+      "sum": 0.071
+    },
+    "routing": {
+      "questions": 2,
+      "mas_restarts": 0,
+      "decided_once": 2,
+      "without_decision": 0,
+      "several_decisions": 0,
+      "methods": {
+        "embedding": 2
+      },
+      "llm_pct": 0.0,
+      "decision_s": {
+        "n": 2,
+        "mean": 0.006,
+        "median": 0.006,
+        "p90": 0.007,
+        "min": 0.005,
+        "max": 0.007,
+        "sum": 0.012
+      },
+      "decision_s_without_llm": {
+        "n": 2,
+        "mean": 0.006,
+        "median": 0.006,
+        "p90": 0.007,
+        "min": 0.005,
+        "max": 0.007,
+        "sum": 0.012
+      }
+    },
+    "llm": {
+      "questions": 2,
+      "server_restarts": 0,
+      "prompt_s": {
+        "n": 2,
+        "mean": 32.163,
+        "median": 32.163,
+        "p90": 39.435,
+        "min": 24.892,
+        "max": 39.435,
+        "sum": 64.327
+      },
+      "prompt_tokens": {
+        "n": 2,
+        "mean": 1283,
+        "median": 1283.0,
+        "p90": 1693,
+        "min": 873,
+        "max": 1693,
+        "sum": 2566
+      },
+      "generation_s": {
+        "n": 2,
+        "mean": 3.486,
+        "median": 3.486,
+        "p90": 3.497,
+        "min": 3.476,
+        "max": 3.497,
+        "sum": 6.973
+      },
+      "generated_tokens": {
+        "n": 2,
+        "mean": 38.5,
+        "median": 38.5,
+        "p90": 39,
+        "min": 38,
+        "max": 39,
+        "sum": 77
+      },
+      "prompt_tps": 39.89,
+      "generation_tps": 11.04
+    },
+    "manual_review": {
+      "reviewed": 0,
+      "pending": 2,
+      "agreed_correct": 0,
+      "disagreements": [],
+      "answer_correct_pct": null
+    },
+    "by_category": {
+      "lookup": {
+        "questions": 1,
+        "answer_correct_auto": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "source_correct_auto": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "source_rank": {
+          "n": 0,
+          "first": 0,
+          "not_retrieved": 0
+        },
+        "route_correct": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "total_s": {
+          "n": 1,
+          "mean": 43.907,
+          "median": 43.907,
+          "p90": 43.907,
+          "min": 43.907,
+          "max": 43.907,
+          "sum": 43.907
+        }
+      },
+      "numeric": {
+        "questions": 1,
+        "answer_correct_auto": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "source_correct_auto": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "source_rank": {
+          "n": 0,
+          "first": 0,
+          "not_retrieved": 0
+        },
+        "route_correct": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "total_s": {
+          "n": 1,
+          "mean": 29.456,
+          "median": 29.456,
+          "p90": 29.456,
+          "min": 29.456,
+          "max": 29.456,
+          "sum": 29.456
+        }
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "fin-01",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "What was FinCorp's total revenue in Q4 2025?",
+      "expected_answer": "$4.2M ($4,200,000), up 12% year-over-year.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 74,
+      "task_id": "a0ba8152-cc82-4e03-aa53-6c466555da19",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.017,
+      "first_event_s": 0.765,
+      "dispatch_s": 0.034,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0054
+      },
+      "retrieval_s": 0.989,
+      "reasoning_start_s": 1.227,
+      "ttft_s": 43.905,
+      "total_s": 43.907,
+      "llm": {
+        "prompt_tokens": 1693,
+        "prompt_s": 39.435,
+        "generated_tokens": 38,
+        "generation_s": 3.476,
+        "decode_calls": 38,
+        "prompt_tps": 42.93,
+        "generation_tps": 10.93
+      },
+      "resources": {
+        "samples": 11,
+        "containers_sum_peak_mem_bytes": 5259060573,
+        "swap_peak_used_bytes": 1644507136,
+        "docker_host_swap_peak_used_bytes": 1644507136
+      },
+      "answer": "FinCorp's total revenue in Q4 2025 was $4.2M.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "2_Employee_Handbook.md",
+          "4_Expense_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-02",
+      "category": "numeric",
+      "difficulty": "easy",
+      "question": "By how much did FinCorp's Q4 2025 revenue grow year-over-year?",
+      "expected_answer": "12% year-over-year.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 75,
+      "task_id": "8d1c265d-dc23-422e-a37c-47224a050ed0",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.019,
+      "first_event_s": 0.936,
+      "dispatch_s": 0.037,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0066
+      },
+      "retrieval_s": 1.159,
+      "reasoning_start_s": 1.403,
+      "ttft_s": 29.454,
+      "total_s": 29.456,
+      "llm": {
+        "prompt_tokens": 873,
+        "prompt_s": 24.892,
+        "generated_tokens": 39,
+        "generation_s": 3.497,
+        "decode_calls": 39,
+        "prompt_tps": 35.07,
+        "generation_tps": 11.15
+      },
+      "resources": {
+        "samples": 8,
+        "containers_sum_peak_mem_bytes": 5355506495,
+        "swap_peak_used_bytes": 1634103296,
+        "docker_host_swap_peak_used_bytes": 1634041856
+      },
+      "answer": "FinCorp's Q4 2025 revenue grew by 12% year-over-year.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "2_Employee_Handbook.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    }
+  ]
+}

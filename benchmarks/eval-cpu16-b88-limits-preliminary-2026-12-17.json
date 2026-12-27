@@ -1,0 +1,2357 @@
+{
+  "kind": "horus-eval",
+  "schema_version": 3,
+  "label": "eval-cpu16-b88-limits-preliminary",
+  "run": {
+    "mode": "chat",
+    "started_at": "2026-12-17T13:23:44Z",
+    "finished_at": "2026-12-17T13:37:54Z",
+    "completed": true,
+    "git_commit": "b952d976",
+    "mas_url": "http://127.0.0.1:8000",
+    "ks_url": "http://127.0.0.1:8080",
+    "event_timeout_s": 1800.0,
+    "submit_timeout_s": 900.0,
+    "top_k": null,
+    "warmup": "In one sentence, what kinds of documents are in the knowledge store?",
+    "server_settings": {
+      "LLM_BACKEND": "vllm (src/infra/.env)",
+      "LLM_VLLM_URL": "http://172.18.0.1:18091/v1 (src/infra/.env)",
+      "LLM_VLLM_MODEL": "horus-qwen3-8b (src/infra/.env)",
+      "KNOWLEDGE_STORE_N_RESULTS": "unset",
+      "AGENT_MAX_NEW_TOKENS": "unset",
+      "AGENT_MAX_CONTEXT_CHARS": "unset",
+      "AGENT_STREAM_TOKENS": "unset",
+      "AGENT_RESPONSE_CACHE": "unset",
+      "LLM_SERVER_THREADS": "unset",
+      "LLM_TORCH_INTRAOP_THREADS": "unset",
+      "AGENT_TORCH_INTRAOP_THREADS": "unset"
+    },
+    "observed_models": [
+      "Qwen/Qwen3-4B-Instruct-2507"
+    ],
+    "observed_devices": [
+      "cpu"
+    ]
+  },
+  "testset": {
+    "path": "tests/eval/testset.yaml",
+    "version": "1.0.0",
+    "sha256": "f6f11ee2fe1040bbb68782ba810d73b20c2c723a58a29339365465af86ad3cac",
+    "corpus": {
+      "1_Q4_2025_Financial_Report.md": "7e3a592933a1b6d8f2d69c3132c23371d2dbfaf8be553c140c4798fb810c7880",
+      "2_Employee_Handbook.md": "c416c7fec78af0ac90281927e2aff03e54ef37ff3b3c026586fbb65d4972c1b1",
+      "3_Compliance_Guidelines.md": "3d8fb608c2cb74e4275b2c1c6d50a9870f0a14e0c6322ffe73ebfdd6721cadec",
+      "4_Expense_Policy.md": "946fc442a43dab428f93d20e1a1dc0b54160b54fc7a9381a680ebc36ebbadf44",
+      "5_IT_Security_Policy.md": "5a52e6bb01ecf184a46771e28ab64dc83147fdf92770642f8f72ab1a356b7f40"
+    },
+    "items_total": 100,
+    "items_run": 20,
+    "filters": {
+      "ids": null,
+      "categories": null,
+      "limit": 20
+    }
+  },
+  "llama_cpp": {
+    "build": "b11382",
+    "server": {
+      "container": "llm",
+      "image": "ghcr.io/ggml-org/llama.cpp:server-b11382",
+      "args": [
+        "--model",
+        "/models/qwen3-4b-instruct-2507-Q4_K_M.gguf",
+        "--alias",
+        "qwen3-4b",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8080",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--flash-attn",
+        "on",
+        "--load-mode",
+        "mmap",
+        "--cache-ram",
+        "256",
+        "--threads",
+        "6",
+        "--metrics"
+      ],
+      "settings": {
+        "model": "/models/qwen3-4b-instruct-2507-Q4_K_M.gguf",
+        "alias": "qwen3-4b",
+        "port": 8080,
+        "ctx_size": 4096,
+        "parallel": 1,
+        "cache_type_k": "q8_0",
+        "cache_type_v": "q8_0",
+        "flash_attn": "on",
+        "load_mode": "mmap",
+        "cache_ram_mib": 256,
+        "threads": 6
+      },
+      "port": 8080,
+      "build_info": "b11382-11fe02151",
+      "build": "b11382",
+      "n_ctx": 4096,
+      "model_path": "/models/qwen3-4b-instruct-2507-Q4_K_M.gguf",
+      "model_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    }
+  },
+  "model": {
+    "name": "qwen3-4b",
+    "file": "qwen3-4b-instruct-2507-Q4_K_M.gguf",
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "sha256_source": "llm container: the .sha256 written next to the GGUF once its hash was verified"
+  },
+  "machine": {
+    "reference": "cpu16",
+    "cpu_model": "AMD Ryzen 5 7535HS with Radeon Graphics",
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "avx2": true,
+    "ram": "14.9 GiB usable",
+    "ram_total_bytes": 16031408128,
+    "ram_installed_bytes": null,
+    "ram_modules": null,
+    "ram_type": null,
+    "ram_speed": null,
+    "disk_type": "NVMe SSD",
+    "disk_model": "WD PC SN740 SDDPNQD-512G-1102",
+    "os": "Linux-7.3.8-200.fc44.x86_64-x86_64-with-glibc2.43",
+    "docker": {
+      "mem_total_bytes": 16031408128,
+      "cpus": 12,
+      "operating_system": "Fedora Linux 44 (Workstation Edition)",
+      "kernel": "7.3.8-200.fc44.x86_64",
+      "server_version": "29.10.2",
+      "cgroup_version": "2",
+      "root_dir": "/var/lib/docker"
+    },
+    "sources": {
+      "avx2": "/proc/cpuinfo",
+      "cpu_model": "/proc/cpuinfo",
+      "disk_model": "lsblk (/dev/nvme0n1p8)",
+      "disk_type": "lsblk (/dev/nvme0n1p8)",
+      "physical_cores": "/proc/cpuinfo",
+      "ram": "/proc/meminfo",
+      "ram_total_bytes": "/proc/meminfo"
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "driver": "620.85.02",
+      "memory_total": "4096 MiB"
+    }
+  },
+  "resources": {
+    "samples": 199,
+    "container_peak_mem_bytes": {
+      "b88-test-agent": 221354393,
+      "b88-test-gateway": 10643046,
+      "b88-test-knowledge_store": 648439398,
+      "b88-test-mas": 333342310,
+      "b88-test-postgres": 58730741,
+      "b88-test-rabbitmq": 206045184,
+      "b88-test-redis": 7741636,
+      "b88-test-web_client": 56706990,
+      "llm": 2553358057
+    },
+    "containers_sum_peak_mem_bytes": 4044457243,
+    "llm_mapped_outside_docker_stats_bytes": 748691456,
+    "stack_peak_mem_bytes": 4793148699,
+    "samples_without_llm_pages": 0,
+    "swap_peak_used_bytes": 3400159232,
+    "docker_host_swap_peak_used_bytes": 3400159232,
+    "container_lifetime_peak_mem_bytes": {
+      "b88-test-agent": 290275328,
+      "b88-test-gateway": 17682432,
+      "b88-test-knowledge_store": 1040887808,
+      "b88-test-mas": 484737024,
+      "b88-test-postgres": 97652736,
+      "b88-test-rabbitmq": 282865664,
+      "b88-test-redis": 36696064,
+      "b88-test-web_client": 148185088,
+      "llm": 3672780800
+    },
+    "container_oom_kills": {
+      "b88-test-agent": 0,
+      "b88-test-gateway": 0,
+      "b88-test-knowledge_store": 0,
+      "b88-test-mas": 0,
+      "b88-test-postgres": 0,
+      "b88-test-rabbitmq": 0,
+      "b88-test-redis": 0,
+      "b88-test-web_client": 0,
+      "llm": 0
+    },
+    "container_memory_stat": {
+      "b88-test-agent": {
+        "anon": 211144704,
+        "file": 11825152,
+        "active_file": 94208,
+        "inactive_file": 11735040,
+        "file_mapped": 786432
+      },
+      "b88-test-gateway": {
+        "anon": 12578816,
+        "file": 1187840,
+        "active_file": 8192,
+        "inactive_file": 1175552,
+        "file_mapped": 847872
+      },
+      "b88-test-knowledge_store": {
+        "anon": 613900288,
+        "file": 41771008,
+        "active_file": 385024,
+        "inactive_file": 41390080,
+        "file_mapped": 15552512
+      },
+      "b88-test-mas": {
+        "anon": 318820352,
+        "file": 13066240,
+        "active_file": 8192,
+        "inactive_file": 13062144,
+        "file_mapped": 831488
+      },
+      "b88-test-postgres": {
+        "anon": 18939904,
+        "file": 52744192,
+        "active_file": 8343552,
+        "inactive_file": 21921792,
+        "file_mapped": 33357824
+      },
+      "b88-test-rabbitmq": {
+        "anon": 78344192,
+        "file": 49311744,
+        "active_file": 241664,
+        "inactive_file": 30822400,
+        "file_mapped": 21778432
+      },
+      "b88-test-redis": {
+        "anon": 4304896,
+        "file": 17465344,
+        "active_file": 499712,
+        "inactive_file": 16965632,
+        "file_mapped": 3489792
+      },
+      "b88-test-web_client": {
+        "anon": 38977536,
+        "file": 40005632,
+        "active_file": 7454720,
+        "inactive_file": 32550912,
+        "file_mapped": 17469440
+      },
+      "llm": {
+        "anon": 2389168128,
+        "file": 255840256,
+        "active_file": 24956928,
+        "inactive_file": 230883328,
+        "file_mapped": 96763904
+      }
+    },
+    "container_restarts": {
+      "b88-test-agent": 0,
+      "b88-test-gateway": 0,
+      "b88-test-knowledge_store": 0,
+      "b88-test-mas": 0,
+      "b88-test-postgres": 0,
+      "b88-test-rabbitmq": 0,
+      "b88-test-redis": 0,
+      "b88-test-web_client": 0,
+      "llm": 0
+    },
+    "llm_process": {
+      "name": "llama-server",
+      "rss_file_bytes": 770793472
+    },
+    "at_questions_start": {
+      "container_lifetime_peak_mem_bytes": {
+        "b88-test-agent": 290275328,
+        "b88-test-gateway": 16830464,
+        "b88-test-knowledge_store": 1040887808,
+        "b88-test-mas": 484737024,
+        "b88-test-postgres": 97652736,
+        "b88-test-rabbitmq": 282865664,
+        "b88-test-redis": 36696064,
+        "b88-test-web_client": 148185088,
+        "llm": 3672780800
+      },
+      "container_oom_kills": {
+        "b88-test-agent": 0,
+        "b88-test-gateway": 0,
+        "b88-test-knowledge_store": 0,
+        "b88-test-mas": 0,
+        "b88-test-postgres": 0,
+        "b88-test-rabbitmq": 0,
+        "b88-test-redis": 0,
+        "b88-test-web_client": 0,
+        "llm": 0
+      },
+      "container_memory_stat": {
+        "b88-test-agent": {
+          "anon": 206860288,
+          "file": 57008128,
+          "active_file": 40960,
+          "inactive_file": 56971264,
+          "file_mapped": 786432
+        },
+        "b88-test-gateway": {
+          "anon": 12595200,
+          "file": 942080,
+          "active_file": 0,
+          "inactive_file": 937984,
+          "file_mapped": 372736
+        },
+        "b88-test-knowledge_store": {
+          "anon": 612208640,
+          "file": 289681408,
+          "active_file": 15409152,
+          "inactive_file": 274276352,
+          "file_mapped": 18219008
+        },
+        "b88-test-mas": {
+          "anon": 317333504,
+          "file": 123662336,
+          "active_file": 823296,
+          "inactive_file": 122843136,
+          "file_mapped": 856064
+        },
+        "b88-test-postgres": {
+          "anon": 19931136,
+          "file": 55279616,
+          "active_file": 8261632,
+          "inactive_file": 24621056,
+          "file_mapped": 33705984
+        },
+        "b88-test-rabbitmq": {
+          "anon": 77971456,
+          "file": 52961280,
+          "active_file": 667648,
+          "inactive_file": 34045952,
+          "file_mapped": 22740992
+        },
+        "b88-test-redis": {
+          "anon": 7925760,
+          "file": 18534400,
+          "active_file": 815104,
+          "inactive_file": 17719296,
+          "file_mapped": 4136960
+        },
+        "b88-test-web_client": {
+          "anon": 42627072,
+          "file": 52568064,
+          "active_file": 9306112,
+          "inactive_file": 43261952,
+          "file_mapped": 38817792
+        },
+        "llm": {
+          "anon": 2432659456,
+          "file": 174977024,
+          "active_file": 38551552,
+          "inactive_file": 136425472,
+          "file_mapped": 87453696
+        }
+      },
+      "llm_process": {
+        "name": "llama-server",
+        "rss_file_bytes": 787292160
+      },
+      "docker_host_swap_used_bytes": 3353653248
+    },
+    "unsampled_peak_excess_bytes": {
+      "b88-test-gateway": 5863834
+    },
+    "docker_host_swap_growth_bytes": 46505984
+  },
+  "summary": {
+    "questions": 20,
+    "answer_correct_auto": {
+      "n": 20,
+      "correct": 19,
+      "pct": 95.0
+    },
+    "source_correct_auto": {
+      "n": 20,
+      "correct": 20,
+      "pct": 100.0
+    },
+    "source_rank": {
+      "n": 0,
+      "first": 0,
+      "not_retrieved": 0
+    },
+    "route_correct": {
+      "n": 20,
+      "correct": 20,
+      "pct": 100.0
+    },
+    "total_s": {
+      "n": 20,
+      "mean": 36.854,
+      "median": 34.751,
+      "p90": 46.593,
+      "min": 27.869,
+      "max": 48.832,
+      "sum": 737.07
+    },
+    "status": {
+      "ok": 20
+    },
+    "fallbacks": {},
+    "truncated": null,
+    "answer_correct_completed": {
+      "n": 20,
+      "correct": 19,
+      "pct": 95.0
+    },
+    "source_basis": {
+      "cited": 20
+    },
+    "ttft_s": {
+      "n": 20,
+      "mean": 36.845,
+      "median": 34.745,
+      "p90": 46.591,
+      "min": 27.85,
+      "max": 48.803,
+      "sum": 736.898
+    },
+    "dispatch_s": {
+      "n": 20,
+      "mean": 0.809,
+      "median": 0.038,
+      "p90": 4.223,
+      "min": 0.036,
+      "max": 4.442,
+      "sum": 16.179
+    },
+    "routing": {
+      "questions": 20,
+      "mas_restarts": 0,
+      "decided_once": 20,
+      "without_decision": 0,
+      "several_decisions": 0,
+      "methods": {
+        "embedding": 15,
+        "llm": 5
+      },
+      "llm_pct": 25.0,
+      "decision_s": {
+        "n": 20,
+        "mean": 0.777,
+        "median": 0.006,
+        "p90": 4.175,
+        "min": 0.005,
+        "max": 4.407,
+        "sum": 15.533
+      },
+      "decision_s_without_llm": {
+        "n": 15,
+        "mean": 0.006,
+        "median": 0.006,
+        "p90": 0.008,
+        "min": 0.005,
+        "max": 0.008,
+        "sum": 0.095
+      }
+    },
+    "llm": {
+      "questions": 20,
+      "server_restarts": 0,
+      "prompt_s": {
+        "n": 20,
+        "mean": 31.532,
+        "median": 30.33,
+        "p90": 40.348,
+        "min": 23.387,
+        "max": 43.628,
+        "sum": 630.648
+      },
+      "prompt_tokens": {
+        "n": 20,
+        "mean": 1291.55,
+        "median": 1220.0,
+        "p90": 1849,
+        "min": 842,
+        "max": 1865,
+        "sum": 25831
+      },
+      "generation_s": {
+        "n": 20,
+        "mean": 4.453,
+        "median": 4.067,
+        "p90": 5.965,
+        "min": 2.963,
+        "max": 8.915,
+        "sum": 89.063
+      },
+      "generated_tokens": {
+        "n": 20,
+        "mean": 50.4,
+        "median": 46.0,
+        "p90": 72,
+        "min": 36,
+        "max": 98,
+        "sum": 1008
+      },
+      "prompt_tps": 40.96,
+      "generation_tps": 11.32
+    },
+    "manual_review": {
+      "reviewed": 0,
+      "pending": 20,
+      "agreed_correct": 0,
+      "disagreements": [],
+      "answer_correct_pct": null
+    },
+    "by_category": {
+      "lookup": {
+        "questions": 13,
+        "answer_correct_auto": {
+          "n": 13,
+          "correct": 12,
+          "pct": 92.3
+        },
+        "source_correct_auto": {
+          "n": 13,
+          "correct": 13,
+          "pct": 100.0
+        },
+        "source_rank": {
+          "n": 0,
+          "first": 0,
+          "not_retrieved": 0
+        },
+        "route_correct": {
+          "n": 13,
+          "correct": 13,
+          "pct": 100.0
+        },
+        "total_s": {
+          "n": 13,
+          "mean": 38.099,
+          "median": 37.795,
+          "p90": 45.973,
+          "min": 29.598,
+          "max": 48.832,
+          "sum": 495.285
+        }
+      },
+      "numeric": {
+        "questions": 6,
+        "answer_correct_auto": {
+          "n": 6,
+          "correct": 6,
+          "pct": 100.0
+        },
+        "source_correct_auto": {
+          "n": 6,
+          "correct": 6,
+          "pct": 100.0
+        },
+        "source_rank": {
+          "n": 0,
+          "first": 0,
+          "not_retrieved": 0
+        },
+        "route_correct": {
+          "n": 6,
+          "correct": 6,
+          "pct": 100.0
+        },
+        "total_s": {
+          "n": 6,
+          "mean": 33.365,
+          "median": 31.337,
+          "p90": 46.593,
+          "min": 27.869,
+          "max": 46.593,
+          "sum": 200.19
+        }
+      },
+      "multi_hop": {
+        "questions": 1,
+        "answer_correct_auto": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "source_correct_auto": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "source_rank": {
+          "n": 0,
+          "first": 0,
+          "not_retrieved": 0
+        },
+        "route_correct": {
+          "n": 1,
+          "correct": 1,
+          "pct": 100.0
+        },
+        "total_s": {
+          "n": 1,
+          "mean": 41.595,
+          "median": 41.595,
+          "p90": 41.595,
+          "min": 41.595,
+          "max": 41.595,
+          "sum": 41.595
+        }
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "fin-01",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "What was FinCorp's total revenue in Q4 2025?",
+      "expected_answer": "$4.2M ($4,200,000), up 12% year-over-year.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 53,
+      "task_id": "eb425802-f2e7-4430-91ee-8094d873ad9b",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.02,
+      "first_event_s": 0.739,
+      "dispatch_s": 0.038,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0063
+      },
+      "retrieval_s": 0.949,
+      "reasoning_start_s": 1.162,
+      "ttft_s": 41.519,
+      "total_s": 41.521,
+      "llm": {
+        "prompt_tokens": 1693,
+        "prompt_s": 37.268,
+        "generated_tokens": 38,
+        "generation_s": 3.366,
+        "decode_calls": 38,
+        "prompt_tps": 45.43,
+        "generation_tps": 11.29
+      },
+      "resources": {
+        "samples": 10,
+        "containers_sum_peak_mem_bytes": 3912656483,
+        "swap_peak_used_bytes": 3353477120,
+        "docker_host_swap_peak_used_bytes": 3353477120
+      },
+      "answer": "FinCorp's total revenue in Q4 2025 was $4.2M.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "2_Employee_Handbook.md",
+          "4_Expense_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-02",
+      "category": "numeric",
+      "difficulty": "easy",
+      "question": "By how much did FinCorp's Q4 2025 revenue grow year-over-year?",
+      "expected_answer": "12% year-over-year.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 54,
+      "task_id": "08729e5b-805d-4ad2-a3dd-03b203a0f3c6",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.022,
+      "first_event_s": 0.797,
+      "dispatch_s": 0.041,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.007
+      },
+      "retrieval_s": 1.025,
+      "reasoning_start_s": 1.255,
+      "ttft_s": 29.196,
+      "total_s": 29.198,
+      "llm": {
+        "prompt_tokens": 873,
+        "prompt_s": 24.602,
+        "generated_tokens": 39,
+        "generation_s": 3.679,
+        "decode_calls": 39,
+        "prompt_tps": 35.48,
+        "generation_tps": 10.6
+      },
+      "resources": {
+        "samples": 8,
+        "containers_sum_peak_mem_bytes": 4044457243,
+        "swap_peak_used_bytes": 3357589504,
+        "docker_host_swap_peak_used_bytes": 3357589504
+      },
+      "answer": "FinCorp's Q4 2025 revenue grew by 12% year-over-year.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "2_Employee_Handbook.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-03",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "What were FinCorp's total operating expenses in Q4 2025?",
+      "expected_answer": "$3.1M ($3,100,000).",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 55,
+      "task_id": "b00345d5-1772-472e-982b-a38a54eba279",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.018,
+      "first_event_s": 0.658,
+      "dispatch_s": 0.036,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0059
+      },
+      "retrieval_s": 0.883,
+      "reasoning_start_s": 1.116,
+      "ttft_s": 34.213,
+      "total_s": 34.215,
+      "llm": {
+        "prompt_tokens": 1108,
+        "prompt_s": 29.859,
+        "generated_tokens": 39,
+        "generation_s": 3.535,
+        "decode_calls": 39,
+        "prompt_tps": 37.11,
+        "generation_tps": 11.03
+      },
+      "resources": {
+        "samples": 9,
+        "containers_sum_peak_mem_bytes": 3924814720,
+        "swap_peak_used_bytes": 3365859328,
+        "docker_host_swap_peak_used_bytes": 3365859328
+      },
+      "answer": "FinCorp's total operating expenses in Q4 2025 were $3.1M.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "4_Expense_Policy.md",
+          "2_Employee_Handbook.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-04",
+      "category": "numeric",
+      "difficulty": "easy",
+      "question": "What net operating income did FinCorp report for Q4 2025?",
+      "expected_answer": "$1.1M.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 56,
+      "task_id": "1f5cafec-1bd7-475b-8ad7-7247bb6f97b2",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.019,
+      "first_event_s": 0.52,
+      "dispatch_s": 0.037,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0061
+      },
+      "retrieval_s": 0.74,
+      "reasoning_start_s": 0.962,
+      "ttft_s": 33.835,
+      "total_s": 33.857,
+      "llm": {
+        "prompt_tokens": 1108,
+        "prompt_s": 29.56,
+        "generated_tokens": 40,
+        "generation_s": 3.613,
+        "decode_calls": 40,
+        "prompt_tps": 37.48,
+        "generation_tps": 11.07
+      },
+      "resources": {
+        "samples": 8,
+        "containers_sum_peak_mem_bytes": 3931352592,
+        "swap_peak_used_bytes": 3365715968,
+        "docker_host_swap_peak_used_bytes": 3365715968
+      },
+      "answer": "FinCorp reported a net operating income of $1.1M for Q4 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "2_Employee_Handbook.md",
+          "3_Compliance_Guidelines.md",
+          "4_Expense_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-05",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "What was FinCorp's full-year revenue for 2025?",
+      "expected_answer": "$15.8M.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 57,
+      "task_id": "0972f789-3b3a-487d-beac-46e684f15b67",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.021,
+      "first_event_s": 0.735,
+      "dispatch_s": 0.038,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0059
+      },
+      "retrieval_s": 0.963,
+      "reasoning_start_s": 1.181,
+      "ttft_s": 29.597,
+      "total_s": 29.598,
+      "llm": {
+        "prompt_tokens": 965,
+        "prompt_s": 25.318,
+        "generated_tokens": 38,
+        "generation_s": 3.391,
+        "decode_calls": 38,
+        "prompt_tps": 38.12,
+        "generation_tps": 11.21
+      },
+      "resources": {
+        "samples": 8,
+        "containers_sum_peak_mem_bytes": 3929614052,
+        "swap_peak_used_bytes": 3368583168,
+        "docker_host_swap_peak_used_bytes": 3368583168
+      },
+      "answer": "FinCorp's full-year revenue for 2025 was $15.8M.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "2_Employee_Handbook.md",
+          "4_Expense_Policy.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-06",
+      "category": "numeric",
+      "difficulty": "medium",
+      "question": "By what percentage did FinCorp's 2025 full-year revenue beat the board target?",
+      "expected_answer": "By 5.3%: $15.8M against a board target of $15M.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 58,
+      "task_id": "e03b5ba0-6ac5-4490-a988-a84c9713a757",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.02,
+      "first_event_s": 0.731,
+      "dispatch_s": 0.039,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0065
+      },
+      "retrieval_s": 0.947,
+      "reasoning_start_s": 1.185,
+      "ttft_s": 27.85,
+      "total_s": 27.869,
+      "llm": {
+        "prompt_tokens": 842,
+        "prompt_s": 23.387,
+        "generated_tokens": 40,
+        "generation_s": 3.707,
+        "decode_calls": 40,
+        "prompt_tps": 36.0,
+        "generation_tps": 10.79
+      },
+      "resources": {
+        "samples": 7,
+        "containers_sum_peak_mem_bytes": 3930897510,
+        "swap_peak_used_bytes": 3371270144,
+        "docker_host_swap_peak_used_bytes": 3371270144
+      },
+      "answer": "FinCorp's 2025 full-year revenue beat the board target by 5.3%.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-07",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "Which three enterprise clients did FinCorp onboard in Q4 2025?",
+      "expected_answer": "Acme Bank, Meridian Holdings and Kestrel Capital.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 59,
+      "task_id": "6d9887f2-705f-4801-be00-73321545ef5a",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.02,
+      "first_event_s": 0.94,
+      "dispatch_s": 0.037,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0057
+      },
+      "retrieval_s": 1.163,
+      "reasoning_start_s": 1.379,
+      "ttft_s": 34.134,
+      "total_s": 34.154,
+      "llm": {
+        "prompt_tokens": 1055,
+        "prompt_s": 29.088,
+        "generated_tokens": 44,
+        "generation_s": 3.982,
+        "decode_calls": 44,
+        "prompt_tps": 36.27,
+        "generation_tps": 11.05
+      },
+      "resources": {
+        "samples": 9,
+        "containers_sum_peak_mem_bytes": 3937467887,
+        "swap_peak_used_bytes": 3371200512,
+        "docker_host_swap_peak_used_bytes": 3371159552
+      },
+      "answer": "FinCorp onboarded Acme Bank, Meridian Holdings, and Kestrel Capital in Q4 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "2_Employee_Handbook.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-08",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "When did FinCorp complete its SOC 2 Type II audit?",
+      "expected_answer": "November 24, 2025.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 60,
+      "task_id": "912c26b2-6f7c-4ce7-99fd-fc99e69604fd",
+      "observed_route": "AGENT",
+      "answered_by": "Compliance-Officer",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.035,
+      "first_event_s": 4.876,
+      "dispatch_s": 4.223,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "llm": 1
+        },
+        "seconds": 4.1749
+      },
+      "retrieval_s": 5.094,
+      "reasoning_start_s": 5.32,
+      "ttft_s": 45.955,
+      "total_s": 45.973,
+      "llm": {
+        "prompt_tokens": 1865,
+        "prompt_s": 40.348,
+        "generated_tokens": 59,
+        "generation_s": 4.751,
+        "decode_calls": 59,
+        "prompt_tps": 46.22,
+        "generation_tps": 12.42
+      },
+      "resources": {
+        "samples": 11,
+        "containers_sum_peak_mem_bytes": 3859416084,
+        "swap_peak_used_bytes": 3370455040,
+        "docker_host_swap_peak_used_bytes": 3370401792
+      },
+      "answer": "FinCorp completed its SOC 2 Type II audit on November 24, 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "3_Compliance_Guidelines.md",
+          "5_IT_Security_Policy.md",
+          "2_Employee_Handbook.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-09",
+      "category": "lookup",
+      "difficulty": "medium",
+      "question": "How much revenue did the Advisory Services segment generate in Q4 2025?",
+      "expected_answer": "$1,850,000, which is 44.0% of total revenue.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 61,
+      "task_id": "79a84a45-4b46-4f82-8565-2d05cf3e9061",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.019,
+      "first_event_s": 0.479,
+      "dispatch_s": 0.036,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0055
+      },
+      "retrieval_s": 0.692,
+      "reasoning_start_s": 0.908,
+      "ttft_s": 48.803,
+      "total_s": 48.832,
+      "llm": {
+        "prompt_tokens": 1849,
+        "prompt_s": 43.628,
+        "generated_tokens": 48,
+        "generation_s": 4.559,
+        "decode_calls": 48,
+        "prompt_tps": 42.38,
+        "generation_tps": 10.53
+      },
+      "resources": {
+        "samples": 12,
+        "containers_sum_peak_mem_bytes": 3861756505,
+        "swap_peak_used_bytes": 3399634944,
+        "docker_host_swap_peak_used_bytes": 3399634944
+      },
+      "answer": "The Advisory Services segment generated $1,850,000 in revenue during Q4 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-10",
+      "category": "numeric",
+      "difficulty": "medium",
+      "question": "What share of FinCorp's Q4 2025 revenue came from Asset Management?",
+      "expected_answer": "33.8% ($1,420,000).",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 62,
+      "task_id": "5c79efd1-d2d7-4e8a-a88e-68268de484fb",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.019,
+      "first_event_s": 0.743,
+      "dispatch_s": 0.037,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0076
+      },
+      "retrieval_s": 0.955,
+      "reasoning_start_s": 1.172,
+      "ttft_s": 32.116,
+      "total_s": 32.118,
+      "llm": {
+        "prompt_tokens": 1043,
+        "prompt_s": 27.698,
+        "generated_tokens": 40,
+        "generation_s": 3.511,
+        "decode_calls": 40,
+        "prompt_tps": 37.66,
+        "generation_tps": 11.39
+      },
+      "resources": {
+        "samples": 9,
+        "containers_sum_peak_mem_bytes": 3931782509,
+        "swap_peak_used_bytes": 3400159232,
+        "docker_host_swap_peak_used_bytes": 3400159232
+      },
+      "answer": "33.8% of FinCorp's Q4 2025 revenue came from Asset Management.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "2_Employee_Handbook.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-11",
+      "category": "lookup",
+      "difficulty": "medium",
+      "question": "Which revenue segment was the smallest in Q4 2025?",
+      "expected_answer": "Technology Licensing, with $310,000 (7.4% of total revenue).",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 63,
+      "task_id": "be56b98d-0e14-4cc3-acc0-6e94f6a09095",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.019,
+      "first_event_s": 0.708,
+      "dispatch_s": 0.036,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0059
+      },
+      "retrieval_s": 0.921,
+      "reasoning_start_s": 1.162,
+      "ttft_s": 37.777,
+      "total_s": 37.795,
+      "llm": {
+        "prompt_tokens": 1175,
+        "prompt_s": 32.381,
+        "generated_tokens": 48,
+        "generation_s": 4.537,
+        "decode_calls": 48,
+        "prompt_tps": 36.29,
+        "generation_tps": 10.58
+      },
+      "resources": {
+        "samples": 9,
+        "containers_sum_peak_mem_bytes": 3912851518,
+        "swap_peak_used_bytes": 3398471680,
+        "docker_host_swap_peak_used_bytes": 3398471680
+      },
+      "answer": "The smallest revenue segment in Q4 2025 was Compliance Consulting, with $620,000.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": false,
+      "missing_patterns": [
+        "Technology\\s+Licensing"
+      ],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-12",
+      "category": "numeric",
+      "difficulty": "medium",
+      "question": "How far over budget was Travel & Entertainment in Q4 2025?",
+      "expected_answer": "$55K over budget (+26%): $265K spent against a Q4 budget of $210K.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 64,
+      "task_id": "ad36d504-90bb-4160-90fc-110f205a0e17",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.019,
+      "first_event_s": 0.507,
+      "dispatch_s": 0.036,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0053
+      },
+      "retrieval_s": 0.731,
+      "reasoning_start_s": 0.966,
+      "ttft_s": 46.591,
+      "total_s": 46.593,
+      "llm": {
+        "prompt_tokens": 1549,
+        "prompt_s": 40.141,
+        "generated_tokens": 61,
+        "generation_s": 5.785,
+        "decode_calls": 61,
+        "prompt_tps": 38.59,
+        "generation_tps": 10.54
+      },
+      "resources": {
+        "samples": 12,
+        "containers_sum_peak_mem_bytes": 3830976607,
+        "swap_peak_used_bytes": 3397824512,
+        "docker_host_swap_peak_used_bytes": 3397824512
+      },
+      "answer": "Travel & Entertainment was $55K over budget in Q4 2025, representing a +26% overage against the Q4 budget of $210K.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "4_Expense_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-13",
+      "category": "lookup",
+      "difficulty": "medium",
+      "question": "Who approved the Q4 2025 Travel & Entertainment overage, and on what date?",
+      "expected_answer": "Sarah Johnson, COO, on December 12, 2025.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 65,
+      "task_id": "4e892c89-3684-4ad2-8836-9f9045103058",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.02,
+      "first_event_s": 5.039,
+      "dispatch_s": 4.442,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "llm": 1
+        },
+        "seconds": 4.4071
+      },
+      "retrieval_s": 5.267,
+      "reasoning_start_s": 5.499,
+      "ttft_s": 31.667,
+      "total_s": 31.676,
+      "llm": {
+        "prompt_tokens": 987,
+        "prompt_s": 24.85,
+        "generated_tokens": 72,
+        "generation_s": 5.965,
+        "decode_calls": 72,
+        "prompt_tps": 39.72,
+        "generation_tps": 12.07
+      },
+      "resources": {
+        "samples": 8,
+        "containers_sum_peak_mem_bytes": 3834729460,
+        "swap_peak_used_bytes": 3397382144,
+        "docker_host_swap_peak_used_bytes": 3397382144
+      },
+      "answer": "Sarah Johnson, COO, approved the Q4 2025 Travel & Entertainment overage on December 12, 2025.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "4_Expense_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-14",
+      "category": "lookup",
+      "difficulty": "medium",
+      "question": "How much of the Q4 2025 Technology & Cloud spend was for the Horus deployment?",
+      "expected_answer": "$85K, out of $410,000 of Technology & Cloud spend.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 66,
+      "task_id": "77f42521-9fd9-42ef-825a-9f67d3ec81e0",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.02,
+      "first_event_s": 0.92,
+      "dispatch_s": 0.038,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0067
+      },
+      "retrieval_s": 1.14,
+      "reasoning_start_s": 1.356,
+      "ttft_s": 40.904,
+      "total_s": 40.906,
+      "llm": {
+        "prompt_tokens": 1265,
+        "prompt_s": 34.52,
+        "generated_tokens": 55,
+        "generation_s": 5.313,
+        "decode_calls": 55,
+        "prompt_tps": 36.65,
+        "generation_tps": 10.35
+      },
+      "resources": {
+        "samples": 10,
+        "containers_sum_peak_mem_bytes": 3847090073,
+        "swap_peak_used_bytes": 3396124672,
+        "docker_host_swap_peak_used_bytes": 3396124672
+      },
+      "answer": "The Technology & Cloud spend of $410,000 in Q4 2025 includes $85,000 for the Horus platform deployment.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "5_IT_Security_Policy.md",
+          "3_Compliance_Guidelines.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-15",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "What is FinCorp's revenue target for Q1 2026?",
+      "expected_answer": "$4.5M.",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 67,
+      "task_id": "8de9e417-9b52-4f99-89c2-6a1f0ee46ded",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.02,
+      "first_event_s": 0.876,
+      "dispatch_s": 0.037,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0061
+      },
+      "retrieval_s": 1.112,
+      "reasoning_start_s": 1.347,
+      "ttft_s": 35.278,
+      "total_s": 35.286,
+      "llm": {
+        "prompt_tokens": 1302,
+        "prompt_s": 30.8,
+        "generated_tokens": 38,
+        "generation_s": 3.44,
+        "decode_calls": 38,
+        "prompt_tps": 42.27,
+        "generation_tps": 11.05
+      },
+      "resources": {
+        "samples": 9,
+        "containers_sum_peak_mem_bytes": 3844327076,
+        "swap_peak_used_bytes": 3395297280,
+        "docker_host_swap_peak_used_bytes": 3395297280
+      },
+      "answer": "FinCorp's revenue target for Q1 2026 is $4.5M.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "3_Compliance_Guidelines.md",
+          "2_Employee_Handbook.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "fin-16",
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "question": "What is the combined annual contract value of the three clients onboarded in Q4 2025?",
+      "expected_answer": "$2,520,000: $1,200,000 (Acme Bank) + $780,000 (Meridian Holdings) + $540,000 (Kestrel Capital).",
+      "expected_source": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 68,
+      "task_id": "7d47d4ca-f0a3-4325-99f5-44f39d242a8f",
+      "observed_route": "AGENT",
+      "answered_by": "Finance-Analyst",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.02,
+      "first_event_s": 0.678,
+      "dispatch_s": 0.039,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0079
+      },
+      "retrieval_s": 0.905,
+      "reasoning_start_s": 1.142,
+      "ttft_s": 41.593,
+      "total_s": 41.595,
+      "llm": {
+        "prompt_tokens": 1339,
+        "prompt_s": 31.85,
+        "generated_tokens": 98,
+        "generation_s": 8.915,
+        "decode_calls": 98,
+        "prompt_tps": 42.04,
+        "generation_tps": 10.99
+      },
+      "resources": {
+        "samples": 11,
+        "containers_sum_peak_mem_bytes": 3814948073,
+        "swap_peak_used_bytes": 3394256896,
+        "docker_host_swap_peak_used_bytes": 3394256896
+      },
+      "answer": "The combined annual contract value of the three clients onboarded in Q4 2025 is $2,520,000. This is calculated as $1,200,000 (Acme Bank) + $780,000 (Meridian Holdings) + $540,000 (Kestrel Capital).",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "1_Q4_2025_Financial_Report.md",
+          "4_Expense_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "1_Q4_2025_Financial_Report.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "hr-01",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "How many days per week are FinCorp employees expected to be in the office?",
+      "expected_answer": "At least 3 days per week (hybrid policy).",
+      "expected_source": [
+        "2_Employee_Handbook.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 69,
+      "task_id": "80f524de-db7b-46e3-b87a-c335f727e1cc",
+      "observed_route": "AGENT",
+      "answered_by": "HR-Assistant",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.018,
+      "first_event_s": 4.691,
+      "dispatch_s": 4.057,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "llm": 1
+        },
+        "seconds": 4.0269
+      },
+      "retrieval_s": 4.919,
+      "reasoning_start_s": 5.147,
+      "ttft_s": 40.499,
+      "total_s": 40.508,
+      "llm": {
+        "prompt_tokens": 1747,
+        "prompt_s": 35.53,
+        "generated_tokens": 53,
+        "generation_s": 4.153,
+        "decode_calls": 53,
+        "prompt_tps": 49.17,
+        "generation_tps": 12.76
+      },
+      "resources": {
+        "samples": 10,
+        "containers_sum_peak_mem_bytes": 3822267135,
+        "swap_peak_used_bytes": 3393409024,
+        "docker_host_swap_peak_used_bytes": 3393409024
+      },
+      "answer": "FinCorp employees are expected to be in the office at least 3 days per week.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "2_Employee_Handbook.md",
+          "4_Expense_Policy.md",
+          "5_IT_Security_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "2_Employee_Handbook.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "hr-02",
+      "category": "lookup",
+      "difficulty": "easy",
+      "question": "What are FinCorp's standard working hours?",
+      "expected_answer": "Monday to Friday, 9:00 AM to 6:00 PM local time.",
+      "expected_source": [
+        "2_Employee_Handbook.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 70,
+      "task_id": "7efc21c1-b239-49a3-9faf-1792f9fe22a2",
+      "observed_route": "AGENT",
+      "answered_by": "General-Assistant",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.019,
+      "first_event_s": 2.273,
+      "dispatch_s": 1.438,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "llm": 1
+        },
+        "seconds": 1.407
+      },
+      "retrieval_s": 2.489,
+      "reasoning_start_s": 2.733,
+      "ttft_s": 41.2,
+      "total_s": 41.201,
+      "llm": {
+        "prompt_tokens": 1615,
+        "prompt_s": 35.11,
+        "generated_tokens": 62,
+        "generation_s": 5.067,
+        "decode_calls": 62,
+        "prompt_tps": 46.0,
+        "generation_tps": 12.24
+      },
+      "resources": {
+        "samples": 10,
+        "containers_sum_peak_mem_bytes": 3898460860,
+        "swap_peak_used_bytes": 3392442368,
+        "docker_host_swap_peak_used_bytes": 3392442368
+      },
+      "answer": "FinCorp's standard working hours are Monday to Friday, 9:00 AM to 6:00 PM local time.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "2_Employee_Handbook.md",
+          "3_Compliance_Guidelines.md",
+          "1_Q4_2025_Financial_Report.md",
+          "5_IT_Security_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "2_Employee_Handbook.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "hr-03",
+      "category": "lookup",
+      "difficulty": "medium",
+      "question": "What are the core collaboration hours at FinCorp?",
+      "expected_answer": "10:00 AM to 3:00 PM local time.",
+      "expected_source": [
+        "2_Employee_Handbook.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 71,
+      "task_id": "ab30c9c0-58f7-44b8-a985-71f72934b216",
+      "observed_route": "AGENT",
+      "answered_by": "General-Assistant",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.02,
+      "first_event_s": 2.164,
+      "dispatch_s": 1.456,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "llm": 1
+        },
+        "seconds": 1.4222
+      },
+      "retrieval_s": 2.38,
+      "reasoning_start_s": 2.599,
+      "ttft_s": 33.618,
+      "total_s": 33.62,
+      "llm": {
+        "prompt_tokens": 1121,
+        "prompt_s": 27.87,
+        "generated_tokens": 60,
+        "generation_s": 4.831,
+        "decode_calls": 60,
+        "prompt_tps": 40.22,
+        "generation_tps": 12.42
+      },
+      "resources": {
+        "samples": 9,
+        "containers_sum_peak_mem_bytes": 3812246942,
+        "swap_peak_used_bytes": 3390656512,
+        "docker_host_swap_peak_used_bytes": 3390656512
+      },
+      "answer": "The core collaboration hours at FinCorp are 10:00 AM to 3:00 PM local time.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "2_Employee_Handbook.md",
+          "1_Q4_2025_Financial_Report.md",
+          "3_Compliance_Guidelines.md",
+          "5_IT_Security_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "2_Employee_Handbook.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    },
+    {
+      "id": "hr-04",
+      "category": "numeric",
+      "difficulty": "easy",
+      "question": "How many annual vacation days does an employee with 0–2 years of tenure get?",
+      "expected_answer": "18 vacation days per year.",
+      "expected_source": [
+        "2_Employee_Handbook.md"
+      ],
+      "expected_route": "AGENT",
+      "status": "ok",
+      "error": null,
+      "conversation_id": 72,
+      "task_id": "1fce8066-df4b-4927-8748-e95d1a135095",
+      "observed_route": "AGENT",
+      "answered_by": "HR-Assistant",
+      "models": [
+        "Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "devices": [
+        "cpu"
+      ],
+      "timing_source": "websocket",
+      "submit_http_s": 0.019,
+      "first_event_s": 0.626,
+      "dispatch_s": 0.038,
+      "routing_decision": {
+        "decisions": 1,
+        "methods": {
+          "embedding": 1
+        },
+        "seconds": 0.0064
+      },
+      "retrieval_s": 0.851,
+      "reasoning_start_s": 1.087,
+      "ttft_s": 30.553,
+      "total_s": 30.555,
+      "llm": {
+        "prompt_tokens": 1330,
+        "prompt_s": 26.84,
+        "generated_tokens": 36,
+        "generation_s": 2.963,
+        "decode_calls": 36,
+        "prompt_tps": 49.55,
+        "generation_tps": 12.15
+      },
+      "resources": {
+        "samples": 8,
+        "containers_sum_peak_mem_bytes": 3891514045,
+        "swap_peak_used_bytes": 3389796352,
+        "docker_host_swap_peak_used_bytes": 3389796352
+      },
+      "answer": "An employee with 0–2 years of tenure gets 18 annual vacation days.",
+      "finish_reason": null,
+      "truncated": null,
+      "reasoning_chars": null,
+      "retrieval_steps": 1,
+      "retrieved_sources": [
+        [
+          "2_Employee_Handbook.md",
+          "4_Expense_Policy.md"
+        ]
+      ],
+      "cited_sources": [
+        "2_Employee_Handbook.md"
+      ],
+      "fallback": null,
+      "answer_correct_auto": true,
+      "missing_patterns": [],
+      "source_basis": "cited",
+      "source_ranks": null,
+      "source_correct_auto": true,
+      "route_correct": true,
+      "review": [
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        },
+        {
+          "reviewer": null,
+          "answer_correct": null,
+          "comment": null
+        }
+      ]
+    }
+  ]
+}
