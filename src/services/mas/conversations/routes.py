@@ -22,6 +22,7 @@ from conversations.openapi_docs import (
     LIST_CONVERSATIONS_RESPONSES,
 )
 from core.logger import get_logger
+from core.structured_logging import get_correlation_id
 from db.database import get_db
 from db.models import Conversations
 from schemas.schemas import ConversationCreation
@@ -75,10 +76,12 @@ async def create_new_conversation(
         db.rollback()
         logger.error("Database error creating conversation", error=str(e))
         raise HTTPException(status_code=500, detail="Error: Database error occurred")
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error("Unexpected error creating conversation", error=str(e))
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+        logger.exception(
+            "Unexpected error creating conversation", correlation_id=get_correlation_id()
+        )
+        raise HTTPException(status_code=500, detail="Error: Could not create the conversation.")
 
 
 @router.get(
@@ -174,14 +177,14 @@ async def remove_conversation(
             error=str(e),
         )
         raise HTTPException(status_code=500, detail="Error: Database error occurred")
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(
+        logger.exception(
             "Unexpected error deleting conversation",
             conversation_id=chat_id,
-            error=str(e),
+            correlation_id=get_correlation_id(),
         )
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error: Could not delete the conversation.")
 
     try:
         conns = active_connections.pop(str(chat_id), None)
