@@ -14,14 +14,19 @@ class ToneEnum(str, Enum):
     SHORT = "short"
     DETAILED = "detailed"
 
+
 class AgentSettings(Base):
     __tablename__ = "agent_settings"
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
 
     user: Mapped["Users"] = relationship(back_populates="agent_settings")
 
-    enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"), nullable=False)
+    enabled: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false"), nullable=False
+    )
     allowed_sources: Mapped[list[str]] = mapped_column(
         MutableList.as_mutable(JSON),
         default=list,

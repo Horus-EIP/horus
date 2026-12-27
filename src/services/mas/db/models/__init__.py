@@ -33,5 +33,5 @@ __all__ = [
     "TaskResult",
     "Users",
     "ConsumedResetNonce",
-    "AgentSettings"
+    "AgentSettings",
 ]
