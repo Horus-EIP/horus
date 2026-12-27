@@ -417,6 +417,11 @@ class TestAgentMessagePayload:
         assert payload["agent_name"] == "Mgr"
         assert payload["skill_used"] == "sk"
 
+    def test_timestamp_carries_a_utc_offset(self):
+        payload = ctf.agent_message_payload("x")
+        stamp = datetime.datetime.fromisoformat(payload["timestamp"])
+        assert stamp.utcoffset() == datetime.timedelta(0)
+
 
 class TestTaskStepPayload:
     def test_full_step_payload(self):
@@ -609,8 +614,8 @@ class TestExtractTokenFromWs:
 
 
 def _token_user(role: str = "user", username: str = "user", uid: str = "3") -> dict:
-    """Shape returned by get_current_user_from_token (note nested payload.role)."""
-    return {"id": uid, "username": username, "payload": {"role": role}}
+    """Shape returned by get_current_user_from_token."""
+    return {"id": uid, "username": username, "role": role}
 
 
 class TestChatWebSocketRoute:
@@ -826,6 +831,7 @@ class TestCreateConversationRoute:
         r = client.post("/conversations/create-conversation/", json={"name": "x"})
         assert r.status_code == 500
         assert r.json()["detail"].startswith("Error: ")
+        assert "boom" not in r.text
 
 
 class TestGetHistoryRoute:
@@ -992,6 +998,7 @@ class TestDeleteConversationRoute:
         r = client.delete("/conversations/delete-conversation/1")
         assert r.status_code == 500
         assert r.json()["detail"].startswith("Error: ")
+        assert "boom" not in r.text
 
     def test_websocket_management_error_is_swallowed(self, make_client, mock_db, as_user):
         """If iterating the stored connections blows up, the handler still 200s.

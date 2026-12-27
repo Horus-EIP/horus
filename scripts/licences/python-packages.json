@@ -25,6 +25,13 @@
      "version": "4.15.1"
     },
     {
+     "licence": "BSD-3-Clause",
+     "name": "asgiref",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/django/asgiref/",
+     "version": "3.13.0"
+    },
+    {
      "licence": "Apache-2.0",
      "name": "bcrypt",
      "source": "metadata, PyPI",
@@ -509,6 +516,146 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asgi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asyncio",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-click",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-dbapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-exceptions",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-fastapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-grpc",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-httpx",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-httpx",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-jinja2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-jinja2",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-logging",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-pika",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pika",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-redis",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-redis",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-requests",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlite3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-starlette",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-threading",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-tortoiseorm",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-wsgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-proto",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto",
@@ -526,6 +673,13 @@
      "name": "opentelemetry-semantic-conventions",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-util-http",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/util/opentelemetry-util-http",
      "version": "0.66b1"
     },
     {
@@ -548,6 +702,13 @@
      "source": "metadata, PyPI",
      "url": "https://pika.readthedocs.io",
      "version": "1.4.4"
+    },
+    {
+     "licence": "MIT",
+     "name": "pip",
+     "source": "metadata, PyPI",
+     "url": "https://pip.pypa.io/",
+     "version": "26.3.1"
     },
     {
      "licence": "MIT",
@@ -617,7 +778,7 @@
      "name": "redis",
      "source": "metadata, PyPI",
      "url": "https://github.com/redis/redis-py",
-     "version": "8.2.0"
+     "version": "8.2.1"
     },
     {
      "licence": "Apache-2.0 AND CNRI-Python",
@@ -830,6 +991,13 @@
      "version": "16.1.1"
     },
     {
+     "licence": "MIT",
+     "name": "wheel",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/wheel",
+     "version": "0.46.3"
+    },
+    {
      "licence": "BSD-2-Clause",
      "name": "wrapt",
      "source": "metadata, PyPI",
@@ -872,6 +1040,13 @@
      "source": "metadata, PyPI",
      "url": "https://github.com/agronholm/anyio",
      "version": "4.15.1"
+    },
+    {
+     "licence": "BSD-3-Clause",
+     "name": "asgiref",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/django/asgiref/",
+     "version": "3.13.0"
     },
     {
      "licence": "Apache-2.0",
@@ -1197,6 +1372,146 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asgi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asyncio",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-click",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-dbapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-exceptions",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-fastapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-grpc",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-httpx",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-httpx",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-jinja2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-jinja2",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-logging",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-pika",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pika",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-redis",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-redis",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-requests",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlite3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-starlette",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-threading",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-tortoiseorm",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-wsgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-proto",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto",
@@ -1214,6 +1529,13 @@
      "name": "opentelemetry-semantic-conventions",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-util-http",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/util/opentelemetry-util-http",
      "version": "0.66b1"
     },
     {
@@ -1236,6 +1558,13 @@
      "source": "metadata, PyPI",
      "url": "https://pika.readthedocs.io",
      "version": "1.4.4"
+    },
+    {
+     "licence": "MIT",
+     "name": "pip",
+     "source": "metadata, PyPI",
+     "url": "https://pip.pypa.io/",
+     "version": "26.3.1"
     },
     {
      "licence": "MIT",
@@ -1305,7 +1634,7 @@
      "name": "redis",
      "source": "metadata, PyPI",
      "url": "https://github.com/redis/redis-py",
-     "version": "8.2.0"
+     "version": "8.2.1"
     },
     {
      "licence": "Apache-2.0",
@@ -1481,6 +1810,13 @@
      "source": "metadata, PyPI",
      "url": "https://github.com/python-websockets/websockets",
      "version": "16.1.1"
+    },
+    {
+     "licence": "MIT",
+     "name": "wheel",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/wheel",
+     "version": "0.46.3"
     },
     {
      "licence": "BSD-2-Clause",
@@ -1750,7 +2086,7 @@
      "name": "fastapi",
      "source": "metadata, PyPI",
      "url": "https://github.com/fastapi/fastapi",
-     "version": "0.165.2"
+     "version": "0.168.3"
     },
     {
      "licence": "MIT",
@@ -1778,7 +2114,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.9.1"
+     "version": "0.10.0"
     },
     {
      "licence": "MIT",
@@ -2188,9 +2524,51 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-aiohttp-client",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-aiohttp-client",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-aiohttp-server",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-aiohttp-server",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-instrumentation-asgi",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asgi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asyncio",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-click",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-dbapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-exceptions",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions",
      "version": "0.66b1"
     },
     {
@@ -2202,9 +2580,86 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-grpc",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-httpx",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-httpx",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-jinja2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-jinja2",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-instrumentation-logging",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-requests",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlite3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-starlette",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-threading",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-tortoiseorm",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-wsgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi",
      "version": "0.66b1"
     },
     {
@@ -2283,6 +2738,13 @@
      "source": "metadata, PyPI",
      "url": "https://python-pillow.org",
      "version": "13.0.0"
+    },
+    {
+     "licence": "MIT",
+     "name": "pip",
+     "source": "metadata, PyPI",
+     "url": "https://pip.pypa.io/",
+     "version": "26.3.1"
     },
     {
      "licence": "MIT",
@@ -2653,7 +3115,7 @@
      "name": "uvicorn",
      "source": "metadata, PyPI",
      "url": "https://uvicorn.dev/",
-     "version": "0.56.0"
+     "version": "0.58.0"
     },
     {
      "licence": "MIT License",
@@ -2696,6 +3158,13 @@
      "source": "metadata, PyPI",
      "url": "https://github.com/python-websockets/websockets",
      "version": "17.2"
+    },
+    {
+     "licence": "MIT",
+     "name": "wheel",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/wheel",
+     "version": "0.46.3"
     },
     {
      "licence": "BSD-2-Clause",
@@ -2914,7 +3383,7 @@
      "name": "fastapi",
      "source": "metadata, PyPI",
      "url": "https://github.com/fastapi/fastapi",
-     "version": "0.165.2"
+     "version": "0.168.3"
     },
     {
      "licence": "MIT",
@@ -2942,7 +3411,7 @@
      "name": "fastembed",
      "source": "metadata, PyPI",
      "url": "https://github.com/qdrant/fastembed",
-     "version": "0.9.1"
+     "version": "0.10.0"
     },
     {
      "licence": "MIT",
@@ -3233,9 +3702,51 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-aiohttp-client",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-aiohttp-client",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-aiohttp-server",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-aiohttp-server",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-instrumentation-asgi",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asgi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asyncio",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-click",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-dbapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-exceptions",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions",
      "version": "0.66b1"
     },
     {
@@ -3247,9 +3758,86 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-grpc",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-httpx",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-httpx",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-jinja2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-jinja2",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-instrumentation-logging",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-requests",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlite3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-starlette",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-threading",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-tortoiseorm",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-wsgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi",
      "version": "0.66b1"
     },
     {
@@ -3328,6 +3916,13 @@
      "source": "metadata, PyPI",
      "url": "https://python-pillow.org",
      "version": "13.0.0"
+    },
+    {
+     "licence": "MIT",
+     "name": "pip",
+     "source": "metadata, PyPI",
+     "url": "https://pip.pypa.io/",
+     "version": "26.3.1"
     },
     {
      "licence": "MIT",
@@ -3663,7 +4258,7 @@
      "name": "uvicorn",
      "source": "metadata, PyPI",
      "url": "https://uvicorn.dev/",
-     "version": "0.56.0"
+     "version": "0.58.0"
     },
     {
      "licence": "MIT License",
@@ -3708,6 +4303,13 @@
      "version": "17.2"
     },
     {
+     "licence": "MIT",
+     "name": "wheel",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/wheel",
+     "version": "0.46.3"
+    },
+    {
      "licence": "BSD-2-Clause",
      "name": "wrapt",
      "source": "metadata, PyPI",
@@ -3728,9 +4330,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
@@ -4014,9 +4616,142 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asyncio",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-click",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-dbapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-exceptions",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-instrumentation-fastapi",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-grpc",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-logging",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-pika",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pika",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-psycopg2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-psycopg2",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-redis",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-redis",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-requests",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlalchemy",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlalchemy",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlite3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-starlette",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-structlog",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-structlog",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-threading",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-tortoiseorm",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-wsgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi",
      "version": "0.66b1"
     },
     {
@@ -4069,6 +4804,13 @@
      "version": "12.3.0"
     },
     {
+     "licence": "MIT",
+     "name": "pip",
+     "source": "metadata, PyPI",
+     "url": "https://pip.pypa.io/",
+     "version": "26.3.1"
+    },
+    {
      "licence": "Apache-2.0 AND BSD-2-Clause",
      "name": "prometheus-client",
      "source": "metadata, PyPI",
@@ -4083,11 +4825,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",
@@ -4171,7 +4913,7 @@
      "name": "pyyaml",
      "source": "metadata, installed environment",
      "url": "https://github.com/yaml/pyyaml",
-     "version": "6.0.3"
+     "version": "6.0.5"
     },
     {
      "licence": "MIT",
@@ -4203,6 +4945,13 @@
     },
     {
      "licence": "MIT",
+     "name": "setuptools",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/setuptools",
+     "version": "84.0.0"
+    },
+    {
+     "licence": "MIT",
      "name": "six",
      "source": "metadata, installed environment",
      "url": "https://github.com/benjaminp/six",
@@ -4213,7 +4962,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
@@ -4277,6 +5026,13 @@
      "source": "metadata, PyPI",
      "url": "https://github.com/python-websockets/websockets",
      "version": "17.2"
+    },
+    {
+     "licence": "MIT",
+     "name": "wheel",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/wheel",
+     "version": "0.46.3"
     },
     {
      "licence": "BSD-2-Clause",
@@ -4297,9 +5053,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
@@ -4583,9 +5339,142 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asyncio",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-click",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-dbapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-exceptions",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-instrumentation-fastapi",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-grpc",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-logging",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-pika",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pika",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-psycopg2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-psycopg2",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-redis",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-redis",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-requests",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlalchemy",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlalchemy",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlite3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-starlette",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-structlog",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-structlog",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-threading",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-tortoiseorm",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-wsgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi",
      "version": "0.66b1"
     },
     {
@@ -4638,6 +5527,13 @@
      "version": "12.3.0"
     },
     {
+     "licence": "MIT",
+     "name": "pip",
+     "source": "metadata, PyPI",
+     "url": "https://pip.pypa.io/",
+     "version": "26.3.1"
+    },
+    {
      "licence": "Apache-2.0 AND BSD-2-Clause",
      "name": "prometheus-client",
      "source": "metadata, PyPI",
@@ -4652,11 +5548,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",
@@ -4740,7 +5636,7 @@
      "name": "pyyaml",
      "source": "metadata, installed environment",
      "url": "https://github.com/yaml/pyyaml",
-     "version": "6.0.3"
+     "version": "6.0.5"
     },
     {
      "licence": "MIT",
@@ -4772,6 +5668,13 @@
     },
     {
      "licence": "MIT",
+     "name": "setuptools",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/setuptools",
+     "version": "84.0.0"
+    },
+    {
+     "licence": "MIT",
      "name": "six",
      "source": "metadata, installed environment",
      "url": "https://github.com/benjaminp/six",
@@ -4782,7 +5685,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
@@ -4846,6 +5749,13 @@
      "source": "metadata, PyPI",
      "url": "https://github.com/python-websockets/websockets",
      "version": "17.2"
+    },
+    {
+     "licence": "MIT",
+     "name": "wheel",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/wheel",
+     "version": "0.46.3"
     },
     {
      "licence": "BSD-2-Clause",
@@ -4866,9 +5776,9 @@
     {
      "licence": "MIT",
      "name": "alembic",
-     "source": "metadata, installed environment",
+     "source": "metadata, PyPI",
      "url": "https://alembic.sqlalchemy.org",
-     "version": "1.20.0"
+     "version": "1.20.1"
     },
     {
      "licence": "MIT",
@@ -5152,9 +6062,142 @@
     },
     {
      "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-asyncio",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asyncio",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-click",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-click",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-dbapi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-dbapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-exceptions",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-exceptions",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
      "name": "opentelemetry-instrumentation-fastapi",
      "source": "metadata, PyPI",
      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-grpc",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-grpc",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-logging",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-logging",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-pika",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pika",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-psycopg2",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-psycopg2",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-redis",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-redis",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-requests",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-requests",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlalchemy",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlalchemy",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-sqlite3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-sqlite3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-starlette",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-starlette",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-structlog",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-structlog",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-threading",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/instrumentation/opentelemetry-instrumentation-threading",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-tortoiseorm",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-tortoiseorm",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-urllib3",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-urllib3",
+     "version": "0.66b1"
+    },
+    {
+     "licence": "Apache-2.0",
+     "name": "opentelemetry-instrumentation-wsgi",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-wsgi",
      "version": "0.66b1"
     },
     {
@@ -5207,6 +6250,13 @@
      "version": "12.3.0"
     },
     {
+     "licence": "MIT",
+     "name": "pip",
+     "source": "metadata, PyPI",
+     "url": "https://pip.pypa.io/",
+     "version": "26.3.1"
+    },
+    {
      "licence": "Apache-2.0 AND BSD-2-Clause",
      "name": "prometheus-client",
      "source": "metadata, PyPI",
@@ -5221,11 +6271,11 @@
      "version": "8.1.0"
     },
     {
-     "licence": "3-Clause BSD License",
+     "licence": "BSD-3-Clause",
      "name": "protobuf",
      "source": "metadata, PyPI",
      "url": "https://developers.google.com/protocol-buffers/",
-     "version": "7.36.2"
+     "version": "7.37.1"
     },
     {
      "licence": "LGPL with exceptions",
@@ -5309,7 +6359,7 @@
      "name": "pyyaml",
      "source": "metadata, installed environment",
      "url": "https://github.com/yaml/pyyaml",
-     "version": "6.0.3"
+     "version": "6.0.5"
     },
     {
      "licence": "MIT",
@@ -5341,6 +6391,13 @@
     },
     {
      "licence": "MIT",
+     "name": "setuptools",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/setuptools",
+     "version": "84.0.0"
+    },
+    {
+     "licence": "MIT",
      "name": "six",
      "source": "metadata, installed environment",
      "url": "https://github.com/benjaminp/six",
@@ -5351,7 +6408,7 @@
      "name": "sqlalchemy",
      "source": "metadata, PyPI",
      "url": "https://www.sqlalchemy.org",
-     "version": "2.1.4"
+     "version": "2.1.10"
     },
     {
      "licence": "BSD-3-Clause",
@@ -5415,6 +6472,13 @@
      "source": "metadata, PyPI",
      "url": "https://github.com/python-websockets/websockets",
      "version": "17.2"
+    },
+    {
+     "licence": "MIT",
+     "name": "wheel",
+     "source": "metadata, PyPI",
+     "url": "https://github.com/pypa/wheel",
+     "version": "0.46.3"
     },
     {
      "licence": "BSD-2-Clause",

@@ -7,12 +7,15 @@ endpoint live alongside the route decorators.
 import asyncio
 import os
 import uuid
+from pathlib import Path
 from typing import NamedTuple
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from pydantic import ValidationError
 
 from app.api.utils import docx_to_text, image_pdf_pages, pdf_pages, save_file
 from app.chroma_db import DocumentModel, store_file
+from app.chroma_db.models.document import EntityModel
 from app.chroma_db.services.file_service import (
     StoredDocument,
     document_category,
@@ -20,6 +23,7 @@ from app.chroma_db.services.file_service import (
     entry_texts,
     stored_documents,
 )
+from app.core.document_types import ALLOWED_EXTENSIONS
 from app.core.logging import get_logger
 from app.core.metrics import record_document_operation
 from app.services.content_analyzer import ContentAnalyzer
@@ -158,10 +162,10 @@ async def resolve_document_by_name(
             if _match_stored_title(name, document.metadata.get("title") or "Untitled")
         ]
         texts = document_texts(matched)
-    except Exception as e:
-        logger.error("resolve_document_by_name: get failed: %s", e)
+    except Exception:
+        logger.exception("Could not resolve document by name")
         record_document_operation("get", success=False)
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail="Could not find the document.")
 
     found = [texts[doc_id] for doc_id in matched if doc_id in texts]
     record_document_operation("get", success=bool(found))
@@ -212,10 +216,10 @@ async def resolve_document_by_name(
 async def get_document_text(doc_id: str):
     try:
         found = document_texts([doc_id]).get(doc_id)
-    except Exception as e:
-        logger.error("get_document_text: get failed for %s: %s", doc_id, e)
+    except Exception:
+        logger.exception("Could not retrieve document text for %s", doc_id)
         record_document_operation("get", success=False)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Could not retrieve the document text.")
     record_document_operation("get", success=found is not None)
     if found is None:
         raise HTTPException(status_code=404, detail=f"No document with id {doc_id!r}")
@@ -232,7 +236,9 @@ async def get_document_text(doc_id: str):
     "",
     summary="Upload files",
     description=(
-        "Upload multiple files to the knowledge store. Supports PDF, DOCX, and TXT. "
+        "Upload multiple files to the knowledge store. Supports PDF, DOCX, TXT, MD, CSV, "
+        "JSON, and LOG. If any file has an unsupported extension, the whole request is "
+        "rejected with 415 before any file is stored. "
         "A file over the size limit (`UPLOAD_MAX_FILE_BYTES`, 20 MB by default) is not "
         "indexed: the answer is still 200 and that file's entry carries an `error`; "
         "the other files are processed."
@@ -247,7 +253,8 @@ async def get_document_text(doc_id: str):
                     ]
                 }
             },
-        }
+        },
+        415: {"description": "Unsupported file extension; no files were stored"},
     },
 )
 async def upload_file(files: list[UploadFile] = File(...)):
@@ -262,6 +269,15 @@ async def upload_file(files: list[UploadFile] = File(...)):
     """
     responses = []
     logger.info(f"Received request to upload {len(files)} files.")
+
+    for file in files:
+        extension = Path(file.filename or "").suffix.lower()
+        if extension not in ALLOWED_EXTENSIONS:
+            allowed = ", ".join(sorted(ALLOWED_EXTENSIONS))
+            raise HTTPException(
+                status_code=415,
+                detail=f"Unsupported file type. Allowed types: {allowed}",
+            )
 
     for file in files:
         try:
@@ -310,9 +326,11 @@ async def upload_file(files: list[UploadFile] = File(...)):
                 }
             )
 
-        except Exception as e:
-            logger.error(f"Error processing file {file.filename}: {str(e)}")
-            responses.append({"filename": file.filename, "error": str(e)})
+        except Exception:
+            logger.exception("Error processing file %s", file.filename)
+            responses.append(
+                {"filename": file.filename, "error": "Could not process the uploaded file."}
+            )
 
     return responses
 
@@ -328,6 +346,13 @@ def _listed(document: StoredDocument, text: str) -> dict:
         excerpt = f"{excerpt}..."
     auto_summary = (meta.get("auto_summary") or "").strip()
     conf = meta.get("confidence_score")
+    raw_entities = meta.get("entities")
+    entities = None
+    if raw_entities:
+        try:
+            entities = EntityModel.model_validate_json(raw_entities).model_dump()
+        except ValidationError:
+            logger.warning("Invalid entities metadata for document %s", document.doc_id)
     try:
         confidence = float(conf) if conf is not None and conf != "" else None
     except (TypeError, ValueError):
@@ -338,7 +363,9 @@ def _listed(document: StoredDocument, text: str) -> dict:
         "date": meta.get("date") or "Unknown",
         "size": size,
         "summary": auto_summary or excerpt or "(no text extracted)",
+        "summary_is_excerpt": not bool(auto_summary),
         "excerpt": excerpt,
+        "entities": entities,
         "category": document_category(meta),
         "document_type": (meta.get("auto_type") or "").strip() or "unknown",
         **({"confidence_score": confidence} if confidence is not None else {}),
@@ -367,8 +394,15 @@ def _listed(document: StoredDocument, text: str) -> dict:
                                 "size": 1024,
                                 "summary": "Auto-generated summary of the document.",
                                 "excerpt": "First lines of extracted text...",
+                                "summary_is_excerpt": False,
                                 "category": "general",
                                 "document_type": "unknown",
+                                "entities": {
+                                    "people": [],
+                                    "companies": [],
+                                    "amounts": [],
+                                    "dates": [],
+                                },
                             }
                         ]
                     }
@@ -388,8 +422,9 @@ async def get_all_files():
                 _listed(document, texts.get(document.head_id, "")) for document in documents
             ]
         }
-    except Exception as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    except Exception:
+        logger.exception("Could not list documents")
+        raise HTTPException(status_code=404, detail="Could not retrieve the documents.")
 
 
 @router.delete(

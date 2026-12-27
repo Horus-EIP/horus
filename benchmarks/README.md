@@ -396,7 +396,38 @@ Share cached is all the cached tokens of the 20 calls over all their prompt toke
 
 - This is the B-102 contract probe with the probe's own prompt: it builds the agent's B-98 answer prompt and sends it straight to llama-server, so nothing else runs between two answers. It is not the full stack.
 - The stack runs llama-server with `--parallel 1`, a single slot, so the MAS calls between two answers (routing, planning, aggregation) can evict the cached prefix. The full stack may reuse less.
-- The B-99 done-when, the same figures measured on the full stack, is still to do.
+- The full-stack measurement below uses a different machine and workload; the probe numbers are not a controlled before/after comparison.
+
+For B-99, measure the full-stack prompt-token average for each service and `call` (`agent` and MAS separately) on the `cpu16` Qwen3-4B run. The acceptance check is the average for each service/`call` being at or below its configured prompt-token budget (`AGENT_PROMPT_TOKEN_BUDGET` or `LLM_PROMPT_TOKEN_BUDGET`; both default to 4,096). This follows `scripts/perf/prompt-tokens.py`, which checks averages; record the call count and individual over-budget count as well, but an individual over-budget call does not by itself fail this average-based check. Use actual response usage (`source=usage`) for a valid measurement; estimates are not evidence of the full-stack token count.
+
+The full-stack result also needs the probe table's median prompt tokens, median cached tokens and share cached. `scripts/perf/prompt-cache.py` reads the agent and MAS logs for the completed evaluation's time window and checks the number of records against the before/after Prometheus snapshots. It refuses to report a cache share if a call's usage or cache count is missing, a counter reset, or the logs and counters do not match. The share is diagnostic, not a pass/fail threshold: B-99 sets no cache-share budget. The snapshots include the evaluation's unscored warmup; keep the run isolated and do not restart either service between them.
+
+```bash
+python scripts/perf/prompt-tokens.py --save /tmp/b99-before
+python scripts/eval/run-eval.py --label eval-cpu16-b99 --reference cpu16 --sample-resources
+python scripts/perf/prompt-tokens.py --save /tmp/b99-after
+python scripts/perf/prompt-tokens.py --agent /tmp/b99-after/agent.prom --mas /tmp/b99-after/mas.prom \
+  --since /tmp/b99-before --json /tmp/b99-prompt-tokens.json
+python scripts/perf/prompt-cache.py --report benchmarks/eval-cpu16-b99-<date>.json \
+  --before /tmp/b99-before --after /tmp/b99-after --out /tmp/b99-prompt-cache.json
+```
+
+The evaluation must finish and the saved log window must cover all calls in the snapshots; otherwise investigate the mismatch rather than treating an incomplete result as a pass. Record the CPU profile and model settings with the result, since `cpu-lean` and `cpu-standard` have different context and cache settings.
+
+### Full-stack prompt cache on cpu16 (B-99)
+
+On 2026-12-18, `eval-cpu16-standard-b99-cache-2026-12-18.json` ran all 100 questions through the stack on the 16 GB reference machine with Qwen3-4B Q4_K_M and `cpu-standard`: llama.cpp b11382, 8,192-token context, f16 KV cache, `--parallel 1` and 1,024 MiB prompt cache. The run used commit `b952d976` with the B-99 cache instrumentation and other local working-tree changes; the commit alone does not reproduce it. The [cache report](prompt-cache-cpu16-standard-2026-12-18.json) records every call and the [budget report](prompt-tokens-cpu16-standard-2026-12-18.json) gives the averages.
+
+| Service | Call | Calls | Mean prompt tokens | Median prompt tokens | Median cached tokens | Share cached |
+|---|---|---:|---:|---:|---:|---:|
+| agent | `answer` | 114 | 1,568.0 | 1,580 | 321.5 | 27.56% |
+| MAS | `aggregate` | 6 | 303.7 | 297 | 56 | 18.55% |
+| MAS | `announce` | 6 | 309.8 | 304 | 70.5 | 25.66% |
+| MAS | `plan` | 6 | 505.5 | 505 | 242 | 47.87% |
+| MAS | `review` | 6 | 464.5 | 457 | 229 | 37.57% |
+| MAS | `task_route` | 36 | 215.2 | 214 | 196 | 76.48% |
+
+These are 174 LLM calls, including the unscored warmup and multiple calls for some questions. Every count came from response usage; the log counts matched the before/after Prometheus counters, and no cache count was missing. The cache share is the sum of cached tokens divided by the sum of prompt tokens in that row. Every average is below the 4,096-token budget and no individual call exceeded it. The run completed with no container restarts or OOM kills; peak stack memory was 7.58 GiB and peak host swap 2.14 GiB (0.40 GiB growth during the questions).
 
 ## Recorded result format
 
