@@ -116,7 +116,7 @@ describe("AdminTracesPage loading and query triggers", () => {
     fireEvent.click(serviceInput);
 
     // Select MAS option specifically
-    const masOption = screen.getByRole("option", { name: "mas", hidden: true });
+    const masOption = screen.getAllByRole("option", { hidden: true }).find((el) => el.textContent === "mas")!;
     fireEvent.click(masOption);
 
     // Search button should now be disabled while fetching new filter
@@ -168,7 +168,7 @@ describe("AdminTracesPage loading and query triggers", () => {
     // 1. Switch to 'mas'
     const serviceInput = screen.getAllByRole("combobox")[0];
     fireEvent.click(serviceInput);
-    const masOption = screen.getByRole("option", { name: "mas", hidden: true });
+    const masOption = screen.getAllByRole("option", { hidden: true }).find((el) => el.textContent === "mas")!;
     fireEvent.click(masOption);
 
     // Indicator is active, button is disabled
@@ -176,7 +176,7 @@ describe("AdminTracesPage loading and query triggers", () => {
 
     // 2. While 'mas' is still pending, switch quickly back to 'All services'
     fireEvent.click(serviceInput);
-    const allOption = screen.getByRole("option", { name: "All services", hidden: true });
+    const allOption = screen.getAllByRole("option", { hidden: true }).find((el) => el.textContent === "All services")!;
     fireEvent.click(allOption);
 
     // Indicator must remain active and button disabled
@@ -264,7 +264,7 @@ describe("AdminTracesPage loading and query triggers", () => {
     // Change service filter
     const serviceInput = screen.getByDisplayValue("All services");
     fireEvent.click(serviceInput);
-    const masOption = screen.getByRole("option", { name: "mas", hidden: true });
+    const masOption = screen.getAllByRole("option", { hidden: true }).find((el) => el.textContent === "mas")!;
     fireEvent.click(masOption);
 
     // Filter change triggered 2nd call

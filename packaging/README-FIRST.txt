@@ -98,7 +98,8 @@ Mounting does not automatically index files. To ask about one, use
 Knowledge-Store > Add files > Upload. See the beta tester guide.
 
 IF SOMETHING GOES WRONG
-Send us install-log.txt and horus-profile.json from this folder.
+Send us install-log.txt from this folder. Also send horus-profile.json
+if it was generated during this attempt, not an earlier attempt.
 Review them for sensitive information before sharing. Never send
 a registry token, .env, passwords, or confidential documents.
 

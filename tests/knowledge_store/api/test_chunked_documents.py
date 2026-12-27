@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -118,6 +119,44 @@ class TestDocumentLevelRoutes:
         handbook = next(doc for doc in listed if doc["id"] == handbook_id)
         assert handbook["excerpt"].startswith("Section 1. New starters")
         assert handbook["size"] == len(HANDBOOK.encode())
+
+    def test_demo_report_analysis_reaches_the_knowledge_store_listing(
+        self, client, monkeypatch, tmp_path
+    ):
+        from app.api.routes import file as file_routes  # noqa: PLC0415
+        from app.services.content_analyzer import ContentAnalyzer  # noqa: PLC0415
+
+        source = (
+            Path(__file__).resolve().parents[3] / "demo_assets" / "1_Q4_2025_Financial_Report.md"
+        )
+        analyzer = ContentAnalyzer(init_llm=False)
+        analyzer.nlp = None
+        monkeypatch.setattr(file_routes, "_content_analyzer", analyzer)
+
+        async def save_upload(upload, _extension):
+            destination = tmp_path / upload.filename
+            destination.write_bytes(await upload.read())
+            return str(destination)
+
+        monkeypatch.setattr(file_routes, "save_file", save_upload)
+        response = client.post(
+            "/file",
+            files=[("files", (source.name, source.read_bytes(), "text/markdown"))],
+        )
+
+        assert response.status_code == 200
+        uploaded = response.json()[0]
+        assert uploaded["auto_analysis"]["auto_type"] == "financial_report"
+
+        listed = client.get("/file").json()["documents"]
+        report = next(doc for doc in listed if doc["id"] == uploaded["doc_id"])
+
+        assert report["document_type"] == "financial_report"
+        assert report["summary_is_excerpt"] is False
+        assert "$4.2M" in report["summary"]
+        assert report["summary"] != report["excerpt"]
+        assert "$4.2M" in report["entities"]["amounts"]
+        assert "January 18, 2026" in report["entities"]["dates"]
 
     def test_categories_count_documents_not_chunks(self, client):
         _upload(client, HANDBOOK_TITLE, HANDBOOK)

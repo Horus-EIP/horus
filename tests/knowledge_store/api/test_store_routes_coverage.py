@@ -7,6 +7,9 @@ service-layer functions.
 
 from __future__ import annotations
 
+import io
+import json
+import logging
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -15,6 +18,8 @@ from fastapi.testclient import TestClient
 
 from app.api.routes import store as store_mod
 from app.chroma_db.embeddings_client import EmbeddingsUnavailable
+from app.core.logging import JSONFormatter
+from app.core.middleware import CorrelationIDMiddleware
 
 
 @pytest.fixture
@@ -77,6 +82,32 @@ class TestQuery:
         r = client.get("/", params={"query": "x"})
         assert r.status_code == 500
         assert "boom" not in r.text
+
+    def test_query_error_logs_exception_with_correlation_id(self, monkeypatch):
+        monkeypatch.setattr(
+            store_mod,
+            "query_knowledge",
+            AsyncMock(side_effect=RuntimeError("private backend error")),
+        )
+        app = FastAPI()
+        app.add_middleware(CorrelationIDMiddleware)
+        app.include_router(store_mod.router)
+        output = io.StringIO()
+        handler = logging.StreamHandler(output)
+        handler.setFormatter(JSONFormatter())
+        store_mod.logger.addHandler(handler)
+        try:
+            response = TestClient(app).get(
+                "/", params={"query": "x"}, headers={"X-Correlation-ID": "test-correlation"}
+            )
+        finally:
+            store_mod.logger.removeHandler(handler)
+        assert response.status_code == 500
+        assert "private backend error" not in response.text
+        records = [json.loads(line) for line in output.getvalue().splitlines()]
+        error = next(record for record in records if record["level"] == "ERROR")
+        assert error["correlation_id"] == "test-correlation"
+        assert "private backend error" in error["exception"]
 
     def test_query_with_the_embeddings_server_down_returns_a_distinct_503(
         self, client, monkeypatch
@@ -269,6 +300,14 @@ class TestUploadAndChunk:
         r = client.post("/upload", files={"file": ("x.pdf", b"%PDF", "application/pdf")})
         assert r.status_code == 400
         assert "disk full" not in r.text
+
+    def test_delete_backend_error_does_not_expose_exception(self, client, monkeypatch):
+        monkeypatch.setattr(
+            store_mod, "delete_document", AsyncMock(side_effect=RuntimeError("boom"))
+        )
+        r = client.delete("/document-id")
+        assert r.status_code == 500
+        assert "boom" not in r.text
 
     def test_upload_docx_branch(self, client, monkeypatch):
         monkeypatch.setattr(store_mod, "save_file", AsyncMock(return_value="/tmp/x.docx"))

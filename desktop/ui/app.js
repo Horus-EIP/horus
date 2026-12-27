@@ -367,7 +367,8 @@ function handleFinished(payload) {
     detail: `The installer stopped with exit code ${code}`
             + (named ? ` (${named}).` : ".")
             + " The full transcript is in install-log.txt - send us that file"
-            + " and horus-profile.json and we can see exactly what happened.",
+            + " and we can see exactly what happened. Also send horus-profile.json"
+            + " if it was generated during this attempt.",
   };
   renderFailure();
 }

@@ -98,16 +98,16 @@ For each file in an accepted request, in this order:
 
             extracted = await extract_document(doc_path, file_ext)
             ...
-        except Exception as e:
-            logger.exception("Error processing uploaded file")
+        except Exception:
+            logger.exception("Error processing file %s", file.filename)
             responses.append(
-                {"filename": file.filename, "error": "File processing failed. Check server logs."}
+                {"filename": file.filename, "error": "Could not process the uploaded file."}
             )
 
     return responses
 ```
 
-Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If a file exceeds the limit or fails during processing, the answer is still HTTP 200, and the other files are processed and stored. The answer is 200 and not 413 on purpose: the web client treats any non-2xx answer as the failure of the whole batch. Processing failures return a generic message; the exception is logged server-side and is not included in the response.
+Before step 2 it checks the size of each file against `UPLOAD_MAX_FILE_BYTES` (20 MB by default, the same value as the corpus import limit). A file over the limit is not saved, read or indexed: its entry carries an `error` field with a short message that states the limit (`{"filename": ..., "error": "File too large (...). The limit is 20 MB per file."}`). If a file exceeds the limit or fails during processing, the answer is still HTTP 200, and the other files are processed and stored. The answer is 200 and not 413 on purpose: the web client treats any non-2xx answer as the failure of the whole batch. For any other processing failure the `error` field holds the fixed message `Could not process the uploaded file.`, and the exception details go to the log.
 
 **`POST /file/{type}` (`upload_file_to_text`)** takes one file and a `type` in the path. It checks the type before saving: `pdf`, `docx` and `image` are accepted, anything else gets 400 with the message `Invalid file type`.
 
@@ -254,12 +254,7 @@ The rule: the user gets a short message that we wrote, which explains the proble
 str(e)
 ```
 
-The Knowledge Store route handlers return generic error messages for unexpected failures and log server-side diagnostics without copying exception details into the response. Corpus status omits the absolute mount path and replaces exception details in job status with a generic reason. Remaining exception-text exposures are in MAS:
-
-- `HTTPException(..., detail=...)` lines built from the exception in MAS `conversations/routes.py`, `tasks/routes.py`, `tasks/task_crud.py`, `users/routes.py` and `users/user_tool_functions.py`;
-- task failure messages in MAS `tasks/routes.py` that add exception text to what the user sees.
-
-Issue [#3](https://github.com/Horus-EIP/horus/issues/3) tracks the remaining MAS fixes.
+The HTTP exception details covered by issue [#3](https://github.com/Horus-EIP/horus/issues/3), the orchestrator's task failure messages, and per-file upload errors now use fixed messages; details are logged instead. The Knowledge Store route handlers also return generic messages for unexpected failures. Corpus status omits the absolute mount path and replaces exception details in job status with a generic reason.
 
 ## User messages
 

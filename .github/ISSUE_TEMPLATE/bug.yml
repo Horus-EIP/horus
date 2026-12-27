@@ -57,6 +57,6 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: The relevant log lines. For the installer, attach install-log.txt and horus-profile.json.
+      description: The relevant log lines. For the installer, attach install-log.txt, and also horus-profile.json if it was generated during this attempt.
     validations:
       required: false

@@ -156,8 +156,8 @@ async def query_knowledge_store(query: str, n_results: int = 1, filters: str | N
         logger.error(f"Query failed, the embeddings server is unavailable: {e}")
         raise HTTPException(status_code=503, detail=EMBEDDINGS_UNAVAILABLE_CODE)
     except Exception:
-        logger.exception("Knowledge store query failed")
-        raise HTTPException(status_code=500, detail="Unable to query the knowledge store.")
+        logger.exception("Query failed")
+        raise HTTPException(status_code=500, detail="The knowledge store could not run the search.")
 
     documents = results.get("documents")
     if not documents or not isinstance(documents, list) or not documents[0]:
@@ -237,8 +237,8 @@ async def smart_search(request: SmartSearchRequest):
             document_where=document_where(request),
         )
     except Exception:
-        logger.exception("Knowledge store smart search failed")
-        raise HTTPException(status_code=500, detail="Unable to perform smart search.")
+        logger.exception("Smart search failed")
+        raise HTTPException(status_code=500, detail="Could not perform the search.")
 
     if not hits:
         raise HTTPException(status_code=404, detail="No results found")
@@ -265,8 +265,8 @@ async def search_by_entity(entity: str, entity_type: str, n_results: int = 5):
     try:
         hits = await search_documents(entity, n_results, document_where=where_clause)
     except Exception:
-        logger.exception("Knowledge store entity search failed")
-        raise HTTPException(status_code=500, detail="Unable to search by entity.")
+        logger.exception("Entity search failed")
+        raise HTTPException(status_code=500, detail="Could not search by entity.")
 
     if not hits:
         raise HTTPException(status_code=404, detail="No documents found for this entity")
@@ -286,8 +286,8 @@ async def get_categories():
     try:
         documents = stored_documents()
     except Exception:
-        logger.exception("Knowledge store category retrieval failed")
-        raise HTTPException(status_code=500, detail="Unable to retrieve categories.")
+        logger.exception("Could not retrieve categories")
+        raise HTTPException(status_code=500, detail="Could not retrieve categories.")
 
     counts: dict[str, int] = {}
     for document in documents:
@@ -372,8 +372,8 @@ async def upload_file(file: UploadFile = File(...)):
 
         logger.info(f"Text extracted from {file.filename}, length: {len(text)} chars.")
     except Exception:
-        logger.exception("Knowledge store file processing failed")
-        raise HTTPException(status_code=400, detail="File processing failed. Check server logs.")
+        logger.exception("Error processing file %s", file.filename)
+        raise HTTPException(status_code=400, detail="Could not process the uploaded file.")
 
     analysis = _content_analyzer.analyze(text, title=file.filename)
     chunks = _document_chunker.chunk_document(text)
