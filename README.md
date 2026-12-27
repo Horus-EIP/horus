@@ -89,7 +89,8 @@ The installer creates `.env` during installation; `.env.example` describes
 the available settings. You do not need to edit either for a normal install.
 Files starting with a dot may be hidden in your file browser. The log and
 hardware report are generated during installation and may be absent if it
-stops early. Keep `.env` and `registry-token.txt` private: they contain
+stops early. A hardware report left by an earlier attempt does not describe
+the current failure. Keep `.env` and `registry-token.txt` private: they contain
 credentials. For configuration changes, see
 [Choose your settings](docs/beta-testers.md#5-choose-your-settings).
 
@@ -108,7 +109,7 @@ complete step-by-step path, including your first question, see the
 The START-HERE files run `installer/horus_install.py`. It checks Docker, Compose, the disk, the network and the ports, picks a profile for your hardware, asks which folder Horus may read (read-only), builds Horus's images from the source in the ZIP (the ZIP's default, `HORUS_BUILD_FROM_SOURCE=1`; set it to `0` to download the prebuilt images instead, which needs a registry token), downloads the model, and starts everything. Mounting a folder does not automatically add its documents; upload them in Knowledge-Store to get started. Local access needs no certificate; configure a trusted TLS certificate first only if you want LAN access (see [Getting started](docs/getting-started.md#local-and-lan-access)). When it finishes, open http://localhost:3000 and sign in with the user name and password it prints.
 
 - To stop, restart, or remove Horus, use the [complete commands for your system](docs/beta-testers.md#start-stop-switch-mode-or-uninstall). Uninstalling deletes the documents added to Horus.
-- If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the same folder.
+- If something goes wrong, send us `install-log.txt` from the same folder. Also send `horus-profile.json` if it was generated during this attempt.
 
 The short tester notes are `README-FIRST.txt` in the extracted ZIP folder;
 in a clone, their source is [packaging/README-FIRST.txt](packaging/README-FIRST.txt).
@@ -143,7 +144,7 @@ On macOS:
 - Open Docker Desktop first and wait until it says it is running. If it can use less than 3.0 GiB, raise the memory in Docker Desktop's settings, then run the installer again.
 - A Mac with an Apple Silicon chip runs the prebuilt x86-64 images through emulation, which is slower and not tested yet. If the download or the start fails, add `--build-from-source` (23 GiB of free disk, and the build takes longer).
 - Running the command in Terminal as above avoids the "developer cannot be verified" warning of a double-click. If macOS still blocks the file, right-click it and choose Open, then Open again.
-- If something goes wrong, send us `install-log.txt` and `horus-profile.json` from the extracted folder.
+- If something goes wrong, send us `install-log.txt` from the extracted folder. Also send `horus-profile.json` if it was generated during this attempt.
 
 ### Contributors: from the repository
 
