@@ -7,14 +7,6 @@ use crate::state::Shell;
 use crate::windows;
 
 pub fn install(app: &AppHandle) -> Result<(), String> {
-    build_menu(app)
-}
-
-pub fn refresh(app: &AppHandle) -> Result<(), String> {
-    build_menu(app)
-}
-
-fn build_menu(app: &AppHandle) -> Result<(), String> {
     let show_app = item(app, "menu-show-app", "Show the Horus Window")?;
     let show_status = item(app, "menu-show-status", "Show Status and Controls")?;
     let browser = item(app, "menu-browser", "Open in a Browser")?;

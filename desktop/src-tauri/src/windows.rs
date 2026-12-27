@@ -2,6 +2,7 @@ use serde_json::json;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use url::Url;
 
+use crate::appmenu;
 use crate::prefs::OnClose;
 use crate::runner;
 use crate::state::Shell;
@@ -79,7 +80,14 @@ pub fn open_app_window(app: &AppHandle) {
             return;
         }
         match create_app_window(&handle) {
-            Ok(()) => hide_status(&handle),
+            Ok(()) => {
+                if let Err(message) = appmenu::install(&handle) {
+                    show_status(&handle);
+                    runner::emit_error(&handle, format!("failed to refresh menu: {}", message));
+                } else {
+                    hide_status(&handle);
+                }
+            }
             Err(err) => {
                 runner::emit_internal(&handle, format!("could not open the app window: {}", err));
                 show_status(&handle);
@@ -160,54 +168,7 @@ pub fn stop_and_quit(app: &AppHandle) {
 pub fn restart_now(app: &AppHandle) -> Result<(), String> {
     close_app_window(app);
     show_status(app);
-    let handle = app.clone();
-    runner::spawn(app, "restarting", &["--restart", "--json-events"])?;
-    
-    // Monitor for restart completion and refresh the menu
-    let shell_handle = handle.clone();
-    std::thread::spawn(move || {
-        // Poll the shell state to detect when the restart has completed
-        // The phase will change from Some("restarting") back to None
-        let max_wait = std::time::Duration::from_secs(30);
-        let check_interval = std::time::Duration::from_millis(100);
-        let start = std::time::Instant::now();
-        
-        loop {
-            if start.elapsed() > max_wait {
-                // Timeout - refresh anyway
-                break;
-            }
-            
-            let is_restarting = shell_handle
-                .state::<crate::state::Shell>()
-                .phase
-                .lock()
-                .ok()
-                .and_then(|guard| guard.clone())
-                .map(|phase| phase == "restarting")
-                .unwrap_or(false);
-            
-            if !is_restarting {
-                // Phase has changed from "restarting" - process is complete
-                break;
-            }
-            
-            std::thread::sleep(check_interval);
-        }
-        
-        // Add a small delay to ensure the process is fully settled
-        std::thread::sleep(std::time::Duration::from_millis(500));
-        
-        // Refresh the menu on the main thread
-        let handle_clone = shell_handle.clone();
-        let _ = shell_handle.run_on_main_thread(move || {
-            if let Err(message) = crate::appmenu::refresh(&handle_clone) {
-                runner::emit_internal(&handle_clone, format!("failed to refresh menu after restart: {}", message));
-            }
-        });
-    });
-    
-    Ok(())
+    runner::spawn(app, "restarting", &["--restart", "--json-events"])
 }
 
 fn run_stop(app: &AppHandle, quit_after: bool) -> Result<(), String> {
