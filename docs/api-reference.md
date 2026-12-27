@@ -1962,7 +1962,7 @@ Upload multiple files to the knowledge store. Each file is saved to disk, text i
 
 | Field | Type   | Required | Description                                    |
 |-------|--------|----------|------------------------------------------------|
-| files | file[] | Yes      | One or more files (PDF, DOCX, TXT supported)  |
+| files | file[] | Yes      | One or more files: PDF, DOCX, TXT, MD, CSV, JSON or LOG |
 
 **Response:** `200 OK`
 
@@ -1987,6 +1987,9 @@ Returns a list of results, one per file. Failed files include an `error` field i
 ]
 ```
 
+**Errors:** `415 Unsupported Media Type` if any filename has an unsupported extension.
+The response lists the allowed extensions and none of the files in the request is stored.
+
 ---
 
 #### GET /file
@@ -2006,7 +2009,14 @@ List all documents currently indexed in the knowledge store, one entry per docum
       "date": "2025-01-01",
       "size": 1024,
       "summary": "Auto-generated summary from ContentAnalyzer (or excerpt if empty).",
+      "summary_is_excerpt": false,
       "excerpt": "First ~400 characters of extracted text...",
+      "entities": {
+        "people": ["John Smith"],
+        "companies": ["FinCorp"],
+        "amounts": ["$4.2M"],
+        "dates": ["January 18, 2026"]
+      },
       "category": "general",
       "document_type": "unknown",
       "confidence_score": 0.85,
@@ -2015,6 +2025,8 @@ List all documents currently indexed in the knowledge store, one entry per docum
   ]
 }
 ```
+
+`summary_is_excerpt` is true when no stored summary is available and the `summary` field contains an excerpt or a no-text message. Without a summarization model, analysis selects representative sentences from the document as an extractive summary.
 
 `chunk_count` is the number of passages the document was split into; a document stored whole by an older version has none. The installer sums it to say how long a switch of [mock AI mode](mock-ai.md) will re-embed.
 
