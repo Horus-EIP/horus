@@ -143,20 +143,21 @@ docker compose exec llm curl -s localhost:8080/health
 The installer chooses the profile right after it has checked Python, Docker and Compose: before the disk, network and port checks, the registry sign-in, the file-access questions and every download (`decide_profile` in `installer/horus_install.py`).
 
 1. **Probe.** OS, processor (with AVX2), RAM, disk, the host's GPU list and the memory Docker can use (`docker info --format '{{.MemTotal}}'`). Then, only when there is a GPU to try, the Docker GPU test (`nvidia-smi` in `nvidia/cuda:12.4.0-base-ubuntu22.04`, about 250 MB the first time).
-2. **GPU or CPU.** A GPU profile when Docker can use an NVIDIA card with at least 6 GiB of VRAM. Otherwise a CPU profile, chosen on the memory Docker can use, or on the RAM when Docker does not say. The thresholds are those of [ADR-006](adr/ADR-006-low-ram-machines.md), whose status is Proposed: planning figures until the B-91 measurements confirm or move them.
+2. **GPU or CPU.** A GPU profile when Docker can use an NVIDIA card with at least 6 GiB of VRAM. Otherwise a CPU profile, chosen on the memory Docker can use, or on the RAM when Docker does not say. The measured thresholds are those of [ADR-006](adr/ADR-006-low-ram-machines.md).
 
    | Memory Docker can use | Profile | llama-server |
    |---|---|---|
-   | 15.0 GiB or more | `cpu-standard` | `--ctx-size 8192`, f16 KV cache, `--flash-attn auto`, `--cache-ram 1024`, `mem_limit` 6g |
-   | 13.5 to under 15.0 GiB | `cpu-lean` | the same model, `--ctx-size 4096`, q8_0 KV cache, `--flash-attn on`, `--cache-ram 256`, `mem_limit` 5g |
-   | under 13.5 GiB | not supported | none |
+   | 8.5 GiB or more | `cpu-standard` | `--ctx-size 8192`, f16 KV cache, `--flash-attn auto`, `--cache-ram 1024`, `mem_limit` 6g |
+   | under 8.5 GiB | not supported | none |
+
+   `cpu-lean` (q8_0 KV cache) is not selected automatically: B-91 measured its generation speed below the required margin. Explicitly forcing it is experimental and produces a warning.
 
    On Linux Docker can use all the RAM. On Windows Docker Desktop runs in WSL 2, which gets half of the RAM by default, and on macOS it gets what its settings give it.
 3. **Not supported.** The installer stops with exit code 32 before anything large is downloaded. The screen lists what the machine has, what Horus needs and what to do: give Docker more memory (on Windows through WSL Settings > Memory and processor, or `memory=` under `[wsl2]` in `%UserProfile%\.wslconfig`, then `wsl --shutdown`; the installer never changes it), use a machine with an NVIDIA GPU or more RAM, or force a profile. With `--json-events` the same content is one `unsupported` event, which the desktop app shows on its own screen. `horus-profile.json` keeps it, so the app and `--start` show it again instead of "not installed", until a later run gets past the decision, even one that stops at a later step. The app's **I have run START-HERE again** button looks again. `--profile cpu-lean` or `--profile cpu-standard` still installs, with a warning.
 4. **AVX2.** Read from the `flags` of `/proc/cpuinfo` on Linux, `sysctl hw.optional.avx2_0` on an Intel Mac and `IsProcessorFeaturePresent(40)` on Windows. Apple Silicon and other ARM processors are not checked: AVX2 is an x86 feature. Without it the installer warns on a CPU profile and goes on: the official llama.cpp build picks the CPU code at start, so llama-server still runs, slowly.
 5. **Re-runs.** The installer writes `horus-profile.json` as soon as it has decided, and again with the settings once `.env` is written. It keeps a fingerprint of the RAM, the Docker memory and the GPU list. When the next run finds the same fingerprint and Docker could use the GPU last time, the GPU test is not repeated and its result decides again. A GPU test that failed always runs again, so a driver or toolkit fixed since is noticed. `--profile` still overrides.
 
-The thresholds live in one place, `installer/profiles.py`: `CPU_STANDARD_MIN_GIB`, `CPU_LEAN_MIN_GIB`, and `CPU_LEAN_SUPPORTED`, which turns option B off (every machine under 15.0 GiB is then not supported) if the measurements reject the q8_0 cache. `--dry-run --simulate linux-cpu-8gb` (or `laptop-cpu-14gb`, `linux-cpu-16gb`, `windows-cpu-16gb`, `old-cpu-no-avx2`) shows each outcome without Docker. `--dry-run` without `--simulate` decides for this machine as the install would: it asks Docker how much memory it can use (`docker info`, which changes nothing), and falls back to the RAM when Docker does not answer.
+The thresholds live in one place, `installer/profiles.py`: `CPU_STANDARD_MIN_GIB` and `CPU_LEAN_MIN_GIB` are 8.5 GiB, and `CPU_LEAN_SUPPORTED` is false. `--dry-run --simulate linux-cpu-8gb` (or `laptop-cpu-14gb`, `linux-cpu-16gb`, `windows-cpu-16gb`, `old-cpu-no-avx2`) shows each outcome without Docker. `--dry-run` without `--simulate` decides for this machine as the install would: it asks Docker how much memory it can use (`docker info`, which changes nothing), and falls back to the RAM when Docker does not answer.
 
 #### Installer preflight
 

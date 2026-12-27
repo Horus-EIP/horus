@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-05
 **Renumbered:** this ADR was ADR-005 on the branch until 07/10/2026; it became ADR-006 because ADR-005 is the quality-debt ADR.
-**Status:** Proposed. The thresholds below come from arithmetic, the compose ceilings and estimates. The B-91 measurements confirm or move them with the rule in [Measurement protocol](#measurement-protocol).
+**Status:** Accepted (2026-12-18). The B-91 measurements set the `cpu-standard` threshold to 8.5 GiB and reject option B (`cpu-lean`) under the timing rule below.
 **Deciders:** Loup Marquez-Luttringer, Noah Gibelli, Matheus Lopez
 **Related:**
 
@@ -16,7 +16,7 @@
 
 ## Context
 
-Since B-90 the CPU profiles run one llama-server (the `llm` service, build b11382) with Qwen3-4B-Instruct-2507 Q4_K_M for MAS and every agent. The installer picks `cpu-standard` at 15.0 GiB of RAM or more and `cpu-lean` below. Today `cpu-lean` runs exactly what `cpu-standard` runs: nothing has been decided for smaller machines (open decision 1 of the dev plan).
+Since B-90 the CPU profiles run one llama-server (the `llm` service, build b11382) with Qwen3-4B-Instruct-2507 Q4_K_M for MAS and every agent. B-91 measured the stack on the CPU reference laptop and at the proposed lean threshold. The supported CPU floor is now 8.5 GiB of memory available to Docker; option B (`cpu-lean`) is not supported because it failed the measured timing condition.
 
 Two facts shape the decision:
 
@@ -44,7 +44,7 @@ Sizes in GiB (1024³ bytes). "Arithmetic" is computed from file sizes and the mo
 | Kernel, Docker itself, page cache the containers are not actively using (model files read at start, database files), and on a Linux desktop the session and browser | 2.00 | allowance (headroom) | |
 | **Memory Docker must see** | **14.96** | | |
 
-The ceilings add up to 19 GiB: they stop one runaway container, they are not a budget. The 14.96 GiB total matches the 15.0 GiB split the installer already uses.
+The ceilings add up to 19 GiB: they stop one runaway container, they are not a budget. The 14.96 GiB planning estimate motivated the original 15.0 GiB split; the measured thresholds below supersede that estimate.
 
 The model weights are file-backed. When memory runs short the kernel can drop those pages and read them again from disk: answers get slower (bearable on an SSD, not on a hard disk), nothing is killed. The KV cache, the compute buffers and the Python services are anonymous memory: a shortfall there means swap or an out-of-memory kill. The budget counts the weights in full anyway, because an answer that re-reads 2.3 GiB from disk for every token is not usable. `docker stats` can leave those pages out, so the measurement adds them back (see the [decision rule](#decision-rule)).
 
@@ -62,33 +62,32 @@ All three keep one llama-server for MAS and every agent.
 
 The per-token KV sizes come from the model configurations on Hugging Face: Qwen3-1.7B has 28 layers and 8 KV heads, Qwen2.5-1.5B 28 layers and 2 KV heads, both with 128-wide heads. q8_0 stores 32 values in 34 bytes.
 
-What the numbers say:
+What the measurements say:
 
-- **No option makes an 8 GB machine work.** An 8 GB machine reports about 7.6 to 7.8 GiB. The containers other than llama-server already need 8.0 GiB in the planning figure.
-- **A smaller model buys 1.4 to 1.5 GiB over option B,** and that does not move any common RAM size across the line: 12 GB machines report about 11.6 to 11.8 GiB, under option A's 12.0 to 12.5.
-- **Option B helps the 16 GB machines that report less than 15.0 GiB**, which is common on laptops that reserve part of the RAM for the integrated GPU, and Windows machines where WSL is given between 13.5 and 15 GiB.
+- **An 8 GiB Docker budget is below the supported floor.** The measured `cpu-standard` threshold is 8.5 GiB.
+- **A 12 GB Linux machine can run `cpu-standard`** if Docker reports at least 8.5 GiB. A 16 GB Windows machine with WSL's default half-memory limit remains below that floor.
+- **Option B is not supported.** Although the q8_0 run used less memory and passed the OOM, restart and swap checks at 8.0 GiB, it did not retain enough generation speed.
 
-## Decision (proposed)
+## Decision
 
 The thresholds apply to the memory Docker can use, `docker info --format '{{.MemTotal}}'`, in GiB.
 
 | Docker memory | Profile | llama-server |
 |---|---|---|
-| 15.0 GiB or more | `cpu-standard`, unchanged | Qwen3-4B Q4_K_M, `--ctx-size 8192`, f16 KV cache, `--cache-ram 1024` |
-| 13.5 GiB to under 15.0 GiB | `cpu-lean` = option B | the same GGUF, `--ctx-size 4096`, `--cache-type-k q8_0 --cache-type-v q8_0`, `--flash-attn on`, `--cache-ram 256` |
-| under 13.5 GiB | **not supported** (option C) | none: the installer stops before pulling images or downloading the model |
+| 8.5 GiB or more | `cpu-standard` | Qwen3-4B Q4_K_M, `--ctx-size 8192`, f16 KV cache, `--cache-ram 1024` |
+| under 8.5 GiB | **not supported** | none: the installer stops before pulling images or downloading the model |
 
-Option A is rejected for now: it does not bring a new class of machine into reach and it costs answer quality and a second model to maintain. It is reconsidered only under the trigger in the protocol below.
+Option B is rejected: at the measured 8.0 GiB Docker limit it delivered only 82% of the lean run's generation speed, below the required 90%. The `cpu-lean` profile remains forceable with a warning for experiments, but the installer never selects it. Option A is rejected for now: it does not bring a new class of machine into reach and it costs answer quality and a second model to maintain. It is reconsidered only under the trigger in the protocol below.
 
-On Windows the "not supported" screen must say that Docker gets half of the RAM by default and how to change it (WSL Settings → Memory and processor, or `memory=` in `%UserProfile%\.wslconfig`, then `wsl --shutdown`). The installer must not change that setting itself. A 16 GB Windows machine cannot give WSL 13.5 GiB and keep Windows usable, so with these planning figures the realistic Windows floor is 24 GB of RAM with WSL set to 14 GB (lean) or 16 GB (standard). If the measured stack is smaller, the thresholds drop and this changes with them.
+On Windows the "not supported" screen must say that Docker gets half of the RAM by default and how to change it (WSL Settings → Memory and processor, or `memory=` in `%UserProfile%\.wslconfig`, then `wsl --shutdown`). The installer must not change that setting itself. A 16 GB Windows machine with default WSL settings remains below the measured 8.5 GiB Docker floor.
 
 ### What B-100 implements
 
 1. Read the Docker memory with `docker info` once Docker is reachable, and decide on it, within the first minute. Keep the host RAM in `horus-profile.json` next to it.
 2. `docker-compose.cpu.yml`: take the KV cache types and the prompt cache from the environment, for example `--cache-type-k ${LLM_SERVER_CACHE_TYPE_K:-f16}`, `--cache-type-v ${LLM_SERVER_CACHE_TYPE_V:-f16}`, `--flash-attn ${LLM_SERVER_FLASH_ATTN:-auto}` and `--cache-ram ${LLM_SERVER_CACHE_RAM_MIB:-1024}`. `--ctx-size` already follows `LLM_VLLM_MAX_MODEL_LEN`.
-3. `installer/profiles.py`: `cpu-lean` sets `LLM_VLLM_MAX_MODEL_LEN=4096`, the two cache types to `q8_0`, flash attention `on` (a quantized V cache needs it), `LLM_SERVER_CACHE_RAM_MIB=256` and `LLM_SERVER_MEM_LIMIT=5g`. Its trigger becomes 13.5 to 15.0 GiB of Docker memory.
-4. Under 13.5 GiB: the "not supported" screen with the Docker memory found, the 13.5 GiB needed, and on Windows the WSL advice above. `--profile cpu-lean` or `--profile cpu-standard` still overrides it, with a warning, for people who want to try.
-5. The thresholds live in one place in `installer/profiles.py` and quote this ADR: `CPU_STANDARD_MIN_GIB` and `CPU_LEAN_MIN_GIB`, with `CPU_LEAN_SUPPORTED` to turn option B off. Until the measurements land they are 15.0 and 13.5; afterwards they are the values the [decision rule](#decision-rule) computes from `resources.stack_peak_mem_bytes` of the B-91 reports. Those report fields feed this ADR, not the installer, which decides on `docker info` alone. The Q4_K_M entry of `models/manifest.json` (B-95) says `min_ram_gb: 16` and lists both CPU profiles: make it agree with the lean floor, or state that the installer's thresholds decide.
+3. `installer/profiles.py`: the experimental, explicitly forced `cpu-lean` profile sets `LLM_VLLM_MAX_MODEL_LEN=4096`, the two cache types to `q8_0`, flash attention `on` (a quantized V cache needs it), `LLM_SERVER_CACHE_RAM_MIB=256` and `LLM_SERVER_MEM_LIMIT=5g`. B-91 found it too slow, so the installer does not select it automatically.
+4. Under 8.5 GiB: show the "not supported" screen with the Docker memory found, the 8.5 GiB needed, and on Windows the WSL advice above. `--profile cpu-lean` or `--profile cpu-standard` still overrides it with a warning for experiments.
+5. The thresholds live in one place in `installer/profiles.py`: `CPU_STANDARD_MIN_GIB = 8.5`, `CPU_LEAN_MIN_GIB = 8.5`, and `CPU_LEAN_SUPPORTED = False`. The Q4_K_M entry in `models/manifest.json` remains model metadata; the installer's measured Docker-memory thresholds decide whether a CPU profile is selected.
 
 ## Measurement protocol
 
@@ -102,7 +101,7 @@ Reference machine: 16 GB of RAM, CPU only, AVX2 (dev plan §10). Linux gives Doc
    The report records the llama-server arguments, the build, the model hash, the Docker memory, and the peak memory of all containers at once and of each container from `docker stats`. With every sample it also reads llama-server's resident mapped pages (`RssFile`) and the `llm` page cache. Just before the first scored question and again at the end it reads each container's `memory.peak`, page cache (`memory.stat`) and OOM kills. At the end it also reads each container's restart count. It records the swap of the Docker host when the questions start and its peak during them.
 3. **Option B, 100 questions, same machine.** Install with `--profile cpu-lean`, which B-100 gives option B's values (see [What B-100 implements](#what-b-100-implements), point 3), then
    `python scripts/eval/run-eval.py --label eval-cpu16-lean --reference cpu16 --sample-resources`.
-4. **The threshold itself.** Give Docker exactly the lean threshold the decision rule below computes from step 3 (13.5 GiB if the rule does not move it), with WSL `memory=` or a Linux VM of that size, and repeat step 3 with the label `eval-cpu16-lean-at-threshold`.
+4. **The threshold itself.** Give Docker exactly the lean threshold the decision rule computes from step 3 (8.0 GiB for these measurements), with WSL `memory=` or a Linux VM of that size, and repeat step 3 with the label `eval-cpu16-lean-at-threshold`.
 5. **Compare.**
    `python scripts/benchmarks/compare-benchmarks.py benchmarks/eval-cpu16-standard-<date>.json benchmarks/eval-cpu16-lean-<date>.json`
    prints the §10 table; the KV cache row marks it as the q8_0 quality check. Compare `cpu-standard` with the 2026-09-01 baseline the same way.
@@ -143,25 +142,39 @@ Run on 2026-10-06 on the development laptop: AMD Ryzen AI 9 HX 370 (12 cores, AV
 
 `llama-bench` on the same machine (`benchmarks/cpu-laptop-2026-10-06.json`, 12 threads) explains step 3: with a q8_0 V cache, prompt processing at 2,048 tokens falls from 141 to 53 tokens/s, and from 80 to 13 tokens/s with 4,096 tokens already in the context. Prompt processing is most of each answer's time on the CPU, so option B cannot meet the step-4 timing condition (at least 90% of step 3's generation speed and a median time within 115%) against `cpu-standard`.
 
-What the rule gives on this machine, to confirm on the reference machine: `cpu-standard` needs **10.5 GiB** of Docker memory, not 15.0, and option B fails the timing condition, so `cpu-lean` as defined here would become "not supported" (`CPU_LEAN_SUPPORTED = False`). A lean variant that keeps the f16 cache and only shortens the context (`--ctx-size 4096`, `--cache-ram 256`) halves the KV cache without the speed loss; it is worth measuring as step 3 before giving up on a lean profile. The constants in `installer/profiles.py` stay at 15.0 and 13.5 GiB until the reference-machine run.
+On the development laptop, the rule gave 10.5 GiB for `cpu-standard` and option B failed the timing condition. The B-91 reference-machine run below also rejects option B; the laptop figures remain historical and are not used for the final thresholds.
 
 The same `llama-bench` run measured Q5_K_M reading prompts faster than Q4_K_M on this processor (201 against 141 tokens/s at 2,048 tokens) and writing slightly slower (20.6 against 24.1 tokens/s); since prompt reading dominates, Q5_K_M may be both faster and more accurate here, and deserves a step-2 run of its own (B-102).
+
+### B-91 reference-machine measurements (2026-12-17–18)
+
+The CPU was an AMD Ryzen 5 7535HS (6 physical cores, AVX2) on Fedora 44. The host had 14.93 GiB available to Docker, so `cpu-standard` was explicitly forced; this is a 16 GB-class laptop, not a host with a full 16 GiB available to Docker. The GGUF SHA-256 was `3605803b982c…`, llama.cpp build `b11382`, and all evals used the same 100-question test set (version 1.0.0). Automatic scores are not the required two-reviewer answer review; all manual reviews remain pending.
+
+| Run and report | Docker memory | Results | `P` and derived threshold | Median / generation | Swap growth; OOMs / restarts |
+|---|---:|---|---:|---:|---|
+| `cpu-standard`, [eval-cpu16-standard-2026-12-18.json](../../benchmarks/eval-cpu16-standard-2026-12-18.json) | 14.93 GiB | 100/100; automatic answer 96%, source 98.9% | 6.224 / **8.5 GiB** | 21.239 s / 13.96 t/s | 5.47 GiB; 0 / 0 |
+| Option B `cpu-lean`, [eval-cpu16-lean-2026-12-18.json](../../benchmarks/eval-cpu16-lean-2026-12-18.json) | 14.93 GiB | 100/100; automatic answer 94%, source 100% | 5.698 / **8.0 GiB** | 33.465 s / 13.04 t/s | 51 MiB; 0 / 0 |
+| Option B at threshold, [eval-cpu16-lean-at-threshold-rerun-2026-12-18.json](../../benchmarks/eval-cpu16-lean-at-threshold-rerun-2026-12-18.json) | 7.999992 GiB (Linux VM) | 100/100; automatic answer 95%, source 100% | 6.454 / 8.5 GiB | 35.475 s / 10.69 t/s (82% of step 3); median is 106% of step 3 | 107 MiB; 0 / 0 |
+
+The threshold run passed the no-OOM, no-restart and under-256-MiB swap checks, and its median time was within 115% of step 3. It failed the generation-speed requirement (at least 90%). The decision rule therefore rejects option B, independent of the pending human review; `CPU_LEAN_SUPPORTED` is false and the single supported floor is the `cpu-standard` threshold, 8.5 GiB. The threshold run was inside a Fedora VM on the same physical CPU; its virtual disk was reported as HDD, though the qcow2 file was stored on the host NVMe. The host's swap was full at the end of the run; the eval report measures guest swap, so host-side pressure may have reduced throughput. Keep option B disabled unless a clean repeat at the threshold meets the timing rule.
+
+The full llama-bench matrix is in [cpu16-2026-12-17.json](../../benchmarks/cpu16-2026-12-17.json): 96/96 rows across two models. It used the resumable per-case runner, so each row ran in its own container; it is not one uninterrupted matrix run. The GPU comparison report [eval-laptop-gpu-8g-2026-10-06.json](../../benchmarks/eval-laptop-gpu-8g-2026-10-06.json) records 1.96 GiB of swap in use at peak (about 2 GiB).
 
 ## Consequences
 
 **Pros**
 
 - One model on every CPU profile: the test set, the B-98 answer contract and the reviewers' work cover every CPU user.
-- The lean profile is configuration, not a new artefact: nothing more to host or hash.
+- The supported CPU floor is based on measured concurrent stack use plus the specified 2 GiB headroom.
 - Small machines learn they are not supported before a 25 GB download, not after.
 - The decision follows the memory Docker really has, which also catches Windows machines whose WSL limit is too low.
 
 **Cons / accepted risks**
 
-- 8 GB machines, 12 GB machines and 16 GB Windows machines with default WSL settings are not supported, unless the measurements show a smaller stack than the planning figures.
-- The q8_0 KV cache may lower answer quality; the rule above measures it before anyone relies on it.
+- 8 GiB Docker budgets and 16 GB Windows machines with default WSL settings are not supported.
+- Option B is not selected automatically: its measured generation speed missed the required margin, and two-reviewer answer review is still pending.
 - A 4,096-token context leaves less room for the answer and for MAS aggregation of several agents; the clients shrink the answer budget instead of failing.
-- The planning figures for the knowledge store, MAS, the agent and the small services are estimates and allowances until the first `--sample-resources` run.
+- The development laptop and threshold VM differ in available RAM and virtual-disk presentation; the threshold speed result may include host-side swap pressure.
 
 ## Alternatives considered
 

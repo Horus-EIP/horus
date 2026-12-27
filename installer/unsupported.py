@@ -247,9 +247,9 @@ def refusal(probe: dict) -> NotSupported:
             f"again with --profile mock ({profiles.MOCK_DOC})."
         )
     alternatives.append(
-        "Try anyway, unsupported: run START-HERE again with --profile cpu-lean. Expect "
-        "containers stopped for lack of memory, or answers that take far longer. If "
-        "it works, tell us: these thresholds are still planning figures."
+        "Try anyway, unsupported: run START-HERE again with --profile cpu-lean. B-91 "
+        "found this profile too slow at its tested memory threshold; use it only for "
+        "experiments and report any repeatable improvement."
     )
 
     numbers = {
