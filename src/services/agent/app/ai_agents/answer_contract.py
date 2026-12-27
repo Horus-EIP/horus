@@ -883,6 +883,8 @@ def parse_answer(raw: str, catalog: SourceCatalog, *, strict: bool) -> AgentAnsw
     sources = catalog.cite_with_amount_evidence(data.get("sources"), answer)
     if not sources and looks_like_refusal(answer):
         return AgentAnswer.not_found(answer)
+    if catalog and not sources:
+        return AgentAnswer.not_found()
     return AgentAnswer.ok(answer, sources)
 
 

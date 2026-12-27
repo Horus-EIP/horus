@@ -17,7 +17,12 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from ai_agents.generation_stop import GenerationStopped, generation_stop_event
-from ai_agents.prompt_tokens import TokenSource, estimate_tokens, record_prompt_tokens
+from ai_agents.prompt_tokens import (
+    TokenSource,
+    cached_prompt_tokens,
+    estimate_tokens,
+    record_prompt_tokens,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -553,6 +558,7 @@ class DecisionMakingAgent:
         # left None on the decision_model callable path.
         self._last_gen_tokens: int | None = None
         self._last_prompt_tokens: int | None = None
+        self._last_cached_tokens: int | None = None
         self._load_lock = threading.Lock()
 
         if decision_model is not None:
@@ -1025,6 +1031,7 @@ class DecisionMakingAgent:
         usage = data.get("usage") or {}
         self._last_gen_tokens = usage.get("completion_tokens")
         self._last_prompt_tokens = usage.get("prompt_tokens")
+        self._last_cached_tokens = cached_prompt_tokens(data, self._last_prompt_tokens)
         return text
 
     def _generate_vllm_streaming(
@@ -1123,6 +1130,7 @@ class DecisionMakingAgent:
                 if usage:
                     self._last_gen_tokens = usage.get("completion_tokens")
                     self._last_prompt_tokens = usage.get("prompt_tokens")
+                    self._last_cached_tokens = cached_prompt_tokens(chunk, self._last_prompt_tokens)
                 choices = chunk.get("choices") or []
                 if not choices:
                     continue
@@ -1305,6 +1313,7 @@ class DecisionMakingAgent:
         # back to counting the visible answer text).
         self._last_gen_tokens = None
         self._last_prompt_tokens = None
+        self._last_cached_tokens = None
 
         prompt = f"{system_content}\n\n{user_content}"
         if self.decision_model is not None and callable_prompt:
@@ -1325,7 +1334,7 @@ class DecisionMakingAgent:
                 text = self._generate_causal(user_content, system_content, stream_view=stream_view)
 
             inference_duration = time.time() - start_time
-            record_prompt_tokens(call, *self._prompt_token_count(prompt))
+            record_prompt_tokens(call, *self._prompt_token_count(prompt), self._last_cached_tokens)
             if _METRICS_AVAILABLE:
                 model_inference_duration.labels(
                     model_name=self.model_name,

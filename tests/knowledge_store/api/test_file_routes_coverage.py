@@ -70,6 +70,13 @@ class TestResolve:
         )
         r = client.get("/file/resolve", params={"name": "x"})
         assert r.status_code == 404
+        assert "boom" not in r.text
+
+    def test_document_text_backend_error_does_not_expose_exception(self, client, monkeypatch):
+        monkeypatch.setattr(file_mod, "document_texts", MagicMock(side_effect=RuntimeError("boom")))
+        r = client.get("/file/doc-id/text")
+        assert r.status_code == 500
+        assert "boom" not in r.text
 
 
 class TestListFiles:
@@ -98,6 +105,25 @@ class TestListFiles:
         assert docs[0]["title"] == "doc.pdf"
         assert docs[0]["category"] == "finance"
         assert docs[0]["confidence_score"] == 0.7
+        assert docs[0]["summary_is_excerpt"] is False
+
+    def test_missing_summary_is_identified_as_an_excerpt(self, client, monkeypatch):
+        monkeypatch.setattr(
+            file_service.knowledge_collection,
+            "get",
+            MagicMock(
+                return_value={
+                    "ids": ["a"],
+                    "documents": ["the body text"],
+                    "metadatas": [{"title": "doc.pdf"}],
+                }
+            ),
+        )
+
+        doc = client.get("/file").json()["documents"][0]
+
+        assert doc["summary"] == "the body text"
+        assert doc["summary_is_excerpt"] is True
 
     def test_backend_error_returns_404(self, client, monkeypatch):
         monkeypatch.setattr(
@@ -105,6 +131,7 @@ class TestListFiles:
         )
         r = client.get("/file")
         assert r.status_code == 404
+        assert "boom" not in r.text
 
 
 class TestUpload:
@@ -123,11 +150,39 @@ class TestUpload:
         assert item["filename"] == "x.pdf"
         assert item["doc_id"]
 
-    def test_per_file_error_captured(self, client, monkeypatch):
-        monkeypatch.setattr(file_mod, "save_file", AsyncMock(side_effect=OSError("nope")))
+    def test_per_file_error_captured(self, client, monkeypatch, caplog):
+        monkeypatch.setattr(
+            file_mod, "save_file", AsyncMock(side_effect=OSError("private internal path"))
+        )
         r = client.post("/file", files=[("files", ("x.pdf", b"%PDF", "application/pdf"))])
         assert r.status_code == 200
-        assert "error" in r.json()[0]
+        assert r.json() == [{"filename": "x.pdf", "error": "Could not process the uploaded file."}]
+        assert "private internal path" not in r.text
+        assert "private internal path" in caplog.text
+
+    def test_failed_file_does_not_stop_the_rest_of_the_batch(self, client, monkeypatch):
+        save = AsyncMock(side_effect=[OSError("private error"), "/tmp/good.txt"])
+        monkeypatch.setattr(file_mod, "save_file", save)
+        monkeypatch.setattr(
+            file_mod, "extract_document", AsyncMock(return_value=file_mod.ExtractedText("text"))
+        )
+        monkeypatch.setattr(file_mod._content_analyzer, "analyze", MagicMock(return_value={}))
+        store = AsyncMock()
+        monkeypatch.setattr(file_mod, "store_file", store)
+        monkeypatch.setattr(file_mod.os.path, "getsize", lambda path: 4)
+        response = client.post(
+            "/file",
+            files=[
+                ("files", ("bad.txt", b"bad", "text/plain")),
+                ("files", ("good.txt", b"good", "text/plain")),
+            ],
+        )
+        assert response.status_code == 200
+        failed, successful = response.json()
+        assert failed == {"filename": "bad.txt", "error": "Could not process the uploaded file."}
+        assert successful["filename"] == "good.txt" and successful["doc_id"]
+        assert "private error" not in response.text
+        store.assert_awaited_once()
 
     def test_upload_records_where_the_file_is_stored(self, client, monkeypatch):
         monkeypatch.setattr(file_mod, "save_file", AsyncMock(return_value="documents/pdf/x.pdf"))
@@ -307,7 +362,7 @@ class TestUploadToText:
 
 
 class TestUploadMoreFormats:
-    """docx / txt / unknown-extension branches of the multi-file upload."""
+    """Supported and unsupported formats of the multi-file upload."""
 
     def _patch_common(self, monkeypatch):
         monkeypatch.setattr(file_mod._content_analyzer, "analyze", MagicMock(return_value={}))
@@ -330,13 +385,13 @@ class TestUploadMoreFormats:
         r = client.post("/file", files=[("files", ("x.txt", b"plain text body", "text/plain"))])
         assert r.status_code == 200
 
-    def test_unknown_extension_branch(self, client, monkeypatch, tmp_path):
+    def test_unknown_extension_is_refused(self, client, monkeypatch):
         self._patch_common(monkeypatch)
-        p = tmp_path / "x.bin"
-        p.write_text("some bytes as text")
-        monkeypatch.setattr(file_mod, "save_file", AsyncMock(return_value=str(p)))
+        save = AsyncMock()
+        monkeypatch.setattr(file_mod, "save_file", save)
         r = client.post("/file", files=[("files", ("x.bin", b"x", "application/octet-stream"))])
-        assert r.status_code == 200
+        assert r.status_code == 415
+        save.assert_not_awaited()
 
 
 class TestListEdges:

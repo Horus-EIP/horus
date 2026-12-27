@@ -180,29 +180,9 @@ def get_current_user(token: Annotated[str, Depends(oauth2_bearer)], db: Session 
         )
 
 
-def get_current_user_from_token(token: str, db: Session | None = None) -> dict[str, Any]:
+def get_current_user_from_token(token: str, db: Session) -> dict[str, Any]:
     """Extract user info from token string"""
-    try:
-        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
-        username = payload.get("sub")
-        user_id = payload.get("id")
-
-        if not username or not user_id:
-            log_error("auth", "Token parsing failed: missing username or user_id")
-            raise JWTError("Invalid token payload")
-
-        if db is not None:
-            user = db.query(Users).filter(Users.id == user_id).first()
-            if user is None or not user.is_active:
-                raise JWTError("User account is inactive or does not exist")
-
-        logger.debug(f"User info extracted from token for: {username}")
-
-        return {"username": username, "id": user_id, "payload": payload}
-
-    except JWTError as e:
-        log_error("auth", f"Token parsing error: {str(e)}")
-        raise
+    return get_current_user(token, db)
 
 
 class PermissionChecker:
