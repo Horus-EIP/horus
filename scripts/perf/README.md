@@ -105,6 +105,15 @@ python prompt-tokens.py --agent http://localhost:8001/metrics/ --mas http://loca
 
 Exit codes: 0 every average is within its budget, 1 one is over, 2 no LLM call was recorded.
 
+For the full-stack prompt-cache measurement, save a second snapshot after the completed
+evaluation, then run `prompt-cache.py` with the evaluation report and both snapshot
+directories. It reads the agent and MAS container logs within the report's time window
+and writes per-call records and, per service and call type, the exact median prompt
+tokens, median cached tokens and cached share. It checks log counts against the
+Prometheus deltas and fails if a count or response usage is missing. See
+[Prompt cache in the contract probe (B-99)](../../benchmarks/README.md#prompt-cache-in-the-contract-probe-b-99)
+for the commands and measurement conditions.
+
 ### Baseline Metrics
 
 Expected baseline performance targets:
