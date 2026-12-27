@@ -23,14 +23,23 @@ from core.logger import get_logger
 from core.structured_logging import get_correlation_id
 from db.database import get_db
 from db.models import Users
-from schemas.schemas import UpdateRole, UserActiveStatusUpdate, UserPasswordModification, UserPublic
+from schemas.schemas import (
+    AgentSettingsResponse,
+    CreateAgentSettings,
+    UpdateRole,
+    UserActiveStatusUpdate,
+    UserPasswordModification,
+    UserPublic,
+)
 from users.openapi_docs import (
+    AGENT_SETTINGS_RESPONSES,
     CHANGE_PASSWORD_OPENAPI_EXTRA,
     CHANGE_PASSWORD_RESPONSES,
     CHANGE_USERNAME_RESPONSES,
     DELETE_USER_RESPONSES,
     ME_RESPONSES,
     SET_USER_ACTIVE_STATUS_RESPONSES,
+    UPDATE_AGENT_SETTINGS_RESPONSES,
     UPDATE_ROLE_RESPONSES,
     USER_DETAILS_RESPONSES,
     USERS_LIST_RESPONSES,
@@ -38,6 +47,7 @@ from users.openapi_docs import (
 from users.user_tool_functions import delete_user as delete_user_tool
 from users.user_tool_functions import (
     get_all_users,
+    get_user_agent_settings,
     get_user_details,
     modify_user_username,
 )
@@ -200,6 +210,97 @@ def get_current_user_info(user: user_dependency, db: Session = Depends(get_db)):
         "username": user.get("username"),
         "role": user.get("role"),
         "is_active": user.get("is_active", True),
+    }
+
+
+@router.get(
+    "/me/agent-settings",
+    summary="Get current user's personal agent settings",
+    description=(
+        "Retrieve the personal agent settings of the currently authenticated user. "
+        "An administrator can read only their own settings through this route."
+    ),
+    status_code=200,
+    tags=["Users"],
+    response_model=AgentSettingsResponse,
+    responses=AGENT_SETTINGS_RESPONSES,
+)
+def get_current_agent_settings(user: user_dependency, db: Session = Depends(get_db)):
+    """Return the authenticated user's agent settings."""
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication Failed")
+
+    agent_settings = get_user_agent_settings(user.get("id"), db)
+    if agent_settings is None:
+        raise HTTPException(status_code=404, detail="Agent settings not found")
+
+    logger.info(f"Agent settings retrieved for user: {user.get('username', 'unknown')}")
+    return {
+        "enabled": agent_settings.enabled,
+        "schedule_time": agent_settings.schedule_time.isoformat(),
+        "timezone": agent_settings.timezone,
+        "quiet_hours": agent_settings.quiet_hours,
+        "tone": agent_settings.tone.value,
+        "allowed_sources": agent_settings.allowed_sources,
+    }
+
+
+@router.put(
+    "/me/agent-settings",
+    summary="Update current user's personal agent settings",
+    description=(
+        "Replace the personal agent settings of the currently authenticated user. "
+        "An administrator can update only their own settings through this route."
+    ),
+    status_code=200,
+    tags=["Users"],
+    response_model=AgentSettingsResponse,
+    responses=UPDATE_AGENT_SETTINGS_RESPONSES,
+)
+def update_current_agent_settings(
+    payload: CreateAgentSettings,
+    user: user_dependency,
+    db: Session = Depends(get_db),
+):
+    """Replace the authenticated user's agent settings."""
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication Failed")
+
+    agent_settings = get_user_agent_settings(user.get("id"), db)
+    if agent_settings is None:
+        raise HTTPException(status_code=404, detail="Agent settings not found")
+
+    agent_settings.enabled = payload.enabled
+    agent_settings.allowed_sources = payload.allowed_sources
+    agent_settings.schedule_time = payload.schedule_time
+    agent_settings.timezone = payload.timezone
+    agent_settings.quiet_hours = (
+        payload.quiet_hours.model_dump(mode="json") if payload.quiet_hours is not None else None
+    )
+    agent_settings.tone = payload.tone
+
+    try:
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.exception(
+            "Failed to update agent settings",
+            user_id=user.get("id"),
+            correlation_id=get_correlation_id(),
+        )
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to update agent settings.",
+        ) from exc
+
+    logger.info(f"Agent settings updated for user: {user.get('username', 'unknown')}")
+    return {
+        "enabled": agent_settings.enabled,
+        "schedule_time": agent_settings.schedule_time.isoformat(),
+        "timezone": agent_settings.timezone,
+        "quiet_hours": agent_settings.quiet_hours,
+        "tone": agent_settings.tone.value,
+        "allowed_sources": agent_settings.allowed_sources,
     }
 
 

@@ -12,6 +12,7 @@ continues to work.
 
 from licensing.models import ConsumedResetNonce, GlobalConfig, LicenseClockState
 
+from db.models.agent_settings import AgentSettings
 from db.models.agent_types import AgentTypes
 from db.models.agents import Agents
 from db.models.conversations import Conversations
@@ -32,4 +33,5 @@ __all__ = [
     "TaskResult",
     "Users",
     "ConsumedResetNonce",
+    "AgentSettings"
 ]

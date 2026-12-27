@@ -16,7 +16,7 @@ dedicated ``/license`` API paths.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import UUID
@@ -26,6 +26,9 @@ from licensing.routes import router as license_router
 from licensing.verification import LicenseCheck, LicenseState
 from sqlalchemy.exc import SQLAlchemyError
 
+from db.database import get_db
+from db.models import AgentSettings, Users
+from db.models.agent_settings import ToneEnum
 from users.routes import router
 
 HASH = "$2b$12$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345"
@@ -87,6 +90,323 @@ class TestUsersList:
         client = make_client(router, current_user=as_admin)
         r = client.get("/users/user_details/9999")  # int path
         assert r.status_code == 404
+
+
+class TestCurrentAgentSettings:
+    def test_agent_settings_routes_publish_request_and_response_docs(self, make_client, as_user):
+        client = make_client(router, current_user=as_user)
+
+        schema = client.get("/openapi.json").json()
+        operations = schema["paths"]["/users/me/agent-settings"]
+
+        assert operations["get"]["summary"] == "Get current user's personal agent settings"
+        assert operations["get"]["responses"]["401"]["description"] == "Authentication Failed"
+        assert operations["get"]["responses"]["404"]["description"] == "Agent settings not found"
+        assert operations["put"]["summary"] == "Update current user's personal agent settings"
+        assert operations["put"]["requestBody"]["required"] is True
+        assert "422" in operations["put"]["responses"]
+        assert "500" in operations["put"]["responses"]
+
+    def test_user_gets_their_agent_settings(self, make_client, mock_db, as_user):
+        mock_db.get.return_value = SimpleNamespace(
+            enabled=False,
+            schedule_time=time(9, 0),
+            timezone="UTC",
+            quiet_hours=None,
+            tone=ToneEnum.DETAILED,
+            allowed_sources=[],
+        )
+        client = make_client(router, current_user=as_user)
+
+        response = client.get("/users/me/agent-settings")
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "enabled": False,
+            "schedule_time": "09:00:00",
+            "timezone": "UTC",
+            "quiet_hours": None,
+            "tone": "detailed",
+            "allowed_sources": [],
+        }
+        mock_db.get.assert_called_once()
+
+    def test_missing_agent_settings_returns_404(self, make_client, mock_db, as_user):
+        mock_db.get.return_value = None
+        client = make_client(router, current_user=as_user)
+
+        response = client.get("/users/me/agent-settings")
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Agent settings not found"
+
+    def test_get_requires_authentication(self, make_client):
+        client = make_client(router)
+
+        response = client.get("/users/me/agent-settings")
+
+        assert response.status_code == 401
+
+    def test_user_can_replace_their_agent_settings(self, make_client, mock_db, as_user):
+        stored_settings = SimpleNamespace(
+            enabled=False,
+            allowed_sources=[],
+            schedule_time=time(9, 0),
+            timezone="UTC",
+            quiet_hours=None,
+            tone=ToneEnum.DETAILED,
+        )
+        mock_db.get.return_value = stored_settings
+        client = make_client(router, current_user=as_user)
+
+        response = client.put(
+            "/users/me/agent-settings",
+            json={
+                "enabled": True,
+                "allowed_sources": ["tasks", "conversations"],
+                "schedule_time": "08:15",
+                "timezone": "Europe/Paris",
+                "quiet_hours": {"start": "22:00", "end": "08:00"},
+                "tone": "short",
+            },
+        )
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "enabled": True,
+            "schedule_time": "08:15:00",
+            "timezone": "Europe/Paris",
+            "quiet_hours": {"start": "22:00:00", "end": "08:00:00"},
+            "tone": "short",
+            "allowed_sources": ["tasks", "conversations"],
+        }
+        assert stored_settings.enabled is True
+        assert stored_settings.schedule_time == time(8, 15)
+        assert stored_settings.timezone == "Europe/Paris"
+        assert stored_settings.quiet_hours == {"start": "22:00:00", "end": "08:00:00"}
+        assert stored_settings.tone == ToneEnum.SHORT
+        assert stored_settings.allowed_sources == ["tasks", "conversations"]
+        mock_db.get.assert_called_once_with(AgentSettings, as_user["id"])
+        mock_db.commit.assert_called_once()
+
+    @pytest.mark.parametrize(
+        ("field", "value", "expected_message"),
+        [
+            (
+                "allowed_sources",
+                ["not-a-source"],
+                "Unknown source. Use tasks, conversations or knowledge_store.",
+            ),
+            ("schedule_time", "25:99", "Schedule time must be a valid time."),
+            ("timezone", "Not/A_Real_Zone", "Choose a valid IANA timezone."),
+        ],
+    )
+    def test_put_rejects_invalid_settings_with_fixed_messages(
+        self, make_client, mock_db, as_user, field, value, expected_message
+    ):
+        payload = {
+            "enabled": True,
+            "allowed_sources": [],
+            "schedule_time": "09:30",
+            "timezone": "UTC",
+            "quiet_hours": None,
+            "tone": "short",
+        }
+        payload[field] = value
+        client = make_client(router, current_user=as_user)
+
+        response = client.put("/users/me/agent-settings", json=payload)
+
+        assert response.status_code == 422
+        errors = response.json()["detail"]
+        assert expected_message in [error["msg"] for error in errors]
+        mock_db.commit.assert_not_called()
+
+    def test_put_requires_authentication(self, make_client):
+        client = make_client(router)
+
+        response = client.put(
+            "/users/me/agent-settings",
+            json={
+                "enabled": True,
+                "allowed_sources": [],
+                "schedule_time": "09:30",
+                "timezone": "UTC",
+                "quiet_hours": None,
+                "tone": "short",
+            },
+        )
+
+        assert response.status_code == 401
+
+    def test_put_returns_404_when_settings_are_missing(self, make_client, mock_db, as_user):
+        mock_db.get.return_value = None
+        client = make_client(router, current_user=as_user)
+
+        response = client.put(
+            "/users/me/agent-settings",
+            json={
+                "enabled": True,
+                "allowed_sources": [],
+                "schedule_time": "09:30",
+                "timezone": "UTC",
+                "quiet_hours": None,
+                "tone": "short",
+            },
+        )
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Agent settings not found"
+
+    def test_user_can_only_read_and_update_their_own_settings(
+        self, make_client, routing_db, as_user
+    ):
+        user_a = Users(
+            id=as_user["id"],
+            username=as_user["username"],
+            hashed_password="not-a-real-password",
+            role="user",
+            agent_settings=AgentSettings(
+                enabled=False,
+                allowed_sources=["tasks"],
+                schedule_time=time(9, 0),
+                timezone="UTC",
+                tone=ToneEnum.SHORT,
+            ),
+        )
+        user_b = Users(
+            id=4,
+            username="another-user",
+            hashed_password="not-a-real-password",
+            role="user",
+            agent_settings=AgentSettings(
+                enabled=False,
+                allowed_sources=["conversations"],
+                schedule_time=time(10, 0),
+                timezone="Europe/Paris",
+                quiet_hours={"start": "22:00:00", "end": "08:00:00"},
+                tone=ToneEnum.DETAILED,
+            ),
+        )
+        routing_db.add_all([user_a, user_b])
+        routing_db.commit()
+
+        client = make_client(router, current_user=as_user)
+        client.app.dependency_overrides[get_db] = lambda: routing_db
+
+        own_settings = client.get("/users/me/agent-settings")
+        assert own_settings.status_code == 200
+        assert own_settings.json()["allowed_sources"] == ["tasks"]
+
+        update_response = client.put(
+            "/users/me/agent-settings",
+            json={
+                "enabled": True,
+                "allowed_sources": ["tasks", "knowledge_store"],
+                "schedule_time": "07:30",
+                "timezone": "UTC",
+                "quiet_hours": None,
+                "tone": "short",
+            },
+        )
+        assert update_response.status_code == 200
+
+        assert client.get("/users/4/agent-settings").status_code == 404
+        assert (
+            client.put(
+                "/users/4/agent-settings",
+                json={
+                    "enabled": True,
+                    "allowed_sources": [],
+                    "schedule_time": "09:00",
+                    "timezone": "UTC",
+                    "quiet_hours": None,
+                    "tone": "short",
+                },
+            ).status_code
+            == 404
+        )
+
+        routing_db.expire_all()
+        settings_a = routing_db.get(AgentSettings, as_user["id"])
+        settings_b = routing_db.get(AgentSettings, 4)
+        assert settings_a.enabled is True
+        assert settings_a.allowed_sources == ["tasks", "knowledge_store"]
+        assert settings_b.enabled is False
+        assert settings_b.allowed_sources == ["conversations"]
+        assert settings_b.schedule_time == time(10, 0)
+        assert settings_b.timezone == "Europe/Paris"
+        assert settings_b.quiet_hours == {"start": "22:00:00", "end": "08:00:00"}
+        assert settings_b.tone == ToneEnum.DETAILED
+
+    def test_admin_can_update_only_their_own_agent_settings(self, make_client, mock_db, as_admin):
+        admin_settings = SimpleNamespace(
+            enabled=False,
+            allowed_sources=[],
+            schedule_time=time(9, 0),
+            timezone="UTC",
+            quiet_hours=None,
+            tone=ToneEnum.DETAILED,
+        )
+        mock_db.get.return_value = admin_settings
+        client = make_client(router, current_user=as_admin)
+
+        own_settings_response = client.put(
+            "/users/me/agent-settings",
+            json={
+                "enabled": True,
+                "allowed_sources": [],
+                "schedule_time": "09:00",
+                "timezone": "UTC",
+                "quiet_hours": None,
+                "tone": "short",
+            },
+        )
+        target_settings_response = client.put(
+            "/users/2/agent-settings",
+            json={
+                "enabled": True,
+                "allowed_sources": [],
+                "schedule_time": "09:00",
+                "timezone": "UTC",
+                "quiet_hours": None,
+                "tone": "short",
+            },
+        )
+
+        assert own_settings_response.status_code == 200
+        assert admin_settings.enabled is True
+        assert admin_settings.tone == ToneEnum.SHORT
+        assert target_settings_response.status_code == 404
+        mock_db.get.assert_called_once_with(AgentSettings, as_admin["id"])
+
+    def test_put_hides_database_error_details(self, make_client, mock_db, as_user):
+        mock_db.get.return_value = SimpleNamespace(
+            enabled=False,
+            allowed_sources=[],
+            schedule_time=time(9, 0),
+            timezone="UTC",
+            quiet_hours=None,
+            tone=ToneEnum.DETAILED,
+        )
+        mock_db.commit.side_effect = SQLAlchemyError("private database detail")
+        client = make_client(router, current_user=as_user)
+
+        response = client.put(
+            "/users/me/agent-settings",
+            json={
+                "enabled": True,
+                "allowed_sources": [],
+                "schedule_time": "09:30",
+                "timezone": "UTC",
+                "quiet_hours": None,
+                "tone": "short",
+            },
+        )
+
+        assert response.status_code == 500
+        assert "private database detail" not in response.text
+        mock_db.rollback.assert_called_once()
 
 
 class TestUserUpdateRole:

@@ -27,7 +27,7 @@ from auth.openapi_docs import (
 )
 from auth.passwords import hash_credential
 from db.dependency import db_dependency
-from db.models import Users
+from db.models import AgentSettings, Users
 from db.redis_client import redis_db
 from schemas.schemas import CreateUserRequest, Token, UserPublic
 
@@ -52,6 +52,7 @@ async def create_user(db: db_dependency, create_user_request: CreateUserRequest,
         username=create_user_request.username,
         hashed_password=hash_credential(create_user_request.password),
     )
+    create_user_model.agent_settings = AgentSettings()
 
     license_check = getattr(request.app.state, "license", None)
     enforce_registration_license(license_check, db)
