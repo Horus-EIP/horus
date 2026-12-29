@@ -8,7 +8,7 @@ websockets
 wsproto
 protobuf>=7.37.1
 huggingface_hub>=0.34,<1
-tokenizers<=0.23.3,>=0.23.3
+tokenizers<=1.0.1,>=1.0.1
 fastembed==0.9.1
 numpy
 PyYAML>=6.0.4,<7
