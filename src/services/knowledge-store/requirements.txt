@@ -38,4 +38,4 @@ opentelemetry-instrumentation-urllib==0.66b1
 opentelemetry-instrumentation-urllib3==0.66b1
 opentelemetry-instrumentation-wsgi==0.66b1
 
-PyYAML>=6.0.4,<7
+PyYAML>=6.0.5,<7
