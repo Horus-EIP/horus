@@ -7,7 +7,7 @@ fastapi<0.169
 websockets
 wsproto
 protobuf>=7.37.1
-huggingface_hub>=0.34,<1
+huggingface_hub>=2.8.0,<3
 tokenizers<=0.23.3,>=0.23.3
 fastembed==0.9.1
 numpy
